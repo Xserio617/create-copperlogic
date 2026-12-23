@@ -1,0 +1,23 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/multimeter_face",
+		"particle": "create_circuit:block/multimeter_face"
+	},
+	"elements": [
+		{
+			"from": [1.5, 10.5, 10],
+			"to": [14.5, 19.5, 10.03],
+			"faces": {
+				"south": {"uv": [0, 0, 7.8, 10.8], "texture": "#0"}
+			}
+		},
+		{
+			"from": [2, -3.5, 10],
+			"to": [14, 8.5, 10.03],
+			"faces": {
+				"south": {"uv": [8, 0, 15.2, 14.4], "texture": "#0"}
+			}
+		}
+	]
+}

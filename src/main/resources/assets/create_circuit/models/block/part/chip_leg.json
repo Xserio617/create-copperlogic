@@ -1,0 +1,45 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "leg_bend",
+			"from": [1.68, 1.58, 1.12],
+			"to": [3.4, 2.22, 2.88],
+			"faces": {
+				"north": {"uv": [2.5, 0.5, 3.5, 1.5], "texture": "#0"},
+				"east": {"uv": [2.5, 0.5, 3.5, 1.5], "texture": "#0"},
+				"south": {"uv": [2.5, 0.5, 3.5, 1.5], "texture": "#0"},
+				"west": {"uv": [2.5, 0.5, 3.5, 1.5], "texture": "#0"},
+				"up": {"uv": [2.5, 0.5, 3.5, 1.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "leg_leg",
+			"from": [1.04, 0, 1.12],
+			"to": [1.68, 2.02, 2.88],
+			"faces": {
+				"north": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"east": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"south": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"west": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"up": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "leg_foot",
+			"from": [0.24, 0, 1.12],
+			"to": [1.04, 0.4, 2.88],
+			"faces": {
+				"north": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"east": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"south": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"west": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"},
+				"up": {"uv": [0.5, 0.5, 1.5, 1.5], "texture": "#0"}
+			}
+		}
+	]
+}

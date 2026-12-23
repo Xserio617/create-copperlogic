@@ -1,0 +1,69 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "body",
+			"from": [3.9072, 0, 3.792],
+			"to": [16.0928, 2.2, 8.208],
+			"faces": {
+				"north": {"uv": [0.5, 8.5, 1.5, 9.5], "texture": "#0"},
+				"east": {"uv": [0.5, 8.5, 1.5, 9.5], "texture": "#0"},
+				"south": {"uv": [0.5, 8.5, 1.5, 9.5], "texture": "#0"},
+				"west": {"uv": [0.5, 8.5, 1.5, 9.5], "texture": "#0"},
+				"up": {"uv": [0.5, 8.5, 1.5, 9.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "ring_1",
+			"from": [5.4304, 0, 3.6816],
+			"to": [6.649, 2.35, 8.3184],
+			"faces": {
+				"north": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"east": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"south": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"west": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"up": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0}
+			}
+		},
+		{
+			"name": "ring_2",
+			"from": [8.1722, 0, 3.6816],
+			"to": [9.3907, 2.35, 8.3184],
+			"faces": {
+				"north": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 1},
+				"east": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 1},
+				"south": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 1},
+				"west": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 1},
+				"up": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 1}
+			}
+		},
+		{
+			"name": "ring_3",
+			"from": [10.9139, 0, 3.6816],
+			"to": [12.1325, 2.35, 8.3184],
+			"faces": {
+				"north": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 2},
+				"east": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 2},
+				"south": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 2},
+				"west": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 2},
+				"up": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 2}
+			}
+		},
+		{
+			"name": "ring_4",
+			"from": [13.6557, 0, 3.6816],
+			"to": [14.8742, 2.35, 8.3184],
+			"faces": {
+				"north": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 3},
+				"east": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 3},
+				"south": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 3},
+				"west": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 3},
+				"up": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 3}
+			}
+		}
+	]
+}

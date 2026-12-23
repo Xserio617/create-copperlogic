@@ -1,0 +1,78 @@
+{
+	"format_version": "1.9.0",
+	"parent": "block/block",
+	"textures": {
+		"particle": "create_circuit:block/circuit_board",
+		"front": "create_circuit:block/circuit_board",
+		"back": "create_circuit:block/circuit_board_back",
+		"edge": "create_circuit:block/circuit_board_edge",
+		"brass": "create_circuit:block/circuit_rack_front"
+	},
+	"elements": [
+		{
+			"name": "pcb_slab",
+			"from": [0.5, 0.5, 13.5],
+			"to": [15.5, 15.5, 15.5],
+			"faces": {
+				"north": {"uv": [0.5, 0.5, 15.5, 15.5], "texture": "#front"},
+				"east": {"uv": [0, 0.5, 2, 15.5], "texture": "#edge"},
+				"south": {"uv": [0.5, 0.5, 15.5, 15.5], "texture": "#back"},
+				"west": {"uv": [0, 0.5, 2, 15.5], "texture": "#edge"},
+				"up": {"uv": [0.5, 0, 15.5, 2], "texture": "#edge"},
+				"down": {"uv": [0.5, 0, 15.5, 2], "texture": "#edge"}
+			}
+		},
+		{
+			"name": "standoff_bl",
+			"from": [0.75, 0.75, 13.3],
+			"to": [2.25, 2.25, 16],
+			"faces": {
+				"north": {"uv": [1, 1, 3, 3], "texture": "#brass"},
+				"east": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"south": {"uv": [1, 1, 3, 3], "texture": "#brass", "cullface": "south"},
+				"west": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"up": {"uv": [1, 1, 3, 4], "texture": "#brass"},
+				"down": {"uv": [1, 1, 3, 4], "texture": "#brass"}
+			}
+		},
+		{
+			"name": "standoff_br",
+			"from": [13.75, 0.75, 13.3],
+			"to": [15.25, 2.25, 16],
+			"faces": {
+				"north": {"uv": [1, 1, 3, 3], "texture": "#brass"},
+				"east": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"south": {"uv": [1, 1, 3, 3], "texture": "#brass", "cullface": "south"},
+				"west": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"up": {"uv": [1, 1, 3, 4], "texture": "#brass"},
+				"down": {"uv": [1, 1, 3, 4], "texture": "#brass"}
+			}
+		},
+		{
+			"name": "standoff_tl",
+			"from": [0.75, 13.75, 13.3],
+			"to": [2.25, 15.25, 16],
+			"faces": {
+				"north": {"uv": [1, 1, 3, 3], "texture": "#brass"},
+				"east": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"south": {"uv": [1, 1, 3, 3], "texture": "#brass", "cullface": "south"},
+				"west": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"up": {"uv": [1, 1, 3, 4], "texture": "#brass"},
+				"down": {"uv": [1, 1, 3, 4], "texture": "#brass"}
+			}
+		},
+		{
+			"name": "standoff_tr",
+			"from": [13.75, 13.75, 13.3],
+			"to": [15.25, 15.25, 16],
+			"faces": {
+				"north": {"uv": [1, 1, 3, 3], "texture": "#brass"},
+				"east": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"south": {"uv": [1, 1, 3, 3], "texture": "#brass", "cullface": "south"},
+				"west": {"uv": [1, 1, 4, 3], "texture": "#brass"},
+				"up": {"uv": [1, 1, 3, 4], "texture": "#brass"},
+				"down": {"uv": [1, 1, 3, 4], "texture": "#brass"}
+			}
+		}
+	]
+}

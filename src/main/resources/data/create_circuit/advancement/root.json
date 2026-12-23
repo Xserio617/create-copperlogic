@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_circuit:engineers_table"
+    },
+    "title": {
+      "translate": "advancement.create_circuit.root"
+    },
+    "description": {
+      "translate": "advancement.create_circuit.root.desc"
+    },
+    "background": "minecraft:textures/block/polished_andesite.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_circuit:engineers_table"
+          }
+        ]
+      }
+    }
+  }
+}

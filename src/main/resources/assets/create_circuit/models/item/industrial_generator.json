@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/industrial_generator"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/industrial_rotor"
+    }
+  }
+}

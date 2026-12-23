@@ -1,0 +1,95 @@
+<p align="center">
+  <img src="docs/images/title.png" alt="Create: Copperlogic" width="760">
+</p>
+
+<p align="center">
+  <b>Devre kartını tasarla, Create makineleriyle üret, fabrikanı ona yönettir.</b><br>
+  Minecraft 1.21.1 · NeoForge · Create 6
+</p>
+
+<p align="center">
+  <a href="../../releases/latest">İndir</a> ·
+  <a href="CHANGELOG.md">Değişiklikler (İngilizce)</a> ·
+  <a href="README.md">English</a>
+</p>
+
+![Atölye duvarında bir bilgisayar ve tepki oyunu](docs/images/computer.jpg)
+
+Copperlogic, Create'e gerçek devre kartları ekler. Kartını Mühendis Masası'nda çizersin, çizerken çalıştığını görürsün. Sonra bakıra basar, asitte aşındırır, deler, parçalarını takar, lehimler ve duvara asarsın. İlk kartın tek bir cümle olabilir, sonuncusu kapılardan kurduğun 8 bitlik bir bilgisayar.
+
+## Kurulum
+
+1. Minecraft `1.21.1` için [NeoForge](https://neoforged.net/) `21.1.x` kur.
+2. [Create](https://modrinth.com/mod/create) `6.0.9` veya daha yenisini `mods` klasörüne koy.
+3. [Son sürümdeki](../../releases/latest) `create_circuit` jar dosyasını ekle.
+
+Sunucuda ve oyuncularda aynı sürüm olmalı.
+
+## İlk kartın
+
+1. **Mühendis Masası** ile **Mühendis El Kitabı**'nı yap.
+2. Masayı aç; iki redstone girişini, bir AND kapısını ve bir redstone çıkışını birbirine bağla. Denemek ücretsizdir.
+3. Envanterinde Transfer Kağıdı varken **Bas**'a tıkla.
+4. Kartı aşağıdaki gibi Create ile üret.
+5. İki şalterin arasına as. Hemen çalışır, küçük kartlar enerji istemez.
+
+![Devre editöründe iki giriş, bir AND kapısı ve bir çıkış](docs/images/editor.jpg)
+
+Bir eşyanın üstünde **W**'ye basılı tutunca kısa bir animasyon açılır. Editörde bir parçanın üstünde **F1**, kitaptaki sayfasını gösterir.
+
+## Çizimden karta
+
+![Yan yana Mühendis Masası, pres ve asit haznesi](docs/images/workshop.jpg)
+
+| Adım | Gerekenler |
+|---|---|
+| **Bas** | Mekanik Pres'in altındaki Hazne'de bakır kaplı plaka ve basılı tasarım. Tasarım sende kalır. |
+| **Aşındır** | Mekanik Mikser'in altındaki Hazne'de plaka ve 200 mB aşındırma asidi |
+| **Del** | El matkabı ya da matkap ucu |
+| **Parçaları tak** | Tasarımın istediği Parça Seti |
+| **Lehimle** | Havya ya da lehim |
+
+Son üç adım elle de Dağıtıcı ile de olur, yani bütün hattı otomatik yapabilirsin. Aside dikkat et: dökülürse oyuncuya hasar verir, blokları aşındırır.
+
+## Seviyeni seç
+
+Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe derine in.
+
+- **Cümleyle anlat:** Kelimelere tıklayarak bir **Kural Kartı** kurarsın. Arkasında gerçek bir devre vardır, tek tıkla açılır.
+- **Çiz:** Kapı, bellek, zamanlayıcı, sensör, ekran ve işlemci dahil 87 parça ile 40 hazır kart var. Çizimini kendi çipine dönüştürebilirsin.
+- **Voltla çalış:** Pil, direnç, kondansatör, diyot, LED ve transistör, kapılarla aynı bakırı kullanır. Dirençsiz LED yanar.
+- **Yaz:** İşlemci, bu mod için yapılmış küçük **Wrench** dilini çalıştırır. Programı satır satır deneyebilir, dönüştüğü assembly'yi görebilirsin.
+- **İşlemciyi kendin kur:** Hazır kartlardan biri, Fibonacci sayılarını yazdıran 8 bitlik bir bilgisayardır.
+
+<img src="docs/images/rule_card.jpg" alt="Birkaç kuralı olan bir Kural Kartı" width="560">
+
+## Elektrik
+
+![Tellerle bağlı jeneratörler, transformatör, bataryalar ve ampul](docs/images/generators.jpg)
+
+- **Teller** + ve − uçları arasına asılır. Gerilim, akım ve direnç bütün ağ için hesaplanır.
+- Üç boy **jeneratör** AC üretir. Batarya ve motor DC ister, araya **Doğrultucu** girer.
+- **Transformatör** sarım sarım ayarlanır, **Sigorta Kutusu** seçtiğin sınırda akımı keser.
+- **Bataryalar** Akışkan Tankı gibi birleşip büyür.
+- **Elektrikli makineler** mil istemez. Elektrikli Mikser ve Testere 3 kat, Hidrolik Pres 10 kat iş yapar, karşılığında çok güç harcar.
+- **Voltmetre**, **Ampermetre** ve elde tutulan **Multimetre** olan biteni gösterir.
+
+Çıplak teller çarpar, Kurutulmuş Su Yosunu onları yalıtır. Fazla gerilim telleri eritir, makineleri patlatabilir; sunucu ayarından kapatılır.
+
+## Kurarak öğren
+
+El kitabında tıklanabilen devrelerle dolu 22 bölüm var. Her parçanın kendi küçük deneme devresi bulunur. Mühendis gözlüğü, bir kuralın neden açık ya da kapalı olduğunu söyler.
+
+Diğer modlarla uyum, sunucu ayarları ve derleme komutları [İngilizce sayfada](README.md#works-with). Sürüm sürüm Türkçe anlatım: [docs/YAPILANLAR.md](docs/YAPILANLAR.md).
+
+## Neden ve nasıl yaptım?
+
+Bu modu önce **kendimi eğitmek ve derslerimden geçmek için** yaptım. Mantık kapılarını, belleği, işlemciyi ve elektrik devrelerini, sevdiğim bir oyunda kurup bozarak daha kolay öğreniyorum. Senin de işine yararsa ne güzel.
+
+**Kodu yapay zekâ ile yapıldı ve bunu saklamıyorum.** Kodun ve metinlerin çoğu, bu sayfanın büyük kısmı da dahil, ve makine seslerinin tamamı Claude'dan (Anthropic) geldi. Görsellerin tamamını ben yaptım: modeller, blok, eşya ve pencere dokuları, ikonlar ve logo. İki eski sürümde Gemini (Google) de çalıştı, birkaç eski commit CommandCodeBot imzalı. Fikir ve kararlar benim. Oyunda deneyip beğenmediğimi geri çeviren de benim.
+
+Kod otomatik testlerden geçiyor ama hata kalmış olabilir. Bozuk ya da yanlış anlatılmış bir şey görürsen lütfen [bildir](../../issues). Derste kullanacaksan kendi kaynağınla karşılaştır.
+
+## Lisans
+
+[MIT](LICENSE). Create kendi yapımcılarına aittir, bu resmî olmayan bir eklentidir.

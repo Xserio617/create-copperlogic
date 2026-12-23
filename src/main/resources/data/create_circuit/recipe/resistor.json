@@ -1,0 +1,29 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:charcoal"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:resistor",
+      "count": 2
+    }
+  ]
+}

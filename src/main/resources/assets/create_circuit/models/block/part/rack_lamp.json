@@ -1,0 +1,21 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "lamp",
+			"from": [7.712, 13.132, 15.4],
+			"to": [8.288, 13.708, 15.8],
+			"faces": {
+				"east": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"south": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"west": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"up": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0},
+				"down": {"uv": [2.5, 2.5, 3.5, 3.5], "texture": "#0", "tintindex": 0}
+			}
+		}
+	]
+}

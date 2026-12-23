@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/electric_deployer"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/electric_deployer_vertical_posts"
+    },
+    "part_2": {
+      "parent": "create_circuit:block/electric_deployer_pole"
+    },
+    "part_3": {
+      "parent": "create:block/deployer/hand_pointing"
+    }
+  }
+}

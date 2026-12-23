@@ -1,0 +1,194 @@
+{
+	"format_version": "1.9.0",
+	"parent": "minecraft:block/block",
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"particle": "create_circuit:block/machine_plate",
+		"plate": "create_circuit:block/machine_plate",
+		"brass": "create_circuit:block/circuit_rack_front",
+		"copper": "create_circuit:block/copper_coil",
+		"ceramic": "create_circuit:block/insulator",
+		"plus": "create_circuit:block/terminal_plus",
+		"minus": "create_circuit:block/terminal_minus"
+	},
+	"elements": [
+		{
+			"from": [2, 0, 5.5147],
+			"to": [14, 1.25, 10.4853],
+			"faces": {
+				"east": {"uv": [5.5147, 14.75, 10.4853, 16], "texture": "#plate"},
+				"west": {"uv": [5.5147, 14.75, 10.4853, 16], "texture": "#plate"},
+				"up": {"uv": [2, 5.5147, 14, 10.4853], "texture": "#plate"},
+				"down": {"uv": [2, 5.5147, 14, 10.4853], "texture": "#plate"}
+			}
+		},
+		{
+			"from": [5.5147, 0.012, 2],
+			"to": [10.4853, 1.238, 14],
+			"faces": {
+				"north": {"uv": [5.5147, 14.762, 10.4853, 15.988], "texture": "#plate"},
+				"south": {"uv": [5.5147, 14.762, 10.4853, 15.988], "texture": "#plate"},
+				"up": {"uv": [5.5147, 2, 10.4853, 14], "texture": "#plate"},
+				"down": {"uv": [5.5147, 2, 10.4853, 14], "texture": "#plate"}
+			}
+		},
+		{
+			"from": [2, 0.024, 5.5147],
+			"to": [14, 1.226, 10.4853],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"east": {"uv": [5.5147, 14.774, 10.4853, 15.976], "texture": "#plate"},
+				"west": {"uv": [5.5147, 14.774, 10.4853, 15.976], "texture": "#plate"},
+				"up": {"uv": [2, 5.5147, 14, 10.4853], "texture": "#plate"},
+				"down": {"uv": [2, 5.5147, 14, 10.4853], "texture": "#plate"}
+			}
+		},
+		{
+			"from": [2, 0.036, 5.5147],
+			"to": [14, 1.214, 10.4853],
+			"rotation": {"angle": -45, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"east": {"uv": [5.5147, 14.786, 10.4853, 15.964], "texture": "#plate"},
+				"west": {"uv": [5.5147, 14.786, 10.4853, 15.964], "texture": "#plate"},
+				"up": {"uv": [2, 5.5147, 14, 10.4853], "texture": "#plate"},
+				"down": {"uv": [2, 5.5147, 14, 10.4853], "texture": "#plate"}
+			}
+		},
+		{
+			"from": [3.25, 1.25, 6.0325],
+			"to": [12.75, 2.25, 9.9675],
+			"faces": {
+				"east": {"uv": [6.0325, 13.75, 9.9675, 14.75], "texture": "#brass"},
+				"west": {"uv": [6.0325, 13.75, 9.9675, 14.75], "texture": "#brass"},
+				"up": {"uv": [3.25, 6.0325, 12.75, 9.9675], "texture": "#brass"},
+				"down": {"uv": [3.25, 6.0325, 12.75, 9.9675], "texture": "#brass"}
+			}
+		},
+		{
+			"from": [6.0325, 1.262, 3.25],
+			"to": [9.9675, 2.238, 12.75],
+			"faces": {
+				"north": {"uv": [6.0325, 13.762, 9.9675, 14.738], "texture": "#brass"},
+				"south": {"uv": [6.0325, 13.762, 9.9675, 14.738], "texture": "#brass"},
+				"up": {"uv": [6.0325, 3.25, 9.9675, 12.75], "texture": "#brass"},
+				"down": {"uv": [6.0325, 3.25, 9.9675, 12.75], "texture": "#brass"}
+			}
+		},
+		{
+			"from": [3.25, 1.274, 6.0325],
+			"to": [12.75, 2.226, 9.9675],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"east": {"uv": [6.0325, 13.774, 9.9675, 14.726], "texture": "#brass"},
+				"west": {"uv": [6.0325, 13.774, 9.9675, 14.726], "texture": "#brass"},
+				"up": {"uv": [3.25, 6.0325, 12.75, 9.9675], "texture": "#brass"},
+				"down": {"uv": [3.25, 6.0325, 12.75, 9.9675], "texture": "#brass"}
+			}
+		},
+		{
+			"from": [3.25, 1.286, 6.0325],
+			"to": [12.75, 2.214, 9.9675],
+			"rotation": {"angle": -45, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"east": {"uv": [6.0325, 13.786, 9.9675, 14.714], "texture": "#brass"},
+				"west": {"uv": [6.0325, 13.786, 9.9675, 14.714], "texture": "#brass"},
+				"up": {"uv": [3.25, 6.0325, 12.75, 9.9675], "texture": "#brass"},
+				"down": {"uv": [3.25, 6.0325, 12.75, 9.9675], "texture": "#brass"}
+			}
+		},
+		{
+			"from": [3.75, 2.25, 6.2396],
+			"to": [12.25, 3, 9.7604],
+			"faces": {
+				"east": {"uv": [6.2396, 13, 9.7604, 13.75], "texture": "#ceramic"},
+				"west": {"uv": [6.2396, 13, 9.7604, 13.75], "texture": "#ceramic"},
+				"up": {"uv": [3.75, 6.2396, 12.25, 9.7604], "texture": "#ceramic"},
+				"down": {"uv": [3.75, 6.2396, 12.25, 9.7604], "texture": "#ceramic"}
+			}
+		},
+		{
+			"from": [6.2396, 2.262, 3.75],
+			"to": [9.7604, 2.988, 12.25],
+			"faces": {
+				"north": {"uv": [6.2396, 13.012, 9.7604, 13.738], "texture": "#ceramic"},
+				"south": {"uv": [6.2396, 13.012, 9.7604, 13.738], "texture": "#ceramic"},
+				"up": {"uv": [6.2396, 3.75, 9.7604, 12.25], "texture": "#ceramic"},
+				"down": {"uv": [6.2396, 3.75, 9.7604, 12.25], "texture": "#ceramic"}
+			}
+		},
+		{
+			"from": [3.75, 2.274, 6.2396],
+			"to": [12.25, 2.976, 9.7604],
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"east": {"uv": [6.2396, 13.024, 9.7604, 13.726], "texture": "#ceramic"},
+				"west": {"uv": [6.2396, 13.024, 9.7604, 13.726], "texture": "#ceramic"},
+				"up": {"uv": [3.75, 6.2396, 12.25, 9.7604], "texture": "#ceramic"},
+				"down": {"uv": [3.75, 6.2396, 12.25, 9.7604], "texture": "#ceramic"}
+			}
+		},
+		{
+			"from": [3.75, 2.286, 6.2396],
+			"to": [12.25, 2.964, 9.7604],
+			"rotation": {"angle": -45, "axis": "y", "origin": [8, 8, 8]},
+			"faces": {
+				"east": {"uv": [6.2396, 13.036, 9.7604, 13.714], "texture": "#ceramic"},
+				"west": {"uv": [6.2396, 13.036, 9.7604, 13.714], "texture": "#ceramic"},
+				"up": {"uv": [3.75, 6.2396, 12.25, 9.7604], "texture": "#ceramic"},
+				"down": {"uv": [3.75, 6.2396, 12.25, 9.7604], "texture": "#ceramic"}
+			}
+		},
+		{
+			"name": "terminal_stud",
+			"from": [4.75, 3, 7.25],
+			"to": [6.25, 5, 8.75],
+			"faces": {
+				"north": {"uv": [4.75, 11, 6.25, 13], "texture": "#copper"},
+				"east": {"uv": [7.25, 11, 8.75, 13], "texture": "#copper"},
+				"south": {"uv": [4.75, 11, 6.25, 13], "texture": "#copper"},
+				"west": {"uv": [7.25, 11, 8.75, 13], "texture": "#copper"},
+				"up": {"uv": [4.75, 7.25, 6.25, 8.75], "texture": "#copper"},
+				"down": {"uv": [4.75, 7.25, 6.25, 8.75], "texture": "#copper"}
+			}
+		},
+		{
+			"name": "terminal_collar",
+			"from": [4.25, 3.5, 6.75],
+			"to": [6.75, 4.3, 9.25],
+			"faces": {
+				"north": {"uv": [4.25, 11.7, 6.75, 12.5], "texture": "#plus"},
+				"east": {"uv": [6.75, 11.7, 9.25, 12.5], "texture": "#plus"},
+				"south": {"uv": [4.25, 11.7, 6.75, 12.5], "texture": "#plus"},
+				"west": {"uv": [6.75, 11.7, 9.25, 12.5], "texture": "#plus"},
+				"up": {"uv": [4.25, 6.75, 6.75, 9.25], "texture": "#plus"},
+				"down": {"uv": [4.25, 6.75, 6.75, 9.25], "texture": "#plus"}
+			}
+		},
+		{
+			"name": "terminal_stud",
+			"from": [9.75, 3, 7.25],
+			"to": [11.25, 5, 8.75],
+			"faces": {
+				"north": {"uv": [9.75, 11, 11.25, 13], "texture": "#copper"},
+				"east": {"uv": [7.25, 11, 8.75, 13], "texture": "#copper"},
+				"south": {"uv": [9.75, 11, 11.25, 13], "texture": "#copper"},
+				"west": {"uv": [7.25, 11, 8.75, 13], "texture": "#copper"},
+				"up": {"uv": [9.75, 7.25, 11.25, 8.75], "texture": "#copper"},
+				"down": {"uv": [9.75, 7.25, 11.25, 8.75], "texture": "#copper"}
+			}
+		},
+		{
+			"name": "terminal_collar",
+			"from": [9.25, 3.5, 6.75],
+			"to": [11.75, 4.3, 9.25],
+			"faces": {
+				"north": {"uv": [9.25, 11.7, 11.75, 12.5], "texture": "#minus"},
+				"east": {"uv": [6.75, 11.7, 9.25, 12.5], "texture": "#minus"},
+				"south": {"uv": [9.25, 11.7, 11.75, 12.5], "texture": "#minus"},
+				"west": {"uv": [6.75, 11.7, 9.25, 12.5], "texture": "#minus"},
+				"up": {"uv": [9.25, 6.75, 11.75, 9.25], "texture": "#minus"},
+				"down": {"uv": [9.25, 6.75, 11.75, 9.25], "texture": "#minus"}
+			}
+		}
+	]
+}

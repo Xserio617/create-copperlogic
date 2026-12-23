@@ -1,0 +1,108 @@
+{
+  "variants": {
+    "facing=up,turn=0": {
+      "model": "create_circuit:block/high_voltage_insulator"
+    },
+    "facing=up,turn=1": {
+      "model": "create_circuit:block/high_voltage_insulator_turn1"
+    },
+    "facing=up,turn=2": {
+      "model": "create_circuit:block/high_voltage_insulator_turn2"
+    },
+    "facing=up,turn=3": {
+      "model": "create_circuit:block/high_voltage_insulator_turn3"
+    },
+    "facing=down,turn=0": {
+      "model": "create_circuit:block/high_voltage_insulator",
+      "x": 180
+    },
+    "facing=down,turn=1": {
+      "model": "create_circuit:block/high_voltage_insulator_turn1",
+      "x": 180
+    },
+    "facing=down,turn=2": {
+      "model": "create_circuit:block/high_voltage_insulator_turn2",
+      "x": 180
+    },
+    "facing=down,turn=3": {
+      "model": "create_circuit:block/high_voltage_insulator_turn3",
+      "x": 180
+    },
+    "facing=north,turn=0": {
+      "model": "create_circuit:block/high_voltage_insulator",
+      "x": 90
+    },
+    "facing=north,turn=1": {
+      "model": "create_circuit:block/high_voltage_insulator_turn1",
+      "x": 90
+    },
+    "facing=north,turn=2": {
+      "model": "create_circuit:block/high_voltage_insulator_turn2",
+      "x": 90
+    },
+    "facing=north,turn=3": {
+      "model": "create_circuit:block/high_voltage_insulator_turn3",
+      "x": 90
+    },
+    "facing=east,turn=0": {
+      "model": "create_circuit:block/high_voltage_insulator",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,turn=1": {
+      "model": "create_circuit:block/high_voltage_insulator_turn1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,turn=2": {
+      "model": "create_circuit:block/high_voltage_insulator_turn2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,turn=3": {
+      "model": "create_circuit:block/high_voltage_insulator_turn3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,turn=0": {
+      "model": "create_circuit:block/high_voltage_insulator",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,turn=1": {
+      "model": "create_circuit:block/high_voltage_insulator_turn1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,turn=2": {
+      "model": "create_circuit:block/high_voltage_insulator_turn2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,turn=3": {
+      "model": "create_circuit:block/high_voltage_insulator_turn3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,turn=0": {
+      "model": "create_circuit:block/high_voltage_insulator",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,turn=1": {
+      "model": "create_circuit:block/high_voltage_insulator_turn1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,turn=2": {
+      "model": "create_circuit:block/high_voltage_insulator_turn2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,turn=3": {
+      "model": "create_circuit:block/high_voltage_insulator_turn3",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

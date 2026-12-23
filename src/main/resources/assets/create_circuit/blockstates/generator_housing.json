@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "axis=x,shape=loose,turn=0": {
+      "model": "create_circuit:block/generator_housing_edge",
+      "y": 90
+    },
+    "axis=x,shape=loose,turn=1": {
+      "model": "create_circuit:block/generator_housing_edge",
+      "y": 90
+    },
+    "axis=x,shape=loose,turn=2": {
+      "model": "create_circuit:block/generator_housing_edge",
+      "y": 90
+    },
+    "axis=x,shape=loose,turn=3": {
+      "model": "create_circuit:block/generator_housing_edge",
+      "y": 90
+    },
+    "axis=x,shape=edge,turn=0": {
+      "model": "create_circuit:block/generator_housing_edge",
+      "y": 90
+    },
+    "axis=x,shape=edge,turn=1": {
+      "model": "create_circuit:block/generator_housing_edge_1",
+      "y": 90
+    },
+    "axis=x,shape=edge,turn=2": {
+      "model": "create_circuit:block/generator_housing_edge_2",
+      "y": 90
+    },
+    "axis=x,shape=edge,turn=3": {
+      "model": "create_circuit:block/generator_housing_edge_3",
+      "y": 90
+    },
+    "axis=x,shape=corner,turn=0": {
+      "model": "create_circuit:block/generator_housing_corner",
+      "y": 90
+    },
+    "axis=x,shape=corner,turn=1": {
+      "model": "create_circuit:block/generator_housing_corner_1",
+      "y": 90
+    },
+    "axis=x,shape=corner,turn=2": {
+      "model": "create_circuit:block/generator_housing_corner_2",
+      "y": 90
+    },
+    "axis=x,shape=corner,turn=3": {
+      "model": "create_circuit:block/generator_housing_corner_3",
+      "y": 90
+    },
+    "axis=z,shape=loose,turn=0": {
+      "model": "create_circuit:block/generator_housing_edge"
+    },
+    "axis=z,shape=loose,turn=1": {
+      "model": "create_circuit:block/generator_housing_edge"
+    },
+    "axis=z,shape=loose,turn=2": {
+      "model": "create_circuit:block/generator_housing_edge"
+    },
+    "axis=z,shape=loose,turn=3": {
+      "model": "create_circuit:block/generator_housing_edge"
+    },
+    "axis=z,shape=edge,turn=0": {
+      "model": "create_circuit:block/generator_housing_edge"
+    },
+    "axis=z,shape=edge,turn=1": {
+      "model": "create_circuit:block/generator_housing_edge_1"
+    },
+    "axis=z,shape=edge,turn=2": {
+      "model": "create_circuit:block/generator_housing_edge_2"
+    },
+    "axis=z,shape=edge,turn=3": {
+      "model": "create_circuit:block/generator_housing_edge_3"
+    },
+    "axis=z,shape=corner,turn=0": {
+      "model": "create_circuit:block/generator_housing_corner"
+    },
+    "axis=z,shape=corner,turn=1": {
+      "model": "create_circuit:block/generator_housing_corner_1"
+    },
+    "axis=z,shape=corner,turn=2": {
+      "model": "create_circuit:block/generator_housing_corner_2"
+    },
+    "axis=z,shape=corner,turn=3": {
+      "model": "create_circuit:block/generator_housing_corner_3"
+    }
+  }
+}

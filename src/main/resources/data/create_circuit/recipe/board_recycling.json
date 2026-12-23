@@ -1,0 +1,28 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    [
+      {
+        "item": "create_circuit:blank_pcb"
+      },
+      {
+        "item": "create_circuit:drilled_pcb"
+      }
+    ]
+  ],
+  "processing_time": 150,
+  "results": [
+    {
+      "id": "create:copper_nugget",
+      "count": 2
+    },
+    {
+      "id": "create:zinc_nugget",
+      "chance": 0.5
+    },
+    {
+      "id": "minecraft:redstone",
+      "chance": 0.5
+    }
+  ]
+}

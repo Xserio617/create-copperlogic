@@ -1,0 +1,38 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:andesite_alloy"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:generator_housing",
+      "count": 2
+    }
+  ]
+}

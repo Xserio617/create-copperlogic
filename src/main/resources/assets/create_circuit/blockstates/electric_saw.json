@@ -1,0 +1,254 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "false",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "false",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "false",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "false",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "false",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "false",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "false",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "false",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "true",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "true",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "true",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "true",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "true",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "true",
+        "flipped": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "true",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "true",
+        "flipped": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_vertical_posts",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal"
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal_posts"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal_posts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal_posts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_saw_horizontal_posts",
+        "y": 270
+      }
+    }
+  ]
+}

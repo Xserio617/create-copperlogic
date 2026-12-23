@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/electric_mixer"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/electric_mixer_posts"
+    },
+    "part_2": {
+      "parent": "create_circuit:block/electric_mixer_rotor"
+    },
+    "part_3": {
+      "parent": "create_circuit:block/electric_mixer_head"
+    }
+  }
+}

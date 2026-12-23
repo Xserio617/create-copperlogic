@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/circuit_keyboard",
+  "transform": {
+    "rotation": [
+      0,
+      -270,
+      0
+    ],
+    "origin": "center"
+  }
+}

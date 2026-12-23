@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/voltmeter_base"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/voltmeter_floor"
+    },
+    "part_2": {
+      "parent": "create:block/gauge/dial"
+    }
+  }
+}

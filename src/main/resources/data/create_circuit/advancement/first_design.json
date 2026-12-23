@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_circuit:pcb_design"
+    },
+    "title": {
+      "translate": "advancement.create_circuit.first_design"
+    },
+    "description": {
+      "translate": "advancement.create_circuit.first_design.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_circuit:pcb_design"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_circuit:root"
+}

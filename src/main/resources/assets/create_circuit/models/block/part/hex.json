@@ -1,0 +1,33 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "frame",
+			"from": [0.48, 0, 0.48],
+			"to": [11.52, 1.2, 3.52],
+			"faces": {
+				"north": {"uv": [2.5, 8.5, 3.5, 9.5], "texture": "#0"},
+				"east": {"uv": [2.5, 8.5, 3.5, 9.5], "texture": "#0"},
+				"south": {"uv": [2.5, 8.5, 3.5, 9.5], "texture": "#0"},
+				"west": {"uv": [2.5, 8.5, 3.5, 9.5], "texture": "#0"},
+				"up": {"uv": [2.5, 8.5, 3.5, 9.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "back",
+			"from": [0.88, 1.2, 0.88],
+			"to": [11.12, 1.8, 3.12],
+			"faces": {
+				"north": {"uv": [4.5, 8.5, 5.5, 9.5], "texture": "#0"},
+				"east": {"uv": [4.5, 8.5, 5.5, 9.5], "texture": "#0"},
+				"south": {"uv": [4.5, 8.5, 5.5, 9.5], "texture": "#0"},
+				"west": {"uv": [4.5, 8.5, 5.5, 9.5], "texture": "#0"},
+				"up": {"uv": [4.5, 8.5, 5.5, 9.5], "texture": "#0"}
+			}
+		}
+	]
+}

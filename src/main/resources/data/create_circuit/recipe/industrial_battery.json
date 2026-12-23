@@ -1,0 +1,38 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_circuit:battery_bank"
+    },
+    {
+      "item": "create_circuit:battery_bank"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "item": "minecraft:redstone_block"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:industrial_battery",
+      "count": 1
+    }
+  ]
+}

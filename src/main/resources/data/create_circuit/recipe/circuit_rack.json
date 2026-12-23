@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "C": {
+      "item": "create_circuit:ribbon_cable"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "pattern": [
+    "III",
+    "CBC",
+    "III"
+  ],
+  "result": {
+    "id": "create_circuit:circuit_rack",
+    "count": 1
+  },
+  "show_notification": false
+}

@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/contactor_closed",
+  "transform": {
+    "rotation": [
+      0,
+      -270,
+      0
+    ],
+    "origin": "center"
+  }
+}

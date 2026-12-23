@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.cem.create_circuit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BasinOperatingMixin", "BasinRecipeMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

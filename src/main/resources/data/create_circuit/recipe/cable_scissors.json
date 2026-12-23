@@ -1,0 +1,26 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:nuggets/brass"
+    },
+    {
+      "tag": "c:dyes/red"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:cable_scissors",
+      "count": 1
+    }
+  ]
+}

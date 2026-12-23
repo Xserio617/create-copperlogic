@@ -1,0 +1,35 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:andesite_alloy"
+    },
+    {
+      "item": "create:andesite_alloy"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:contactor",
+      "count": 1
+    }
+  ]
+}

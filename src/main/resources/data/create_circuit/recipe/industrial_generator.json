@@ -1,0 +1,38 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:brass_casing"
+    },
+    {
+      "item": "create:shaft"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "create_circuit:copper_coil"
+    },
+    {
+      "item": "create_circuit:copper_coil"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:industrial_generator",
+      "count": 1
+    }
+  ]
+}

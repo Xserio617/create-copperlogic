@@ -1,0 +1,212 @@
+{
+  "variants": {
+    "facing=up,lit=false,turn=0": {
+      "model": "create_circuit:block/electric_bulb_off"
+    },
+    "facing=up,lit=false,turn=1": {
+      "model": "create_circuit:block/electric_bulb_off_turn1"
+    },
+    "facing=up,lit=false,turn=2": {
+      "model": "create_circuit:block/electric_bulb_off_turn2"
+    },
+    "facing=up,lit=false,turn=3": {
+      "model": "create_circuit:block/electric_bulb_off_turn3"
+    },
+    "facing=down,lit=false,turn=0": {
+      "model": "create_circuit:block/electric_bulb_off",
+      "x": 180
+    },
+    "facing=down,lit=false,turn=1": {
+      "model": "create_circuit:block/electric_bulb_off_turn1",
+      "x": 180
+    },
+    "facing=down,lit=false,turn=2": {
+      "model": "create_circuit:block/electric_bulb_off_turn2",
+      "x": 180
+    },
+    "facing=down,lit=false,turn=3": {
+      "model": "create_circuit:block/electric_bulb_off_turn3",
+      "x": 180
+    },
+    "facing=north,lit=false,turn=0": {
+      "model": "create_circuit:block/electric_bulb_off",
+      "x": 90
+    },
+    "facing=north,lit=false,turn=1": {
+      "model": "create_circuit:block/electric_bulb_off_turn1",
+      "x": 90
+    },
+    "facing=north,lit=false,turn=2": {
+      "model": "create_circuit:block/electric_bulb_off_turn2",
+      "x": 90
+    },
+    "facing=north,lit=false,turn=3": {
+      "model": "create_circuit:block/electric_bulb_off_turn3",
+      "x": 90
+    },
+    "facing=east,lit=false,turn=0": {
+      "model": "create_circuit:block/electric_bulb_off",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=false,turn=1": {
+      "model": "create_circuit:block/electric_bulb_off_turn1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=false,turn=2": {
+      "model": "create_circuit:block/electric_bulb_off_turn2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=false,turn=3": {
+      "model": "create_circuit:block/electric_bulb_off_turn3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,lit=false,turn=0": {
+      "model": "create_circuit:block/electric_bulb_off",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=false,turn=1": {
+      "model": "create_circuit:block/electric_bulb_off_turn1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=false,turn=2": {
+      "model": "create_circuit:block/electric_bulb_off_turn2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=false,turn=3": {
+      "model": "create_circuit:block/electric_bulb_off_turn3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,lit=false,turn=0": {
+      "model": "create_circuit:block/electric_bulb_off",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=false,turn=1": {
+      "model": "create_circuit:block/electric_bulb_off_turn1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=false,turn=2": {
+      "model": "create_circuit:block/electric_bulb_off_turn2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=false,turn=3": {
+      "model": "create_circuit:block/electric_bulb_off_turn3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,lit=true,turn=0": {
+      "model": "create_circuit:block/electric_bulb_lit"
+    },
+    "facing=up,lit=true,turn=1": {
+      "model": "create_circuit:block/electric_bulb_lit_turn1"
+    },
+    "facing=up,lit=true,turn=2": {
+      "model": "create_circuit:block/electric_bulb_lit_turn2"
+    },
+    "facing=up,lit=true,turn=3": {
+      "model": "create_circuit:block/electric_bulb_lit_turn3"
+    },
+    "facing=down,lit=true,turn=0": {
+      "model": "create_circuit:block/electric_bulb_lit",
+      "x": 180
+    },
+    "facing=down,lit=true,turn=1": {
+      "model": "create_circuit:block/electric_bulb_lit_turn1",
+      "x": 180
+    },
+    "facing=down,lit=true,turn=2": {
+      "model": "create_circuit:block/electric_bulb_lit_turn2",
+      "x": 180
+    },
+    "facing=down,lit=true,turn=3": {
+      "model": "create_circuit:block/electric_bulb_lit_turn3",
+      "x": 180
+    },
+    "facing=north,lit=true,turn=0": {
+      "model": "create_circuit:block/electric_bulb_lit",
+      "x": 90
+    },
+    "facing=north,lit=true,turn=1": {
+      "model": "create_circuit:block/electric_bulb_lit_turn1",
+      "x": 90
+    },
+    "facing=north,lit=true,turn=2": {
+      "model": "create_circuit:block/electric_bulb_lit_turn2",
+      "x": 90
+    },
+    "facing=north,lit=true,turn=3": {
+      "model": "create_circuit:block/electric_bulb_lit_turn3",
+      "x": 90
+    },
+    "facing=east,lit=true,turn=0": {
+      "model": "create_circuit:block/electric_bulb_lit",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=true,turn=1": {
+      "model": "create_circuit:block/electric_bulb_lit_turn1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=true,turn=2": {
+      "model": "create_circuit:block/electric_bulb_lit_turn2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=true,turn=3": {
+      "model": "create_circuit:block/electric_bulb_lit_turn3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,lit=true,turn=0": {
+      "model": "create_circuit:block/electric_bulb_lit",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=true,turn=1": {
+      "model": "create_circuit:block/electric_bulb_lit_turn1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=true,turn=2": {
+      "model": "create_circuit:block/electric_bulb_lit_turn2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,lit=true,turn=3": {
+      "model": "create_circuit:block/electric_bulb_lit_turn3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,lit=true,turn=0": {
+      "model": "create_circuit:block/electric_bulb_lit",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=true,turn=1": {
+      "model": "create_circuit:block/electric_bulb_lit_turn1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=true,turn=2": {
+      "model": "create_circuit:block/electric_bulb_lit_turn2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,lit=true,turn=3": {
+      "model": "create_circuit:block/electric_bulb_lit_turn3",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

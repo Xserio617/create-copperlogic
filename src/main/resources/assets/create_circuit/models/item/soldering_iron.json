@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:item/tool/soldering_iron",
+  "overrides": [
+    {
+      "predicate": {
+        "create_circuit:empty": 1
+      },
+      "model": "create_circuit:item/soldering_iron_empty"
+    }
+  ]
+}

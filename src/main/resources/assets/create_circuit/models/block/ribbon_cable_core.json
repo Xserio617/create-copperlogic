@@ -1,0 +1,22 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"conn": "create_circuit:block/ribbon_connector",
+		"particle": "create_circuit:block/ribbon_cable"
+	},
+	"elements": [
+		{
+			"name": "core",
+			"from": [5.5, 5.5, 5.5],
+			"to": [10.5, 10.5, 10.5],
+			"faces": {
+				"north": {"uv": [5, 5, 11, 11], "texture": "#conn"},
+				"east": {"uv": [5, 5, 11, 11], "texture": "#conn"},
+				"south": {"uv": [5, 5, 11, 11], "texture": "#conn"},
+				"west": {"uv": [5, 5, 11, 11], "texture": "#conn"},
+				"up": {"uv": [5, 5, 11, 11], "texture": "#conn"},
+				"down": {"uv": [5, 5, 11, 11], "texture": "#conn"}
+			}
+		}
+	]
+}

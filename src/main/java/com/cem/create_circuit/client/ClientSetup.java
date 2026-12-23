@@ -1,0 +1,91 @@
+package com.cem.create_circuit.client;
+
+import com.cem.create_circuit.CreateCircuit;
+import com.cem.create_circuit.Liquid;
+import com.cem.create_circuit.Reg;
+import com.cem.create_circuit.client.ponder.CopperlogicPonder;
+import com.cem.create_circuit.client.render.HandDrillRenderer;
+import com.cem.create_circuit.client.render.MultimeterRenderer;
+import com.cem.create_circuit.client.sound.MachineSounds;
+import com.cem.create_circuit.client.render.Renderers;
+import com.cem.create_circuit.item.RefillableItem;
+import com.cem.create_circuit.net.Net;
+import com.cem.create_circuit.world.Aim;
+import com.simibubi.create.AllKeys;
+import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
+import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+
+import java.util.List;
+
+/** Client entry point. */
+@Mod(value = CreateCircuit.MOD_ID, dist = Dist.CLIENT)
+public final class ClientSetup {
+
+    public ClientSetup(IEventBus bus, ModContainer container) {
+        Net.client = new ClientNet();
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientDesigns.INSTANCE.clear());
+        NeoForge.EVENT_BUS.addListener(ClientSetup::aim);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Aim.here = false);
+        NeoForge.EVENT_BUS.addListener(WirePreview::tick);
+        NeoForge.EVENT_BUS.addListener(MachineSounds::tick);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        Renderers.register(bus);
+        bus.addListener((RegisterClientExtensionsEvent e) -> {
+            for (Liquid liquid : List.of(Reg.ETCHING_ACID, Reg.SPENT_ACID, Reg.MOLTEN_ROSIN)) {
+                e.registerFluidType(new LiquidLook(liquid.id), liquid.type.get());
+            }
+            e.registerItem(SimpleCustomRenderer.create(Reg.MULTIMETER.get(), new MultimeterRenderer()), Reg.MULTIMETER.get());
+            e.registerItem(SimpleCustomRenderer.create(Reg.HAND_DRILL.get(), new HandDrillRenderer()), Reg.HAND_DRILL.get());
+        });
+        bus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            ItemProperties.register(Reg.SOLDERING_IRON.get(), ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "empty"),
+                    (stack, level, entity, seed) -> RefillableItem.usable(stack) ? 0 : 1);
+            PonderIndex.addPlugin(new CopperlogicPonder());
+            for (Liquid liquid : List.of(Reg.ETCHING_ACID, Reg.SPENT_ACID, Reg.MOLTEN_ROSIN)) {
+                ItemBlockRenderTypes.setRenderLayer(liquid.still.get(), RenderType.translucent());
+                ItemBlockRenderTypes.setRenderLayer(liquid.flowing.get(), RenderType.translucent());
+            }
+        }));
+    }
+
+    /** Before the game handles its keys, so that a block placed in the same tick already knows. */
+    private static void aim(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean held = mc.player != null && mc.screen == null && AllKeys.ctrlDown();
+        if (held != Aim.here && mc.player != null) {
+            Aim.here = held;
+            Net.aim(held);
+        }
+    }
+
+    private record LiquidLook(String id) implements IClientFluidTypeExtensions {
+        @Override
+        public ResourceLocation getStillTexture() {
+            return ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "block/" + id + "_still");
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+            return ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "block/" + id + "_flow");
+        }
+    }
+}

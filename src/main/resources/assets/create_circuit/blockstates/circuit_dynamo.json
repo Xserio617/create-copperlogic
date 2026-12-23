@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "create_circuit:block/circuit_dynamo" },
+    "facing=east":  { "model": "create_circuit:block/circuit_dynamo", "y": 90 },
+    "facing=south": { "model": "create_circuit:block/circuit_dynamo", "y": 180 },
+    "facing=west":  { "model": "create_circuit:block/circuit_dynamo", "y": 270 }
+  }
+}

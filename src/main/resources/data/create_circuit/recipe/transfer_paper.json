@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "create_circuit:rosin_flux"
+    }
+  ],
+  "result": {
+    "id": "create_circuit:transfer_paper",
+    "count": 3
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/generator_housing_edge",
+  "transform": {
+    "rotation": [
+      0,
+      0,
+      -180
+    ],
+    "origin": "center"
+  }
+}

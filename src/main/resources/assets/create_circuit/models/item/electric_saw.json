@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/electric_saw_horizontal"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/electric_saw_horizontal_posts"
+    },
+    "part_2": {
+      "parent": "create:block/mechanical_saw/blade_horizontal_inactive"
+    }
+  }
+}

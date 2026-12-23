@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "minecraft:buttons"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "P": {
+      "item": "create_circuit:parts_basic"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "BBB",
+    "IPI"
+  ],
+  "result": {
+    "id": "create_circuit:circuit_keyboard",
+    "count": 1
+  },
+  "show_notification": false
+}

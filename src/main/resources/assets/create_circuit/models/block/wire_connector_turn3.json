@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/wire_connector",
+  "transform": {
+    "rotation": [
+      0,
+      -270,
+      0
+    ],
+    "origin": "center"
+  }
+}

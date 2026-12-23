@@ -1,0 +1,33 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "base",
+			"from": [0.48, 0, 0.48],
+			"to": [11.52, 1.4, 3.52],
+			"faces": {
+				"north": {"uv": [6.5, 8.5, 7.5, 9.5], "texture": "#0"},
+				"east": {"uv": [6.5, 8.5, 7.5, 9.5], "texture": "#0"},
+				"south": {"uv": [6.5, 8.5, 7.5, 9.5], "texture": "#0"},
+				"west": {"uv": [6.5, 8.5, 7.5, 9.5], "texture": "#0"},
+				"up": {"uv": [6.5, 8.5, 7.5, 9.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "lever",
+			"from": [3.5712, 1.4, 2],
+			"to": [8.4288, 3.6, 2.9728],
+			"faces": {
+				"north": {"uv": [8.5, 8.5, 9.5, 9.5], "texture": "#0"},
+				"east": {"uv": [8.5, 8.5, 9.5, 9.5], "texture": "#0"},
+				"south": {"uv": [8.5, 8.5, 9.5, 9.5], "texture": "#0"},
+				"west": {"uv": [8.5, 8.5, 9.5, 9.5], "texture": "#0"},
+				"up": {"uv": [8.5, 8.5, 9.5, 9.5], "texture": "#0"}
+			}
+		}
+	]
+}

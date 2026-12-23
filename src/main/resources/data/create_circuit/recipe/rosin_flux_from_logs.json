@@ -1,0 +1,21 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "tag": "minecraft:spruce_logs"
+    },
+    {
+      "tag": "minecraft:spruce_logs"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:rosin_flux"
+    },
+    {
+      "id": "minecraft:charcoal",
+      "chance": 0.5
+    }
+  ]
+}

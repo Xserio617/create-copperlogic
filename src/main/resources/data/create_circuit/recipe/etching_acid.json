@@ -1,0 +1,23 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_circuit:salt_crystal"
+    },
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:etching_acid",
+      "amount": 1000
+    }
+  ]
+}

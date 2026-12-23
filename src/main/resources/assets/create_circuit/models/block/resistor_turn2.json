@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/resistor",
+  "transform": {
+    "rotation": [
+      0,
+      -180,
+      0
+    ],
+    "origin": "center"
+  }
+}

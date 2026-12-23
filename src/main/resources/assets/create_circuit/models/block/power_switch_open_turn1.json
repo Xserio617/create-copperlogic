@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/power_switch_open",
+  "transform": {
+    "rotation": [
+      0,
+      -90,
+      0
+    ],
+    "origin": "center"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_circuit:block/utility_generator_part"
+    }
+  }
+}

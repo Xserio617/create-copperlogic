@@ -1,0 +1,6 @@
+{
+  "parent": "create_circuit:item/tool/soldering_iron",
+  "textures": {
+    "head": "create_circuit:item/tool/soldering_iron_cold"
+  }
+}

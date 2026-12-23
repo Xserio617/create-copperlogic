@@ -1,0 +1,151 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    // Minecraft 1.21.1 requires Java 21
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+sourceSets {
+    // tests that run inside a Minecraft server; not part of the released jar
+    gameTest {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
+configurations {
+    gameTestCompileOnly.extendsFrom compileOnly
+}
+
+neoForge {
+    version = project.neo_version
+    validateAccessTransformers = true
+
+    runs {
+        configureEach {
+            jvmArgument '-Xmx3G'
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        // photographs screens and blocks without a player, see tools/shots.sh
+        shots {
+            client()
+            systemProperty 'create_circuit.shots', project.findProperty('shots') ?: ''
+            systemProperty 'create_circuit.guiScale', project.findProperty('shotScale') ?: '2'
+            systemProperty 'create_circuit.lang', project.findProperty('shotLang') ?: 'en_us'
+            programArguments.addAll '--width', '1920', '--height', '1080'
+        }
+        // runs every GameTest in this mod and exits; used by the "check" workflow
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
+        }
+    }
+    addModdingDependenciesTo sourceSets.gameTest
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://maven.createmod.net'          // Create, Ponder, Flywheel
+        content {
+            includeGroup 'com.simibubi.create'
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'dev.engine-room.flywheel'
+        }
+    }
+    maven {
+        url = 'https://maven.ithundxr.dev/snapshots' // Registrate
+        content { includeGroup 'com.tterrag.registrate' }
+    }
+    maven {
+        url = 'https://maven.squiddev.cc'            // CC: Tweaked
+        content { includeGroup 'cc.tweaked' }
+    }
+}
+
+dependencies {
+    // Compiled against, but not bundled. For runClient/runServer put the Create jar into run/mods/.
+    compileOnly("com.simibubi.create:create-1.21.1:${create_build}:slim") { transitive = false }
+    compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}") { transitive = false }
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:${flywheel_version}") { transitive = false }
+    compileOnly("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
+    // Optional: only touched when CC: Tweaked is installed.
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:${cct_version}") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-forge-api:${cct_version}") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:${cct_version}") { transitive = false }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// gradle.properties degerlerini neoforge.mods.toml icine yaz
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            create_version_range   : create_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : mod_authors
+        ])
+    }
+}

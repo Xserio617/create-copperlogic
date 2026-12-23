@@ -1,0 +1,34 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:mechanical_press"
+    },
+    {
+      "item": "create_circuit:electric_motor"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_circuit:molten_rosin",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:hydraulic_press",
+      "count": 1
+    }
+  ]
+}

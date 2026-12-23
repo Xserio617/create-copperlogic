@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/voltage_converter",
+  "transform": {
+    "rotation": [
+      0,
+      -180,
+      0
+    ],
+    "origin": "center"
+  }
+}

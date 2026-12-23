@@ -1,0 +1,212 @@
+{
+  "variants": {
+    "closed=false,facing=up,turn=0": {
+      "model": "create_circuit:block/fuse_box_open"
+    },
+    "closed=false,facing=up,turn=1": {
+      "model": "create_circuit:block/fuse_box_open_turn1"
+    },
+    "closed=false,facing=up,turn=2": {
+      "model": "create_circuit:block/fuse_box_open_turn2"
+    },
+    "closed=false,facing=up,turn=3": {
+      "model": "create_circuit:block/fuse_box_open_turn3"
+    },
+    "closed=false,facing=down,turn=0": {
+      "model": "create_circuit:block/fuse_box_open",
+      "x": 180
+    },
+    "closed=false,facing=down,turn=1": {
+      "model": "create_circuit:block/fuse_box_open_turn1",
+      "x": 180
+    },
+    "closed=false,facing=down,turn=2": {
+      "model": "create_circuit:block/fuse_box_open_turn2",
+      "x": 180
+    },
+    "closed=false,facing=down,turn=3": {
+      "model": "create_circuit:block/fuse_box_open_turn3",
+      "x": 180
+    },
+    "closed=false,facing=north,turn=0": {
+      "model": "create_circuit:block/fuse_box_open",
+      "x": 90
+    },
+    "closed=false,facing=north,turn=1": {
+      "model": "create_circuit:block/fuse_box_open_turn1",
+      "x": 90
+    },
+    "closed=false,facing=north,turn=2": {
+      "model": "create_circuit:block/fuse_box_open_turn2",
+      "x": 90
+    },
+    "closed=false,facing=north,turn=3": {
+      "model": "create_circuit:block/fuse_box_open_turn3",
+      "x": 90
+    },
+    "closed=false,facing=east,turn=0": {
+      "model": "create_circuit:block/fuse_box_open",
+      "x": 90,
+      "y": 90
+    },
+    "closed=false,facing=east,turn=1": {
+      "model": "create_circuit:block/fuse_box_open_turn1",
+      "x": 90,
+      "y": 90
+    },
+    "closed=false,facing=east,turn=2": {
+      "model": "create_circuit:block/fuse_box_open_turn2",
+      "x": 90,
+      "y": 90
+    },
+    "closed=false,facing=east,turn=3": {
+      "model": "create_circuit:block/fuse_box_open_turn3",
+      "x": 90,
+      "y": 90
+    },
+    "closed=false,facing=south,turn=0": {
+      "model": "create_circuit:block/fuse_box_open",
+      "x": 90,
+      "y": 180
+    },
+    "closed=false,facing=south,turn=1": {
+      "model": "create_circuit:block/fuse_box_open_turn1",
+      "x": 90,
+      "y": 180
+    },
+    "closed=false,facing=south,turn=2": {
+      "model": "create_circuit:block/fuse_box_open_turn2",
+      "x": 90,
+      "y": 180
+    },
+    "closed=false,facing=south,turn=3": {
+      "model": "create_circuit:block/fuse_box_open_turn3",
+      "x": 90,
+      "y": 180
+    },
+    "closed=false,facing=west,turn=0": {
+      "model": "create_circuit:block/fuse_box_open",
+      "x": 90,
+      "y": 270
+    },
+    "closed=false,facing=west,turn=1": {
+      "model": "create_circuit:block/fuse_box_open_turn1",
+      "x": 90,
+      "y": 270
+    },
+    "closed=false,facing=west,turn=2": {
+      "model": "create_circuit:block/fuse_box_open_turn2",
+      "x": 90,
+      "y": 270
+    },
+    "closed=false,facing=west,turn=3": {
+      "model": "create_circuit:block/fuse_box_open_turn3",
+      "x": 90,
+      "y": 270
+    },
+    "closed=true,facing=up,turn=0": {
+      "model": "create_circuit:block/fuse_box_closed"
+    },
+    "closed=true,facing=up,turn=1": {
+      "model": "create_circuit:block/fuse_box_closed_turn1"
+    },
+    "closed=true,facing=up,turn=2": {
+      "model": "create_circuit:block/fuse_box_closed_turn2"
+    },
+    "closed=true,facing=up,turn=3": {
+      "model": "create_circuit:block/fuse_box_closed_turn3"
+    },
+    "closed=true,facing=down,turn=0": {
+      "model": "create_circuit:block/fuse_box_closed",
+      "x": 180
+    },
+    "closed=true,facing=down,turn=1": {
+      "model": "create_circuit:block/fuse_box_closed_turn1",
+      "x": 180
+    },
+    "closed=true,facing=down,turn=2": {
+      "model": "create_circuit:block/fuse_box_closed_turn2",
+      "x": 180
+    },
+    "closed=true,facing=down,turn=3": {
+      "model": "create_circuit:block/fuse_box_closed_turn3",
+      "x": 180
+    },
+    "closed=true,facing=north,turn=0": {
+      "model": "create_circuit:block/fuse_box_closed",
+      "x": 90
+    },
+    "closed=true,facing=north,turn=1": {
+      "model": "create_circuit:block/fuse_box_closed_turn1",
+      "x": 90
+    },
+    "closed=true,facing=north,turn=2": {
+      "model": "create_circuit:block/fuse_box_closed_turn2",
+      "x": 90
+    },
+    "closed=true,facing=north,turn=3": {
+      "model": "create_circuit:block/fuse_box_closed_turn3",
+      "x": 90
+    },
+    "closed=true,facing=east,turn=0": {
+      "model": "create_circuit:block/fuse_box_closed",
+      "x": 90,
+      "y": 90
+    },
+    "closed=true,facing=east,turn=1": {
+      "model": "create_circuit:block/fuse_box_closed_turn1",
+      "x": 90,
+      "y": 90
+    },
+    "closed=true,facing=east,turn=2": {
+      "model": "create_circuit:block/fuse_box_closed_turn2",
+      "x": 90,
+      "y": 90
+    },
+    "closed=true,facing=east,turn=3": {
+      "model": "create_circuit:block/fuse_box_closed_turn3",
+      "x": 90,
+      "y": 90
+    },
+    "closed=true,facing=south,turn=0": {
+      "model": "create_circuit:block/fuse_box_closed",
+      "x": 90,
+      "y": 180
+    },
+    "closed=true,facing=south,turn=1": {
+      "model": "create_circuit:block/fuse_box_closed_turn1",
+      "x": 90,
+      "y": 180
+    },
+    "closed=true,facing=south,turn=2": {
+      "model": "create_circuit:block/fuse_box_closed_turn2",
+      "x": 90,
+      "y": 180
+    },
+    "closed=true,facing=south,turn=3": {
+      "model": "create_circuit:block/fuse_box_closed_turn3",
+      "x": 90,
+      "y": 180
+    },
+    "closed=true,facing=west,turn=0": {
+      "model": "create_circuit:block/fuse_box_closed",
+      "x": 90,
+      "y": 270
+    },
+    "closed=true,facing=west,turn=1": {
+      "model": "create_circuit:block/fuse_box_closed_turn1",
+      "x": 90,
+      "y": 270
+    },
+    "closed=true,facing=west,turn=2": {
+      "model": "create_circuit:block/fuse_box_closed_turn2",
+      "x": 90,
+      "y": 270
+    },
+    "closed=true,facing=west,turn=3": {
+      "model": "create_circuit:block/fuse_box_closed_turn3",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

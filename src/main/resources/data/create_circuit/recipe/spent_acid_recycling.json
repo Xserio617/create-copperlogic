@@ -1,0 +1,23 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_circuit:neutralizer"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_circuit:spent_acid",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:salt_crystal",
+      "count": 1
+    },
+    {
+      "id": "create:copper_nugget",
+      "count": 5
+    }
+  ]
+}

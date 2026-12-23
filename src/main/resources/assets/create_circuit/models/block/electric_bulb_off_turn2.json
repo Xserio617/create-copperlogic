@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/electric_bulb_off",
+  "transform": {
+    "rotation": [
+      0,
+      -180,
+      0
+    ],
+    "origin": "center"
+  }
+}

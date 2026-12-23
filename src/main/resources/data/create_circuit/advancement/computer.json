@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_circuit:circuit_screen"
+    },
+    "title": {
+      "translate": "advancement.create_circuit.computer"
+    },
+    "description": {
+      "translate": "advancement.create_circuit.computer.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_circuit:circuit_screen"
+          },
+          {
+            "items": "create_circuit:circuit_keyboard"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_circuit:rack"
+}

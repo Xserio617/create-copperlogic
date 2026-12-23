@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_circuit:drilled_pcb"
+    },
+    "title": {
+      "translate": "advancement.create_circuit.first_board"
+    },
+    "description": {
+      "translate": "advancement.create_circuit.first_board.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_circuit:drilled_pcb",
+            "components": {
+              "create_circuit:pcb_soldered": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_circuit:first_design"
+}

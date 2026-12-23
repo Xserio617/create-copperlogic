@@ -1,0 +1,37 @@
+{
+	"format_version": "1.9.0",
+	"parent": "block/block",
+	"textures": {
+		"particle": "create_circuit:block/circuit_screen_front",
+		"front": "create_circuit:block/circuit_screen_front",
+		"side": "create_circuit:block/circuit_screen_side",
+		"back": "create_circuit:block/circuit_screen_back"
+	},
+	"elements": [
+		{
+			"name": "bezel_body",
+			"from": [0, 0, 0],
+			"to": [16, 16, 12],
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#front", "cullface": "north"},
+				"east": {"uv": [0, 0, 12, 16], "texture": "#side", "cullface": "east"},
+				"south": {"uv": [0, 0, 16, 16], "texture": "#back"},
+				"west": {"uv": [4, 0, 16, 16], "texture": "#side", "cullface": "west"},
+				"up": {"uv": [0, 0, 16, 12], "texture": "#side", "cullface": "up"},
+				"down": {"uv": [0, 4, 16, 16], "texture": "#side", "cullface": "down"}
+			}
+		},
+		{
+			"name": "crt_housing_rear",
+			"from": [1.5, 1.5, 12],
+			"to": [14.5, 14.5, 16],
+			"faces": {
+				"east": {"uv": [12, 1.5, 16, 14.5], "texture": "#side"},
+				"south": {"uv": [1.5, 1.5, 14.5, 14.5], "texture": "#back", "cullface": "south"},
+				"west": {"uv": [0, 1.5, 4, 14.5], "texture": "#side"},
+				"up": {"uv": [1.5, 12, 14.5, 16], "texture": "#side"},
+				"down": {"uv": [1.5, 0, 14.5, 4], "texture": "#side"}
+			}
+		}
+	]
+}

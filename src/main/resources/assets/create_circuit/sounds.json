@@ -1,0 +1,10 @@
+{
+  "machine.electric_motor": { "subtitle": "subtitles.create_circuit.electric_motor", "sounds": [ { "name": "create_circuit:electric_motor", "attenuation_distance": 28 } ] },
+  "machine.generator": { "subtitle": "subtitles.create_circuit.generator", "sounds": [ { "name": "create_circuit:generator", "attenuation_distance": 32 } ] },
+  "machine.large_generator": { "subtitle": "subtitles.create_circuit.large_generator", "sounds": [ { "name": "create_circuit:large_generator", "attenuation_distance": 48 } ] },
+  "machine.electric_saw": { "subtitle": "subtitles.create_circuit.electric_saw", "sounds": [ { "name": "create_circuit:electric_saw", "attenuation_distance": 28 } ] },
+  "machine.gearbox": { "subtitle": "subtitles.create_circuit.gearbox", "sounds": [ { "name": "create_circuit:gearbox", "attenuation_distance": 24 } ] },
+  "machine.hydraulic_pump": { "subtitle": "subtitles.create_circuit.hydraulic_pump", "sounds": [ { "name": "create_circuit:hydraulic_pump", "attenuation_distance": 28 } ] },
+  "machine.press_hit": { "subtitle": "subtitles.create_circuit.press_hit", "sounds": [ { "name": "create_circuit:press_hit", "attenuation_distance": 40 } ] },
+  "machine.pneumatic_arm": { "subtitle": "subtitles.create_circuit.pneumatic_arm", "sounds": [ { "name": "create_circuit:pneumatic_arm", "attenuation_distance": 24 } ] }
+}

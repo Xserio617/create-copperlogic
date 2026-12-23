@@ -1,0 +1,518 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_single"
+      }
+    },
+    {
+      "when": {
+        "terminals": "true",
+        "turn": "0"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_posts"
+      }
+    },
+    {
+      "when": {
+        "terminals": "true",
+        "turn": "1"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_posts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "terminals": "true",
+        "turn": "2"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_posts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "terminals": "true",
+        "turn": "3"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_posts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "south": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_flat"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "south": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_flat"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_flat",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "west": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_flat",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "north": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_flat",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "north": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_flat",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "east": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_flat",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "east": "true",
+        "down": "false",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_flat",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "south": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_low"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "south": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_low"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "west": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "north": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_low",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "north": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_low",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "east": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_low",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "east": "true",
+        "down": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_low",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "south": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_mid"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "south": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_mid"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "west": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "north": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_mid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "north": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_mid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "east": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_mid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "east": "true",
+        "down": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_mid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false",
+        "east": "true",
+        "south": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_high"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "true",
+        "east": "true",
+        "south": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_high"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_high",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "west": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_high",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false",
+        "west": "true",
+        "north": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_high",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "true",
+        "west": "true",
+        "north": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_high",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false",
+        "north": "true",
+        "east": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_corner_high",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "true",
+        "north": "true",
+        "east": "true",
+        "down": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_edge_high",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_fan"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/industrial_battery_floor"
+      }
+    }
+  ]
+}

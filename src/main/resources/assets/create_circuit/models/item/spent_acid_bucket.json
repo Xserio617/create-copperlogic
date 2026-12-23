@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "minecraft:item/bucket",
+    "layer1": "create_circuit:item/spent_acid_bucket"
+  }
+}

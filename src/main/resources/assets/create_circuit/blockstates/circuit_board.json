@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,turn=north": { "model": "create_circuit:block/circuit_board" },
+    "facing=north,turn=east":  { "model": "create_circuit:block/circuit_board" },
+    "facing=north,turn=south": { "model": "create_circuit:block/circuit_board" },
+    "facing=north,turn=west":  { "model": "create_circuit:block/circuit_board" },
+    "facing=east,turn=north":  { "model": "create_circuit:block/circuit_board", "y": 90 },
+    "facing=east,turn=east":   { "model": "create_circuit:block/circuit_board", "y": 90 },
+    "facing=east,turn=south":  { "model": "create_circuit:block/circuit_board", "y": 90 },
+    "facing=east,turn=west":   { "model": "create_circuit:block/circuit_board", "y": 90 },
+    "facing=south,turn=north": { "model": "create_circuit:block/circuit_board", "y": 180 },
+    "facing=south,turn=east":  { "model": "create_circuit:block/circuit_board", "y": 180 },
+    "facing=south,turn=south": { "model": "create_circuit:block/circuit_board", "y": 180 },
+    "facing=south,turn=west":  { "model": "create_circuit:block/circuit_board", "y": 180 },
+    "facing=west,turn=north":  { "model": "create_circuit:block/circuit_board", "y": 270 },
+    "facing=west,turn=east":   { "model": "create_circuit:block/circuit_board", "y": 270 },
+    "facing=west,turn=south":  { "model": "create_circuit:block/circuit_board", "y": 270 },
+    "facing=west,turn=west":   { "model": "create_circuit:block/circuit_board", "y": 270 },
+    "facing=up,turn=north":    { "model": "create_circuit:block/circuit_board", "x": 270, "y": 180 },
+    "facing=up,turn=east":     { "model": "create_circuit:block/circuit_board", "x": 270, "y": 270 },
+    "facing=up,turn=south":    { "model": "create_circuit:block/circuit_board", "x": 270 },
+    "facing=up,turn=west":     { "model": "create_circuit:block/circuit_board", "x": 270, "y": 90 },
+    "facing=down,turn=north":  { "model": "create_circuit:block/circuit_board", "x": 90, "y": 180 },
+    "facing=down,turn=east":   { "model": "create_circuit:block/circuit_board", "x": 90, "y": 270 },
+    "facing=down,turn=south":  { "model": "create_circuit:block/circuit_board", "x": 90 },
+    "facing=down,turn=west":   { "model": "create_circuit:block/circuit_board", "x": 90, "y": 90 }
+  }
+}

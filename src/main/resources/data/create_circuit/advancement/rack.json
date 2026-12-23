@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_circuit:circuit_rack"
+    },
+    "title": {
+      "translate": "advancement.create_circuit.rack"
+    },
+    "description": {
+      "translate": "advancement.create_circuit.rack.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "create_circuit:circuit_rack"
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "create_circuit:drilled_pcb",
+              "components": {
+                "create_circuit:pcb_soldered": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_circuit:first_board"
+}

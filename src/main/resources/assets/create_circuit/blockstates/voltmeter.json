@@ -1,0 +1,199 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_floor"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_floor"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_floor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_floor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_base_wall",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_circuit:block/voltmeter_wall"
+      }
+    }
+  ]
+}

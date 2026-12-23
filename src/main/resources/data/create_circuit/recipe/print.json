@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_circuit:pcb_design"
+    },
+    {
+      "item": "create_circuit:copper_clad_plate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:patterned_plate",
+      "count": 1
+    }
+  ]
+}

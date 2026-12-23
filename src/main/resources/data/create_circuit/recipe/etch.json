@@ -1,0 +1,23 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_circuit:patterned_plate"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_circuit:etching_acid",
+      "amount": 200
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:blank_pcb",
+      "count": 1
+    },
+    {
+      "id": "create_circuit:spent_acid",
+      "amount": 200
+    }
+  ]
+}

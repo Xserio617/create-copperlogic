@@ -1,0 +1,7 @@
+{
+ "parent": "create_circuit:block/part/chip_large",
+ "textures": {
+  "0": "create_circuit:block/board_parts_math",
+  "particle": "create_circuit:block/board_parts_math"
+ }
+}

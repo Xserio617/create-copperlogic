@@ -1,0 +1,8 @@
+{
+  "parent": "create_circuit:block/electric_bulb_off",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "glass": "create_circuit:block/electric_bulb_lit",
+    "wire": "create_circuit:block/electric_filament_lit"
+  }
+}

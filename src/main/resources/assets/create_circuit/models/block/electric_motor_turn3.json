@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/electric_motor",
+  "transform": {
+    "rotation": [
+      0,
+      -270,
+      0
+    ],
+    "origin": "center"
+  }
+}

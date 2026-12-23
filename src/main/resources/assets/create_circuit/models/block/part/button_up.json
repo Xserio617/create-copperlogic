@@ -1,0 +1,21 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "button",
+			"from": [2.688, 1.4, 1.088],
+			"to": [9.312, 3.4, 2.912],
+			"faces": {
+				"north": {"uv": [12.5, 8.5, 13.5, 9.5], "texture": "#0"},
+				"east": {"uv": [12.5, 8.5, 13.5, 9.5], "texture": "#0"},
+				"south": {"uv": [12.5, 8.5, 13.5, 9.5], "texture": "#0"},
+				"west": {"uv": [12.5, 8.5, 13.5, 9.5], "texture": "#0"},
+				"up": {"uv": [12.5, 8.5, 13.5, 9.5], "texture": "#0"}
+			}
+		}
+	]
+}

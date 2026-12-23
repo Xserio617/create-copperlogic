@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.eclipse/
+.settings/
+bin/
+
+# Runs
+run/
+runs/
+logs/
+*.log
+
+# Build output
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+
+# Other mods copied for comparison
+libs/

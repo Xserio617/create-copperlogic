@@ -1,0 +1,244 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "x": 270,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_vertical_posts"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_vertical_posts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "axis_along_first": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_vertical_posts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_horizontal_posts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "axis_along_first": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/electric_deployer_vertical_posts",
+        "y": 270
+      }
+    }
+  ]
+}

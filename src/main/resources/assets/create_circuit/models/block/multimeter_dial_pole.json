@@ -1,0 +1,72 @@
+{
+	"format_version": "1.9.0",
+	"parent": "minecraft:block/block",
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"0": "create_circuit:block/multimeter",
+		"particle": "create_circuit:block/multimeter"
+	},
+	"elements": [
+		{
+			"from": [4.7, 1.1331, 10.05],
+			"to": [11.3, 3.8669, 11],
+			"faces": {
+				"north": {"uv": [0.5, 8.25, 2.25, 9], "texture": "#0"},
+				"east": {"uv": [9, 8.25, 9.25, 9], "texture": "#0"},
+				"south": {"uv": [2.25, 8.25, 4, 9], "texture": "#0"},
+				"west": {"uv": [9, 8.25, 9.25, 9], "texture": "#0"}
+			}
+		},
+		{
+			"from": [6.6331, -0.8, 10.062],
+			"to": [9.3669, 5.8, 10.988],
+			"faces": {
+				"north": {"uv": [0, 6.5, 0.75, 8.25], "texture": "#0"},
+				"south": {"uv": [0.75, 6.5, 1.5, 8.25], "texture": "#0"},
+				"up": {"uv": [8.5, 10.25, 9.25, 10.5], "texture": "#0"},
+				"down": {"uv": [9.25, 10.25, 10, 10.5], "texture": "#0"}
+			}
+		},
+		{
+			"from": [4.7, 1.1331, 10.074],
+			"to": [11.3, 3.8669, 10.976],
+			"rotation": {"angle": 45, "axis": "z", "origin": [8, 2.5, 8]},
+			"faces": {
+				"north": {"uv": [0.5, 8.25, 2.25, 9], "texture": "#0"},
+				"east": {"uv": [9, 8.25, 9.25, 9], "texture": "#0"},
+				"south": {"uv": [0.5, 8.25, 2.25, 9], "texture": "#0"},
+				"west": {"uv": [9, 8.25, 9.25, 9], "texture": "#0"}
+			}
+		},
+		{
+			"from": [6.6331, -0.8, 10.086],
+			"to": [9.3669, 5.8, 10.964],
+			"rotation": {"angle": 45, "axis": "z", "origin": [8, 2.5, 8]},
+			"faces": {
+				"north": {"uv": [0, 6.5, 0.75, 8.25], "texture": "#0"},
+				"south": {"uv": [0, 6.5, 0.75, 8.25], "texture": "#0"},
+				"up": {"uv": [8.5, 10.25, 9.25, 10.5], "texture": "#0"},
+				"down": {"uv": [9.25, 10.25, 10, 10.5], "texture": "#0"}
+			}
+		},
+		{
+			"from": [6.9, -0.6, 11],
+			"to": [9.1, 5.6, 12.5],
+			"faces": {
+				"north": {"uv": [9.75, 6.5, 10.25, 8], "texture": "#0"},
+				"east": {"uv": [10.25, 6.5, 10.75, 8], "texture": "#0"},
+				"south": {"uv": [10.75, 6.5, 11.25, 8], "texture": "#0"},
+				"west": {"uv": [10.25, 6.5, 10.75, 8], "texture": "#0"},
+				"up": {"uv": [1, 9.5, 1.5, 10], "texture": "#0"},
+				"down": {"uv": [0.5, 9.5, 1, 10], "texture": "#0"}
+			}
+		},
+		{
+			"from": [7.7, 2.6, 12.5],
+			"to": [8.3, 5.5, 12.55],
+			"faces": {
+				"south": {"uv": [9.25, 8.25, 9.5, 9], "texture": "#0"}
+			}
+		}
+	]
+}

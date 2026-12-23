@@ -1,0 +1,38 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:railway_casing"
+    },
+    {
+      "item": "create:precision_mechanism"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "create_circuit:industrial_generator"
+    },
+    {
+      "item": "create_circuit:industrial_generator"
+    },
+    {
+      "item": "create_circuit:copper_coil"
+    },
+    {
+      "item": "create_circuit:copper_coil"
+    },
+    {
+      "item": "create_circuit:copper_coil"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:utility_generator",
+      "count": 1
+    }
+  ]
+}

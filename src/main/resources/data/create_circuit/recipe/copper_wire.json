@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "tag": "c:plates/copper"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "create_circuit:copper_wire",
+      "count": 4
+    }
+  ]
+}

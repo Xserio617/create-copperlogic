@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/high_voltage_insulator",
+  "transform": {
+    "rotation": [
+      0,
+      -270,
+      0
+    ],
+    "origin": "center"
+  }
+}

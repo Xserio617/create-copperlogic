@@ -1,0 +1,24 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_circuit:parts_logic"
+    },
+    {
+      "item": "create_circuit:parts_logic"
+    },
+    {
+      "item": "create:precision_mechanism"
+    },
+    {
+      "tag": "c:plates/gold"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:parts_advanced",
+      "count": 3
+    }
+  ]
+}

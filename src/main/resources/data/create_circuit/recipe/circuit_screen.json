@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "P": {
+      "item": "create_circuit:parts_basic"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "IEI",
+    "IPI"
+  ],
+  "result": {
+    "id": "create_circuit:circuit_screen",
+    "count": 2
+  },
+  "show_notification": false
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/hydraulic_press"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/hydraulic_press_posts"
+    },
+    "part_2": {
+      "parent": "create_circuit:block/hydraulic_press_ram"
+    }
+  }
+}

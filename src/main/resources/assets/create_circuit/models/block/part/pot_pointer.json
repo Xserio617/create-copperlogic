@@ -1,0 +1,21 @@
+{
+	"format_version": "1.9.0",
+	"textures": {
+		"0": "create_circuit:block/board_parts",
+		"particle": "create_circuit:block/board_parts"
+	},
+	"elements": [
+		{
+			"name": "pointer",
+			"from": [8.9799, 2.8, 4.9799],
+			"to": [11.0201, 3.3, 7.0201],
+			"faces": {
+				"north": {"uv": [14.5, 8.5, 15.5, 9.5], "texture": "#0"},
+				"east": {"uv": [14.5, 8.5, 15.5, 9.5], "texture": "#0"},
+				"south": {"uv": [14.5, 8.5, 15.5, 9.5], "texture": "#0"},
+				"west": {"uv": [14.5, 8.5, 15.5, 9.5], "texture": "#0"},
+				"up": {"uv": [14.5, 8.5, 15.5, 9.5], "texture": "#0"}
+			}
+		}
+	]
+}

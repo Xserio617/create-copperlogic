@@ -1,0 +1,193 @@
+package com.cem.create_circuit.logic;
+
+import java.util.Arrays;
+
+/** The ready-made 8-bit processor: 8 registers, 256 bytes of RAM, 2048 two-byte instructions. */
+public final class Mcu {
+
+    public static final int SYS = 0, ALU = 1, LDI = 2, ADDI = 3, SUBI = 4, ANDI = 5, ORI = 6, XORI = 7, CMPI = 8,
+            LD = 9, ST = 10, LDX = 11, STX = 12, LPM = 13, IN = 14, OUT = 15, WAIT = 16, JMP = 17, JZ = 18, JNZ = 19,
+            JC = 20, JNC = 21, CALL = 22,
+            PWRV = 23, PWRL = 24, PWRO = 25, PACT = 26, PUTC = 27, GETC = 28;
+    public static final int S_NOP = 0, S_HLT = 1, S_RET = 2, S_SHL = 3, S_SHR = 4, S_NOT = 5, S_RND = 6;
+    public static final int A_MOV = 0, A_ADD = 1, A_ADC = 2, A_SUB = 3, A_AND = 4, A_OR = 5, A_XOR = 6, A_CMP = 7,
+            A_MUL = 8, A_DIV = 9, A_MOD = 10;
+    /** First ROM byte readable with {@code lpm}; the assembler puts .data there. */
+    public static final int DATA = 0xF00;
+    static final int STACK = 16;
+
+    // layout of the state array
+    static final int PC = 8, SP = 9, FLAGS = 10, SLEEP = 11;
+    private static final int SEED = 12, STK = 13;
+    static final int WORDS = STK + STACK;
+
+    final int[] s = new int[WORDS];
+    final byte[] ram = new byte[256];
+    /** Port of the last OUT, or -1. */
+    int outPort = -1;
+    int outValue;
+    /** Live electrical telemetry fed by {@link Sim} before each tick. */
+    int pwrVolts;
+    int pwrLevel;
+    int pwrWatts;
+    /** Pending electrical action emitted by {@code PACT}, or -1. */
+    int powerAction = -1;
+
+    Mcu() {
+        reset();
+    }
+
+    void reset() {
+        Arrays.fill(s, 0);
+        Arrays.fill(ram, (byte) 0);
+        s[SEED] = 0x5EED;
+    }
+
+    /** Repairs state that came from disk so it can never index out of range. */
+    void sanitize() {
+        for (int i = 0; i < 8; i++) {
+            s[i] &= 255;
+        }
+        s[PC] &= 2047;
+        s[SP] = Math.max(0, s[SP]); // used with a mask everywhere
+        s[SLEEP] &= 255;
+        for (int i = STK; i < WORDS; i++) {
+            s[i] &= 2047;
+        }
+    }
+
+    void tick() {
+        if (s[SLEEP] > 0) {
+            s[SLEEP]--;
+        }
+    }
+
+    /** Runs until the budget is used up, the program sleeps or halts, or a port is written. */
+    int run(byte[] rom, int budget, int in0, int in1) {
+        outPort = -1;
+        powerAction = -1;
+        while (budget > 0 && s[SLEEP] == 0 && (s[FLAGS] & 4) == 0 && outPort < 0) {
+            budget--;
+            step(rom, in0, in1);
+        }
+        return s[SLEEP] != 0 || (s[FLAGS] & 4) != 0 ? 0 : budget;
+    }
+
+    private void step(byte[] rom, int in0, int in1) {
+        int pc = s[PC];
+        boolean inside = pc * 2 + 1 < rom.length;
+        int a = inside ? rom[pc * 2] & 255 : 0;
+        int b = inside ? rom[pc * 2 + 1] & 255 : S_HLT;
+        s[PC] = pc + 1 & 2047;
+        int r = a & 7;
+        int target = r << 8 | b;
+        boolean z = (s[FLAGS] & 1) != 0;
+        boolean c = (s[FLAGS] & 2) != 0;
+        switch (a >> 3) {
+            case SYS -> sys(r, b);
+            case ALU -> alu(b >> 4, r, s[b & 7]);
+            case LDI -> s[r] = b;
+            case ADDI -> alu(A_ADD, r, b);
+            case SUBI -> alu(A_SUB, r, b);
+            case ANDI -> alu(A_AND, r, b);
+            case ORI -> alu(A_OR, r, b);
+            case XORI -> alu(A_XOR, r, b);
+            case CMPI -> alu(A_CMP, r, b);
+            case LD -> s[r] = ram[b] & 255;
+            case ST -> ram[b] = (byte) s[r];
+            case LDX -> s[r] = ram[s[b & 7]] & 255;
+            case STX -> ram[s[b & 7]] = (byte) s[r];
+            case LPM -> {
+                int i = DATA + s[b & 7];
+                s[r] = i < rom.length ? rom[i] & 255 : 0;
+            }
+            case IN -> s[r] = b == 0 ? in0 : in1;
+            case OUT -> {
+                outPort = b % 3;
+                outValue = s[r];
+            }
+            case WAIT -> s[SLEEP] = Math.max(1, b);
+            case JMP -> s[PC] = target;
+            case JZ -> jump(z, target);
+            case JNZ -> jump(!z, target);
+            case JC -> jump(c, target);
+            case JNC -> jump(!c, target);
+            case CALL -> {
+                s[STK + (s[SP] & STACK - 1)] = s[PC];
+                s[SP]++;
+                s[PC] = target;
+            }
+            case PWRV -> set(r, pwrVolts, false);
+            case PWRL -> set(r, pwrLevel, false);
+            case PWRO -> set(r, pwrWatts, false);
+            case PACT -> powerAction = s[r] & 255;
+            case PUTC -> {
+                outPort = 2;
+                outValue = s[r] & 255;
+            }
+            case GETC -> set(r, in0, false);
+            default -> s[FLAGS] |= 4;
+        }
+    }
+
+    private void jump(boolean take, int target) {
+        if (take) {
+            s[PC] = target;
+        }
+    }
+
+    private void sys(int r, int f) {
+        switch (f) {
+            case S_HLT -> s[FLAGS] |= 4;
+            case S_RET -> {
+                if (s[SP] == 0) {
+                    s[FLAGS] |= 4;
+                } else {
+                    s[SP]--;
+                    s[PC] = s[STK + (s[SP] & STACK - 1)];
+                }
+            }
+            case S_SHL -> set(r, s[r] << 1, s[r] > 127);
+            case S_SHR -> set(r, s[r] >> 1, (s[r] & 1) != 0);
+            case S_NOT -> set(r, ~s[r], false);
+            case S_RND -> {
+                int x = s[SEED];
+                x ^= x << 13;
+                x ^= x >>> 17;
+                x ^= x << 5;
+                s[SEED] = x;
+                s[r] = x >>> 24;
+            }
+            default -> {
+            }
+        }
+    }
+
+    private void alu(int f, int r, int v) {
+        int a = s[r];
+        int carry = s[FLAGS] >> 1 & 1;
+        switch (f) {
+            case A_MOV -> s[r] = v;
+            case A_ADD -> set(r, a + v, a + v > 255);
+            case A_ADC -> set(r, a + v + carry, a + v + carry > 255);
+            case A_SUB -> set(r, a - v, a < v);
+            case A_AND -> set(r, a & v, false);
+            case A_OR -> set(r, a | v, false);
+            case A_XOR -> set(r, a ^ v, false);
+            case A_CMP -> {
+                set(r, a - v, a < v);
+                s[r] = a;
+            }
+            case A_MUL -> set(r, a * v, a * v > 255);
+            case A_DIV -> set(r, v == 0 ? 255 : a / v, v == 0);
+            case A_MOD -> set(r, v == 0 ? a : a % v, v == 0);
+            default -> {
+            }
+        }
+    }
+
+    private void set(int r, int value, boolean carry) {
+        s[r] = value & 255;
+        s[FLAGS] = s[FLAGS] & ~3 | (s[r] == 0 ? 1 : 0) | (carry ? 2 : 0);
+    }
+}

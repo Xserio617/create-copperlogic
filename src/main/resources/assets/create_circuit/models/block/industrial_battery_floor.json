@@ -1,0 +1,23 @@
+{
+	"format_version": "1.9.0",
+	"parent": "minecraft:block/block",
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"0": "create_circuit:block/industrial_battery",
+		"particle": "create_circuit:block/industrial_battery"
+	},
+	"elements": [
+		{
+			"from": [0, 0, 0],
+			"to": [16, 2, 16],
+			"faces": {
+				"north": {"uv": [14, 8, 16, 8.25], "texture": "#0"},
+				"east": {"uv": [14, 8, 16, 8.25], "texture": "#0"},
+				"south": {"uv": [14, 8, 16, 8.25], "texture": "#0"},
+				"west": {"uv": [14, 8, 16, 8.25], "texture": "#0"},
+				"up": {"uv": [8, 0, 10, 2], "texture": "#0"},
+				"down": {"uv": [4, 0, 6, 2], "texture": "#0"}
+			}
+		}
+	]
+}
