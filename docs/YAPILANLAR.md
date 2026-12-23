@@ -1,6 +1,6 @@
 # Create: Copperlogic — Neler Yaptık?
 
-Sürüm **1.0.1.5** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
+Sürüm **1.0.1.6** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
 
 Bu dosya modda bugün ne olduğunu, hangi sürümde neyin geldiğini ve **ekrana nasıl yazı (ASCII) yazdırılacağını** anlatır.
 Üretimin ayrıntısı [PRODUCTION_CHAIN.md](PRODUCTION_CHAIN.md), sürümlerin tam listesi [CHANGELOG.md](../CHANGELOG.md) dosyasında.
@@ -11,7 +11,7 @@ Bu dosya modda bugün ne olduğunu, hangi sürümde neyin geldiğini ve **ekrana
 
 Bu mod önce **kendimi eğitmek ve derslerimden geçmek için** yaptığım bir araç: mantık kapıları, bellek, işlemci, assembly ve elektrik konularını oyunun içinde kurarak öğreniyorum.
 
-**Kodu yapay zekâ ile yapıldı.** Kodun ve metinlerin büyük kısmı ile makine sesleri Claude ile üretildi. Görsellerin tamamını ben yaptım: modeller, dokular, ikonlar ve logo. 2.1.0 ve 2.2.0'da Gemini de çalıştı. Fikir, kararlar ve oyunda deneme bana ait. Ayrıntısı [README](../README.md) dosyasında.
+**Yapay zekâ ile yapıldı.** Kodun ve metinlerin büyük kısmı ile makine sesleri Claude ile üretildi. Eşya ikonlarını ve modellerin birçoğunu kendim yeniden çizdim; logo ile blok ve pencere dokularının çoğu yapay zekâ destekli sürümlerden geliyor. 2.1.0 ve 2.2.0'da Gemini de çalıştı. Fikir, kararlar ve oyunda deneme bana ait. Ayrıntısı [README](../README.md) dosyasında.
 
 ## 1. Kısaca mod
 
@@ -143,7 +143,8 @@ FE kullanan modlarla (TFMG, Power Grid, New Age, Crafts & Additions, Mekanism...
 | **1.0.1.2** | Sekiz hata düzeltmesi; asılı kablolar yaklaşık 3 kat, büyük elektrik ağları yaklaşık 2 kat hızlı. |
 | **1.0.1.3** | Ampul, direnç ve klavye duvara ve tavana takılıyor; bloklar Create'in Ayarlı Anahtar'ı ile dönüyor, Ctrl ile baktığın yöne konuyor. |
 | **1.0.1.4** | El matkabı, havya ve düz ütü 3D; eşya ikonları 16x16; mod yalnızca Minecraft 1.21.1'i kabul ediyor. |
-| **1.0.1.5** | Mod açıklaması ve README görsellerin tamamının bana ait olduğunu yazıyor. |
+| **1.0.1.5** | Mod açıklaması ve README'deki katkı bilgisi değişti. |
+| **1.0.1.6** | Katkı bilgisi düzeltildi: hangi görsellerin yapay zekâ destekli sürümlerden geldiği yazıyor. |
 
 2.1.0 ile 2.2.0'ın bir bölümünü Gemini yazdı; sonra gözden geçirildi, 2.2.1 ve 2.3.0'da düzeltildi.
 

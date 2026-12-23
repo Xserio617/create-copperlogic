@@ -141,7 +141,7 @@ Addon authors can read [INTEGRATION.md](INTEGRATION.md) (Turkish).
 
 I made this mod first of all **to teach myself and to pass my classes**. Logic gates, memory, processors and electric circuits are easier for me to learn by building and breaking them in a game I like. If it helps you too, all the better.
 
-**The code was made with AI, and I say so openly.** Most of the code and texts, including most of this page, and all machine sounds come from Claude (Anthropic). All visual assets are my own work: the models, the block, item and window textures, the icons and the logo. Gemini (Google) worked on two early versions, and a few old commits are signed by CommandCodeBot. The idea and the decisions are mine, and so is trying it in the game and sending back what I did not like.
+**It was made with AI, and I say so openly.** Most of the code and texts, including most of this page, and all machine sounds come from Claude (Anthropic). I redrew the item icons and many of the models myself; the logo and most block and window textures come from the AI-assisted versions. Gemini (Google) worked on two early versions, and a few old commits are signed by CommandCodeBot. The idea and the decisions are mine, and so is trying it in the game and sending back what I did not like.
 
 Automated tests cover the code, but mistakes may remain. If something is broken or explained wrongly, please [open an issue](../../issues). Check it against your own course material before you rely on it.
 

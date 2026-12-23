@@ -4,6 +4,11 @@ All notable changes to **Create: Copperlogic** are documented in this file.
 
 ## [Unreleased]
 
+## [1.0.1.6] - 2026-12-23
+
+### Fixed
+- The credits in the mod description and the readme were wrong in 1.0.1.5. The item icons and many models are redrawn by me; the logo and most block and window textures come from the AI-assisted versions.
+
 ## [1.0.1.5] - 2026-12-23
 
 ### Changed

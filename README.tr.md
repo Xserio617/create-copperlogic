@@ -86,7 +86,7 @@ Diğer modlarla uyum, sunucu ayarları ve derleme komutları [İngilizce sayfada
 
 Bu modu önce **kendimi eğitmek ve derslerimden geçmek için** yaptım. Mantık kapılarını, belleği, işlemciyi ve elektrik devrelerini, sevdiğim bir oyunda kurup bozarak daha kolay öğreniyorum. Senin de işine yararsa ne güzel.
 
-**Kodu yapay zekâ ile yapıldı ve bunu saklamıyorum.** Kodun ve metinlerin çoğu, bu sayfanın büyük kısmı da dahil, ve makine seslerinin tamamı Claude'dan (Anthropic) geldi. Görsellerin tamamını ben yaptım: modeller, blok, eşya ve pencere dokuları, ikonlar ve logo. İki eski sürümde Gemini (Google) de çalıştı, birkaç eski commit CommandCodeBot imzalı. Fikir ve kararlar benim. Oyunda deneyip beğenmediğimi geri çeviren de benim.
+**Yapay zekâ ile yapıldı ve bunu saklamıyorum.** Kodun ve metinlerin çoğu, bu sayfanın büyük kısmı da dahil, ve makine seslerinin tamamı Claude'dan (Anthropic) geldi. Eşya ikonlarını ve modellerin birçoğunu kendim yeniden çizdim; logo ile blok ve pencere dokularının çoğu yapay zekâ destekli sürümlerden geliyor. İki eski sürümde Gemini (Google) de çalıştı, birkaç eski commit CommandCodeBot imzalı. Fikir ve kararlar benim. Oyunda deneyip beğenmediğimi geri çeviren de benim.
 
 Kod otomatik testlerden geçiyor ama hata kalmış olabilir. Bozuk ya da yanlış anlatılmış bir şey görürsen lütfen [bildir](../../issues). Derste kullanacaksan kendi kaynağınla karşılaştır.
 
