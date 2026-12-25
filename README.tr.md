@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.curseforge.com/minecraft/mc-mods/create-copperlogic">CurseForge</a> ·
   <a href="../../releases/latest">İndir</a> ·
   <a href="CHANGELOG.md">Değişiklikler (İngilizce)</a> ·
   <a href="README.md">English</a>
@@ -21,7 +22,7 @@ Copperlogic, Create'e gerçek devre kartları ekler. Kartını Mühendis Masası
 
 1. Minecraft `1.21.1` için [NeoForge](https://neoforged.net/) `21.1.x` kur.
 2. [Create](https://modrinth.com/mod/create) `6.0.9` veya daha yenisini `mods` klasörüne koy.
-3. [Son sürümdeki](../../releases/latest) `create_circuit` jar dosyasını ekle.
+3. `create_circuit` jar dosyasını [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-copperlogic) sayfasından veya [son sürümden](../../releases/latest) indirip ekle.
 
 Sunucuda ve oyuncularda aynı sürüm olmalı.
 
