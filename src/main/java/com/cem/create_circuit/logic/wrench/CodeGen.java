@@ -1,5 +1,6 @@
 package com.cem.create_circuit.logic.wrench;
 
+import com.cem.create_circuit.logic.Course;
 import com.cem.create_circuit.logic.Mcu;
 import com.cem.create_circuit.logic.wrench.Node.*;
 
@@ -25,6 +26,8 @@ final class CodeGen {
     /** Instructions that fit in front of the text page. */
     static final int MAX_STEPS = Mcu.DATA / 2;
     private static final int MEMORY = 256;
+    /** Words about the way to the place set with go, in the order of {@link Course}; a variable of that name wins. */
+    static final List<String> COURSE = List.of("distance", "left", "right", "above", "below", "heading");
     private static final int MAX_TEXT = 256;
     /** Return addresses the processor remembers. */
     private static final int MAX_CALLS = 16;
@@ -274,6 +277,7 @@ final class CodeGen {
                         Math.max(calls(f.step(), known), calls(f.body(), known)));
                 case Wait w -> calls(w.count(), known);
                 case Return r -> calls(r.value(), known);
+                case Node.Send t -> calls(t.value(), known);
                 default -> 0;
             };
             if (n > MAX_CALLS) {
@@ -326,6 +330,7 @@ final class CodeGen {
                 known.addAll(inside.takes());
             }
             known.addAll(List.of("key", "random", "volts", "battery", "watts"));
+            known.addAll(COURSE);
         }
         return new Problem(at, hint(command ? "word" : "name", name, known));
     }
@@ -465,6 +470,19 @@ final class CodeGen {
                 op("pact", "r1");
             }
             case Stop s -> op("hlt");
+            case Node.Send s -> {
+                eval(s.value(), 1);
+                op("send", s.channel() + ", r1");
+            }
+            case Node.Go g -> {
+                int i = 0;
+                for (int v : new int[]{g.x(), g.y(), g.z()}) {
+                    op("mov", "r1, " + (v & 255));
+                    op("goal", i++ + ", r1");
+                    op("mov", "r1, " + (v >> 8 & 255));
+                    op("goal", i++ + ", r1");
+                }
+            }
             case Call c -> call(c, 1);
         }
     }
@@ -774,11 +792,16 @@ final class CodeGen {
                     throw new Problem(v.line(), "parens:" + v.name());
                 }
                 if (!variables.containsKey(variable(v.name()))) {
+                    if (COURSE.contains(v.name())) {
+                        op("nav", "r" + r + ", " + COURSE.indexOf(v.name()));
+                        return;
+                    }
                     throw unknown(v.name(), v.line(), false);
                 }
                 op("ld", "r" + r + ", [" + variable(v.name()) + "]");
             }
             case Source s -> source(s.name(), r);
+            case Node.Line l -> op(l.count() ? "mail" : "recv", "r" + r + ", " + l.channel());
             case Index i -> index(i, r);
             case Node.Result c -> {
                 call(c.call(), r);

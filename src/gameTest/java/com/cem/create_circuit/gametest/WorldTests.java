@@ -224,6 +224,44 @@ public final class WorldTests {
         });
     }
 
+    /** Three boards on one cable: messages reach both others in order, and a program changes what the third one does. */
+    @GameTest(template = ROOM, timeoutTicks = 100)
+    public static void boardsTalkAndPassPrograms(GameTestHelper t) {
+        BlockPos a = new BlockPos(1, 2, 4), b = new BlockPos(6, 2, 4), far = new BlockPos(6, 2, 6);
+        Draft send = draft("sender");
+        Part mcu = Examples.wrench(send.add("mcu", 2, 2), "wait 5 ticks\nsend 3, 11\nsend 3, 22\noutput 0 = 99\n");
+        Part button = send.add("button", 2, 14).param(5), out = send.add("code_out", 10, 14).param(7);
+        send.wire(button, "Y", out, "SEND");
+        CircuitHostEntity from = board(t, a, Direction.NORTH, send.design);
+        for (int x = 2; x < 6; x++) {
+            t.setBlock(new BlockPos(x, 2, 4), Reg.CABLE.get());
+        }
+        Draft take = draft("receiver");
+        Examples.wrench(take.add("mcu", 2, 2), "forever\n  if waiting(3) > 1\n    output 0 = receive(3)\n    output 1 = receive(3)\n  end\n  wait\nend\n");
+        take.add("code_in", 2, 14).param(7);
+        CircuitHostEntity to = board(t, b, Direction.NORTH, take.design);
+        CircuitHostEntity alone = board(t, far, Direction.NORTH, take.design);
+        for (CircuitHostEntity e : List.of(from, to, alone)) {
+            e.energy().receiveEnergy(20_000, false);
+        }
+        t.runAtTickTime(30, () -> {
+            eq(t, 11, to.runner(0).sim().cell(0).out(0), "first message");
+            eq(t, 22, to.runner(0).sim().cell(0).out(1), "second message");
+            eq(t, 0, alone.runner(0).sim().cell(0).out(0), "message without a cable");
+            from.runner(0).use(1, 1);
+        });
+        t.runAtTickTime(60, () -> {
+            eq(t, 99, to.runner(0).sim().cell(0).out(0), "output of the new program");
+            check(t, to.runner(0).sim().reprogrammed() && !alone.runner(0).sim().reprogrammed(), "Only the board on the cable gets the program");
+            net.minecraft.nbt.CompoundTag tag = to.saveWithoutMetadata(t.getLevel().registryAccess());
+            to.loadWithComponents(tag, t.getLevel().registryAccess());
+        });
+        t.runAtTickTime(80, () -> {
+            eq(t, 99, to.runner(0).sim().cell(0).out(0), "output after loading");
+            t.succeed();
+        });
+    }
+
     @GameTest(template = ROOM)
     public static void rackCardsShareBus(GameTestHelper t) {
         BlockPos pos = new BlockPos(4, 2, 4);

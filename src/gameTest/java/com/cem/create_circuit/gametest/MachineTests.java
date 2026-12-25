@@ -5,7 +5,10 @@ import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.world.BatteryBankBlock;
 import com.cem.create_circuit.world.Electric;
 import com.cem.create_circuit.world.ElectricBulbBlock;
+import com.cem.create_circuit.world.ElectricGrinderBlock;
+import com.cem.create_circuit.world.ElectricHeaterBlock;
 import com.cem.create_circuit.world.ElectricMachine;
+import com.cem.create_circuit.world.ElectricMixerBlock;
 import com.cem.create_circuit.world.MeterBlock;
 import com.cem.create_circuit.world.PowerGrids;
 import com.cem.create_circuit.world.WireKind;
@@ -14,6 +17,7 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -355,6 +359,53 @@ public final class MachineTests {
     }
 
     /** Four Rosin Flux, heated and stirred, give a bucket of what the Hydraulic Press is made with. */
+    /** Heated after the warm up, superheated a step further, cold without current. */
+    @GameTest(template = ROOM, timeoutTicks = 400)
+    public static void heaterHeatsABasin(GameTestHelper t) {
+        BlockPos at = new BlockPos(4, 2, 4);
+        ElectricHeaterBlock.Entity heater = put(t, 4, 2, 4, Reg.ELECTRIC_HEATER.get().defaultBlockState());
+        t.setBlock(at.above(), AllBlocks.BASIN.get());
+        BatteryBankBlock.Entity battery = full(t, 1, 2, 4);
+        PowerGrids.connect(battery, 0, heater, 0, WireKind.HIGH_VOLTAGE);
+        t.runAtTickTime(30, () -> check(t, t.getBlockState(at).getValue(ElectricHeaterBlock.HEAT) == HeatLevel.NONE, "It cannot be hot at once"));
+        t.runAtTickTime(110, () -> {
+            check(t, BasinBlockEntity.getHeatLevelOf(t.getBlockState(at)) == HeatLevel.KINDLED, "Should be heated, " + heater.ports().watts() + " W");
+            check(t, Math.abs(heater.ports().watts() - 200) < 10, "200 W, not " + heater.ports().watts());
+            heater.setStep(ElectricHeaterBlock.Step.SUPER);
+        });
+        t.runAtTickTime(220, () -> {
+            check(t, t.getBlockState(at).getValue(ElectricHeaterBlock.HEAT) == HeatLevel.SEETHING, "Should be superheated, " + heater.ports().watts() + " W");
+            heater.setRemoteControl(false);
+        });
+        t.runAtTickTime(300, () -> {
+            check(t, t.getBlockState(at).getValue(ElectricHeaterBlock.HEAT) == HeatLevel.NONE, "Should be cold");
+            t.succeed();
+        });
+    }
+
+    @GameTest(template = ROOM, timeoutTicks = 400)
+    public static void grinderMakesSilica(GameTestHelper t) {
+        ElectricGrinderBlock.Entity grinder = machine(t, 4, 2, 4, Reg.ELECTRIC_GRINDER.get().defaultBlockState(), 256);
+        t.runAtTickTime(20, () -> fill(t, new BlockPos(4, 2, 4), new ItemStack(Items.QUARTZ, 4)));
+        t.succeedWhen(() -> {
+            check(t, grinder.getSpeed() == 256, "Speed " + grinder.getSpeed());
+            check(t, count(t, new BlockPos(4, 2, 4), Reg.SILICA_POWDER.get()) == 8, "Silica: " + count(t, new BlockPos(4, 2, 4), Reg.SILICA_POWDER.get()));
+        });
+    }
+
+    /** Mixer over a Basin on the Electric Heater: steel, a heated recipe, without any blaze. */
+    @GameTest(template = ROOM, timeoutTicks = 600)
+    public static void steelWithoutABlaze(GameTestHelper t) {
+        ElectricHeaterBlock.Entity heater = put(t, 4, 2, 4, Reg.ELECTRIC_HEATER.get().defaultBlockState());
+        t.setBlock(new BlockPos(4, 3, 4), AllBlocks.BASIN.get());
+        ElectricMixerBlock.Entity mixer = machine(t, 4, 5, 4, Reg.ELECTRIC_MIXER.get().defaultBlockState(), 256);
+        BatteryBankBlock.Entity battery = full(t, 1, 2, 4);
+        PowerGrids.connect(battery, 0, heater, 0, WireKind.HIGH_VOLTAGE);
+        fill(t, new BlockPos(4, 3, 4), new ItemStack(Items.IRON_INGOT, 3));
+        fill(t, new BlockPos(4, 3, 4), new ItemStack(Items.CHARCOAL, 2));
+        t.succeedWhen(() -> check(t, count(t, new BlockPos(4, 3, 4), Reg.STEEL_INGOT.get()) == 3, "No steel yet, mixer at " + mixer.getSpeed()));
+    }
+
     @GameTest(template = ROOM, timeoutTicks = 400)
     public static void rosinMeltsAndDoesNotHurt(GameTestHelper t) {
         BlockPos basin = new BlockPos(1, 3, 1);

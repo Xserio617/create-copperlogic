@@ -8,6 +8,7 @@ import com.cem.create_circuit.world.ContactorBlock;
 import com.cem.create_circuit.world.FuseBoxBlock;
 import com.cem.create_circuit.world.ElectricBulbBlock;
 import com.cem.create_circuit.world.ResistorBlock;
+import com.cem.create_circuit.world.RheostatBlock;
 import com.cem.create_circuit.world.SwitchBlock;
 import com.cem.create_circuit.world.WireKind;
 import net.createmod.catnip.math.Pointing;
@@ -291,6 +292,42 @@ final class PowerScenes {
         s.say("Without voltage it shows the resistance, and it beeps if the two are joined", util.vector().topOf(resistor));
         s.say("Sneak and right-click turns its dial: volts, amps or ohms only", util.vector().topOf(resistor));
         s.end();
+    }
+
+    static void diode(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "diode", "Diodes and Capacitor");
+        BlockPos battery = at(4, 1, 1), diode = at(2, 1, 1), bulb = at(0, 1, 1), zener = at(1, 1, 3), capacitor = at(3, 1, 3);
+        s.show(battery, bulb).wire(battery, 1, bulb, 1, false);
+        s.show(diode).wire(battery, 0, diode, 0, false).wire(diode, 1, bulb, 0, false).wait(10);
+        light(s, bulb, true);
+        s.say("A Diode lets current through one way only: towards its ring", util.vector().topOf(diode));
+        s.show(zener).say("A Zener Diode also lets go backwards, but only above the voltage you choose. That keeps a voltage steady", util.vector().topOf(zener));
+        s.show(capacitor).say("A Capacitor takes in current and gives it back when the voltage drops", util.vector().topOf(capacitor));
+        s.end();
+    }
+
+    static void rheostat(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "rheostat", "A Rheostat and a computer");
+        BlockPos battery = at(4, 1, 1), rheostat = at(2, 1, 1), bulb = at(0, 1, 1), module = at(2, 1, 2), board = at(2, 1, 3);
+        s.show(battery, bulb).wire(battery, 1, bulb, 1, false);
+        s.show(rheostat).wire(battery, 0, rheostat, 0, false).wire(rheostat, 1, bulb, 0, false).wait(10);
+        s.say("A Rheostat is a Resistor with a slider. Click it to move the slider", util.vector().topOf(rheostat));
+        slide(s, rheostat, 128, 255);
+        light(s, bulb, true);
+        s.say("At 255 it lets nearly everything through, at 0 the least", util.vector().topOf(rheostat));
+        s.show(module, board).say("An Interface Module set to Rheostat Out moves it for a circuit", module);
+        slide(s, rheostat, 255, 0);
+        light(s, bulb, false);
+        s.wait(20).say("The number on its channel is the position of the slider", util.vector().topOf(rheostat));
+        s.end();
+    }
+
+    private static void slide(Stage s, BlockPos rheostat, int from, int to) {
+        for (int i = 1; i <= 16; i++) {
+            int now = from + (to - from) * i / 16;
+            s.scene.world().modifyBlockEntityNBT(s.sel(rheostat), RheostatBlock.Entity.class, tag -> tag.putInt("Slider", now));
+            s.wait(1);
+        }
     }
 
     static void highVoltage(SceneBuilder builder, SceneBuildingUtil util) {

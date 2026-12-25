@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "create_circuit:block/workshop_planks",
+    "top": "create_circuit:block/workshop_planks",
+    "side": "create_circuit:block/workshop_planks"
+  }
+}

@@ -62,7 +62,23 @@ Bunların hiçbiri çalışma masasında yapılamaz.
 | Basin + Press | Mühendis Masası, Atölye Dinamosu, Arayüz Modülü, Şerit Kablo, Bakır Kaplı Plaka, El Matkabı, Havya, Ütü, Matkap Ucu, Lehim |
 | Basin + Mixer | Temel ve Mantık Parça Seti |
 | Isıtılmış Basin + Mixer | Gelişmiş Parça Seti, Lehim (6'lı) |
-| Mechanical Crafter | Kart Kasası, Ekran, Klavye |
+| Mechanical Crafter | Kart Kasası, Ekran, Klavye, Elektrikli Mikser, Testere, Konuşlandırıcı, Hidrolik Pres, Elektrikli Öğütücü, Elektrikli Isıtıcı |
+
+### Ham maddeler
+
+| Ürün | Makine | Giren |
+|---|---|---|
+| 2 Silika Tozu | Değirmen Taşı / Elektrikli Öğütücü | 1 nether kuvarsı |
+| Silisyum | Isıtılmış Basin + Mixer | 4 silika tozu + 1 kömür |
+| 4 Silisyum Plaka | Testere | 1 silisyum |
+| Mikroçip | Sıralı montaj, 2 tur | Silisyum plaka; her turda 50 mB asit, altın parçacığı, emaye tel, pres |
+| 4 Bakalit | Isıtılmış Basin + Mixer | 250 mB sıvı reçine + 1 kömür + 1 tahta |
+| 3 Çelik Külçe | Isıtılmış Basin + Mixer | 3 demir külçe + 2 kömür |
+| Çelik Plaka | Pres | 1 çelik külçe |
+| Emaye Tel | Musluk (Spout) | 1 bakır tel + 50 mB sıvı reçine |
+| Sac Paket Çekirdek | Basin + Press | 4 demir levha + 1 bakalit |
+| Bobin Sargısı | Basin + Press | 1 çekirdek + 4 emaye tel |
+| 2 Kömür Fırça | Basin + Press | 2 kömür + 2 bakır parçacığı |
 
 ---
 

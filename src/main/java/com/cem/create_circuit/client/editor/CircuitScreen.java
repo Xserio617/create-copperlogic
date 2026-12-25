@@ -1,6 +1,7 @@
 package com.cem.create_circuit.client.editor;
 
 import com.cem.create_circuit.client.AnalogSymbols;
+import com.cem.create_circuit.client.ClientConfig;
 import com.cem.create_circuit.client.LedColors;
 import com.cem.create_circuit.Config;
 import com.cem.create_circuit.client.ClientDesigns;
@@ -22,6 +23,7 @@ import com.cem.create_circuit.net.Net;
 import com.cem.create_circuit.world.BoardRunner;
 import com.cem.create_circuit.world.CircuitRef;
 import com.cem.create_circuit.world.Side;
+import com.cem.create_circuit.world.TableBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -37,7 +39,10 @@ import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -53,6 +58,17 @@ public final class CircuitScreen extends Screen {
 
     private enum ModalKind { NONE, CODE, PROJECT, PRINT }
 
+    /** The parts most circuits are made of, and everything else behind the last one. */
+    private enum Group {
+        INPUT("switch", "button", "clock", "sensor", "rs_in", "dial"),
+        LOGIC("and", "or", "not", "xor", "toggle", "latch", "delay", "threshold"),
+        OUTPUT("led", "buzzer", "rs_out", "hex", "speed_out", "link_out"),
+        ALL;
+
+        final List<String> parts;
+        Group(String... parts) { this.parts = List.of(parts); }
+    }
+
     private enum PaletteTab {
         LOGIC(PartSpec.Category.LOGIC),
         WIRING(PartSpec.Category.WIRING),
@@ -62,6 +78,7 @@ public final class CircuitScreen extends Screen {
         PANEL(PartSpec.Category.PANEL),
         ANALOG(PartSpec.Category.ANALOG),
         WORLD(PartSpec.Category.WORLD),
+        LINK(PartSpec.Category.LINK),
         COMPUTER(PartSpec.Category.COMPUTER),
         CHIPS(PartSpec.Category.CHIP),
         EXAMPLES(null);
@@ -79,10 +96,6 @@ public final class CircuitScreen extends Screen {
     private record ButtonHit(Rect rect, Runnable action, String tooltip) {
     }
 
-    /** Player-packaged chips remembered during this client session: chipRef -> display name. */
-    private static final Map<String, String> PLAYER_CHIPS = new LinkedHashMap<>();
-    private static boolean hintDismissedGlobal;
-
     private final boolean liveMode;
     private final BlockPos pos;
     private final int boardSlot;
@@ -91,6 +104,15 @@ public final class CircuitScreen extends Screen {
     private final EditorModel model;
     private final List<String> drafts = new ArrayList<>();
     private String activeDraftName = "Design";
+    /** The design on the table that the open one belongs to; saving by itself replaces only that one. */
+    private String ownDraft;
+    /** Uploads without an answer yet, in the order they were sent. */
+    private final Deque<Upload> uploads = new ArrayDeque<>();
+    /** Designs that were asked for: name on the table, and the name of the copy or "" to open it. */
+    private final Deque<Map.Entry<String, String>> requests = new ArrayDeque<>();
+    private boolean leaveAnyway;
+    /** Ticks left to wait for the answer to the save before closing, 0 if not closing. */
+    private int closing;
 
     private Netlist netlist;
     private Sim sim;
@@ -117,12 +139,17 @@ public final class CircuitScreen extends Screen {
     private boolean erasingDrag;
     private int wireStartX = -1, wireStartY = -1;
     private boolean pullingWire;
-    private double panelShift;
     private List<Router.Step> wirePreview;
     private int wirePreviewEndX = -1, wirePreviewEndY = -1;
 
     private boolean paletteOpen = true;
-    private PaletteTab paletteTab = PaletteTab.LOGIC;
+    private Group group = Group.INPUT;
+    /** The open list of {@link Group#ALL}, or null for the list of lists. */
+    private PaletteTab paletteTab;
+    private boolean advanced = ClientConfig.ADVANCED_EDITOR.get();
+    private boolean dragMoved;
+    private Set<EditorModel.Link> wire = Set.of();
+    private int wireGx, wireGy, wireVersion;
     private int paletteScroll;
     private boolean issuesOpen;
     private ModalKind modal = ModalKind.NONE;
@@ -136,6 +163,11 @@ public final class CircuitScreen extends Screen {
     private int toastTicks;
 
     private boolean hintVisible;
+    private int lessonStep;
+    /** Where the things are that the lesson points at, by name. */
+    private final Map<String, Rect> places = new HashMap<>();
+    /** What lies over the board and keeps clicks from it. */
+    private final List<Rect> covers = new ArrayList<>();
     private boolean hadRules;
 
     private EditBox searchBox;
@@ -148,6 +180,9 @@ public final class CircuitScreen extends Screen {
     private int palX, palY, palW, palH;
     private int propX, propY, propW, propH;
     private int viewX, viewY, viewW, viewH;
+
+    /** The player's own chips in the open list; a right click takes them off. */
+    private final Map<String, Rect> chipRows = new HashMap<>();
 
     // Per-frame clickable button registry (cleared each render for crisp hit-testing)
     private final List<ButtonHit> frameButtons = new ArrayList<>();
@@ -166,7 +201,7 @@ public final class CircuitScreen extends Screen {
         initial.name = "Design";
         this.model = new EditorModel(initial, ClientDesigns.INSTANCE);
         this.drafts.addAll(serverDrafts);
-        this.hintVisible = !hintDismissedGlobal;
+        this.hintVisible = !ClientConfig.LESSON_DONE.get();
     }
 
     CircuitScreen(BlockPos boardPos, int slot, CircuitRef ref) {
@@ -213,6 +248,7 @@ public final class CircuitScreen extends Screen {
 
         labelBox = new TextField(this.font, propX + 4, propY + 30, Math.max(40, propW - 8), 14,
                 Component.translatable("editor.create_circuit.prop.label"));
+        labelBox.setHint(Component.translatable("editor.create_circuit.prop.label"));
         labelBox.setMaxLength(32);
         labelBox.setResponder(text -> {
             Part p = model.selectedPart();
@@ -248,19 +284,83 @@ public final class CircuitScreen extends Screen {
         if (liveMode) {
             Net.watch(pos, boardSlot, false);
         }
+        // answers do not reach a screen that is not open
+        uploads.clear();
+        requests.clear();
         super.removed();
     }
 
     @Override
     public void onClose() {
-        // Autosave on Esc/close so work is never lost
-        if (!liveMode && pos != null && model.isDirty() && !model.design().parts.isEmpty()) {
-            String saveName = activeDraftName.isBlank() ? "Design" : activeDraftName.strip();
-            model.design().name = saveName;
-            Net.saveDraft(pos, saveName, model.design(), ClientDesigns.INSTANCE);
-            model.markSaved();
+        // work that finds no place on the table keeps the screen open once, so the player can still save it
+        if (closing > 0 || leaveAnyway) {
+            super.onClose();
+        } else if (!keepChanges()) {
+            leaveAnyway = true;
+        } else if (uploads.isEmpty()) {
+            super.onClose();
+        } else {
+            closing = 60;
         }
-        super.onClose();
+    }
+
+    private void stay() {
+        closing = 0;
+        leaveAnyway = true;
+        model.markUnsaved();
+    }
+
+    /**
+     * Saves by itself before the open design makes way for another one, so work is never lost, and never in
+     * place of a different design that has the same name. False when the table has no room for it.
+     */
+    private boolean keepChanges() {
+        if (liveMode || pos == null || !model.isDirty() || model.design().parts.isEmpty()) {
+            return true;
+        }
+        String name = draftName();
+        if (!name.equals(ownDraft)) {
+            name = Design.freeName(name, drafts::contains);
+        }
+        if (!drafts.contains(name) && drafts.size() >= TableBlock.Entity.MAX_DRAFTS) {
+            showToast(false, Component.translatable("result.create_circuit.table_full").getString());
+            return false;
+        }
+        model.design().name = name;
+        uploads.add(new Upload(name, -1, model.design()));
+        Net.saveDraft(pos, name, Screens.seen(name), model.design(), ClientDesigns.INSTANCE);
+        model.markSaved();
+        return true;
+    }
+
+    private String draftName() {
+        return activeDraftName.isBlank() ? "Design" : activeDraftName.strip();
+    }
+
+    /** {@code version} is the state of the open design that is saved, or -1 if it is another one or about to go. */
+    private void upload(String name, Design design, int version) {
+        uploads.add(new Upload(name, version, null));
+        Net.saveDraft(pos, name, Screens.seen(name), design, ClientDesigns.INSTANCE);
+    }
+
+    /** {@code work} comes back to the board if the table refuses it, null if there is another copy. */
+    private record Upload(String name, int version, Design work) {
+    }
+
+    private void request(String name, String copy) {
+        requests.add(Map.entry(name, copy));
+        Net.loadDraft(pos, name);
+    }
+
+    /** What was asked for under this name; a design that is gone from the table gets no answer. */
+    private String requested(String name) {
+        while (!requests.isEmpty()) {
+            Map.Entry<String, String> r = requests.poll();
+            if (r.getKey().equals(name)) {
+                return r.getValue();
+            }
+        }
+        return "";
     }
 
     // server callbacks
@@ -271,7 +371,14 @@ public final class CircuitScreen extends Screen {
         }
         try {
             Design loaded = Design.fromBytes(data);
+            String copy = requested(name);
+            if (!copy.isEmpty()) {
+                loaded.name = copy;
+                upload(copy, loaded, -1);
+                return;
+            }
             activeDraftName = name;
+            ownDraft = name;
             loaded.name = name;
             model.setDesign(loaded);
             if (nameBox != null) {
@@ -298,13 +405,56 @@ public final class CircuitScreen extends Screen {
         this.liveScreens = screens == null ? Map.of() : screens;
     }
 
-    void receiveResult(boolean ok, String key) {
-        showToast(ok, Component.translatable("result.create_circuit." + key).getString());
-        if (ok && "saved".equals(key)) {
-            model.markSaved();
-            if (!drafts.contains(activeDraftName) && !activeDraftName.isBlank()) {
-                drafts.add(activeDraftName);
+    void receiveResult(boolean ok, String key, String asked, String name) {
+        if (key.startsWith("chip")) { // chips are not in the queue
+            if (!ok) {
+                showToast(false, Component.translatable("result.create_circuit." + key).getString());
             }
+            return;
+        }
+        Upload done = uploads.poll();
+        boolean saved = ok && key.startsWith("saved");
+        if (saved) {
+            boolean beside = !asked.equals(name);
+            String text = Component.translatable(beside ? "editor.create_circuit.saved_beside" : "editor.create_circuit.saved_as", name).getString();
+            showToast(true, text);
+            if (beside && asked.equals(ownDraft)) {
+                ownDraft = name;
+                model.design().name = name;
+                activeDraftName = name;
+                nameBox.setValue(name);
+            }
+            if (done != null && done.version == model.version()) {
+                model.markSaved();
+            }
+            if (!drafts.contains(name)) {
+                drafts.add(name);
+            }
+            if (closing > 0) {
+                if (beside && minecraft.player != null) {
+                    minecraft.player.displayClientMessage(Component.literal(text), false);
+                }
+                super.onClose();
+            }
+            return;
+        }
+        showToast(ok, Component.translatable("result.create_circuit." + key).getString());
+        if (ok) {
+            return;
+        }
+        if (closing > 0) {
+            stay();
+        } else if (done != null && done.work != null && !model.isDirty()) {
+            ownDraft = null;
+            activeDraftName = done.name;
+            model.setDesign(done.work);
+            nameBox.setValue(done.name);
+            modal = ModalKind.NONE;
+            recompile();
+            fitView();
+            stay();
+        } else if (done == null && asked.equals(ownDraft)) {
+            stay(); // sent by the rule window before it opened this one
         }
     }
 
@@ -318,10 +468,11 @@ public final class CircuitScreen extends Screen {
 
     public void loadExample(String id) {
         Design ex = Examples.get(id);
-        if (ex == null) {
+        if (ex == null || !keepChanges()) {
             return;
         }
         Design copy = ex.copy();
+        ownDraft = null;
         activeDraftName = copy.name.isEmpty() ? id : copy.name;
         model.setDesign(copy);
         if (nameBox != null) {
@@ -342,7 +493,6 @@ public final class CircuitScreen extends Screen {
 
     public void placePart(String type, int x, int y) {
         model.selectSingle(model.placePart(type, x, y, 0), false);
-        revealSelected();
     }
 
     public void selectPartIndex(int index) {
@@ -395,6 +545,10 @@ public final class CircuitScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if (closing > 0 && --closing == 0) {
+            showToast(false, Component.translatable("result.create_circuit.no_answer").getString());
+            stay();
+        }
         if (toastTicks > 0) {
             toastTicks--;
         }
@@ -418,7 +572,9 @@ public final class CircuitScreen extends Screen {
         if (simRunning && sim != null && modal != ModalKind.CODE) {
             sim.tick();
         }
-        updateHintState();
+        if (hintVisible) {
+            updateLesson();
+        }
     }
 
     private void tryLoadLiveDesign() {
@@ -437,6 +593,15 @@ public final class CircuitScreen extends Screen {
 
     /** Continues with a design that was made elsewhere. */
     void open(Design design) {
+        open(design, null);
+    }
+
+    /** {@code draft}: what the design is called on the table, null if it is not there. */
+    void open(Design design, String draft) {
+        if (!keepChanges()) {
+            return;
+        }
+        ownDraft = draft;
         activeDraftName = design.name.isBlank() ? "Design" : design.name;
         model.setDesign(design);
         hintVisible = false;
@@ -456,80 +621,259 @@ public final class CircuitScreen extends Screen {
         sim = new Sim(netlist);
     }
 
-    private void updateHintState() {
-        if (!hintVisible) {
+    // first lesson
+
+    /** Starts the lesson again, on an empty board. */
+    private void startLesson() {
+        if (!model.design().parts.isEmpty()) {
+            Design empty = new Design(0);
+            empty.name = "Design";
+            open(empty);
+            if (!model.design().parts.isEmpty()) {
+                return; // no room on the table for the open design
+            }
+            nameBox.setValue(activeDraftName);
+        }
+        model.setTool(EditorModel.Tool.SELECT);
+        hintVisible = true;
+        lessonStep = 0;
+    }
+
+    private void endLesson() {
+        hintVisible = false;
+        ClientConfig.remember(ClientConfig.LESSON_DONE, true);
+    }
+
+    private void updateLesson() {
+        if (lessonStep == 5) {
             return;
         }
-        if (hintStepSwitch() && hintStepLed() && hintStepWired()) {
-            hintVisible = false;
-            hintDismissedGlobal = true;
+        int net = lampNet();
+        int step = lessonPart(true) < 0 ? 1 : lessonPart(false) < 0 ? 2 : net < 0 ? 3 : sim == null || sim.net(net) == 0 ? 4 : 5;
+        if (step == lessonStep) {
+            return;
+        }
+        lessonStep = step;
+        if (step <= 2) {
+            paletteOpen = true;
+            group = step == 1 ? Group.INPUT : Group.OUTPUT;
+            paletteScroll = 0;
+            searchBox.setValue("");
+        } else if (step == 5) {
+            ClientConfig.remember(ClientConfig.LESSON_DONE, true);
         }
     }
 
-    private boolean hintStepSwitch() {
-        return model.design().parts.stream().anyMatch(p -> p.type.equals("switch") || p.type.equals("button"));
-    }
-
-    private boolean hintStepLed() {
-        return model.design().parts.stream().anyMatch(p -> p.type.equals("led"));
-    }
-
-    private boolean hintStepWired() {
-        if (netlist == null) {
-            return false;
+    /** The first switch or lamp on the board, or -1. */
+    private int lessonPart(boolean input) {
+        List<Part> parts = model.design().parts;
+        for (int i = 0; i < parts.size(); i++) {
+            String t = parts.get(i).type;
+            if (input ? t.equals("switch") || t.equals("button") : t.equals("led")) {
+                return i;
+            }
         }
-        Design d = model.design();
-        for (int i = 0; i < d.parts.size(); i++) {
-            if (d.parts.get(i).type.equals("led") && i < netlist.portNet.length && netlist.portNet[i].length > 0) {
-                int ledNet = netlist.portNet[i][0];
-                for (int j = 0; j < d.parts.size(); j++) {
-                    String t = d.parts.get(j).type;
-                    if ((t.equals("switch") || t.equals("button")) && j < netlist.portNet.length
-                            && netlist.portNet[j].length > 0 && netlist.portNet[j][0] == ledNet) {
-                        return true;
-                    }
+        return -1;
+    }
+
+    /** The net that joins a switch and a lamp, or -1. */
+    private int lampNet() {
+        if (netlist == null || compiledVersion != model.version()) {
+            return -1;
+        }
+        List<Part> parts = model.design().parts;
+        for (int i = 0; i < parts.size(); i++) {
+            for (int j = 0; j < parts.size(); j++) {
+                String t = parts.get(j).type;
+                if (parts.get(i).type.equals("led") && (t.equals("switch") || t.equals("button"))
+                        && netlist.portNet[i][0] >= 0 && netlist.portNet[i][0] == netlist.portNet[j][0]) {
+                    return netlist.portNet[i][0];
                 }
             }
         }
-        return false;
+        return -1;
+    }
+
+    /** The middle of the first pin of a part on the screen. */
+    private int[] pinPlace(int index) {
+        Part p = model.design().parts.get(index);
+        PartSpec spec = Parts.resolve(p, ClientDesigns.INSTANCE);
+        return new int[]{CircuitRenderer.toScreenX(viewX, camX, zoom, p.x + spec.portX(spec.ports().getFirst(), p.rot) + 0.5),
+                CircuitRenderer.toScreenY(viewY, camY, zoom, p.y + spec.portY(spec.ports().getFirst(), p.rot) + 0.5)};
+    }
+
+    private static int bob() {
+        return (int) Math.round(2.5 + 2.5 * Math.sin(System.currentTimeMillis() / 160.0));
+    }
+
+    private void pointDown(GuiGraphics g, int x, int y) {
+        UiTheme.sprite(g, "arrow_down", x - 8, y - 17 - bob(), 16, 16);
+    }
+
+    private void pointAt(GuiGraphics g, Rect r) {
+        if (r != null) {
+            UiTheme.drawOutline(g, r.x - 1, r.y - 1, r.w + 2, r.h + 2, UiTheme.SIGNAL);
+            UiTheme.drawOutline(g, r.x - 2, r.y - 2, r.w + 4, r.h + 4, UiTheme.SIGNAL);
+            UiTheme.sprite(g, "arrow_left", r.x + r.w + 2 + bob(), r.y + (r.h - 16) / 2, 16, 16);
+        }
+    }
+
+    private void renderLesson(GuiGraphics g, int mouseX, int mouseY) {
+        int step = Math.max(1, lessonStep);
+        String type = step == 1 ? "switch" : "led";
+        String key = Integer.toString(step);
+        if (step <= 2) {
+            if (type.equals(model.placingType())) {
+                key += ".drop";
+                Design d = model.design();
+                int gx = d.width * (step == 1 ? 1 : 3) / 4 - 2, gy = d.height / 2 - 1;
+                PartSpec spec = Parts.get(type);
+                int x0 = CircuitRenderer.toScreenX(viewX, camX, zoom, gx), y0 = CircuitRenderer.toScreenY(viewY, camY, zoom, gy);
+                int x1 = CircuitRenderer.toScreenX(viewX, camX, zoom, gx + spec.width(0)), y1 = CircuitRenderer.toScreenY(viewY, camY, zoom, gy + spec.height(0));
+                if (model.canPlace(type, gx, gy, 0)) {
+                    g.fill(x0, y0, x1, y1, 0x33FFC24A);
+                    UiTheme.drawOutline(g, x0, y0, x1 - x0, y1 - y0, UiTheme.SIGNAL);
+                    pointDown(g, (x0 + x1) / 2, y0);
+                }
+            } else {
+                Rect card = places.get("part." + type);
+                pointAt(g, card != null ? card : places.get(paletteOpen ? "group." + (step == 1 ? Group.INPUT : Group.OUTPUT) : "palette"));
+            }
+        } else if (step == 3) {
+            int[] a = pinPlace(lessonPart(true)), b = pinPlace(lessonPart(false));
+            if (wireStartX >= 0) {
+                pointDown(g, b[0], b[1] - 3);
+            } else {
+                // a hand that draws the wire again and again
+                double t = Math.min(1, System.currentTimeMillis() % 2000 / 1400.0);
+                for (int i = 0; i <= 12 * t; i++) {
+                    int x = a[0] + (b[0] - a[0]) * i / 12, y = a[1] + (b[1] - a[1]) * i / 12;
+                    g.fill(x - 1, y - 1, x + 2, y + 2, UiTheme.SIGNAL);
+                }
+                UiTheme.sprite(g, "arrow_down", a[0] + (int) ((b[0] - a[0]) * t) - 8, a[1] + (int) ((b[1] - a[1]) * t) - 19, 16, 16);
+            }
+        } else if (step == 4) {
+            if (!simRunning) {
+                key += ".run";
+                pointAt(g, places.get("run"));
+            } else {
+                Part p = model.design().parts.get(lessonPart(true));
+                PartSpec spec = Parts.resolve(p, ClientDesigns.INSTANCE);
+                pointDown(g, CircuitRenderer.toScreenX(viewX, camX, zoom, p.x + spec.width(p.rot) / 2.0), CircuitRenderer.toScreenY(viewY, camY, zoom, p.y));
+            }
+        }
+
+        int w = Math.min(viewW - 12, 220);
+        List<FormattedCharSequence> lines = this.font.split(Component.translatable("editor.create_circuit.lesson." + key), w - 14);
+        int h = 21 + 10 * lines.size();
+        Rect r = new Rect(viewX + (viewW - w) / 2, viewY + 5, w, h);
+        covers.add(r);
+        UiTheme.drawModal(g, r.x, r.y, w, h);
+        Component title = step == 5 ? Component.translatable("editor.create_circuit.lesson.done")
+                : Component.translatable("editor.create_circuit.lesson.step", step, 4);
+        g.drawString(this.font, title, r.x + 7, r.y + 6, UiTheme.BRASS_LIGHT, false);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(this.font, lines.get(i), r.x + 7, r.y + 18 + i * 10, UiTheme.TEXT, false);
+        }
+        String close = Component.translatable("editor.create_circuit.lesson." + (step == 5 ? "ok" : "skip")).getString();
+        int bw = this.font.width(close) + 10;
+        addBtn(g, r.x + w - bw - 3, r.y + 3, bw, 13, close, step == 5, true, null, mouseX, mouseY, this::endLesson);
+    }
+
+    // layout & camera
+
+    private void setAdvanced(boolean on) {
+        advanced = on;
+        ClientConfig.remember(ClientConfig.ADVANCED_EDITOR, on);
+        if (!on) {
+            model.setTool(EditorModel.Tool.SELECT);
+            model.setActiveLayer(Design.TOP);
+        }
+    }
+
+    private boolean covered(double x, double y) {
+        return covers.stream().anyMatch(r -> r.contains(x, y));
+    }
+
+    /** Puts the settings of the selected part beside it: under it if there is room, as wires leave at its sides. */
+    private void placeBubble() {
+        propW = 0;
+        Part part = model.selectedPart();
+        if (liveMode || part == null || model.placingType() != null || wireStartX >= 0 || draggingParts && dragMoved) {
+            return;
+        }
+        PartSpec spec = Parts.resolve(part, ClientDesigns.INSTANCE);
+        int x0 = CircuitRenderer.toScreenX(viewX, camX, zoom, part.x), y0 = CircuitRenderer.toScreenY(viewY, camY, zoom, part.y);
+        int x1 = CircuitRenderer.toScreenX(viewX, camX, zoom, part.x + (spec == null ? 4 : spec.width(part.rot)));
+        int y1 = CircuitRenderer.toScreenY(viewY, camY, zoom, part.y + (spec == null ? 3 : spec.height(part.rot)));
+        int right = viewX + viewW, bottom = viewY + viewH;
+        if (x1 < viewX || x0 > right || y1 < viewY || y0 > bottom) {
+            return;
+        }
+        int settings = settingsHeight(part);
+        propW = 136;
+        propH = 19 + (namesPart(part) ? 18 : 0) + (settings > 0 ? settings + 4 : 0);
+        propX = Math.clamp((x0 + x1 - propW) / 2, viewX + 3, Math.max(viewX + 3, right - propW - 3));
+        if (y1 + 7 + propH <= bottom) {
+            propY = y1 + 7;
+        } else if (y0 - 15 - propH >= viewY) {
+            propY = y0 - 15 - propH;
+        } else {
+            propY = Math.max(viewY + 3, Math.min(y0, bottom - propH - 3));
+            propX = x1 + 7 + propW <= right ? x1 + 7 : Math.max(viewX + 3, x0 - 7 - propW);
+        }
+    }
+
+    /** A name matters for the parts that are told apart by it; the others can have one as well. */
+    private boolean namesPart(Part part) {
+        return advanced || !part.label.isEmpty() || part.isChip() || part.type.startsWith("tag") || part.type.startsWith("pin_")
+                || labelBox != null && labelBox.isFocused();
+    }
+
+    /** Height of what {@link #renderPropertyPanel} draws for a part under its name. */
+    private static int settingsHeight(Part part) {
+        return switch (part.type) {
+            case "clock" -> 36;
+            case "delay", "pulse", "button", "rs_in", "rs_out", "rs_ain", "rs_aout", "speed_out", "bus_in", "bus_out", "data_in", "msg_in", "msg_out", "code_in", "code_out", "led",
+                 "diode_led", "battery", "resistor", "pot", "capacitor", "buzzer", "threshold", "const8", "dial" -> 26;
+            case "sensor" -> 52;
+            case "hysteresis" -> 54;
+            case "const1" -> 16;
+            case "mcu" -> 46;
+            case "rom" -> 30;
+            case "link_in", "link_out", "link_aout" -> 51;
+            default -> !part.isChip() ? 0 : ClientDesigns.INSTANCE.design(part.chipRef()) == null ? 10 : 41;
+        };
     }
 
     // layout & camera
 
     private void computeLayout() {
         boolean narrow = this.width < 520;
-        palW = liveMode ? 0 : (paletteOpen ? (narrow ? 104 : 132) : 14);
-        boolean showProp = !liveMode && model.selectedPart() != null;
-        propW = showProp ? (narrow ? 114 : 138) : 0;
-        if (!showProp && panelShift != 0) {
-            camX -= panelShift; // the board returns to its place when the panel closes
-            panelShift = 0;
-        }
+        palW = liveMode ? 0 : (paletteOpen ? (narrow ? 112 : 132) : 14);
 
         palX = 0;
         palY = topH;
         palH = this.height - topH - botH;
 
-        propX = this.width - propW;
-        propY = topH;
-        propH = this.height - topH - botH;
-
         viewX = palW;
         viewY = topH;
-        viewW = Math.max(40, this.width - palW - propW);
+        viewW = Math.max(40, this.width - palW);
         viewH = Math.max(40, this.height - topH - botH);
+
+        placeBubble();
 
         if (searchBox != null) {
             searchBox.setX(palX + 4);
-            searchBox.setY(palY + 16);
-            searchBox.setWidth(Math.max(30, palW - 8));
+            searchBox.setY(palY + 4);
+            searchBox.setWidth(Math.max(30, palW - 23));
             searchBox.visible = !liveMode && paletteOpen && modal == ModalKind.NONE;
         }
         if (labelBox != null) {
             labelBox.setX(propX + 4);
-            labelBox.setY(propY + 30);
+            labelBox.setY(propY + 18);
             labelBox.setWidth(Math.max(30, propW - 8));
-            labelBox.visible = showProp && modal == ModalKind.NONE;
+            labelBox.visible = propW > 0 && namesPart(model.selectedPart()) && modal == ModalKind.NONE;
         }
         if (nameBox != null) {
             nameBox.visible = modal == ModalKind.PROJECT;
@@ -542,24 +886,8 @@ public final class CircuitScreen extends Screen {
         double zx = (viewW - 16.0) / Math.max(1, d.width);
         double zy = (viewH - 16.0) / Math.max(1, d.height);
         zoom = Math.clamp(Math.min(zx, zy), 4.0, 24.0);
-        panelShift = 0;
         camX = (d.width - viewW / zoom) / 2.0;
         camY = (d.height - viewH / zoom) / 2.0;
-    }
-
-    /** The properties panel opens over the right side: move the board so the selected part stays in sight. */
-    private void revealSelected() {
-        computeLayout();
-        Part part = model.selectedPart();
-        if (part == null) {
-            return;
-        }
-        double right = part.x + 5;
-        double visible = camX + viewW / zoom;
-        if (right > visible) {
-            panelShift += right - visible;
-            camX += right - visible;
-        }
     }
 
     private void centerOn(int gx, int gy) {
@@ -587,13 +915,19 @@ public final class CircuitScreen extends Screen {
         }
         computeLayout();
         syncLabelBox();
+        if (wireVersion != model.version()) {
+            wire = Set.of();
+        }
+        boolean underCover = covered(mouseX, mouseY);
         frameButtons.clear();
+        covers.clear();
+        places.clear();
         hoveredTooltip = null;
         hoveredPartType = null;
 
         int hoverGx = CircuitRenderer.toGridX(viewX, camX, zoom, mouseX);
         int hoverGy = CircuitRenderer.toGridY(viewY, camY, zoom, mouseY);
-        boolean inCanvas = modal == ModalKind.NONE && mouseX >= viewX && mouseY >= viewY
+        boolean inCanvas = modal == ModalKind.NONE && !underCover && mouseX >= viewX && mouseY >= viewY
                 && mouseX < viewX + viewW && mouseY < viewY + viewH;
 
         if (!liveMode && wireStartX >= 0 && inCanvas && model.design().inside(hoverGx, hoverGy)) {
@@ -629,8 +963,8 @@ public final class CircuitScreen extends Screen {
                     selRect, focusX, focusY, focusTicks);
         }
 
-        if (!liveMode && hintVisible && modal == ModalKind.NONE) {
-            renderHintBanner(g, mouseX, mouseY);
+        if (!liveMode) {
+            renderWireHelp(g, mouseX, mouseY, inCanvas ? model.hitPort(hoverGx, hoverGy) : null);
         }
 
         if (!liveMode && model.design().rules.length > 0 && modal == ModalKind.NONE) {
@@ -641,14 +975,18 @@ public final class CircuitScreen extends Screen {
             renderIssueDrawer(g, mouseX, mouseY);
         }
 
+        if (propW > 0) {
+            renderPropertyPanel(g, mouseX, mouseY);
+        }
         renderTopBar(g, mouseX, mouseY);
         if (!liveMode) {
             renderPalette(g, mouseX, mouseY);
-            if (propW > 0) {
-                renderPropertyPanel(g, mouseX, mouseY);
-            }
         }
         renderBottomBar(g, mouseX, mouseY, inCanvas ? hoverGx : -1, inCanvas ? hoverGy : -1);
+
+        if (!liveMode && hintVisible && modal == ModalKind.NONE) {
+            renderLesson(g, mouseX, mouseY);
+        }
 
         if (searchBox.visible) {
             searchBox.render(g, mouseX, mouseY, partialTick);
@@ -750,9 +1088,12 @@ public final class CircuitScreen extends Screen {
         }
 
         String layerKey = model.activeLayer() == Design.TOP ? "layer.top" : "layer.bot";
-        String[] keys = {"file", "tool.select", "tool.wire", "tool.trace", "tool.via", "tool.erase", layerKey,
-                simRunning ? "sim.pause" : "sim.run", "sim.step", "sim.reset", "fit", "print"};
-        int all = 2 * 18 + 40;
+        String runKey = simRunning ? "sim.pause" : "sim.run";
+        List<String> keys = new ArrayList<>(List.of("file", runKey, "advanced", "print"));
+        if (advanced) {
+            keys.addAll(List.of("tool.select", "tool.wire", "tool.trace", "tool.via", "tool.erase", layerKey, "sim.step", "sim.reset", "fit"));
+        }
+        int all = 3 * 19 + 40;
         for (String key : keys) {
             all += toolWidth(Component.translatable("editor.create_circuit." + key).getString(), true) + 2;
         }
@@ -764,134 +1105,198 @@ public final class CircuitScreen extends Screen {
             confirmDeleteDraft = null;
             nameBox.setValue(activeDraftName);
         }) + 6;
+        addIcon(g, x, y, 18, h, "undo", false, model.canUndo(), Component.translatable("editor.create_circuit.undo").getString(),
+                mouseX, mouseY, model::undo);
+        x += 19;
+        addIcon(g, x, y, 18, h, "redo", false, model.canRedo(), Component.translatable("editor.create_circuit.redo").getString(),
+                mouseX, mouseY, model::redo);
+        x += 24;
 
-        for (EditorModel.Tool t : EditorModel.Tool.values()) {
-            String id = t.name().toLowerCase(Locale.ROOT);
-            boolean active = model.tool() == t && model.placingType() == null;
-            x += addTool(g, x, id, "tool." + id, named || active, active, true, mouseX, mouseY, () -> {
-                model.setTool(t);
-                wireStartX = -1;
-            }) + 1;
-        }
-        x += 5;
-
-        String layer = Component.translatable("editor.create_circuit." + layerKey).getString();
-        int lw = toolWidth(layer, named);
-        addBtn(g, x, y, lw, h, "", false, true, Component.translatable("editor.create_circuit.layer.tip").getString(),
-                mouseX, mouseY, model::toggleLayer);
-        UiTheme.icon(g, "layer", x + 3, y + (h - 12) / 2, model.activeLayer() == Design.TOP ? 0xFFE58F55 : 0xFF6FB2DA);
-        if (named) {
-            g.drawString(this.font, layer, x + 18, y + (h - 7) / 2, UiTheme.TEXT, false);
-        }
-        x += lw + 6;
-
-        String run = Component.translatable("editor.create_circuit." + (simRunning ? "sim.pause" : "sim.run")).getString();
-        int rw = toolWidth(run, named);
+        String run = Component.translatable("editor.create_circuit." + runKey).getString();
+        boolean runNamed = named || !advanced;
+        int rw = toolWidth(run, runNamed);
+        places.put("run", new Rect(x, y, rw, h));
         addBtn(g, x, y, rw, h, "", simRunning, true, Component.translatable("editor.create_circuit.sim.run.tip").getString(),
                 mouseX, mouseY, () -> simRunning = !simRunning);
         UiTheme.icon(g, simRunning ? "pause" : "run", x + 3, y + (h - 12) / 2, UiTheme.buttonText(simRunning, true));
-        if (named) {
+        if (runNamed) {
             g.drawString(this.font, run, x + 18, y + (h - 7) / 2, UiTheme.buttonText(simRunning, true), false);
         }
         x += rw + 1;
-        x += addTool(g, x, "step", "sim.step", named, false, true, mouseX, mouseY, () -> {
-            simRunning = false;
-            if (sim != null) {
-                sim.step();
+
+        if (advanced) {
+            x += addTool(g, x, "step", "sim.step", named, false, true, mouseX, mouseY, () -> {
+                simRunning = false;
+                if (sim != null) {
+                    sim.step();
+                }
+            }) + 1;
+            x += addTool(g, x, "reset", "sim.reset", named, false, true, mouseX, mouseY, () -> {
+                if (sim != null) {
+                    sim.reset();
+                }
+            }) + 6;
+            for (EditorModel.Tool t : EditorModel.Tool.values()) {
+                String id = t.name().toLowerCase(Locale.ROOT);
+                boolean active = model.tool() == t && model.placingType() == null;
+                x += addTool(g, x, id, "tool." + id, named || active, active, true, mouseX, mouseY, () -> {
+                    model.setTool(t);
+                    wireStartX = -1;
+                }) + 1;
             }
-        }) + 1;
-        addTool(g, x, "reset", "sim.reset", named, false, true, mouseX, mouseY, () -> {
-            if (sim != null) {
-                sim.reset();
+            x += 5;
+            String layer = Component.translatable("editor.create_circuit." + layerKey).getString();
+            int lw = toolWidth(layer, named);
+            addBtn(g, x, y, lw, h, "", false, true, Component.translatable("editor.create_circuit.layer.tip").getString(),
+                    mouseX, mouseY, model::toggleLayer);
+            UiTheme.icon(g, "layer", x + 3, y + (h - 12) / 2, model.activeLayer() == Design.TOP ? 0xFFE58F55 : 0xFF6FB2DA);
+            if (named) {
+                g.drawString(this.font, layer, x + 18, y + (h - 7) / 2, UiTheme.TEXT, false);
             }
-        });
+            x += lw + 1;
+            addTool(g, x, "fit", "fit", named, false, true, mouseX, mouseY, this::fitView);
+        }
 
         int right = this.width - 4 - toolWidth(Component.translatable("editor.create_circuit.print").getString(), true);
         addTool(g, right, "print", "print", true, false, true, mouseX, mouseY, () -> modal = ModalKind.PRINT);
-        right -= 24;
-        addIcon(g, right, y, 18, h, "redo", false, model.canRedo(), Component.translatable("editor.create_circuit.redo").getString(),
-                mouseX, mouseY, model::redo);
+        right -= 6 + toolWidth(Component.translatable("editor.create_circuit.advanced").getString(), named || !advanced);
+        addTool(g, right, "more", "advanced", named || !advanced, advanced, true, mouseX, mouseY, () -> setAdvanced(!advanced));
         right -= 19;
-        addIcon(g, right, y, 18, h, "undo", false, model.canUndo(), Component.translatable("editor.create_circuit.undo").getString(),
-                mouseX, mouseY, model::undo);
-        right -= 6 + toolWidth(Component.translatable("editor.create_circuit.fit").getString(), named);
-        addTool(g, right, "fit", "fit", named, false, true, mouseX, mouseY, this::fitView);
+        addIcon(g, right, y, 18, h, "help", false, true, Component.translatable("editor.create_circuit.lesson.again").getString(),
+                mouseX, mouseY, this::startLesson);
     }
 
     private void renderPalette(GuiGraphics g, int mouseX, int mouseY) {
         UiTheme.drawPanel(g, palX, palY, palW, palH);
         if (!paletteOpen) {
-            addBtn(g, palX + 1, palY + 2, 12, 16, ">", false, true,
+            Rect r = new Rect(palX + 1, palY + 2, 12, 16);
+            places.put("palette", r);
+            addBtn(g, r.x, r.y, r.w, r.h, ">", false, true,
                     Component.translatable("editor.create_circuit.palette.open").getString(),
                     mouseX, mouseY, () -> paletteOpen = true);
             return;
         }
-
-        g.drawString(this.font, Component.translatable("editor.create_circuit.palette"), palX + 4, palY + 4, UiTheme.BRASS_LIGHT, false);
-        addBtn(g, palX + palW - 15, palY + 2, 13, 12, "<", false, true,
+        addBtn(g, palX + palW - 17, palY + 4, 13, 14, "<", false, true,
                 Component.translatable("editor.create_circuit.palette.close").getString(),
                 mouseX, mouseY, () -> paletteOpen = false);
 
-        // Category pills
-        int tabY0 = palY + 33;
-        int cols = 4;
-        int tabW = (palW - 8 - (cols - 1)) / cols;
-        int tabH = 12;
-        PaletteTab[] tabs = PaletteTab.values();
-        for (int i = 0; i < tabs.length; i++) {
-            PaletteTab tab = tabs[i];
-            int tx = palX + 4 + (i % cols) * (tabW + 1);
-            int ty = tabY0 + (i / cols) * (tabH + 1);
-            String shortLbl = Component.translatable("editor.create_circuit.cat_short." + tab.name().toLowerCase(Locale.ROOT)).getString();
-            String fullLbl = Component.translatable("editor.create_circuit.cat." + tab.name().toLowerCase(Locale.ROOT)).getString();
-            addBtn(g, tx, ty, tabW, tabH, shortLbl, paletteTab == tab && searchBox.getValue().isBlank(), true,
-                    fullLbl, mouseX, mouseY, () -> {
-                        paletteTab = tab;
+        String query = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
+        int half = (palW - 10) / 2;
+        for (Group each : Group.values()) {
+            int i = each.ordinal();
+            Rect r = new Rect(palX + 4 + i % 2 * (half + 2), palY + 22 + i / 2 * 17, half, 16);
+            places.put("group." + each, r);
+            addBtn(g, r.x, r.y, r.w, r.h, Component.translatable("editor.create_circuit.group." + each.name().toLowerCase(Locale.ROOT)).getString(),
+                    group == each && query.isEmpty(), true, null, mouseX, mouseY, () -> {
+                        group = each;
+                        paletteTab = null;
                         paletteScroll = 0;
                         searchBox.setValue("");
                     });
         }
+        int y = palY + 60;
+        int bottom = palY + palH - 4;
+        if (query.isEmpty() && group != Group.ALL) {
+            renderCards(g, y, bottom, half, mouseX, mouseY);
+            return;
+        }
 
-        int listY = tabY0 + (tabs.length + cols - 1) / cols * (tabH + 1) + 3;
-        int listH = palY + palH - listY - 4;
-        UiTheme.drawWell(g, palX + 3, listY, palW - 6, listH);
-
-        String query = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
-        int itemH = 15;
-        int y = listY + 2;
-
-        // If on CHIPS tab (and not searching), offer "Package current as Chip" button if design has pins
+        if (query.isEmpty() && paletteTab != null) {
+            String name = Component.translatable("editor.create_circuit.cat." + paletteTab.name().toLowerCase(Locale.ROOT)).getString();
+            addBtn(g, palX + 4, y, palW - 8, 15, "< " + name, false, true, Component.translatable("editor.create_circuit.palette.back").getString(),
+                    mouseX, mouseY, () -> {
+                        paletteTab = null;
+                        paletteScroll = 0;
+                    });
+            y += 18;
+        }
+        UiTheme.drawWell(g, palX + 3, y, palW - 6, bottom - y);
+        y += 2;
         if (query.isEmpty() && paletteTab == PaletteTab.CHIPS) {
             boolean hasPins = !Parts.pins(model.design(), false).isEmpty() || !Parts.pins(model.design(), true).isEmpty();
-            addBtn(g, palX + 5, y, palW - 10, itemH,
+            addBtn(g, palX + 5, y, palW - 10, 15,
                     Component.translatable("editor.create_circuit.chip.package").getString(),
                     false, hasPins,
                     Component.translatable(hasPins ? "editor.create_circuit.chip.package.tip" : "editor.create_circuit.chip.need_pins").getString(),
                     mouseX, mouseY, this::packageCurrentAsChip);
-            y += itemH + 2;
+            y += 17;
         }
 
+        chipRows.clear();
         List<PaletteEntry> entries = collectPaletteEntries(query);
-        int visibleRows = Math.max(1, (listY + listH - y - 2) / (itemH + 1));
+        int rowH = 18;
+        int visibleRows = Math.max(1, (bottom - y - 2) / (rowH + 1));
         paletteScroll = Math.clamp(paletteScroll, 0, Math.max(0, entries.size() - visibleRows));
-
         for (int i = paletteScroll; i < Math.min(entries.size(), paletteScroll + visibleRows); i++) {
             PaletteEntry e = entries.get(i);
             boolean active = e.partType != null && e.partType.equals(model.placingType());
-            boolean hov = modal == ModalKind.NONE && mouseX >= palX + 5 && mouseX < palX + palW - 5
-                    && mouseY >= y && mouseY < y + itemH;
-            if (hov && e.partType != null && !e.partType.startsWith(Parts.CHIP_PREFIX) && Parts.get(e.partType) != null) {
-                hoveredPartType = e.partType;
+            hoverPart(e.partType, new Rect(palX + 5, y, palW - 10, rowH), mouseX, mouseY);
+            Rect row = new Rect(palX + 5, y, palW - 10, rowH);
+            addBtn(g, row.x, row.y, row.w, row.h, "", active, true, e.tooltip, mouseX, mouseY, e.onClick);
+            if (paletteTab == PaletteTab.CHIPS && Screens.CHIPS.containsKey(e.label)) {
+                chipRows.put(e.label, row);
             }
-            addBtn(g, palX + 5, y, palW - 10, itemH, "", active, true, e.tooltip, mouseX, mouseY, e.onClick);
-            PartSpec spec = e.partType == null || e.partType.startsWith(Parts.CHIP_PREFIX) ? null : Parts.get(e.partType);
-            g.fill(palX + 7, y + 2, palX + 9, y + itemH - 3, spec == null ? UiTheme.COPPER_TOP : CircuitRenderer.categoryAccent(spec));
-            g.drawString(this.font, this.font.plainSubstrByWidth(e.label, palW - 22), palX + 13, y + 4, UiTheme.buttonText(active, true), false);
-            y += itemH + 1;
+            UiTheme.sprite(g, "part/" + e.icon, palX + 7, y + 1, 16, 16);
+            PartSpec spec = e.partType == null ? null : Parts.get(e.partType);
+            if (e.icon.equals("chip") && spec != null) {
+                // parts without a picture of their own carry the colour of their kind
+                g.fill(palX + 12, y + 7, palX + 18, y + 11, CircuitRenderer.categoryAccent(spec));
+            }
+            g.drawString(this.font, cut(e.label, palW - 34), palX + 26, y + 5, UiTheme.buttonText(active, true), false);
+            y += rowH + 1;
+        }
+        if (entries.size() > visibleRows) {
+            int track = visibleRows * (rowH + 1) - 1, top = y - track - 1;
+            int size = Math.max(8, track * visibleRows / entries.size());
+            int at = top + (track - size) * paletteScroll / (entries.size() - visibleRows);
+            g.fill(palX + palW - 5, at, palX + palW - 3, at + size, UiTheme.BRASS);
         }
     }
 
-    private record PaletteEntry(String partType, String label, String tooltip, Runnable onClick) {
+    /** The picture cards of the open group. */
+    private void renderCards(GuiGraphics g, int y0, int bottom, int cardW, int mouseX, int mouseY) {
+        int cardH = 34;
+        int rows = Math.max(1, (bottom - y0 + 2) / (cardH + 2));
+        paletteScroll = Math.clamp(paletteScroll, 0, Math.max(0, (group.parts.size() + 1) / 2 - rows));
+        for (int i = paletteScroll * 2; i < Math.min(group.parts.size(), (paletteScroll + rows) * 2); i++) {
+            String type = group.parts.get(i);
+            Rect r = new Rect(palX + 4 + i % 2 * (cardW + 2), y0 + (i / 2 - paletteScroll) * (cardH + 2), cardW, cardH);
+            places.put("part." + type, r);
+            hoverPart(type, r, mouseX, mouseY);
+            boolean active = type.equals(model.placingType());
+            PartSpec spec = Parts.get(type);
+            PaletteEntry e = partEntry(spec, Component.translatable("part.create_circuit." + type).getString(),
+                    Component.translatable("part.create_circuit." + type + ".desc").getString());
+            addBtn(g, r.x, r.y, r.w, r.h, "", active, true, e.tooltip, mouseX, mouseY, e.onClick);
+            UiTheme.sprite(g, "part/" + type, r.x + (cardW - 16) / 2, r.y + 4, 16, 16);
+            String name = this.font.plainSubstrByWidth(Component.translatable("editor.create_circuit.short." + type).getString(), cardW - 2);
+            g.drawString(this.font, name, r.x + (cardW - this.font.width(name) + 1) / 2, r.y + 23, UiTheme.buttonText(active, true), false);
+        }
+    }
+
+    /** Shortened with a mark, so nobody takes half a name for the whole. */
+    private String cut(String text, int width) {
+        return this.font.width(text) <= width ? text : this.font.plainSubstrByWidth(text, width - this.font.width("...")) + "...";
+    }
+
+    private void hoverPart(String type, Rect r, int mouseX, int mouseY) {
+        if (modal == ModalKind.NONE && r.contains(mouseX, mouseY) && type != null && Parts.get(type) != null) {
+            hoveredPartType = type;
+        }
+    }
+
+    /** Parts with a picture of their own in textures/gui/sprites/part. */
+    private static final Set<String> PICTURES = Set.of("switch", "button", "clock", "sensor", "rs_in", "rs_out", "dial", "and", "nand", "or", "nor",
+            "xor", "xnor", "not", "toggle", "latch", "delay", "pulse", "threshold", "led", "diode_led", "buzzer", "hex", "speed_out", "link_out",
+            "link_in", "battery", "ground", "resistor", "pot", "capacitor", "diode", "npn", "pnp", "mcu", "ram", "terminal", "pixels", "keyboard",
+            "msg_out", "msg_in", "code_out", "code_in");
+
+    /** Whether textures/gui/sprites/part has a picture for this part. */
+    public static boolean hasPicture(String part) {
+        return PICTURES.contains(part);
+    }
+
+    private record PaletteEntry(String partType, String icon, String label, String tooltip, Runnable onClick) {
     }
 
     private List<PaletteEntry> collectPaletteEntries(String query) {
@@ -915,6 +1320,30 @@ public final class CircuitScreen extends Screen {
             return out;
         }
 
+        if (paletteTab == null) {
+            for (PaletteTab tab : PaletteTab.values()) {
+                String icon = switch (tab) {
+                    case LOGIC -> "and";
+                    case WIRING -> "wiring";
+                    case MEMORY -> "ram";
+                    case MATH -> "math";
+                    case TIME -> "clock";
+                    case PANEL -> "switch";
+                    case ANALOG -> "battery";
+                    case WORLD -> "rs_in";
+                    case LINK -> "msg_out";
+                    case COMPUTER -> "mcu";
+                    case CHIPS -> "chip";
+                    case EXAMPLES -> "examples";
+                };
+                out.add(new PaletteEntry(null, icon, Component.translatable("editor.create_circuit.cat." + tab.name().toLowerCase(Locale.ROOT)).getString(), null, () -> {
+                    paletteTab = tab;
+                    paletteScroll = 0;
+                }));
+            }
+            return out;
+        }
+
         if (paletteTab == PaletteTab.EXAMPLES) {
             Examples.ids().forEach(id -> out.add(exampleEntry(id)));
             return out;
@@ -924,9 +1353,7 @@ public final class CircuitScreen extends Screen {
             // Built-in full_adder chip + player-packaged chips
             String faRef = Examples.PREFIX + "full_adder";
             out.add(chipEntry(faRef, "Full adder"));
-            for (var e : PLAYER_CHIPS.entrySet()) {
-                out.add(chipEntry(e.getKey(), e.getValue()));
-            }
+            Screens.CHIPS.forEach((name, id) -> out.add(chipEntry(id, name)));
             return out;
         }
 
@@ -942,20 +1369,21 @@ public final class CircuitScreen extends Screen {
 
     private PaletteEntry exampleEntry(String id) {
         Design ex = Examples.get(id);
-        String name = ex != null && !ex.name.isEmpty() ? ex.name : id;
+        String name = Component.translatableWithFallback("example.create_circuit." + id, ex != null && !ex.name.isEmpty() ? ex.name : id).getString();
         String tip = Component.translatable("editor.create_circuit.example.tip", name).getString();
-        return new PaletteEntry(null, name, tip, () -> loadExample(id));
+        return new PaletteEntry(null, "examples", name, tip, () -> loadExample(id));
     }
 
     private PaletteEntry partEntry(PartSpec spec, String name, String desc) {
         String tip = name + " (" + spec.cost() + ") - " + desc;
-        return new PaletteEntry(spec.id(), name, tip, () -> model.startPlacing(spec.id()));
+        return new PaletteEntry(spec.id(), PICTURES.contains(spec.id()) ? spec.id() : "chip", name, tip, () -> model.startPlacing(spec.id()));
     }
 
     private PaletteEntry chipEntry(String chipRef, String name) {
         String type = Parts.CHIP_PREFIX + chipRef;
-        String tip = Component.translatable("editor.create_circuit.chip.place_tip", name).getString();
-        return new PaletteEntry(type, name, tip, () -> model.startPlacing(type));
+        String tip = Component.translatable(chipRef.equals(Screens.CHIPS.get(name)) ? "editor.create_circuit.chip.own_tip"
+                : "editor.create_circuit.chip.place_tip", name).getString();
+        return new PaletteEntry(type, "chip", name, tip, () -> model.startPlacing(type));
     }
 
     private void packageCurrentAsChip() {
@@ -965,24 +1393,63 @@ public final class CircuitScreen extends Screen {
             return;
         }
         if (netlist != null && netlist.hasErrors()) {
-            showToast(false, Component.translatable("result.create_circuit.has_errors").getString());
+            showToast(false, Component.translatable("editor.create_circuit.chip.has_errors").getString());
             return;
         }
         String name = activeDraftName.isBlank() ? "Chip" : activeDraftName;
         d.name = name;
         String id = ClientDesigns.INSTANCE.add(d);
-        PLAYER_CHIPS.put(id, name);
+        Screens.CHIPS.put(name, id);
+        if (pos != null) {
+            Net.saveChip(pos, name, d, ClientDesigns.INSTANCE);
+        }
         showToast(true, Component.translatable("editor.create_circuit.chip.packaged", name).getString());
     }
 
-    // right property panel
+    // wires
+
+    /** Shows that a wire starts at the pin under the mouse, and the wire that was clicked with its bin. */
+    private void renderWireHelp(GuiGraphics g, int mouseX, int mouseY, EditorModel.PortHit pin) {
+        g.enableScissor(viewX, viewY, viewX + viewW, viewY + viewH);
+        if (pin != null && model.tool() == EditorModel.Tool.SELECT && model.placingType() == null) {
+            int x = CircuitRenderer.toScreenX(viewX, camX, zoom, pin.x() + 0.5), y = CircuitRenderer.toScreenY(viewY, camY, zoom, pin.y() + 0.5);
+            int r = Math.max(4, (int) (zoom * 0.5));
+            UiTheme.drawOutline(g, x - r, y - r, r * 2, r * 2, UiTheme.SIGNAL);
+            UiTheme.drawOutline(g, x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2, UiTheme.SIGNAL_GLOW);
+        }
+        for (EditorModel.Link w : wire) {
+            int x = CircuitRenderer.toScreenX(viewX, camX, zoom, w.x() + 0.5), y = CircuitRenderer.toScreenY(viewY, camY, zoom, w.y() + 0.5);
+            int x1 = CircuitRenderer.toScreenX(viewX, camX, zoom, w.x() + Design.DX[w.dir()] + 0.5);
+            int y1 = CircuitRenderer.toScreenY(viewY, camY, zoom, w.y() + Design.DY[w.dir()] + 0.5);
+            g.fill(x - 1, y - 1, x1 + 1, y1 + 1, 0xFFFFFFFF);
+        }
+        g.disableScissor();
+        if (!wire.isEmpty() && modal == ModalKind.NONE) {
+            String name = Component.translatable("editor.create_circuit.wire.delete").getString();
+            int w = this.font.width(name) + 24;
+            int x = CircuitRenderer.toScreenX(viewX, camX, zoom, wireGx + 0.5) - w / 2, y = CircuitRenderer.toScreenY(viewY, camY, zoom, wireGy + 1) + 5;
+            Rect r = new Rect(Math.clamp(x, viewX + 3, Math.max(viewX + 3, viewX + viewW - w - 3)), Math.clamp(y, viewY + 3, viewY + viewH - 20), w, 17);
+            covers.add(r);
+            addBtn(g, r.x, r.y, r.w, r.h, "", false, true, null, mouseX, mouseY, this::deleteWire);
+            UiTheme.icon(g, "trash", r.x + 3, r.y + 2, UiTheme.TEXT);
+            g.drawString(this.font, name, r.x + 18, r.y + 5, UiTheme.TEXT, false);
+        }
+    }
+
+    private void deleteWire() {
+        model.removeWire(wire);
+        wire = Set.of();
+    }
+
+    // settings of the selected part
 
     private void renderPropertyPanel(GuiGraphics g, int mouseX, int mouseY) {
         Part part = model.selectedPart();
         if (part == null) {
             return;
         }
-        UiTheme.drawPanel(g, propX, propY, propW, propH);
+        covers.add(new Rect(propX, propY, propW, propH));
+        UiTheme.drawModal(g, propX, propY, propW, propH);
 
         int x = propX + 4;
         int w = propW - 8;
@@ -999,11 +1466,7 @@ public final class CircuitScreen extends Screen {
         addIcon(g, propX + propW - 19, y - 1, 16, 14, "trash", false, true,
                 Component.translatable("editor.create_circuit.prop.delete").getString(),
                 mouseX, mouseY, model::deleteSelected);
-        y += 16;
-
-        // Label header (labelBox renders at propY + 30)
-        g.drawString(this.font, Component.translatable("editor.create_circuit.prop.label"), x, y, UiTheme.TEXT_MUTED, false);
-        y = propY + 48;
+        y = propY + (namesPart(part) ? 38 : 20);
 
         switch (part.type) {
             case "clock" -> {
@@ -1055,7 +1518,7 @@ public final class CircuitScreen extends Screen {
                             p.param = (p.param & 7) | (nm << 3);
                         }));
             }
-            case "bus_in", "bus_out", "data_in" -> {
+            case "bus_in", "bus_out", "data_in", "msg_in", "msg_out", "code_in", "code_out" -> {
                 int ch = part.param & 15;
                 g.drawString(this.font, Component.translatable("editor.create_circuit.prop.channel", ch), x, y, UiTheme.TEXT, false);
                 y += 12;
@@ -1162,6 +1625,10 @@ public final class CircuitScreen extends Screen {
                         y += 14;
                         addBtn(g, x, y, w, 16, Component.translatable("editor.create_circuit.chip.open").getString(),
                                 false, true, null, mouseX, mouseY, () -> {
+                                    if (!keepChanges()) {
+                                        return;
+                                    }
+                                    ownDraft = null;
                                     activeDraftName = cname;
                                     model.setDesign(inner.copy());
                                     if (nameBox != null) {
@@ -1289,27 +1756,6 @@ public final class CircuitScreen extends Screen {
                 () -> Minecraft.getInstance().setScreen(new RuleScreen(pos, drafts, activeDraftName, Rules.of(model.design()))));
     }
 
-    private void renderHintBanner(GuiGraphics g, int mouseX, int mouseY) {
-        int bw = Math.min(viewW - 12, 260);
-        int bh = 22;
-        int bx = viewX + (viewW - bw) / 2;
-        int by = viewY + 4;
-        UiTheme.drawModal(g, bx, by, bw, bh);
-        String s1 = (hintStepSwitch() ? "[x] " : "[ ] ") + Component.translatable("editor.create_circuit.hint.1").getString();
-        String s2 = (hintStepLed() ? "[x] " : "[ ] ") + Component.translatable("editor.create_circuit.hint.2").getString();
-        String s3 = (hintStepWired() ? "[x] " : "[ ] ") + Component.translatable("editor.create_circuit.hint.3").getString();
-        String line = s1 + "  " + s2 + "  " + s3;
-        if (this.font.width(line) > bw - 22) { // narrow view: only the step to do now
-            int step = !hintStepSwitch() ? 1 : !hintStepLed() ? 2 : 3;
-            line = step + "/3 " + Component.translatable("editor.create_circuit.hint." + step).getString();
-        }
-        g.drawString(this.font, this.font.plainSubstrByWidth(line, bw - 22), bx + 6, by + 7, UiTheme.TEXT, false);
-        addBtn(g, bx + bw - 16, by + 4, 13, 14, "x", false, true, null, mouseX, mouseY, () -> {
-            hintVisible = false;
-            hintDismissedGlobal = true;
-        });
-    }
-
     private void renderIssueDrawer(GuiGraphics g, int mouseX, int mouseY) {
         int count = Math.min(5, netlist.issues.size());
         int dh = 14 + count * 14;
@@ -1339,8 +1785,8 @@ public final class CircuitScreen extends Screen {
         UiTheme.drawFrame(g, 0, y, this.width, botH);
         Design d = model.design();
         String left = (liveMode ? (liveRef != null ? liveRef.name() : "") : activeDraftName + (model.isDirty() ? "*" : ""))
-                + "  " + d.width + "x" + d.height;
-        if (hoverGx >= 0 && d.inside(hoverGx, hoverGy)) {
+                + (advanced || liveMode ? "  " + d.width + "x" + d.height : "");
+        if (advanced && hoverGx >= 0 && d.inside(hoverGx, hoverGy)) {
             left += "  (" + hoverGx + "," + hoverGy + ")";
         }
         g.drawString(this.font, left, 5, y + 4, UiTheme.TEXT, false);
@@ -1357,16 +1803,17 @@ public final class CircuitScreen extends Screen {
             int fe = estimateFe(cost);
             String costStr = Component.translatable("editor.create_circuit.status.cost", cost, fe).getString();
             int cw = this.font.width(costStr);
-            rx -= cw + 4;
-            g.drawString(this.font, costStr, rx, y + 4, UiTheme.TEXT, false);
+            if (advanced) { // the print window says it as well
+                rx -= cw + 4;
+                g.drawString(this.font, costStr, rx, y + 4, UiTheme.TEXT, false);
+            }
 
             if (netlist != null && !netlist.issues.isEmpty()) {
                 long errs = netlist.issues.stream().filter(i -> i.level() == Netlist.Level.ERROR).count();
-                long warns = netlist.issues.size() - errs;
-                String lbl = (errs > 0 ? errs + "E " : "") + (warns > 0 ? warns + "W" : "");
-                int bw = Math.max(32, this.font.width(lbl) + 14);
+                String lbl = Component.translatable("editor.create_circuit.issues.count", netlist.issues.size()).getString();
+                int bw = this.font.width(lbl) + 18;
                 rx -= bw + 6;
-                addBtn(g, rx, y + 2, bw, 12, (errs > 0 ? "! " : "? ") + lbl.trim(), issuesOpen, true,
+                addBtn(g, rx, y + 2, bw, 12, (errs > 0 ? "! " : "? ") + lbl, issuesOpen, true,
                         Component.translatable("editor.create_circuit.issues.tip").getString(),
                         mouseX, mouseY, () -> issuesOpen = !issuesOpen);
             }
@@ -1387,6 +1834,11 @@ public final class CircuitScreen extends Screen {
                 g.renderTooltip(this.font, Component.literal(ph.port().name() + " = " + AnalogSymbols.volts(live.volts(net))), mouseX, mouseY);
                 return;
             }
+            if (!advanced && !liveMode) {
+                g.renderComponentTooltip(this.font, List.of(Component.literal(ph.port().name() + " = " + val),
+                        Component.translatable("editor.create_circuit.wire.pull").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+                return;
+            }
             String tip = ph.port().name() + " (" + ph.port().width() + "b "
                     + (ph.port().output() ? "OUT" : "IN") + ") = " + val + String.format(" [0x%02X]", val & 255);
             g.renderTooltip(this.font, Component.literal(tip), mouseX, mouseY);
@@ -1398,7 +1850,7 @@ public final class CircuitScreen extends Screen {
             if (netlist != null && part >= 0 && part < netlist.portNet.length && AnalogSymbols.draws(model.design().parts.get(part).type)) {
                 lines.addAll(measured(live, part));
             }
-            lines.add(Component.translatable("editor.create_circuit.live.dial"));
+            lines.add(Component.translatable(liveMode ? "editor.create_circuit.live.dial" : "editor.create_circuit.sim.dial"));
             g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
             return;
         }
@@ -1424,7 +1876,7 @@ public final class CircuitScreen extends Screen {
                     g.renderTooltip(this.font, Component.translatable("editor.create_circuit.volts", AnalogSymbols.volts(live.volts(net)), val), mouseX, mouseY);
                     return;
                 }
-                String tip = w + "b net = " + val + (w > 1 ? String.format(" [0x%02X]", val & 255) : "");
+                String tip = !advanced && !liveMode ? Component.translatable("editor.create_circuit.wire.value", val).getString() : w + "b net = " + val + (w > 1 ? String.format(" [0x%02X]", val & 255) : "");
                 g.renderTooltip(this.font, Component.literal(tip), mouseX, mouseY);
             }
         }
@@ -1505,7 +1957,11 @@ public final class CircuitScreen extends Screen {
             int size = s;
             String lbl = Design.SIZES[s][0] + "x" + Design.SIZES[s][1];
             addModalBtn(g, nbx + s * (nbw + 2), ny, nbw - 2, 14, lbl, false, true, mouseX, mouseY, () -> {
+                if (!keepChanges()) {
+                    return;
+                }
                 Design fresh = new Design(size);
+                ownDraft = null;
                 fresh.name = "Design";
                 activeDraftName = "Design";
                 model.setDesign(fresh);
@@ -1531,15 +1987,13 @@ public final class CircuitScreen extends Screen {
                 int ry = ly + 2 + (i - projectScroll) * rowH;
                 g.drawString(this.font, this.font.plainSubstrByWidth(dName, mw - 134), mx + 12, ry + 4, UiTheme.TEXT, false);
                 addModalBtn(g, mx + mw - 118, ry + 1, 34, 14, Component.translatable("editor.create_circuit.open").getString(),
-                        false, true, mouseX, mouseY, () -> Net.loadDraft(pos, dName));
-                addModalBtn(g, mx + mw - 82, ry + 1, 34, 14, Component.translatable("editor.create_circuit.dup").getString(),
                         false, true, mouseX, mouseY, () -> {
-                            String copyName = dName + " 2";
-                            activeDraftName = copyName;
-                            model.design().name = copyName;
-                            nameBox.setValue(copyName);
-                            saveCurrentDraft();
+                            if (keepChanges()) {
+                                request(dName, "");
+                            }
                         });
+                addModalBtn(g, mx + mw - 82, ry + 1, 34, 14, Component.translatable("editor.create_circuit.dup").getString(),
+                        false, true, mouseX, mouseY, () -> request(dName, Design.freeName(dName, drafts::contains)));
                 boolean confirming = dName.equals(confirmDeleteDraft);
                 addModalBtn(g, mx + mw - 46, ry + 1, 36, 14,
                         Component.translatable(confirming ? "editor.create_circuit.confirm" : "editor.create_circuit.del").getString(),
@@ -1568,6 +2022,10 @@ public final class CircuitScreen extends Screen {
                     String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
                     try {
                         Design imp = Design.fromText(clip == null ? "" : clip);
+                        if (!keepChanges()) {
+                            return;
+                        }
+                        ownDraft = null;
                         activeDraftName = imp.name.isEmpty() ? "Imported" : imp.name;
                         model.setDesign(imp);
                         nameBox.setValue(activeDraftName);
@@ -1625,15 +2083,17 @@ public final class CircuitScreen extends Screen {
                 Component.translatable("editor.create_circuit.print").getString(),
                 problem == null, problem == null, mouseX, mouseY, () -> {
                     d.name = activeDraftName.isBlank() ? "Design" : activeDraftName;
+                    uploads.add(new Upload(d.name, -1, null)); // it is answered like a save
                     Net.print(pos, d, ClientDesigns.INSTANCE);
                     modal = ModalKind.NONE;
                 });
     }
 
     private void saveCurrentDraft() {
-        String name = activeDraftName.isBlank() ? "Design" : activeDraftName.strip();
+        String name = draftName();
         model.design().name = name;
-        Net.saveDraft(pos, name, model.design(), ClientDesigns.INSTANCE);
+        ownDraft = name;
+        upload(name, model.design(), model.version());
     }
 
     private static int estimateFe(int cost) {
@@ -1684,6 +2144,20 @@ public final class CircuitScreen extends Screen {
                     return true;
                 }
             }
+        }
+
+        if (button == 1 && paletteTab == PaletteTab.CHIPS && searchBox.getValue().isBlank()) {
+            for (var e : chipRows.entrySet()) {
+                if (e.getValue().contains(mouseX, mouseY) && Screens.CHIPS.remove(e.getKey()) != null) {
+                    Net.dropChip(e.getKey());
+                    UiTheme.click();
+                    return true;
+                }
+            }
+        }
+
+        if (covered(mouseX, mouseY)) {
+            return true;
         }
 
         if (mouseX >= viewX && mouseY >= viewY && mouseX < viewX + viewW && mouseY < viewY + viewH) {
@@ -1768,12 +2242,15 @@ public final class CircuitScreen extends Screen {
     }
 
     private boolean handleEditCanvasClick(double mouseX, double mouseY, int gx, int gy) {
+        wire = Set.of();
         if (model.placingType() != null) {
             int placed = model.placePart(model.placingType(), gx, gy, model.placingRot());
             if (placed >= 0 && !hasShiftDown()) {
                 model.cancelPlacing();
             }
-            revealSelected();
+            if (placed >= 0 && hintVisible) {
+                model.clearSelection(); // the lesson shows one thing at a time
+            }
             return true;
         }
 
@@ -1794,7 +2271,7 @@ public final class CircuitScreen extends Screen {
                             && (p.type.equals("switch") || p.type.equals("button") || Parts.turns(p.type))) {
                         Sim.Cell cell = sim.cell(hit);
                         if (cell != null) {
-                            sim.use(cell, Parts.turns(p.type) ? 8 : 1);
+                            sim.use(cell, Parts.turns(p.type) && hasShiftDown() ? 16 : 1);
                         }
                     }
                     if (!model.isSelected(hit)) {
@@ -1803,12 +2280,17 @@ public final class CircuitScreen extends Screen {
                         model.selectSingle(hit, true);
                     }
                     draggingParts = true;
+                    dragMoved = false;
                     dragLastGx = gx;
                     dragLastGy = gy;
                     model.beginBatch();
                 } else {
                     if (!hasShiftDown()) {
                         model.clearSelection();
+                        wire = model.wireAt(gx, gy);
+                        wireGx = gx;
+                        wireGy = gy;
+                        wireVersion = model.version();
                     }
                     marqueeSelecting = true;
                     marqueeX0 = marqueeX1 = (int) mouseX;
@@ -1865,6 +2347,7 @@ public final class CircuitScreen extends Screen {
             if ((dx != 0 || dy != 0) && model.moveSelected(dx, dy)) {
                 dragLastGx = gx;
                 dragLastGy = gy;
+                dragMoved = true;
             }
             return true;
         }
@@ -1911,7 +2394,6 @@ public final class CircuitScreen extends Screen {
                 if (model.tool() == EditorModel.Tool.SELECT) {
                     wireStartX = -1;
                     model.selectSingle(model.hitPart(gx, gy), false);
-                    revealSelected();
                 }
             } else if (wireStartX >= 0 && model.design().inside(gx, gy)) {
                 finishWire(gx, gy);
@@ -1921,7 +2403,6 @@ public final class CircuitScreen extends Screen {
         if (draggingParts) {
             draggingParts = false;
             model.endBatch();
-            revealSelected();
             return true;
         }
         if (marqueeSelecting) {
@@ -1930,6 +2411,10 @@ public final class CircuitScreen extends Screen {
             int gy0 = CircuitRenderer.toGridY(viewY, camY, zoom, marqueeY0);
             int gx1 = CircuitRenderer.toGridX(viewX, camX, zoom, marqueeX1);
             int gy1 = CircuitRenderer.toGridY(viewY, camY, zoom, marqueeY1);
+            if (gx0 == gx1 && gy0 == gy1 && !wire.isEmpty()) {
+                return true; // a click on a wire
+            }
+            wire = Set.of();
             model.selectRect(gx0, gy0, gx1, gy1, hasShiftDown());
             return true;
         }
@@ -2009,8 +2494,9 @@ public final class CircuitScreen extends Screen {
                 wirePreview = null;
                 return true;
             }
-            if (!model.selected().isEmpty()) {
+            if (!model.selected().isEmpty() || !wire.isEmpty()) {
                 model.clearSelection();
+                wire = Set.of();
                 return true;
             }
             onClose();
@@ -2077,7 +2563,21 @@ public final class CircuitScreen extends Screen {
 
         switch (keyCode) {
             case GLFW.GLFW_KEY_R -> { model.rotateSelected(); return true; }
-            case GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_BACKSPACE -> { model.deleteSelected(); return true; }
+            case GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_BACKSPACE -> {
+                if (wire.isEmpty()) {
+                    model.deleteSelected();
+                } else {
+                    deleteWire();
+                }
+                return true;
+            }
+            default -> {
+            }
+        }
+        if (!advanced) {
+            return super.keyPressed(keyCode, scanCode, modifiers); // no tool without a button that shows it
+        }
+        switch (keyCode) {
             case GLFW.GLFW_KEY_L -> { model.toggleLayer(); return true; }
             case GLFW.GLFW_KEY_1 -> { model.setTool(EditorModel.Tool.SELECT); return true; }
             case GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_W -> { model.setTool(EditorModel.Tool.WIRE); return true; }

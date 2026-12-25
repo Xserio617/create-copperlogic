@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "children": {
+    "part_0": {
+      "parent": "create_circuit:block/rheostat"
+    },
+    "part_1": {
+      "parent": "create_circuit:block/rheostat_slider"
+    }
+  }
+}

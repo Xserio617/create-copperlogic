@@ -39,11 +39,19 @@ public final class LiveCircuitWidget {
     private int typed;
 
     public LiveCircuitWidget(String exampleId) {
+        this(exampleId, Examples.get(exampleId));
+    }
+
+    LiveCircuitWidget(Design board) {
+        this("", board);
+    }
+
+    private LiveCircuitWidget(String exampleId, Design src) {
         this.exampleId = exampleId;
-        Design src = Examples.get(exampleId);
         this.design = src == null ? new Design(0) : src.copy();
         this.netlist = Compiler.compile(this.design, Examples.SOURCE);
         this.sim = new Sim(this.netlist);
+        this.sim.mail().echo();
 
         int x0 = design.width, y0 = design.height, x1 = 0, y1 = 0;
         for (Part p : design.parts) {

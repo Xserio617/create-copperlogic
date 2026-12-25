@@ -112,6 +112,11 @@ public final class EditorModel {
         return dirty;
     }
 
+    /** The last save did not arrive. */
+    public void markUnsaved() {
+        dirty = true;
+    }
+
     public void markSaved() {
         dirty = false;
     }
@@ -692,6 +697,63 @@ public final class EditorModel {
             return true;
         }
         return false;
+    }
+
+    /** Copper between two neighbouring cells; {@code dir} is 1 (right) or 2 (down). */
+    public record Link(int layer, int x, int y, int dir) {
+    }
+
+    /** The stretch of wire under a cell, up to the next pin or junction; empty when there is none. */
+    public Set<Link> wireAt(int gx, int gy) {
+        Set<Link> wire = new LinkedHashSet<>();
+        int layer = hitTrace(gx, gy);
+        if (layer < 0) {
+            return wire;
+        }
+        Deque<int[]> open = new ArrayDeque<>();
+        open.add(new int[]{layer, gx, gy});
+        for (boolean first = true; !open.isEmpty(); first = false) {
+            int[] c = open.poll();
+            boolean via = hasVia(c[1], c[2]);
+            int i = design.index(c[1], c[2]);
+            int links = Integer.bitCount(design.copper[c[0]][i] & 15) + (via ? Integer.bitCount(design.copper[c[0] ^ 1][i] & 15) : 0);
+            if (!first && (links != 2 || hitPort(c[1], c[2]) != null)) {
+                continue;
+            }
+            for (int l = 0; l < 2; l++) {
+                for (int dir = 0; dir < 4; dir++) {
+                    if ((l == c[0] || via) && (design.copper[l][i] & 1 << dir) != 0) {
+                        int nx = c[1] + Design.DX[dir], ny = c[2] + Design.DY[dir];
+                        boolean forward = dir == 1 || dir == 2;
+                        if (wire.add(new Link(l, forward ? c[1] : nx, forward ? c[2] : ny, forward ? dir : dir ^ 2))) {
+                            open.add(new int[]{l, nx, ny});
+                        }
+                    }
+                }
+            }
+        }
+        return wire;
+    }
+
+    /** Takes a stretch of wire away, and the vias that lead nowhere without it. */
+    public void removeWire(Set<Link> wire) {
+        if (wire.isEmpty()) {
+            return;
+        }
+        recordBeforeChange();
+        for (Link w : wire) {
+            design.disconnect(w.layer, w.x, w.y, w.dir);
+        }
+        for (Link w : wire) {
+            for (int end = 0; end < 2; end++) {
+                int i = design.index(w.x + end * Design.DX[w.dir], w.y + end * Design.DY[w.dir]);
+                if ((design.copper[Design.TOP][i] & 15) == 0 || (design.copper[Design.BOTTOM][i] & 15) == 0) {
+                    design.copper[Design.TOP][i] &= ~Design.VIA;
+                    design.copper[Design.BOTTOM][i] &= ~Design.VIA;
+                }
+            }
+        }
+        changed();
     }
 
     public boolean resizeBoard(int newSize) {

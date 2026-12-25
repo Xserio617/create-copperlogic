@@ -8,17 +8,21 @@ import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Netlist;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * All printed designs of a world, stored once under their content hash. A changed design gets a new
@@ -29,6 +33,9 @@ public final class DesignLibrary extends SavedData implements DesignSource {
     private static final int CACHE = 256;
 
     private final Map<String, byte[]> stored = new HashMap<>();
+    /** What each player has made with Use as Chip: name to id. */
+    private final Map<UUID, Map<String, String>> chips = new HashMap<>();
+    private static final int CHIPS_PER_PLAYER = 128;
     private final Map<String, Design> designs = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Design> eldest) {
@@ -53,6 +60,18 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         for (String id : all.getAllKeys()) {
             lib.stored.put(id, all.getByteArray(id));
         }
+        CompoundTag players = tag.getCompound("chips");
+        for (String player : players.getAllKeys()) {
+            Map<String, String> own = new LinkedHashMap<>();
+            for (Tag t : players.getList(player, Tag.TAG_COMPOUND)) {
+                own.put(((CompoundTag) t).getString("Name"), ((CompoundTag) t).getString("Id"));
+            }
+            try {
+                lib.chips.put(UUID.fromString(player), own);
+            } catch (IllegalArgumentException e) {
+                CreateCircuit.LOGGER.warn("Chips of unknown player {}", player);
+            }
+        }
         return lib;
     }
 
@@ -61,6 +80,18 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         CompoundTag all = new CompoundTag();
         stored.forEach(all::putByteArray);
         tag.put("designs", all);
+        CompoundTag players = new CompoundTag();
+        chips.forEach((player, own) -> {
+            ListTag list = new ListTag();
+            own.forEach((name, id) -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("Name", name);
+                t.putString("Id", id);
+                list.add(t);
+            });
+            players.put(player.toString(), list);
+        });
+        tag.put("chips", players);
         return tag;
     }
 
@@ -104,6 +135,29 @@ public final class DesignLibrary extends SavedData implements DesignSource {
             setDirty();
         }
         return id;
+    }
+
+    public Map<String, String> chips(UUID player) {
+        return Collections.unmodifiableMap(chips.getOrDefault(player, Map.of()));
+    }
+
+    /** Puts a chip on the player's list, in place of an older one of the same name. False when the list is full. */
+    public boolean keepChip(UUID player, String name, Design design) {
+        Map<String, String> own = chips.computeIfAbsent(player, p -> new LinkedHashMap<>());
+        if (own.size() >= CHIPS_PER_PLAYER && !own.containsKey(name)) {
+            return false;
+        }
+        own.put(name, add(design));
+        setDirty();
+        return true;
+    }
+
+    /** Takes a chip off the list. Boards that contain it keep it. */
+    public void dropChip(UUID player, String name) {
+        if (chips.getOrDefault(player, Map.of()).containsKey(name)) {
+            chips.get(player).remove(name);
+            setDirty();
+        }
     }
 
     /** Null when the design is unknown. Shared: a netlist is never modified after compiling. */

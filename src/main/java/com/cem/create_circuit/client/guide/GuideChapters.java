@@ -1,34 +1,53 @@
 package com.cem.create_circuit.client.guide;
 
 import com.cem.create_circuit.Reg;
+import com.cem.create_circuit.client.editor.CircuitScreen;
 import com.cem.create_circuit.client.guide.GuidePage.Callout;
 import com.cem.create_circuit.client.guide.GuidePage.CodeBlock;
 import com.cem.create_circuit.client.guide.GuidePage.Element;
 import com.cem.create_circuit.client.guide.GuidePage.ExampleCard;
 import com.cem.create_circuit.client.guide.GuidePage.Heading;
 import com.cem.create_circuit.client.guide.GuidePage.ItemStrip;
+import com.cem.create_circuit.client.guide.GuidePage.Link;
 import com.cem.create_circuit.client.guide.GuidePage.LiveCircuit;
 import com.cem.create_circuit.client.guide.GuidePage.Paragraph;
 import com.cem.create_circuit.client.guide.GuidePage.PartCard;
 import com.cem.create_circuit.client.guide.GuidePage.StepStrip;
 import com.cem.create_circuit.client.guide.GuidePage.Table;
+import com.cem.create_circuit.client.guide.GuidePage.Title;
 import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Lessons;
 import com.cem.create_circuit.logic.PartSpec;
 import com.cem.create_circuit.logic.Parts;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
-/** All chapters of the Engineer's Handbook, ending with auto-built Part and Ready Board catalogs. */
+/** All topics and chapters of the Engineer's Handbook, with the catalogs of parts and ready boards. */
 final class GuideChapters {
 
-    record Chapter(String id, String titleKey, List<Element> elements) {
+    /**
+     * @param elements what the chapter shows first
+     * @param details  every number and table, behind a link; empty if there is nothing more
+     */
+    record Chapter(String id, String titleKey, Supplier<ItemStack> icon, List<Element> elements, List<Element> details) {
+        Chapter(String id, String titleKey, List<Element> elements) {
+            this(id, titleKey, () -> ItemStack.EMPTY, elements, List.of());
+        }
+    }
+
+    /** One of the main topics. Its picture is book/subject_id, the small one on its bookmark book/mini_id. */
+    record Subject(String id, int color, List<Chapter> chapters) {
+        String key() {
+            return "guide.create_circuit.subject." + id;
+        }
     }
 
     private GuideChapters() {
@@ -42,31 +61,50 @@ final class GuideChapters {
         return () -> new ItemStack(item);
     }
 
-    static List<Chapter> build() {
+    static List<Subject> build() {
         return List.of(
-                chStart(),
-                chFabrication(),
-                chPower(),
-                chWiring(),
-                chMeasure(),
-                chRedstone(),
-                chSensors(),
-                chLinks(),
-                chAutomation(),
-                chGates(),
-                chVolts(),
-                chMemory(),
-                chChips(),
-                chBuses(),
-                chScreens(),
-                chWrench(),
-                chProcessor(),
-                chComputer(),
-                chCompat(),
-                chTroubleshooting(),
-                chPartCatalog(),
-                chExampleCatalog()
+                new Subject("start", 0xFFE8B04A, List.of(
+                        shown(chStart(), item(Reg.TABLE_ITEM), Scenes.first()),
+                        shown(chFabrication(), item(Reg.PATTERNED_PLATE), Scenes.make()),
+                        shown(chTroubleshooting(), item(Reg.MULTIMETER), Scenes.trouble()))),
+                new Subject("electric", 0xFFE0705A, List.of(
+                        shown(chPower(), item(Reg.DYNAMO_ITEM), Scenes.dynamo()),
+                        shown(chWiring(), item(Reg.POWER_CORD), Scenes.loop(), Scenes.generator(), Scenes.motor()),
+                        shown(chMeasure(), item(Reg.VOLTMETER_ITEM), Scenes.meter(), Scenes.line()),
+                        shown(chVolts(), item(Reg.RESISTOR_ITEM), Scenes.led()))),
+                new Subject("automation", 0xFFD08A50, List.of(
+                        shown(chRedstone(), stack(Items.REDSTONE), Scenes.redstone()),
+                        shown(chSensors(), stack(Items.OBSERVER), Scenes.sensor()),
+                        shown(chLinks(), AllBlocks.REDSTONE_LINK::asStack, Scenes.air()),
+                        shown(chAutomation(), AllItems.BELT_CONNECTOR::asStack, Scenes.belt()),
+                        shown(chCompat(), AllBlocks.DISPLAY_LINK::asStack, Scenes.friends()))),
+                new Subject("circuits", 0xFF6FBF8A, List.of(
+                        shown(chGates(), item(Reg.PARTS_LOGIC), Scenes.gates()),
+                        shown(chMemory(), stack(Items.CLOCK), Scenes.memory()),
+                        shown(chChips(), item(Reg.PARTS_ADVANCED), Scenes.chip()),
+                        partCatalog(),
+                        exampleCatalog())),
+                new Subject("computer", 0xFF6FA8CC, List.of(
+                        shown(chBuses(), item(Reg.CABLE_ITEM), Scenes.cable()),
+                        shown(chScreens(), item(Reg.SCREEN_ITEM), Scenes.screen()),
+                        shown(chWrench(), AllItems.WRENCH::asStack, Scenes.program()),
+                        shown(chProcessor(), item(Reg.MODULE_ITEM), Scenes.processor()),
+                        shown(chComputer(), item(Reg.RACK_ITEM), Scenes.ladder()))),
+                new Subject("advanced", 0xFF9C7FD0, Advanced.chapters())
         );
+    }
+
+    /** The moving pictures come first, then a circuit to play with; the long texts wait behind a link. */
+    private static Chapter shown(Chapter text, Supplier<ItemStack> icon, Scene... scenes) {
+        List<Element> first = new ArrayList<>(), rest = new ArrayList<>(text.elements);
+        first.add(new Title(text.titleKey, icon));
+        first.add(new Link(Link.To.DETAILS, text.id, "part/chip", "guide.create_circuit.book.details", "guide.create_circuit.book.details.d"));
+        first.addAll(List.of(scenes));
+        text.elements.stream().filter(LiveCircuit.class::isInstance).findFirst().ifPresent(live -> {
+            first.add(live);
+            rest.remove(live);
+        });
+        return new Chapter(text.id, text.titleKey, icon, first, rest);
     }
 
     private static Chapter chStart() {
@@ -222,12 +260,13 @@ final class GuideChapters {
                 new Paragraph(g + "magnet"),
                 new Heading(m + "h2"),
                 new Paragraph(m + "how"),
-                new ItemStrip(List.of(item(Reg.ELECTRIC_MIXER_ITEM), item(Reg.ELECTRIC_SAW_ITEM), item(Reg.HYDRAULIC_PRESS_ITEM), item(Reg.ELECTRIC_DEPLOYER_ITEM))),
+                new ItemStrip(List.of(item(Reg.ELECTRIC_MIXER_ITEM), item(Reg.ELECTRIC_SAW_ITEM), item(Reg.HYDRAULIC_PRESS_ITEM), item(Reg.ELECTRIC_DEPLOYER_ITEM), item(Reg.ELECTRIC_GRINDER_ITEM))),
                 new Table(
                         List.of(m + "name", m + "does", m + "power"),
                         List.of(
                                 List.of(m + "mixer", m + "mixer.d", "514 W"),
                                 List.of(m + "saw", m + "saw.d", "514 W"),
+                                List.of(m + "grinder", m + "grinder.d", "514 W"),
                                 List.of(m + "press", m + "press.d", "642 W"),
                                 List.of(m + "deployer", m + "deployer.d", "34 W")
                         ),
@@ -236,6 +275,27 @@ final class GuideChapters {
                 new Paragraph(m + "cube"),
                 new Paragraph(m + "rosin"),
                 new ItemStrip(List.of(item(Reg.ROSIN_FLUX), item(Reg.MOLTEN_ROSIN.bucket), item(Reg.HYDRAULIC_PRESS_ITEM))),
+                new Paragraph(m + "heater"),
+                new ItemStrip(List.of(item(Reg.ELECTRIC_HEATER_ITEM))),
+                new Heading(m + "h3"),
+                new Paragraph(m + "raw"),
+                new ItemStrip(Reg.MATERIALS.stream().map(GuideChapters::item).toList()),
+                new Table(
+                        List.of(m + "item", m + "made"),
+                        List.of(
+                                List.of("item.create_circuit.silica_powder", m + "raw.silica"),
+                                List.of("item.create_circuit.silicon", m + "raw.silicon"),
+                                List.of("item.create_circuit.silicon_wafer", m + "raw.wafer"),
+                                List.of("item.create_circuit.microchip", m + "raw.chip"),
+                                List.of("item.create_circuit.bakelite", m + "raw.bakelite"),
+                                List.of("item.create_circuit.steel_ingot", m + "raw.steel"),
+                                List.of("item.create_circuit.enameled_wire", m + "raw.wire"),
+                                List.of("item.create_circuit.laminated_core", m + "raw.core"),
+                                List.of("item.create_circuit.winding", m + "raw.winding"),
+                                List.of("item.create_circuit.carbon_brush", m + "raw.brush")
+                        ),
+                        true, true
+                ),
                 new Heading(g + "h4"),
                 new Paragraph(g + "contactor"),
                 new Paragraph(g + "fuse"),
@@ -287,6 +347,13 @@ final class GuideChapters {
                         ),
                         true, true
                 ),
+                new Heading(g + "parts.h"),
+                new ItemStrip(List.of(item(Reg.DIODE_ITEM), item(Reg.ZENER_DIODE_ITEM), item(Reg.CAPACITOR_ITEM), item(Reg.RHEOSTAT_ITEM))),
+                new Paragraph(g + "diode"),
+                new Paragraph(g + "zener"),
+                new Paragraph(g + "capacitor"),
+                new Paragraph(g + "rheostat"),
+                new Callout(g + "rheostat.computer"),
                 new Heading(g + "h3"),
                 new Paragraph(g + "why"),
                 new Table(
@@ -369,10 +436,6 @@ final class GuideChapters {
                 ),
                 new Heading("guide.create_circuit.links.h2"),
                 new Paragraph("guide.create_circuit.links.freq"),
-                new CodeBlock(List.of(
-                        "minecraft:redstone|minecraft:lever",
-                        "minecraft:copper_ingot|"
-                )),
                 new Callout("guide.create_circuit.links.tip")
         ));
     }
@@ -563,6 +626,10 @@ final class GuideChapters {
                                 List.of("key", "guide.create_circuit.wrench.key"),
                                 List.of("random", "guide.create_circuit.wrench.random"),
                                 List.of("volts, battery, watts", "guide.create_circuit.wrench.electric"),
+                                List.of("send 3, x", "guide.create_circuit.wrench.send"),
+                                List.of("receive(3), waiting(3)", "guide.create_circuit.wrench.receive"),
+                                List.of("go 120, 64, -300", "guide.create_circuit.wrench.go"),
+                                List.of("distance, left, right, above, below", "guide.create_circuit.wrench.course"),
                                 List.of("+ - * / mod", "guide.create_circuit.wrench.math"),
                                 List.of("< > <= >= == !=", "guide.create_circuit.wrench.compare"),
                                 List.of("and, or, not", "guide.create_circuit.wrench.logic")
@@ -701,23 +768,33 @@ final class GuideChapters {
         ));
     }
 
-    private static Chapter chPartCatalog() {
-        List<Element> elems = new ArrayList<>();
-        elems.add(new Heading("guide.create_circuit.ch.part_catalog"));
-        elems.add(new Paragraph("guide.create_circuit.cat.part_intro"));
-        for (PartSpec spec : Parts.all()) {
-            elems.add(new PartCard(spec, new LiveCircuitWidget(Lessons.PREFIX + spec.id())));
+    private static Chapter partCatalog() {
+        List<Element> index = new ArrayList<>(), cards = new ArrayList<>();
+        index.add(new Title("guide.create_circuit.ch.part_catalog", item(Reg.PARTS_BASIC)));
+        index.add(new Paragraph("guide.create_circuit.cat.part_intro"));
+        for (PartSpec.Category kind : PartSpec.Category.values()) {
+            List<PartSpec> parts = Parts.all().stream().filter(p -> p.category() == kind).toList();
+            if (parts.isEmpty()) {
+                continue;
+            }
+            String name = "editor.create_circuit.cat." + (kind == PartSpec.Category.CHIP ? "chips" : kind.name().toLowerCase(Locale.ROOT));
+            String icon = parts.stream().map(PartSpec::id).filter(CircuitScreen::hasPicture).findFirst().orElse("chip");
+            index.add(new Link(Link.To.KIND, parts.getFirst().id(), "part/" + icon, name, null));
+            for (PartSpec spec : parts) {
+                cards.add(new PartCard(spec, new LiveCircuitWidget(Lessons.PREFIX + spec.id())));
+            }
         }
-        return new Chapter("part_catalog", "guide.create_circuit.ch.part_catalog", elems);
+        return new Chapter("part_catalog", "guide.create_circuit.ch.part_catalog", item(Reg.PARTS_BASIC), index, cards);
     }
 
-    private static Chapter chExampleCatalog() {
-        List<Element> elems = new ArrayList<>();
-        elems.add(new Heading("guide.create_circuit.ch.example_catalog"));
-        elems.add(new Paragraph("guide.create_circuit.cat.ex_intro"));
+    private static Chapter exampleCatalog() {
+        List<Element> index = new ArrayList<>(), cards = new ArrayList<>();
+        index.add(new Title("guide.create_circuit.ch.example_catalog", () -> Reg.example("lamp")));
+        index.add(new Paragraph("guide.create_circuit.cat.ex_intro"));
         for (String id : Examples.ids()) {
-            elems.add(new ExampleCard(id));
+            index.add(new Link(Link.To.EXAMPLE, id, null, "example.create_circuit." + id, null));
+            cards.add(new ExampleCard(id));
         }
-        return new Chapter("example_catalog", "guide.create_circuit.ch.example_catalog", elems);
+        return new Chapter("example_catalog", "guide.create_circuit.ch.example_catalog", () -> Reg.example("lamp"), index, cards);
     }
 }

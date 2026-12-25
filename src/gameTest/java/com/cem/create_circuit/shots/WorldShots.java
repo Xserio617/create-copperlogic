@@ -3,6 +3,11 @@ package com.cem.create_circuit.shots;
 import java.util.ArrayList;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
+import net.neoforged.fml.ModList;
+import com.cem.create_circuit.gametest.AirshipTests;
+import com.cem.create_circuit.world.ElectricGrinderBlock;
+import com.cem.create_circuit.world.ElectricHeaterBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.cem.create_circuit.world.MeterBlock;
 import com.cem.create_circuit.world.HangingWires;
 import com.cem.create_circuit.world.Electric;
@@ -34,10 +39,12 @@ import com.cem.create_circuit.world.ElectricBlock;
 import com.cem.create_circuit.world.ElectricBulbBlock;
 import com.cem.create_circuit.world.KeyboardBlock;
 import com.cem.create_circuit.world.ModuleBlock;
+import com.cem.create_circuit.world.Pose;
 import com.cem.create_circuit.world.PowerGrids;
 import com.cem.create_circuit.world.WireKind;
 import com.cem.create_circuit.world.PowerNode;
 import com.cem.create_circuit.world.RackBlock;
+import com.cem.create_circuit.world.RheostatBlock;
 import com.cem.create_circuit.world.RingGeneratorBlock;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.cem.create_circuit.world.TableBlock;
@@ -64,6 +71,8 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -316,6 +325,244 @@ final class WorldShots {
         all.add(new Shots.Shot("world_tools_end", player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY),
                 mc -> mc.options.setCameraType(CameraType.FIRST_PERSON), 5));
 
+        // the doors shut, on their way and open, each beside the one of Create that moves the same way
+        for (int v = 0; v < 4; v++) {
+            boolean opens = v > 0;
+            BlockPos base = new BlockPos(5300, -59, 0);
+            var kinds = List.of(Reg.STEEL_FOLDING_DOOR.get(), com.simibubi.create.AllBlocks.ANDESITE_DOOR.get(), Reg.WORKSHOP_SLIDING_DOOR.get(), com.simibubi.create.AllBlocks.BRASS_DOOR.get());
+            all.add(new Shots.Shot("world_door_" + v, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                floor(level, base, 7, 6);
+                for (int i = 0; i < 4; i++) {
+                    BlockPos p = base.offset(4 - 3 * i, 0, 1);
+                    for (int n = 0; n < 3; n++) {
+                        level.setBlockAndUpdate(p.offset(1, n, 0), Reg.BRASS_PLATING.get().defaultBlockState());
+                        level.setBlockAndUpdate(p.offset(-1, n, 0), Reg.BRASS_PLATING.get().defaultBlockState());
+                    }
+                    BlockState door = kinds.get(i).defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.SOUTH);
+                    level.setBlock(p, door, 2);
+                    level.setBlock(p.above(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                }
+                look(player, level, new Vec3(base.getX() + 1.5, base.getY() + 2.4, -6), Vec3.atCenterOf(base).add(0, 0.5, 1));
+            }, mc -> {
+                if (opens) {
+                    mc.getSingleplayerServer().execute(() -> {
+                        ServerLevel level = mc.getSingleplayerServer().overworld();
+                        for (int i = 0; i < 4; i++) {
+                            BlockPos p = base.offset(4 - 3 * i, 0, 1);
+                            kinds.get(i).setOpen(null, level, level.getBlockState(p), p, true);
+                        }
+                    });
+                }
+            }, new int[]{100, 4, 6, 30}[v]));
+        }
+
+        // blocks to build with, and the creative battery alone and as one of eight blocks
+        for (int v = 0; v < 2; v++) {
+            int view = v;
+            all.add(new Shots.Shot("world_new_" + (v + 1), player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                BlockPos base = new BlockPos(5200 + 30 * view, -59, 0);
+                floor(level, base, 7, 6);
+                if (view == 0) {
+                    var full = Reg.BUILDING.stream().filter(b -> !Reg.TIMBER.contains(b) && !Reg.STAIRS.contains(b) && !Reg.SLABS.contains(b)).toList();
+                    for (int i = 0; i < full.size(); i++) {
+                        BlockState state = full.get(i).get().defaultBlockState();
+                        for (int n = 0; n < 6; n++) {
+                            level.setBlockAndUpdate(base.offset(i % 8 * 2 - 7 + n % 2, i / 8 * 3 + n / 2, 2), state);
+                        }
+                    }
+                } else {
+                    BlockEntity one = power(level, base.offset(-3, 0, 0), Reg.CREATIVE_BATTERY.get().defaultBlockState());
+                    power(level, base.offset(-3, 0, 2), Reg.BATTERY_BANK.get().defaultBlockState());
+                    BlockEntity bulb = power(level, base.offset(-1, 0, 0), ((Turnable) Reg.ELECTRIC_BULB.get()).stand(Reg.ELECTRIC_BULB.get().defaultBlockState(), Direction.UP, Direction.NORTH));
+                    PowerGrids.connect(one, 0, bulb, 0, WireKind.CORD);
+                    PowerGrids.connect(one, 1, bulb, 1, WireKind.CORD);
+                    for (BlockPos p : BlockPos.betweenClosed(base.offset(1, 0, 0), base.offset(2, 1, 1))) {
+                        level.setBlockAndUpdate(p, Reg.CREATIVE_BATTERY.get().defaultBlockState());
+                    }
+                }
+                look(player, level, new Vec3(base.getX() + 0.5, base.getY() + (view == 0 ? 4 : 2.4), view == 0 ? -9 : -6), Vec3.atCenterOf(base).add(0, view == 0 ? 3.6 : 0.6, 1));
+            }, mc -> {
+            }, 40));
+        }
+        // stairs and slabs: each kind as a step up, with a slab beside it
+        all.add(new Shots.Shot("world_new_3", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(5260, -59, 0);
+            floor(level, base, 7, 6);
+            for (int i = 0; i < Reg.SHAPED.size(); i++) {
+                BlockPos p = base.offset(i % 6 * 2 - 5, i / 6 * 2, i / 6 * 3);
+                BlockState full = Reg.SHAPED.get(i).get().defaultBlockState();
+                level.setBlockAndUpdate(p, Reg.STAIRS.get(i).get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.SOUTH));
+                level.setBlockAndUpdate(p.south(), full);
+                level.setBlockAndUpdate(p.south().above(), Reg.SLABS.get(i).get().defaultBlockState());
+                level.setBlockAndUpdate(p.east(), Reg.SLABS.get(i).get().defaultBlockState());
+                level.setBlockAndUpdate(p.east().south(), full);
+            }
+            look(player, level, new Vec3(base.getX() + 0.5, base.getY() + 4, -6), Vec3.atCenterOf(base).add(0, 1, 2));
+        }, mc -> {
+        }, 100));
+        // blocks with a top of their own, alone and two by two, seen from above
+        all.add(new Shots.Shot("world_new_5", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(5330, -59, 0);
+            floor(level, base, 9, 6);
+            var kinds = List.of(Reg.BANDED_PLATING, Reg.PIPE_PANEL, Reg.CABLE_PANEL, Reg.INDICATOR_PANEL, Reg.WORKSHOP_TILES, Reg.WORKSHOP_PLASTER);
+            for (int i = 0; i < kinds.size(); i++) {
+                BlockState state = kinds.get(i).get().defaultBlockState();
+                BlockPos p = base.offset(3 * i - 8, 0, 0);
+                level.setBlockAndUpdate(p, state);
+                for (BlockPos q : BlockPos.betweenClosed(p.offset(0, 0, 2), p.offset(1, 1, 3))) {
+                    level.setBlockAndUpdate(q, state);
+                }
+            }
+            look(player, level, new Vec3(base.getX() - 3, base.getY() + 5, -6), Vec3.atCenterOf(base).add(-0.3, 0.3, 1));
+        }, mc -> {
+        }, 100));
+        // the redrawn workshop: rack, table, typewriter, plaster, steel and the ribbon cable on its ways
+        for (int v = 0; v < 5; v++) {
+            int view = v;
+            all.add(new Shots.Shot((v < 3 ? "world_redraw_" : "world_held_redraw_") + (v + 1), player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                BlockPos base = new BlockPos(5500 + 40 * view, -59, 0);
+                floor(level, base.offset(0, 0, 1), 6, 7);
+                backdrop(level, base.offset(0, 0, 2), 6, 5);
+                BlockState cable = Reg.CABLE.get().defaultBlockState();
+                java.util.function.BiConsumer<BlockPos, Direction> lay = (at, side) -> level.setBlockAndUpdate(at,
+                        Block.updateFromNeighbourShapes(cable.setValue(CableBlock.SIDE, side), level, at));
+                if (view == 0) {
+                    level.setBlockAndUpdate(base.offset(2, 0, 0), Reg.TABLE.get().defaultBlockState());
+                    level.setBlockAndUpdate(base, Reg.RACK.get().defaultBlockState());
+                    level.setBlockAndUpdate(base.offset(-2, 0, 0), Reg.KEYBOARD.get().defaultBlockState());
+                } else if (view == 1) {
+                    level.setBlockAndUpdate(base.offset(2, 0, 0), Reg.KEYBOARD.get().defaultBlockState());
+                    level.setBlockAndUpdate(base.offset(-2, 1, 1), Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
+                    setupBoard(level, base.offset(-2, 1, 1), "running_light");
+                    level.setBlockAndUpdate(base.offset(-3, 0, 0), Reg.RACK.get().defaultBlockState());
+                    level.setBlockAndUpdate(base.offset(1, 2, 1), Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
+                    setupBoard(level, base.offset(1, 2, 1), "running_light");
+                    for (int x = 1; x >= -2; x--) {
+                        lay.accept(base.offset(x, 0, 0), Direction.DOWN);
+                    }
+                    lay.accept(base.offset(-2, 0, 1), Direction.DOWN);
+                    lay.accept(base.offset(0, 0, 1), Direction.DOWN);
+                    lay.accept(base.offset(0, 1, 1), Direction.SOUTH);
+                    lay.accept(base.offset(0, 2, 1), Direction.SOUTH);
+                    for (int x = -2; x <= 1; x++) {
+                        lay.accept(base.offset(x, 0, 0), Direction.DOWN);
+                    }
+                } else if (view == 2) {
+                    for (int i = 0; i < 12; i++) {
+                        level.setBlockAndUpdate(base.offset(i % 4 - 2, i / 4, 1), (i % 4 < 2 ? Reg.STEEL_PLATING.get() : i / 4 == 1 ? Reg.WORKSHOP_PLASTER.get() : Reg.TIMBERED_PLASTER.get()).defaultBlockState());
+                    }
+                }
+                player.setItemInHand(InteractionHand.MAIN_HAND, view == 3 ? new ItemStack(Reg.MULTIMETER.get()) : view == 4 ? new ItemStack(Reg.SOLDERING_IRON.get()) : ItemStack.EMPTY);
+                look(player, level, new Vec3(base.getX() + 0.5, base.getY() + (view == 1 ? 1 : 1.2), view == 1 ? -2 : -3.2), Vec3.atCenterOf(base).add(0, 0.2, 0));
+            }, mc -> {
+            }, 60));
+        }
+        // an airship with a pilot, from outside and at the board; needs Aeronautics in run/mods
+        for (int view = 0; view < 2 && ModList.get().isLoaded("aeronautics"); view++) {
+            boolean near = view == 1;
+            BlockPos base = new BlockPos(6400, -59, 300 * view);
+            all.add(new Shots.Shot("world_airship_" + (view + 1), player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                AirshipTests.build(level, base, base.offset(60, 25, 40), d -> {
+                    DesignLibrary lib = DesignLibrary.get(level.getServer());
+                    return Reg.finished(CircuitRef.of(lib.add(d), d, lib));
+                });
+                ((CircuitHostEntity) level.getBlockEntity(base.offset(2, 1, 0))).energy().receiveEnergy(20_000, false);
+                look(player, level, near ? base.getCenter().add(-1.5, 1.2, 1) : base.getCenter().add(-9, 7, 17), base.getCenter().add(near ? 2 : 1, near ? 0.8 : 5, 0));
+            }, mc -> mc.getSingleplayerServer().execute(() -> AirshipTests.lift(mc.getSingleplayerServer().overworld(), base)), near ? 30 : 90));
+        }
+        // the raw materials in frames, the heater in its three steps and the grinder from two sides
+        all.add(new Shots.Shot("world_materials", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(5740, -59, 0);
+            floor(level, base.offset(0, 0, 1), 6, 7);
+            backdrop(level, base.offset(0, 0, 2), 6, 6);
+            var heat = List.of(HeatLevel.NONE, HeatLevel.KINDLED, HeatLevel.SEETHING);
+            for (int i = 0; i < 3; i++) {
+                BlockPos at = base.offset(3 - i, 0, 0);
+                BlockEntity battery = power(level, at.offset(0, 0, 4), Reg.CREATIVE_BATTERY.get().defaultBlockState());
+                BlockEntity heater = power(level, at, Reg.ELECTRIC_HEATER.get().defaultBlockState()
+                        .setValue(ElectricHeaterBlock.FACING, i == 0 ? Direction.NORTH : Direction.SOUTH).setValue(ElectricHeaterBlock.HEAT, heat.get(i)));
+                ((ElectricHeaterBlock.Entity) heater).setStep(ElectricHeaterBlock.Step.values()[i]);
+                PowerGrids.connect(battery, 0, heater, 0, WireKind.HIGH_VOLTAGE);
+                PowerGrids.connect(battery, 1, heater, 1, WireKind.HIGH_VOLTAGE);
+            }
+            level.setBlockAndUpdate(base.offset(-1, 0, 0), Reg.ELECTRIC_GRINDER.get().defaultBlockState());
+            level.setBlockAndUpdate(base.offset(-3, 0, 0), Reg.ELECTRIC_GRINDER.get().defaultBlockState().setValue(ElectricGrinderBlock.FACING, Direction.WEST));
+            for (int i = 0; i < 12; i++) {
+                var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, base.offset(3 - i % 6, 3 - i / 6, 1), Direction.NORTH);
+                frame.setItem(new ItemStack(i < 11 ? Reg.MATERIALS.get(i).get() : Reg.INCOMPLETE_MICROCHIP.get()), false);
+                frame.setInvisible(true);
+                level.addFreshEntity(frame);
+            }
+            look(player, level, new Vec3(base.getX() + 0.5, base.getY() + 0.9, -2.2), Vec3.atCenterOf(base).add(0, 0.1, 0));
+        }, mc -> {
+        }, 160));
+        // the three bulbs, off and lit, by day and by night
+        for (int v = 0; v < 2; v++) {
+            boolean night = v == 1;
+            all.add(new Shots.Shot("world_bulbs_" + (v + 1), player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(night ? 18000 : 6000);
+                BlockPos base = new BlockPos(5370 + 40 * (night ? 1 : 0), -55, 0);
+                floor(level, base, night ? 14 : 5, 6);
+                var bulbs = List.of(Reg.ROUND_BULB, Reg.ELECTRIC_BULB, Reg.TWISTER_BULB);
+                for (int i = 0; i < 3; i++) {
+                    BlockState state = bulbs.get(i).get().stand(bulbs.get(i).get().defaultBlockState(), Direction.UP, Direction.NORTH);
+                    BlockPos at = base.offset((1 - i) * (night ? 9 : 2), 0, 0);
+                    BlockEntity battery = power(level, at.below(4), Reg.CREATIVE_BATTERY.get().defaultBlockState()), bulb = power(level, at, state);
+                    PowerGrids.connect(battery, 0, bulb, 0, WireKind.COPPER);
+                    PowerGrids.connect(battery, 1, bulb, 1, WireKind.COPPER);
+                    if (!night) {
+                        level.setBlock(base.offset((1 - i) * 2, 0, 2), state, Block.UPDATE_ALL);
+                    }
+                }
+                look(player, level, new Vec3(base.getX() + 0.5, base.getY() + (night ? 7 : 1.3), night ? -13 : -1.9), Vec3.atCenterOf(base).add(0, 0, night ? 1 : 0.6));
+            }, mc -> {
+            }, 100));
+        }
+        // the wood of every tree, a column each: beam, planks, parquet, framed, and a step with a slab in front
+        all.add(new Shots.Shot("world_new_4", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(5290, -59, 0);
+            floor(level, base, 12, 6);
+            for (int i = 0; i < 11; i++) {
+                var six = i == 0 ? Reg.BUILDING.subList(0, 6) : Reg.TIMBER.subList(6 * i - 6, 6 * i);
+                BlockPos p = base.offset(2 * i - 10, 0, 2);
+                int[] up = {5, 0, 0, 3, 4};
+                for (int n = 0; n < 8; n++) {
+                    level.setBlockAndUpdate(p.offset(n % 2, n / 2, 0), six.get(up[1 + n / 2]).get().defaultBlockState());
+                }
+                level.setBlockAndUpdate(p, six.get(5).get().defaultBlockState());
+                level.setBlockAndUpdate(p.east(), six.get(5).get().defaultBlockState());
+                level.setBlockAndUpdate(p.north(), six.get(1).get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.SOUTH));
+                level.setBlockAndUpdate(p.north().east(), six.get(2).get().defaultBlockState());
+            }
+            look(player, level, new Vec3(base.getX() + 1, base.getY() + 3.5, -8), Vec3.atCenterOf(base).add(0.5, 1.2, 2));
+        }, mc -> {
+        }, 100));
+        // scissors that snip at the air
+        for (int v = 0; v < 8; v++) {
+            int ticks = v;
+            all.add(new Shots.Shot("world_tools_snip_" + v, player -> {
+                look(player, player.serverLevel(), new Vec3(0.5, -50, 0.5), new Vec3(0.5, -45, 10));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.CABLE_SCISSORS.get()));
+            }, mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND), ticks));
+        }
+
         // boards with resistors, capacitors and LEDs, up close
         for (String id : List.of("first_led", "transistor_blinker")) {
             all.add(new Shots.Shot("world_volts_" + id, player -> {
@@ -567,6 +814,59 @@ final class WorldShots {
                 }
             }, mc -> {
             }, 60));
+        }
+
+        // diodes, capacitor and rheostat: from the front, from behind, on the wall, and through goggles
+        List<String> parts = List.of("world_parts_front", "world_parts_back", "world_parts_wall", "world_goggles_rheostat", "world_goggles_capacitor");
+        for (String view : parts) {
+            all.add(new Shots.Shot(view, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                BlockPos base = new BlockPos(1200 + 32 * parts.indexOf(view), -59, 0);
+                floor(level, base, 9, 7);
+                boolean wall = view.endsWith("wall");
+                List<DeferredBlock<? extends Block>> row = List.of(Reg.RHEOSTAT, Reg.CAPACITOR, Reg.ZENER_DIODE, Reg.DIODE, Reg.RESISTOR);
+                BlockEntity[] placed = new BlockEntity[row.size()];
+                for (int i = 0; i < placed.length; i++) {
+                    BlockState state = row.get(i).get().defaultBlockState().setValue(ResistorBlock.FACING, Direction.NORTH);
+                    BlockPos pos = base.offset(2 * i - 4, wall ? 1 : 0, 0);
+                    if (wall) {
+                        level.setBlockAndUpdate(pos.south(), AllBlocks.ANDESITE_CASING.getDefaultState());
+                        state = state.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL).setValue(Pose.TURN, i % 4);
+                    }
+                    placed[i] = power(level, pos, state);
+                    if (i > 0) {
+                        PowerGrids.connect(placed[i], 1, placed[i - 1], 0, WireKind.COPPER);
+                    }
+                }
+                BatteryBankBlock.Entity battery = (BatteryBankBlock.Entity) power(level, base.offset(0, 0, 4), Reg.BATTERY_BANK.get().defaultBlockState());
+                battery.setEnergy(200_000);
+                PowerGrids.connect(battery, 0, placed[2], 0, WireKind.COPPER);
+                PowerGrids.connect(battery, 1, placed[0], 1, WireKind.COPPER);
+                PowerGrids.connect(battery, 0, placed[0], 0, WireKind.COPPER);
+                ((RheostatBlock.Entity) placed[0]).setDial(200, 1);
+                BlockPos module = base.offset(-4, 0, 1);
+                level.setBlockAndUpdate(module, Reg.MODULE.get().defaultBlockState().setValue(ModuleBlock.FACING, Direction.NORTH));
+                player.setItemSlot(EquipmentSlot.HEAD, view.contains("goggles") ? AllItems.GOGGLES.asStack() : ItemStack.EMPTY);
+                player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                Vec3 at = base.getCenter();
+                switch (view) {
+                    case "world_parts_front" -> look(player, level, at.add(0, 0.9, -5), at.add(0, 0, 0));
+                    case "world_parts_back" -> look(player, level, at.add(1.5, 0.9, 3), at.add(1.5, 0, 0));
+                    case "world_parts_wall" -> look(player, level, at.add(0, 0.9, -5), at.add(0, 1, 0));
+                    case "world_goggles_rheostat" -> look(player, level, at.add(-4, 0.4, -2), placed[0].getBlockPos().getCenter());
+                    default -> look(player, level, at.add(-2, 0.4, -2), placed[1].getBlockPos().getCenter());
+                }
+            }, mc -> {
+            }, 60));
+        }
+        for (String part : List.of("rheostat", "zener_diode", "capacitor")) {
+            all.add(new Shots.Shot("world_dial_" + part, player -> {
+                ServerLevel level = player.serverLevel();
+                BlockPos at = new BlockPos(1400, -59, 0);
+                level.setBlockAndUpdate(at, (part.equals("rheostat") ? Reg.RHEOSTAT : part.equals("capacitor") ? Reg.CAPACITOR : Reg.ZENER_DIODE).get().defaultBlockState());
+                look(player, level, at.getCenter().add(0, 1, -3), at.getCenter());
+            }, mc -> Screens.openDial(new BlockPos(1400, -59, 0)), 60));
         }
 
         // switch, fuse box, resistors, transformer and line: an overview, from close by, and through goggles

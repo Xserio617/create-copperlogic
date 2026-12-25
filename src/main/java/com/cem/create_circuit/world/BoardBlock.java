@@ -88,6 +88,16 @@ public final class BoardBlock extends HostBlock implements Turnable {
     }
 
     @Override
+    public Direction lies(BlockState state) {
+        return state.getValue(FACING).getOpposite();
+    }
+
+    @Override
+    public float gap(BlockState state, Direction side) {
+        return side == state.getValue(FACING) ? 13 : 0;
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES[state.getValue(FACING).ordinal()];
     }

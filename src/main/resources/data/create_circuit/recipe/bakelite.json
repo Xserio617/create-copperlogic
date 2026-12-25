@@ -1,0 +1,23 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "minecraft:coals"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_circuit:molten_rosin",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:bakelite",
+      "count": 4
+    }
+  ],
+  "heat_requirement": "heated"
+}

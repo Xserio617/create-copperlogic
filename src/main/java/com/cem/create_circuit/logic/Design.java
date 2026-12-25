@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
@@ -132,6 +133,12 @@ public final class Design {
             copper[layer][index(x, y)] |= (byte) (1 << dir);
             copper[layer][index(nx, ny)] |= (byte) (1 << (dir + 2 & 3));
         }
+    }
+
+    /** Cuts the copper between two neighbours on one layer. */
+    public void disconnect(int layer, int x, int y, int dir) {
+        copper[layer][index(x, y)] &= (byte) ~(1 << dir);
+        copper[layer][index(x + DX[dir], y + DY[dir])] &= (byte) ~(1 << (dir + 2 & 3));
     }
 
     public void addVia(int x, int y) {
@@ -318,6 +325,9 @@ public final class Design {
                 p.param = in.readInt();
                 p.label = clip(in.readUTF(), 32);
                 p.text = new String(block(in, MAX_TEXT), StandardCharsets.UTF_8);
+                if (!storable(p.text)) {
+                    throw new IOException("damaged text"); // bytes that are no letters take more room when written again
+                }
                 p.data = block(in, MAX_DATA);
                 budget -= p.text.length() + p.data.length;
                 if (!d.inside(p.x, p.y) || budget < 0) {
@@ -401,6 +411,17 @@ public final class Design {
         } catch (IllegalArgumentException e) {
             throw new IOException("damaged text", e);
         }
+    }
+
+    /** The wish itself if nothing has that name yet, else with the first number that is free. */
+    public static String freeName(String wish, Predicate<String> taken) {
+        String base = wish.isBlank() ? "Design" : clip(wish, MAX_NAME);
+        String name = base;
+        for (int i = 2; taken.test(name); i++) {
+            String end = " " + i;
+            name = clip(base, MAX_NAME - end.length()) + end;
+        }
+        return name;
     }
 
     private static String clip(String s, int max) {

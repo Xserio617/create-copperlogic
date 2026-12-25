@@ -15,7 +15,7 @@ final class PonderShots {
     static void add(List<Shots.Shot> all) {
         // items whose first scenes cover all of them
         for (String item : new String[]{"engineers_table", "drilled_pcb", "pcb_design", "patterned_plate", "spent_acid_bucket",
-                "industrial_battery", "voltmeter", "electric_mixer", "electric_saw", "hydraulic_press", "alternator", "industrial_generator", "utility_generator", "copper_wire", "voltage_converter", "electric_motor", "power_switch", "contactor", "fuse_box", "resistor", "transformer", "power_socket", "blank_pcb", "interface_module", "circuit_rack", "circuit_screen", "circuit_dynamo"}) {
+                "industrial_battery", "voltmeter", "electric_mixer", "electric_saw", "hydraulic_press", "electric_heater", "electric_grinder", "alternator", "industrial_generator", "utility_generator", "copper_wire", "voltage_converter", "electric_motor", "power_switch", "contactor", "fuse_box", "resistor", "rheostat", "diode", "transformer", "power_socket", "blank_pcb", "interface_module", "circuit_rack", "circuit_screen", "circuit_dynamo"}) {
             for (int part = 1; part <= 5; part++) {
                 int at = part;
                 all.add(new Shots.Shot("ponder_" + item + "_" + part, p -> {

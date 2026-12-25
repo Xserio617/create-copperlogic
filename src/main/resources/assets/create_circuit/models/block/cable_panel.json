@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "create_circuit:block/cable_panel_top",
+    "side": "create_circuit:block/cable_panel"
+  }
+}

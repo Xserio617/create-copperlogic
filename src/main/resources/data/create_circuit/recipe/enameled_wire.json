@@ -1,0 +1,19 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "create_circuit:copper_wire"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "create_circuit:molten_rosin",
+      "amount": 50
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:enameled_wire",
+      "count": 1
+    }
+  ]
+}

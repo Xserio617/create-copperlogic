@@ -65,6 +65,8 @@ public final class Assembler {
                 try {
                     if (t.startsWith("\"")) {
                         out.writeBytes(text(t));
+                    } else if (t.startsWith("+")) {
+                        throw new NumberFormatException(t);
                     } else if (t.length() % 2 == 0) {
                         for (int k = 0; k < t.length(); k += 2) {
                             out.write(Integer.parseUnsignedInt(t.substring(k, k + 2), 16));
@@ -223,6 +225,22 @@ public final class Assembler {
             case "getc" -> {
                 need(a, 1);
                 return word(Mcu.GETC, reg(a[0]), 0);
+            }
+            case "send" -> {
+                need(a, 2);
+                return word(Mcu.NET, reg(a[1]), Mcu.N_SEND << 4 | port(a[0], Mail.CHANNELS));
+            }
+            case "recv", "mail" -> {
+                need(a, 2);
+                return word(Mcu.NET, reg(a[0]), (op.equals("recv") ? Mcu.N_TAKE : Mcu.N_WAITING) << 4 | port(a[1], Mail.CHANNELS));
+            }
+            case "nav" -> {
+                need(a, 2);
+                return word(Mcu.NAV, reg(a[0]), port(a[1], Course.READINGS));
+            }
+            case "goal" -> {
+                need(a, 2);
+                return word(Mcu.TGT, reg(a[1]), port(a[0], 6));
             }
             default -> throw new Problem("op:" + op);
         }

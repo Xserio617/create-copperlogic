@@ -60,9 +60,10 @@ public final class TurnTests {
         }
     }
 
+    /** All machines; what is only there to build with has nothing to turn. */
     private static List<Block> blocks() {
         return BuiltInRegistries.BLOCK.stream().filter(b -> BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals(CreateCircuit.MOD_ID)
-                && !(b instanceof LiquidBlock)).collect(Collectors.toList());
+                && !(b instanceof LiquidBlock) && Reg.DOORS.stream().noneMatch(d -> d.get() == b) && Reg.BUILDING.stream().noneMatch(d -> d.get() == b)).collect(Collectors.toList());
     }
 
     /** A whole right click: the event that keeps windows shut, then the item. */
@@ -90,7 +91,7 @@ public final class TurnTests {
     @GameTest(template = ROOM, timeoutTicks = 40)
     public static void wrenchTurnsEveryBlock(GameTestHelper t) {
         Player player = t.makeMockPlayer(GameType.SURVIVAL);
-        List<Block> fixed = List.of(Reg.CABLE.get(), Reg.UTILITY_GENERATOR.get(), Reg.ROTOR_PART.get());
+        List<Block> fixed = List.of(Reg.UTILITY_GENERATOR.get(), Reg.ROTOR_PART.get());
         for (Block block : blocks()) {
             check(t, block instanceof IWrenchable, block + " does not know the Wrench");
             BlockState before = block.defaultBlockState();

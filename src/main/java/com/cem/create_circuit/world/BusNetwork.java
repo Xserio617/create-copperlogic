@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 
 /**
  * Everything joined by ribbon cable or standing side by side: 16 channels of 8 bits, plus the boards
@@ -36,6 +37,16 @@ public final class BusNetwork {
         default boolean connects(BlockState state, Direction side) {
             return true;
         }
+
+        /** The side of its block it lies flat on, or null when it fills the block. */
+        default Direction lies(BlockState state) {
+            return null;
+        }
+
+        /** Pixels between a side of its block and what stands in it; a cable goes on that far. */
+        default float gap(BlockState state, Direction side) {
+            return 0;
+        }
     }
 
     /** Implemented by block entities that run circuits. */
@@ -51,6 +62,8 @@ public final class BusNetwork {
     private final List<BlockPos> members = new ArrayList<>();
     /** Unloaded chunks this network touches; it may go on there. */
     private final Set<Long> edges = new HashSet<>();
+    /** The boards of a vehicle by their place on it; null for a network in the world. */
+    private Map<BlockPos, ? extends Host> riders;
 
     private BusNetwork() {
     }
@@ -60,29 +73,43 @@ public final class BusNetwork {
         BusNetwork n = map.get(pos);
         if (n == null) {
             n = new BusNetwork();
-            n.fill(level, pos.immutable(), map);
+            n.fill(p -> level.isLoaded(p) ? level.getBlockState(p) : null, pos.immutable(), map);
         }
         return n;
     }
 
-    private void fill(Level level, BlockPos start, Map<BlockPos, BusNetwork> map) {
+    /** The same on a vehicle, whose blocks are not in the world; {@code map} belongs to it alone. */
+    static BusNetwork aboard(Function<BlockPos, BlockState> blocks, BlockPos pos, Map<BlockPos, BusNetwork> map, Map<BlockPos, ? extends Host> riders) {
+        BusNetwork n = map.get(pos);
+        if (n == null) {
+            n = new BusNetwork();
+            n.riders = riders;
+            n.fill(blocks, pos, map);
+        }
+        return n;
+    }
+
+    private void fill(Function<BlockPos, BlockState> blocks, BlockPos start, Map<BlockPos, BusNetwork> map) {
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         open.add(start);
         map.put(start, this);
         while (!open.isEmpty()) {
             BlockPos p = open.poll();
             members.add(p);
-            var state = level.getBlockState(p);
+            var state = blocks.apply(p);
+            if (state == null) {
+                continue;
+            }
             for (Direction d : Direction.values()) {
                 BlockPos q = p.relative(d);
                 if (map.containsKey(q) || members.size() + open.size() >= LIMIT) {
                     continue;
                 }
-                if (!level.isLoaded(q)) {
+                var other = blocks.apply(q);
+                if (other == null) {
                     edges.add(ChunkPos.asLong(q));
                     continue;
                 }
-                var other = level.getBlockState(q);
                 if (other.getBlock() instanceof Conductor c && c.connects(other, d.getOpposite())
                         && (!(state.getBlock() instanceof Conductor self) || self.connects(state, d))) {
                     map.put(q, this);
@@ -158,7 +185,11 @@ public final class BusNetwork {
     public List<BoardRunner> runners(Level level) {
         List<BoardRunner> out = new ArrayList<>();
         for (BlockPos p : members) {
-            if (level.isLoaded(p)) {
+            if (riders != null) {
+                if (riders.get(p) instanceof Host h) {
+                    out.addAll(h.runners());
+                }
+            } else if (level.isLoaded(p)) {
                 BlockEntity be = level.getBlockEntity(p);
                 if (be instanceof Host h) {
                     out.addAll(h.runners());

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "create_circuit:block/workshop_tiles",
+    "north": "create_circuit:block/workshop_tiles",
+    "south": "create_circuit:block/workshop_tiles",
+    "east": "create_circuit:block/workshop_tiles_alt",
+    "west": "create_circuit:block/workshop_tiles_alt",
+    "up": "create_circuit:block/workshop_tiles_alt",
+    "down": "create_circuit:block/workshop_tiles_alt"
+  }
+}

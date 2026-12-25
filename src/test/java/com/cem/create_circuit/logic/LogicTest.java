@@ -510,7 +510,7 @@ class LogicTest {
     /** Sixteen calls deep is allowed, so it must survive saving as well. */
     @Test
     void fullCallStackSurvivesSaving() {
-        Mcu mcu = new Mcu();
+        Mcu mcu = new Mcu(new Mail(), new Course());
         mcu.s[Mcu.SP] = Mcu.STACK;
         mcu.sanitize();
         assertEquals(Mcu.STACK, mcu.s[Mcu.SP]);

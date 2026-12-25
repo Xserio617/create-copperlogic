@@ -85,6 +85,9 @@ final class LessonsTest {
         steps("switch", "Y?0");
         steps("led", "A=1");
         steps("mcu", "~2 OUT0?48 OUT1?0 IN0=48 ~2 OUT0?80 OUT1?1");
+        steps("msg_out", "A=3 ~2 Y?0 SEND! ~2 Y?48 ~8 A=6 ~2 Y?48 SEND! ~2 Y?96");
+        steps("msg_in", "A=1 SEND! STB?0 ~1 STB?1 Y?16 ~1 STB?0");
+        steps("code_out", "~50 OUT0?3 SEND! ~2 OK?1 OUT0?1 ~12 OK?0");
         steps("control_unit", "OP=16 RWE?1 IMM?1 OP=48 MWE?1 OP=64 PCLD?1 OP=80 PCLD?0 F=1 PCLD?1 OP=144 OUT?1 OP=240 CLK! HLT?1");
     }
 
@@ -111,6 +114,7 @@ final class LessonsTest {
         List<String> wrong = new ArrayList<>();
         STEPS.forEach((part, text) -> {
             Sim sim = new Sim(Compiler.compile(Examples.get(Lessons.PREFIX + part), Examples.SOURCE));
+            sim.mail().echo();
             for (String step : text.split(" ")) {
                 if (step.startsWith("~")) {
                     for (int i = Integer.parseInt(step.substring(1)); i > 0; i--) {

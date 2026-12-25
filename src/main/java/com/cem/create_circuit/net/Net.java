@@ -21,6 +21,7 @@ import com.cem.create_circuit.world.DesignLibrary;
 import com.cem.create_circuit.world.KeyboardBlock;
 import com.cem.create_circuit.world.FuseBoxBlock;
 import com.cem.create_circuit.world.ModuleBlock;
+import com.cem.create_circuit.world.Dial;
 import com.cem.create_circuit.world.ResistorBlock;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.cem.create_circuit.world.TableBlock;
@@ -45,7 +46,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -53,13 +56,17 @@ import java.util.function.Consumer;
 
 /**
  * All network traffic. Two payloads, each with a kind and a body; the methods here are the only
- * place that knows the layouts. Everything from a client is checked for reach and size.
+ * place that knows the layouts. Everything from a client is checked for reach, permission and size.
  */
 public final class Net {
 
     /** What the client does with messages. Set by client code only, so servers never load it. */
     public interface Client {
-        void openTable(BlockPos pos, List<String> drafts);
+        /** {@code drafts}: names on the table and their {@link TableBlock.Entity#mark marks}. */
+        void openTable(BlockPos pos, Map<String, Integer> drafts);
+
+        /** The player's own chips, name to id. */
+        void chips(Map<String, String> chips);
 
         /** Answer to {@link #loadDraft}. */
         void draft(BlockPos pos, String name, byte[] design);
@@ -91,8 +98,13 @@ public final class Net {
 
         void openTransformer(BlockPos pos);
 
-        /** Result of save or print; {@code key} ends a translation key "result.create_circuit.". */
-        void result(boolean ok, String key);
+        void openDial(BlockPos pos);
+
+        /**
+         * Result of save or print; {@code key} ends a translation key "result.create_circuit.". After a save
+         * {@code name} is what the drawing asked for as {@code asked} is called now, and {@code mark} its mark.
+         */
+        void result(boolean ok, String key, String asked, String name, int mark);
 
         void openGuide();
     }
@@ -105,10 +117,10 @@ public final class Net {
     private static final double REACH = 10;
 
     private static final int S_UPLOAD = 0, S_LOAD = 1, S_DELETE = 2, S_DESIGN = 3, S_WATCH = 4, S_USE = 5, S_KEY = 6, S_MODULE = 7, S_FUSE_BOX = 8,
-            S_RESISTOR = 9, S_TRANSFORMER = 10, S_READ_MODULE = 11, S_AIM = 12;
+            S_RESISTOR = 9, S_TRANSFORMER = 10, S_READ_MODULE = 11, S_AIM = 12, S_DIAL = 13, S_DROP_CHIP = 14;
     private static final int C_TABLE = 0, C_DRAFT = 1, C_DESIGN = 2, C_BOARD = 3, C_PANEL = 4, C_PORTS = 5, C_SCREEN = 6,
-            C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11;
-    private static final int UP_SAVE = 0, UP_PRINT = 1;
+            C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11, C_CHIPS = 12;
+    private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2;
 
     private Net() {
     }
@@ -138,7 +150,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("9")
+        event.registrar("10")
                 .playToServer(ToServer.TYPE, ToServer.CODEC, Net::onServer)
                 .playToClient(ToClient.TYPE, ToClient.CODEC, Net::onClient);
     }
@@ -169,22 +181,35 @@ public final class Net {
 
     // client to server
 
-    /** Stores the design on the table under a name. {@code source} supplies the chips it contains. */
-    public static void saveDraft(BlockPos table, String name, Design design, DesignSource source) {
-        upload(UP_SAVE, table, name, design, source);
+    /**
+     * Stores the design on the table under a name. {@code source} supplies the chips it contains. {@code seen} is
+     * the mark of the drawing that may be replaced, 0 for none; another one stays and this gets a number.
+     */
+    public static void saveDraft(BlockPos table, String name, int seen, Design design, DesignSource source) {
+        upload(UP_SAVE, table, name, seen, design, source);
+    }
+
+    /** Keeps the design as a chip of this player. */
+    public static void saveChip(BlockPos table, String name, Design design, DesignSource source) {
+        upload(UP_CHIP, table, name, 0, design, source);
+    }
+
+    public static void dropChip(String name) {
+        up(S_DROP_CHIP, b -> b.writeUtf(name, 64));
     }
 
     /** Prints the design on transfer paper. */
     public static void print(BlockPos table, Design design, DesignSource source) {
-        upload(UP_PRINT, table, design.name, design, source);
+        upload(UP_PRINT, table, design.name, 0, design, source);
     }
 
-    private static void upload(int action, BlockPos table, String name, Design design, DesignSource source) {
+    private static void upload(int action, BlockPos table, String name, int seen, Design design, DesignSource source) {
         List<String> chips = DesignLibrary.dependencies(design, source);
         byte[] all = body(b -> {
             b.writeByte(action);
             b.writeBlockPos(table);
             b.writeUtf(name, 64);
+            b.writeInt(seen);
             b.writeByteArray(design.toBytes());
             List<byte[]> data = new ArrayList<>();
             for (String id : chips) {
@@ -255,6 +280,10 @@ public final class Net {
         up(S_RESISTOR, b -> b.writeBlockPos(pos).writeVarInt(code.pack()));
     }
 
+    public static void setDial(BlockPos pos, int position, int range) {
+        up(S_DIAL, b -> b.writeBlockPos(pos).writeVarInt(position).writeVarInt(range));
+    }
+
     public static void setTransformer(BlockPos pos, int highTurns, int lowTurns) {
         up(S_TRANSFORMER, b -> b.writeBlockPos(pos).writeVarInt(highTurns).writeVarInt(lowTurns));
     }
@@ -288,6 +317,24 @@ public final class Net {
                 && type.isInstance(player.level().getBlockEntity(pos)) ? type.cast(player.level().getBlockEntity(pos)) : null;
     }
 
+    /** Whether this player may use what stands there, like a lever. The game asks the same before a click. */
+    private static boolean mayUse(ServerPlayer player, BlockPos pos) {
+        return !player.isSpectator() && player.level().mayInteract(player, pos);
+    }
+
+    /** Whether this player may change settings and drawings; not in adventure mode, like a repeater. */
+    private static boolean mayChange(ServerPlayer player, BlockPos pos) {
+        return player.mayBuild() && mayUse(player, pos);
+    }
+
+    private static <T> T used(ServerPlayer player, BlockPos pos, Class<T> type) {
+        return mayUse(player, pos) ? at(player, pos, type) : null;
+    }
+
+    private static <T> T changed(ServerPlayer player, BlockPos pos, Class<T> type) {
+        return mayChange(player, pos) ? at(player, pos, type) : null;
+    }
+
     private static void handle(int kind, FriendlyByteBuf b, ServerPlayer player) throws IOException {
         switch (kind) {
             case S_UPLOAD -> {
@@ -319,7 +366,7 @@ public final class Net {
                 }
             }
             case S_DELETE -> {
-                TableBlock.Entity table = at(player, b.readBlockPos(), TableBlock.Entity.class);
+                TableBlock.Entity table = changed(player, b.readBlockPos(), TableBlock.Entity.class);
                 if (table != null) {
                     table.delete(b.readUtf(64));
                 }
@@ -337,7 +384,7 @@ public final class Net {
             }
             case S_AIM -> Aim.hold(player, b.readBoolean());
             case S_USE -> {
-                CircuitHostEntity host = at(player, b.readBlockPos(), CircuitHostEntity.class);
+                CircuitHostEntity host = used(player, b.readBlockPos(), CircuitHostEntity.class);
                 BoardRunner r = host == null ? null : host.runner(b.readVarInt());
                 if (r != null) {
                     r.use(b.readVarInt(), b.readInt());
@@ -345,13 +392,13 @@ public final class Net {
             }
             case S_KEY -> {
                 BlockPos pos = b.readBlockPos();
-                if (player.level().isLoaded(pos) && player.canInteractWithBlock(pos, REACH)
+                if (player.level().isLoaded(pos) && player.canInteractWithBlock(pos, REACH) && mayUse(player, pos)
                         && player.level().getBlockState(pos).getBlock() instanceof KeyboardBlock) {
                     KeyboardBlock.type(player.level(), pos, b.readUnsignedByte());
                 }
             }
             case S_MODULE -> {
-                ModuleBlock.Entity module = at(player, b.readBlockPos(), ModuleBlock.Entity.class);
+                ModuleBlock.Entity module = changed(player, b.readBlockPos(), ModuleBlock.Entity.class);
                 if (module != null) {
                     module.configure(b.readVarInt(), b.readVarInt());
                 }
@@ -363,22 +410,31 @@ public final class Net {
                 }
             }
             case S_FUSE_BOX -> {
-                FuseBoxBlock.Entity fuses = at(player, b.readBlockPos(), FuseBoxBlock.Entity.class);
+                FuseBoxBlock.Entity fuses = changed(player, b.readBlockPos(), FuseBoxBlock.Entity.class);
                 if (fuses != null) {
                     fuses.setLimits(b.readVarInt(), b.readVarInt());
                 }
             }
             case S_RESISTOR -> {
-                ResistorBlock.Entity resistor = at(player, b.readBlockPos(), ResistorBlock.Entity.class);
+                ResistorBlock.Entity resistor = changed(player, b.readBlockPos(), ResistorBlock.Entity.class);
                 if (resistor != null) {
                     resistor.setCode(ColorCode.unpack(b.readVarInt()));
                 }
             }
+            case S_DIAL -> {
+                if (changed(player, b.readBlockPos(), BlockEntity.class) instanceof Dial dial && dial.dials() > 1) {
+                    dial.setDial(b.readVarInt(), b.readVarInt());
+                }
+            }
             case S_TRANSFORMER -> {
-                TransformerBlock.Entity transformer = at(player, b.readBlockPos(), TransformerBlock.Entity.class);
+                TransformerBlock.Entity transformer = changed(player, b.readBlockPos(), TransformerBlock.Entity.class);
                 if (transformer != null) {
                     transformer.setTurns(b.readVarInt(), b.readVarInt());
                 }
+            }
+            case S_DROP_CHIP -> {
+                DesignLibrary.get(player.server).dropChip(player.getUUID(), b.readUtf(64));
+                sendChips(player);
             }
             default -> throw new IOException("unknown kind");
         }
@@ -393,53 +449,86 @@ public final class Net {
         }
         quota[1] += data.length;
         if (quota[1] > BYTES_PER_MINUTE) {
-            result(player, false, "too_fast");
+            result(player, false, "too_fast", "", "", 0);
             return;
         }
         FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
         int action = b.readByte();
         BlockPos pos = b.readBlockPos();
         String name = b.readUtf(64).strip();
+        int seen = b.readInt();
         Design design = Design.fromBytes(b.readByteArray(Design.MAX_BYTES));
         TableBlock.Entity table = at(player, pos, TableBlock.Entity.class);
         if (table == null) {
-            result(player, false, "too_far");
+            result(player, false, "too_far", name, name, 0);
             return;
         }
-        DesignLibrary lib = DesignLibrary.get(player.server);
+        if (!(action == UP_SAVE ? mayChange(player, pos) : mayUse(player, pos))) {
+            result(player, false, "not_allowed", name, name, 0);
+            return;
+        }
         int n = b.readVarInt();
         if (n > MAX_CHIPS) {
             throw new IOException("too many chips");
         }
+        // the library never gets smaller, so chips go there only once the design is taken
+        Map<String, Design> chips = new LinkedHashMap<>();
         for (int i = 0; i < n; i++) {
-            lib.add(Design.fromBytes(b.readByteArray(Design.MAX_BYTES)));
+            Design chip = Design.fromBytes(b.readByteArray(Design.MAX_BYTES));
+            chips.put(chip.hash(), chip);
         }
-        if (action == UP_SAVE) {
-            boolean ok = table.save(name.isEmpty() ? "Design" : name, design);
-            result(player, ok, ok ? "saved" : "table_full");
-        } else if (action == UP_PRINT) {
-            print(player, lib, design);
+        DesignLibrary lib = DesignLibrary.get(player.server);
+        switch (action) {
+            case UP_SAVE -> save(player, table, name.isEmpty() ? "Design" : name, seen, design, lib, chips);
+            case UP_PRINT -> print(player, lib, design, chips);
+            case UP_CHIP -> {
+                boolean ok = lib.keepChip(player.getUUID(), name.isEmpty() ? "Chip" : name, design);
+                if (ok) {
+                    chips.values().forEach(lib::add);
+                }
+                sendChips(player);
+                result(player, ok, ok ? "chip" : "chips_full", "", "", 0);
+            }
+            default -> throw new IOException("unknown action");
         }
     }
 
-    private static void print(ServerPlayer player, DesignLibrary lib, Design design) {
-        String problem = printProblem(design, lib);
+    private static void save(ServerPlayer player, TableBlock.Entity table, String name, int seen, Design design,
+                             DesignLibrary lib, Map<String, Design> chips) {
+        byte[] there = table.drafts().get(name);
+        // somebody else has saved under this name since the player looked
+        boolean beside = there != null && TableBlock.Entity.mark(there) != seen && !Arrays.equals(there, design.toBytes());
+        String as = beside ? table.freeName(name) : name;
+        if (beside) {
+            design.name = as;
+        }
+        if (!table.save(as, design)) {
+            result(player, false, "table_full", name, name, 0);
+            return;
+        }
+        chips.values().forEach(lib::add);
+        result(player, true, beside ? "saved_beside" : "saved", name, as, TableBlock.Entity.mark(table.drafts().get(as)));
+    }
+
+    private static void print(ServerPlayer player, DesignLibrary lib, Design design, Map<String, Design> chips) {
+        String problem = printProblem(design, ref -> chips.containsKey(ref) ? chips.get(ref) : lib.design(ref));
         if (problem != null) {
-            result(player, false, problem);
+            result(player, false, problem, "", "", 0);
             return;
         }
         if (!player.hasInfiniteMaterials()) {
             int slot = player.getInventory().findSlotMatchingItem(new ItemStack(Reg.TRANSFER_PAPER.get()));
             if (slot < 0) {
-                result(player, false, "need_paper");
+                result(player, false, "need_paper", "", "", 0);
                 return;
             }
             player.getInventory().getItem(slot).shrink(1);
         }
+        chips.values().forEach(lib::add);
         ItemStack paper = new ItemStack(Reg.PCB_DESIGN.get());
         paper.set(Reg.CIRCUIT.get(), CircuitRef.of(lib.add(design), design, lib));
         Fabrication.give(player, paper);
-        result(player, true, "printed");
+        result(player, true, "printed", "", "", 0);
     }
 
     /** Null when the design may be printed. */
@@ -480,11 +569,18 @@ public final class Net {
     // server to client
 
     public static void openTable(ServerPlayer player, TableBlock.Entity table) {
-        List<String> names = new ArrayList<>(table.drafts().keySet());
+        sendChips(player);
+        Map<String, Integer> marks = new LinkedHashMap<>();
+        table.drafts().forEach((name, data) -> marks.put(name, TableBlock.Entity.mark(data)));
         down(player, C_TABLE, b -> {
             b.writeBlockPos(table.getBlockPos());
-            b.writeCollection(names, FriendlyByteBuf::writeUtf);
+            b.writeMap(marks, FriendlyByteBuf::writeUtf, FriendlyByteBuf::writeInt);
         });
+    }
+
+    private static void sendChips(ServerPlayer player) {
+        Map<String, String> chips = DesignLibrary.get(player.server).chips(player.getUUID());
+        down(player, C_CHIPS, b -> b.writeMap(chips, (o, s) -> o.writeUtf(s), (o, s) -> o.writeUtf(s)));
     }
 
     public static void openBoard(ServerPlayer player, BlockPos pos, int slot, CircuitRef ref) {
@@ -529,18 +625,18 @@ public final class Net {
         down(player, C_MODULE, b -> b.writeBlockPos(pos).writeVarInt(mode).writeVarInt(channel).writeVarInt(value));
     }
 
-    private static void result(ServerPlayer player, boolean ok, String key) {
-        down(player, C_RESULT, b -> b.writeBoolean(ok).writeBytes(utf(key)));
-    }
-
-    private static byte[] utf(String s) {
-        return body(b -> b.writeUtf(s));
+    private static void result(ServerPlayer player, boolean ok, String key, String asked, String name, int mark) {
+        down(player, C_RESULT, b -> {
+            b.writeBoolean(ok);
+            b.writeUtf(key).writeUtf(asked).writeUtf(name).writeInt(mark);
+        });
     }
 
     private static void onClient(ToClient message, IPayloadContext context) {
         FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.wrappedBuffer(message.body()));
         switch (message.kind()) {
-            case C_TABLE -> client.openTable(b.readBlockPos(), b.readList(FriendlyByteBuf::readUtf));
+            case C_TABLE -> client.openTable(b.readBlockPos(), b.readMap(LinkedHashMap::new, FriendlyByteBuf::readUtf, FriendlyByteBuf::readInt));
+            case C_CHIPS -> client.chips(b.readMap(LinkedHashMap::new, FriendlyByteBuf::readUtf, FriendlyByteBuf::readUtf));
             case C_DRAFT -> client.draft(b.readBlockPos(), b.readUtf(), b.readByteArray());
             case C_DESIGN -> {
                 String id = b.readUtf();
@@ -565,7 +661,7 @@ public final class Net {
             case C_KEYBOARD -> client.openKeyboard(b.readBlockPos());
             case C_MODULE -> client.openModule(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
             case C_MODULE_VALUE -> client.moduleValue(b.readBlockPos(), b.readVarInt());
-            case C_RESULT -> client.result(b.readBoolean(), b.readUtf());
+            case C_RESULT -> client.result(b.readBoolean(), b.readUtf(), b.readUtf(), b.readUtf(), b.readInt());
             default -> CreateCircuit.LOGGER.warn("Unknown message kind {}", message.kind());
         }
     }

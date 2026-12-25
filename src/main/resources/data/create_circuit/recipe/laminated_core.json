@@ -1,0 +1,26 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "tag": "c:plates/iron"
+    },
+    {
+      "item": "create_circuit:bakelite"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:laminated_core",
+      "count": 1
+    }
+  ]
+}

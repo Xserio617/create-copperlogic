@@ -5,7 +5,7 @@ import java.util.List;
 /** Immutable description of a part type: its footprint, its ports and what it costs to build. */
 public record PartSpec(String id, Category category, int w, int h, List<Port> ports, int cost, int defaultParam) {
 
-    public enum Category { LOGIC, WIRING, MEMORY, MATH, TIME, PANEL, ANALOG, WORLD, COMPUTER, CHIP }
+    public enum Category { LOGIC, WIRING, MEMORY, MATH, TIME, PANEL, ANALOG, WORLD, LINK, COMPUTER, CHIP }
 
     public PartSpec {
         ports = List.copyOf(ports);

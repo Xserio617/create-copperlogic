@@ -3,8 +3,8 @@
 	"parent": "minecraft:block/block",
 	"render_type": "minecraft:cutout",
 	"textures": {
-		"0": "create_circuit:block/multimeter",
-		"particle": "create_circuit:block/multimeter"
+		"0": "create_circuit:block/multimeter_dial",
+		"particle": "create_circuit:block/multimeter_dial"
 	},
 	"elements": [
 		{

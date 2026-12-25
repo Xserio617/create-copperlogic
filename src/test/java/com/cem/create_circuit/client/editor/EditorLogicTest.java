@@ -248,4 +248,43 @@ final class EditorLogicTest {
             }
         }
     }
+
+    @Test
+    void aClickedWireGoesAwayUpToTheNextJunction() {
+        EditorModel m = fresh();
+        m.placePart("switch", 2, 4, 0);
+        m.placePart("led", 14, 4, 0);
+        m.placePart("led", 14, 10, 0);
+        int[] from = m.snapToPin(4, 5), a = m.snapToPin(14, 5), b = m.snapToPin(14, 11);
+        assertTrue(m.routeWire(from[0], from[1], a[0], a[1]));
+        byte[][] one = {m.design().copper[0].clone(), m.design().copper[1].clone()};
+        assertTrue(m.routeWire(from[0], from[1], b[0], b[1]));
+        byte[][] two = {m.design().copper[0].clone(), m.design().copper[1].clone()};
+
+        // the cell next to the second lamp belongs to the branch that leads there
+        var branch = m.wireAt(b[0] - 1, b[1]);
+        assertFalse(branch.isEmpty());
+        m.removeWire(branch);
+        assertArrayEquals(one, m.design().copper, "only the branch goes away");
+        assertTrue(m.undo());
+        assertArrayEquals(two, m.design().copper);
+
+        assertTrue(m.wireAt(30, 1).isEmpty());
+    }
+
+    @Test
+    void aWireThatChangesLayersGoesAwayWithItsVias() {
+        EditorModel m = fresh();
+        for (int x = 2; x < 6; x++) {
+            m.design().connect(Design.TOP, x, 3, 1);
+            m.design().connect(Design.BOTTOM, x + 4, 3, 1);
+        }
+        m.design().addVia(6, 3);
+        m.removeWire(m.wireAt(3, 3));
+        for (byte[] layer : m.design().copper) {
+            for (byte cell : layer) {
+                assertEquals(0, cell);
+            }
+        }
+    }
 }

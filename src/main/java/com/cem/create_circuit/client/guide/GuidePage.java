@@ -1,6 +1,7 @@
 package com.cem.create_circuit.client.guide;
 
 import com.cem.create_circuit.Config;
+import com.cem.create_circuit.client.editor.UiTheme;
 import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.PartSpec;
@@ -26,7 +27,7 @@ final class GuidePage {
     }
 
     sealed interface Element permits Heading, Paragraph, Callout, ItemStrip, StepStrip, Table, Waves, CodeBlock, LiveCircuit,
-            PartCard, ExampleCard {
+            PartCard, ExampleCard, Scene, Link, Title, Topic.Name, Topic.Board, Topic.Tried {
         int measure(Font font, int width, int maxPageH);
 
         void render(GuiGraphics g, Font font, int x, int y, int width, int height,
@@ -38,6 +39,105 @@ final class GuidePage {
 
         default LiveCircuitWidget liveWidget() {
             return null;
+        }
+
+        default boolean clicked(double mouseX, double mouseY) {
+            return false;
+        }
+    }
+
+    /** A row that leads somewhere else: to the details of a chapter, to a kind of part or to a ready board. */
+    static final class Link implements Element {
+
+        enum To { DETAILS, KIND, EXAMPLE, TOPIC }
+
+        final To to;
+        final String target;
+        private final String icon, key, more;
+        private int x, y, width, height;
+
+        /** @param icon a picture of textures/gui/sprites of 16 x 16; may be null, as may {@code more} */
+        Link(To to, String target, String icon, String key, String more) {
+            this.to = to;
+            this.target = target;
+            this.icon = icon;
+            this.key = key;
+            this.more = more;
+        }
+
+        @Override
+        public int measure(Font font, int width, int maxPageH) {
+            return (more != null ? 28 : icon != null ? 20 : 13) + 2;
+        }
+
+        boolean hit(double mx, double my) {
+            return mx >= x && mx < x + width && my >= y && my < y + height;
+        }
+
+        @Override
+        public void render(GuiGraphics g, Font font, int x, int y, int width, int height, int mouseX, int mouseY, List<TooltipHit> tooltips) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height - 2;
+            boolean hover = hit(mouseX, mouseY);
+            UiTheme.sprite(g, hover ? "book/card_hover" : "book/card", x, y, width, this.height);
+            int tx = x + 6;
+            if (icon != null) {
+                UiTheme.sprite(g, icon, x + 5, y + (this.height - 16) / 2, 16, 16);
+                tx += 20;
+            }
+            int room = width - (tx - x) - 14, ty = more != null ? y + 5 : y + (this.height - 7) / 2;
+            g.drawString(font, font.plainSubstrByWidth(Component.translatable(key).getString(), room), tx, ty, GuidePalette.INK, false);
+            if (more != null) {
+                GuidePalette.small(g, font, more, tx, ty + 11, room, GuidePalette.INK_MUTED);
+            }
+            g.drawString(font, ">", x + width - 10 + (hover ? 1 : 0), y + (this.height - 7) / 2, GuidePalette.BRASS_DARK, false);
+        }
+    }
+
+    /** The left page a chapter begins with. It leaves room for the link to the details. */
+    record Title(String key, Supplier<ItemStack> icon) implements Element {
+        private static final int LINK = 30;
+
+        @Override
+        public int measure(Font font, int width, int maxPageH) {
+            return maxPageH - LINK;
+        }
+
+        @Override
+        public void render(GuiGraphics g, Font font, int x, int y, int width, int height,
+                           int mouseX, int mouseY, List<TooltipHit> tooltips) {
+            int size = height < 150 ? 48 : 64, cy = y + Math.max(0, (height - size - 60) / 2);
+            g.pose().pushPose();
+            g.pose().translate(x + (width - size) / 2f, cy, 0);
+            g.pose().scale(size / 16f, size / 16f, 1);
+            g.renderItem(icon.get(), 0, 0);
+            g.pose().popPose();
+            cy += size + 10;
+            Component name = Component.translatable(key);
+            float scale = Math.min(1.5f, (float) width / font.width(name));
+            centered(g, font, name.getVisualOrderText(), x, width, cy, scale, GuidePalette.INK);
+            cy += 15;
+            UiTheme.sprite(g, "book/ornament", x + (width - 80) / 2, cy, 80, 9);
+            cy += 14;
+            for (FormattedCharSequence line : font.split(Component.translatable(key + ".d"), width - 8)) {
+                centered(g, font, line, x, width, cy, 1, GuidePalette.INK_MUTED);
+                cy += 10;
+            }
+        }
+
+        private static void centered(GuiGraphics g, Font font, FormattedCharSequence text, int x, int width, int y, float scale, int color) {
+            g.pose().pushPose();
+            g.pose().translate(x + (width - font.width(text) * scale) / 2, y, 0);
+            g.pose().scale(scale, scale, 1);
+            g.drawString(font, text, 0, 0, color, false);
+            g.pose().popPose();
+        }
+
+        @Override
+        public String searchableText() {
+            return Component.translatable(key).getString() + " " + Component.translatable(key + ".d").getString();
         }
     }
 
@@ -338,7 +438,7 @@ final class GuidePage {
         }
 
         private String cell(String raw, int column) {
-            return translateLastCol && column == headers.size() - 1 || raw.startsWith("guide.") || raw.startsWith("part.")
+            return translateLastCol && column == headers.size() - 1 || raw.startsWith("guide.") || raw.startsWith("item.") || raw.startsWith("part.")
                     ? Component.translatable(raw).getString() : raw;
         }
 
@@ -446,9 +546,13 @@ final class GuidePage {
     }
 
     record LiveCircuit(LiveCircuitWidget widget, String captionKey) implements Element {
+        private int captionHeight(Font font, int width) {
+            return captionKey == null ? 0 : font.split(Component.translatable(captionKey), Math.max(40, width)).size() * 10 + 1;
+        }
+
         @Override
         public int measure(Font font, int width, int maxPageH) {
-            int capH = captionKey == null ? 0 : 11;
+            int capH = captionHeight(font, width);
             int pref = widget.preferredHeight(width);
             int avail = Math.max(64, maxPageH - capH - 6);
             return Math.min(pref, avail) + capH + 4;
@@ -458,19 +562,14 @@ final class GuidePage {
         public void render(GuiGraphics g, Font font, int x, int y, int width, int height,
                            int mouseX, int mouseY, List<TooltipHit> tooltips) {
             int cy = y;
-            int capH = 0;
             if (captionKey != null) {
-                Component caption = Component.translatable(captionKey);
-                float s = Math.min(1f, (float) width / Math.max(1, font.width(caption)));
-                g.pose().pushPose();
-                g.pose().translate(x, cy, 0);
-                g.pose().scale(s, s, 1f);
-                g.drawString(font, caption, 0, 0, GuidePalette.BRASS_DARK, false);
-                g.pose().popPose();
-                cy += 11;
-                capH = 11;
+                for (FormattedCharSequence line : font.split(Component.translatable(captionKey), Math.max(40, width))) {
+                    g.drawString(font, line, x, cy, GuidePalette.BRASS_DARK, false);
+                    cy += 10;
+                }
+                cy++;
             }
-            widget.render(g, font, x, cy, width, Math.max(54, height - capH - 4), mouseX, mouseY);
+            widget.render(g, font, x, cy, width, Math.max(54, height - (cy - y) - 4), mouseX, mouseY);
         }
 
         @Override
@@ -696,6 +795,16 @@ final class GuidePage {
         ArrayDeque<Element> queue = new ArrayDeque<>(elements);
         while (!queue.isEmpty()) {
             Element e = queue.poll();
+            if (e instanceof Topic.Tried t) {
+                e = t.table();
+            }
+            if (e instanceof Topic.Name && (!current.items.isEmpty() || pages.size() % 2 == 1)) {
+                queue.addFirst(e); // a new thing begins on a left page
+                pages.add(current);
+                current = new GuidePage();
+                y = 0;
+                continue;
+            }
             int h = e.measure(font, pageW, pageH);
             if (y + h > pageH && e instanceof Table t) {
                 // a long table goes on under a repeated header

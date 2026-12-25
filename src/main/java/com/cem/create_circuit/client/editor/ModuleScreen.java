@@ -22,11 +22,11 @@ final class ModuleScreen extends ValueScreen {
     private final BlockPos pos;
     private final List<ItemStack> icons = Stream.<ItemLike>of(Items.CHEST, AllBlocks.FLUID_TANK, Reg.BATTERY_BANK, AllBlocks.SPEEDOMETER,
             AllBlocks.STRESSOMETER, Items.COMPARATOR, AllBlocks.GEARSHIFT, Items.HOPPER, Items.LANTERN, Reg.VOLTMETER,
-            Items.REDSTONE_TORCH, Items.REDSTONE_LAMP, AllBlocks.ROTATION_SPEED_CONTROLLER, AllBlocks.LARGE_COGWHEEL).map(ItemStack::new).toList();
+            Items.REDSTONE_TORCH, Items.REDSTONE_LAMP, AllBlocks.ROTATION_SPEED_CONTROLLER, AllBlocks.LARGE_COGWHEEL, Reg.RHEOSTAT).map(ItemStack::new).toList();
     private int mode, channel, value, age;
 
     ModuleScreen(BlockPos pos, int mode, int channel, int value) {
-        super(Component.translatable("editor.create_circuit.module.title"), Reg.MODULE.get(), 304, 218);
+        super(Component.translatable("editor.create_circuit.module.title"), Reg.MODULE.get(), 304, 218 + ROW);
         this.pos = pos;
         this.mode = Math.clamp(mode, 0, ModuleBlock.MODES - 1);
         this.channel = channel & CHANNELS - 1;
@@ -58,7 +58,7 @@ final class ModuleScreen extends ValueScreen {
             g.drawString(font, font.plainSubstrByWidth(Component.translatable("module.create_circuit.mode." + i).getString(), w - 24),
                     x + 22, y + 5, UiTheme.buttonText(mode == i, true), false);
         }
-        int y = py + 21 + 7 * ROW + 3;
+        int y = py + 21 + (ModuleBlock.MODES + 1) / 2 * ROW + 3;
         g.drawString(font, Component.translatable("editor.create_circuit.module.channel"), px + MARGIN, y, UiTheme.TEXT_MUTED, false);
         int cell = (pw - 2 * MARGIN + 1) / CHANNELS;
         for (int c = 0; c < CHANNELS; c++) {

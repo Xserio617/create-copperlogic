@@ -8,7 +8,7 @@ final class Node {
     private Node() {
     }
 
-    sealed interface Expr permits Num, Var, Source, Op, Not, Index, Result {
+    sealed interface Expr permits Num, Var, Source, Op, Not, Index, Result, Line {
     }
 
     record Num(int value) implements Expr {
@@ -31,6 +31,10 @@ final class Node {
     record Index(String name, Expr at, int line) implements Expr {
     }
 
+    /** The oldest number that came along the cable, or how many wait. */
+    record Line(int channel, boolean count) implements Expr {
+    }
+
     /** What a defined command returns. */
     record Result(Call call) implements Expr {
     }
@@ -40,7 +44,7 @@ final class Node {
     }
 
     sealed interface Body permits Assign, Put, Output, Print, If, While, Repeat, For, Break,
-            Wait, Power, Stop, Call, Return {
+            Wait, Power, Stop, Call, Return, Send, Go {
     }
 
     record Stmt(int line, Body body) {
@@ -87,6 +91,14 @@ final class Node {
     }
 
     record Call(String name, List<Expr> args, int line) implements Body {
+    }
+
+    /** Sends a number to the other boards on the cable. */
+    record Send(int channel, Expr value) implements Body {
+    }
+
+    /** Sets the place that distance, left, right, above and below are about. */
+    record Go(int x, int y, int z) implements Body {
     }
 
     /** {@code value} is null when the command only ends early. */

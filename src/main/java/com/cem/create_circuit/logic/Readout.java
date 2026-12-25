@@ -70,14 +70,14 @@ public record Readout(List<Rules.Rule> rules, Rules.Plan plan, int[] parts) {
 
     public static boolean input(String type) {
         return switch (type) {
-            case "sensor", "rs_in", "rs_ain", "link_in", "bus_in", "data_in" -> true;
+            case "sensor", "rs_in", "rs_ain", "link_in", "bus_in", "data_in", "msg_in", "code_in" -> true;
             default -> false;
         };
     }
 
     public static boolean touchesWorld(String type) {
         return input(type) || switch (type) {
-            case "rs_out", "rs_aout", "link_out", "link_aout", "speed_out", "bus_out" -> true;
+            case "rs_out", "rs_aout", "link_out", "link_aout", "speed_out", "bus_out", "msg_out", "code_out" -> true;
             default -> false;
         };
     }

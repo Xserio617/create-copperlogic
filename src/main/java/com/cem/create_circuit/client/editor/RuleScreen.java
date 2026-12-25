@@ -52,6 +52,7 @@ final class RuleScreen extends Screen {
     private Rules.Plan plan;
     private int cost;
     private boolean dirty;
+    private int closing;
     private EditBox nameBox;
     private int scroll;
     private int contentHeight;
@@ -125,6 +126,9 @@ final class RuleScreen extends Screen {
 
     @Override
     public void tick() {
+        if (closing > 0 && --closing == 0) {
+            receiveResult(false, "no_answer", "", "");
+        }
         if (toastTicks > 0) {
             toastTicks--;
         }
@@ -132,20 +136,36 @@ final class RuleScreen extends Screen {
 
     @Override
     public void onClose() {
+        // waits for the answer, so work that finds no place on the table is not lost
+        if (closing > 0 || !dirty || plan == null) {
+            super.onClose();
+            return;
+        }
         save();
-        super.onClose();
+        closing = 60;
     }
 
     /** Like in the circuit editor, leaving never loses work. */
     private void save() {
         if (dirty && plan != null) {
             plan.design().name = cardName();
-            Net.saveDraft(pos, cardName(), plan.design(), ClientDesigns.INSTANCE);
+            Net.saveDraft(pos, cardName(), Screens.seen(cardName()), plan.design(), ClientDesigns.INSTANCE);
             dirty = false;
         }
     }
 
-    void receiveResult(boolean ok, String key) {
+    void receiveResult(boolean ok, String key, String asked, String saved) {
+        if (ok && !saved.isEmpty()) {
+            if (!asked.equals(saved) && asked.equals(cardName())) {
+                nameBox.setValue(saved);
+            }
+            if (closing > 0) {
+                super.onClose();
+                return;
+            }
+        } else if (!ok && closing > 0) {
+            closing = 0; // dirty is off, so the next Esc leaves
+        }
         toast = Component.translatable("result.create_circuit." + key).getString();
         toastOk = ok;
         toastTicks = 100;
@@ -379,7 +399,7 @@ final class RuleScreen extends Screen {
         minecraft.setScreen(editor);
         var design = plan.design().copy();
         design.name = cardName();
-        editor.open(design);
+        editor.open(design, cardName());
     }
 
     // words

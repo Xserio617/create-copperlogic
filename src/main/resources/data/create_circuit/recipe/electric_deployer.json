@@ -1,23 +1,45 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "X": {
       "item": "create:deployer"
     },
-    {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "create_circuit:carbon_brush"
+    },
+    "E": {
+      "item": "create_circuit:microchip"
+    },
+    "K": {
+      "item": "create_circuit:bakelite"
+    },
+    "M": {
       "item": "create_circuit:electric_motor"
     },
-    {
-      "item": "create_circuit:copper_wire"
+    "R": {
+      "item": "create_circuit:enameled_wire"
     },
-    {
-      "item": "create_circuit:copper_wire"
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "W": {
+      "item": "create_circuit:winding"
     }
+  },
+  "pattern": [
+    " KWK ",
+    "SCMCS",
+    "RBXBR",
+    " KEK "
   ],
-  "results": [
-    {
-      "id": "create_circuit:electric_deployer",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:electric_deployer",
+    "count": 1
+  },
+  "show_notification": false
 }

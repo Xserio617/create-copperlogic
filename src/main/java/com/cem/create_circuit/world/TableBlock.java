@@ -48,6 +48,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -173,6 +174,12 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
             super(Reg.TABLE_ENTITY.get(), pos, state);
         }
 
+        /** Tells two drawings apart without sending them; never 0. */
+        public static int mark(byte[] drawing) {
+            int h = Arrays.hashCode(drawing);
+            return h == 0 ? 1 : h;
+        }
+
         public Map<String, byte[]> drafts() {
             return Collections.unmodifiableMap(drafts);
         }
@@ -198,13 +205,7 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
         }
 
         public String freeName(String wish) {
-            String base = wish.isBlank() ? "Design" : wish.substring(0, Math.min(wish.length(), Design.MAX_NAME));
-            String name = base;
-            for (int i = 2; drafts.containsKey(name); i++) {
-                String end = " " + i;
-                name = base.substring(0, Math.min(base.length(), Design.MAX_NAME - end.length())) + end;
-            }
-            return name;
+            return Design.freeName(wish, drafts::containsKey);
         }
 
         @Override

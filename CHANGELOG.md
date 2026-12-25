@@ -4,6 +4,62 @@ All notable changes to **Create: Copperlogic** are documented in this file.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-25
+
+### Added
+- Hold W on the Electric Heater and the Electric Grinder to see how they work.
+
+## [1.0.1.10] - 2026-12-25
+
+### Fixed
+- Boards on an airship of Create: Aeronautics know where they really are. `go x, y, z` can fly a ship to a place now.
+- Boards on an airship show their parts from near again.
+
+## [1.0.1.9] - 2026-12-25
+
+### Added
+- Boards on one Ribbon Cable can talk: Send Message and Receive Message pass numbers on, Send Program and Receive Program copy a program from one processor to another. They are in the new class Board to Board of the editor.
+- Wrench knows places: `go x, y, z`, then `distance`, `left`, `right`, `above`, `below` and `heading`. New words for messages too: `send`, `receive` and `waiting`.
+- Boards and Racks keep working on trains and other moving contraptions. On a train a Speed Output sets the speed.
+- Raw materials: Silica Powder, Silicon, Silicon Wafer, Microchip, Bakelite, Steel Ingot, Steel Plate, Enameled Wire, Laminated Core, Winding and Carbon Brush.
+- Electric Grinder: a Millstone on wires, three times as fast.
+- Electric Heater: heats a Basin with current, 200 W for heated and 800 W for superheated recipes.
+- Building blocks: the workshop wood for every kind of tree with stairs and slabs, more platings, panels and plasters, a folding and a sliding door.
+- Round Bulb and Twister Bulb.
+
+### Changed
+- Electric Mixer, Saw, Deployer and Hydraulic Press are built in Mechanical Crafters now, from the new materials. Motors, generators and other electric parts need them too.
+- Bulbs cost more.
+- New look for the Circuit Rack, Multimeter, Soldering Iron, Engineer's Table, Keyboard, Ribbon Cable, Steel Plating and Timbered Plaster.
+- The Ribbon Cable lies flat on floors, walls and ceilings and no longer hangs in the air before boards and keyboards.
+
+## [1.0.1.8] - 2026-12-24
+
+### Added
+- Creative Battery: the Workshop Battery in purple. It never runs out and takes any amount of power. Creative mode only.
+- Blocks to build with: Workshop Planks with stairs and a slab, Workshop Parquet, Framed Workshop Planks, Workshop Beam, Machine Plating, Dark Machine Plating and Hazard Plating. They have no recipes yet.
+- The Engineer's Handbook has a new last topic, Advanced. It explains every part of the circuit editor and how copper traces work, with moving pictures and examples.
+- The Cable Scissors open and close when you right-click.
+
+### Changed
+- The handbook is a real book now: it opens, closes and turns its pages, and starts with a list of topics.
+- Moving pictures in the handbook show how things work step by step.
+- The circuit editor is simpler: fewer buttons at once, the rest is in menus.
+- New icons for the handbook, the Salt Crystal and the Basic Component Kit.
+
+## [1.0.1.7] - 2026-12-23
+
+### Added
+- Diode: lets current through one way only. Four of them make DC of AC, and with a Capacitor beside the load they give the same voltage as a Rectifier.
+- Zener Diode: holds a voltage from 3 to 240 V. It needs a Resistor in front of it.
+- Capacitor: charges up and gives the power back when it goes away, 1 to 100 mF.
+- Rheostat: a resistor with a slider, up to 100 Ω, 1 kΩ or 10 kΩ. A computer can move the slider: with an Interface Module set to Rheostat Out, or with the `pact` command of a processor beside it.
+
+### Fixed
+- Opening another design in the editor no longer throws away unsaved changes, and saving by itself no longer replaces a different design with the same name.
+- The Copy button on the table copies the design you clicked, not the one that is open.
+- The power terminal example shows watts correctly.
+
 ## [1.0.1.6] - 2026-12-23
 
 ### Fixed
@@ -27,7 +83,7 @@ All notable changes to **Create: Copperlogic** are documented in this file.
 - Item icons are redrawn at 16x16, the size of Minecraft's own items.
 - The chips and small parts on a board, and the cards in a rack, are model files now. They look the same, and resource packs can change them.
 - Every block shape is edited in Blockbench, see `docs/MODELS.md`.
-- The Aseprite files in `design/aseprite` are the source of the textures of blocks, liquids and windows; `tools/art.sh` only saves them.
+- The Aseprite files in `design/aseprite` are the source of the textures of blocks, liquids and windows.
 
 ## [1.0.1.3] - 2026-12-23
 

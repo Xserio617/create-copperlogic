@@ -1,0 +1,156 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "roller": "create_circuit:block/grinder_roller",
+    "particle": "create_circuit:block/machine_plate"
+  },
+  "elements": [
+    {
+      "name": "roller_a",
+      "from": [
+        2,
+        6.5,
+        6.5
+      ],
+      "to": [
+        14,
+        9.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            3.5,
+            14,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "east": {
+          "uv": [
+            4,
+            3.5,
+            7,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "south": {
+          "uv": [
+            2,
+            3.5,
+            14,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "west": {
+          "uv": [
+            4,
+            3.5,
+            7,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "up": {
+          "uv": [
+            2,
+            4,
+            14,
+            7
+          ],
+          "texture": "#roller"
+        },
+        "down": {
+          "uv": [
+            2,
+            4,
+            14,
+            7
+          ],
+          "texture": "#roller"
+        }
+      }
+    },
+    {
+      "name": "roller_teeth",
+      "from": [
+        2.02,
+        6.5,
+        6.5
+      ],
+      "to": [
+        13.98,
+        9.5,
+        9.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            3.5,
+            14,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "east": {
+          "uv": [
+            4,
+            3.5,
+            7,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "south": {
+          "uv": [
+            2,
+            3.5,
+            14,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "west": {
+          "uv": [
+            4,
+            3.5,
+            7,
+            6.5
+          ],
+          "texture": "#roller"
+        },
+        "up": {
+          "uv": [
+            2,
+            4,
+            14,
+            7
+          ],
+          "texture": "#roller"
+        },
+        "down": {
+          "uv": [
+            2,
+            4,
+            14,
+            7
+          ],
+          "texture": "#roller"
+        }
+      }
+    }
+  ]
+}

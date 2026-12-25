@@ -1,23 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " G ",
-    "GCG",
-    " I "
+    "GGG",
+    "GWG",
+    "KSK"
   ],
   "key": {
     "G": {
       "item": "minecraft:glass"
     },
-    "C": {
-      "item": "minecraft:copper_ingot"
+    "W": {
+      "item": "create_circuit:enameled_wire"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "K": {
+      "item": "create_circuit:bakelite"
+    },
+    "S": {
+      "tag": "c:ingots/iron"
     }
   },
   "result": {
     "id": "create_circuit:electric_bulb",
-    "count": 2
+    "count": 1
   }
 }

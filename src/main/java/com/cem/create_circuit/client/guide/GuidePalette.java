@@ -1,7 +1,9 @@
 package com.cem.create_circuit.client.guide;
 
 import com.cem.create_circuit.client.editor.UiTheme;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 /** Colours of the handbook. */
 final class GuidePalette {
@@ -55,5 +57,16 @@ final class GuidePalette {
 
     static void drawButton(GuiGraphics g, int x, int y, int w, int h, boolean hovered, boolean enabled) {
         UiTheme.drawButton(g, x, y, w, h, false, hovered, enabled);
+    }
+
+    /** One line of small text that gets smaller still before anything of it is cut off. */
+    static void small(GuiGraphics g, Font font, String key, int x, int y, int room, int color) {
+        String text = Component.translatable(key).getString();
+        float s = Math.clamp((float) room / Math.max(1, font.width(text)), 0.6f, 0.8f);
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(s, s, 1);
+        g.drawString(font, font.plainSubstrByWidth(text, (int) (room / s)), 0, 0, color, false);
+        g.pose().popPose();
     }
 }

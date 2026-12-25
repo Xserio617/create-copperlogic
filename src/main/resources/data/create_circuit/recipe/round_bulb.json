@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "GWG",
+    " K "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "W": {
+      "item": "create_circuit:enameled_wire"
+    },
+    "K": {
+      "item": "create_circuit:bakelite"
+    }
+  },
+  "result": {
+    "id": "create_circuit:round_bulb",
+    "count": 1
+  }
+}

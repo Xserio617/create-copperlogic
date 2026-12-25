@@ -1,6 +1,11 @@
 package com.cem.create_circuit;
 
 import com.cem.create_circuit.compat.Compat;
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import com.cem.create_circuit.world.MovingBoards;
+import com.simibubi.create.content.contraptions.behaviour.DoorMovingInteraction;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
 import com.cem.create_circuit.item.HandWork;
 import com.cem.create_circuit.item.CableScissorsItem;
 import com.cem.create_circuit.item.WireCover;
@@ -78,6 +83,12 @@ public final class CreateCircuit {
         event.enqueueWork(() -> {
             BlockMovementChecks.registerAttachedCheck((state, level, pos, side) ->
                     BatteryBankBlock.oneBattery(level, pos, side) ? BlockMovementChecks.CheckResult.SUCCESS : BlockMovementChecks.CheckResult.PASS);
+            MovementBehaviour.REGISTRY.register(Reg.BOARD.get(), new MovingBoards());
+            MovementBehaviour.REGISTRY.register(Reg.RACK.get(), new MovingBoards());
+            for (var door : Reg.DOORS) { // they go on opening on trains and elevators
+                MovementBehaviour.REGISTRY.register(door.get(), new SlidingDoorMovementBehaviour());
+                MovingInteractionBehaviour.REGISTRY.register(door.get(), new DoorMovingInteraction());
+            }
             BlockStressValues.IMPACTS.register(Reg.DYNAMO.get(), () -> DynamoBlock.IMPACT);
             BlockStressValues.IMPACTS.register(Reg.ALTERNATOR.get(), () -> AlternatorBlock.IMPACT);
             BlockStressValues.IMPACTS.register(Reg.INDUSTRIAL_GENERATOR.get(), () -> RingGeneratorBlock.INDUSTRIAL.winding().idle());
@@ -98,7 +109,9 @@ public final class CreateCircuit {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, Reg.DYNAMO_ENTITY.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, Reg.BATTERY_ENTITY.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, Reg.INDUSTRIAL_BATTERY_ENTITY.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, Reg.CREATIVE_BATTERY_ENTITY.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.ELECTRIC_SAW_ENTITY.get(), (be, side) -> side == Direction.DOWN ? null : be.inventory);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.ELECTRIC_GRINDER_ENTITY.get(), (be, side) -> be.capability);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.ELECTRIC_DEPLOYER_ENTITY.get(), (be, side) -> be.items());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, Reg.SOCKET_ENTITY.get(), (be, side) -> be.energy(side));
     }

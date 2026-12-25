@@ -9,6 +9,9 @@
       "item": "create_circuit:parts_logic"
     },
     {
+      "item": "create_circuit:microchip"
+    },
+    {
       "item": "create:precision_mechanism"
     },
     {

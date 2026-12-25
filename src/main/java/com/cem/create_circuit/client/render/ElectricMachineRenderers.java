@@ -2,6 +2,7 @@ package com.cem.create_circuit.client.render;
 
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.world.ElectricDeployerBlock;
+import com.cem.create_circuit.world.ElectricGrinderBlock;
 import com.cem.create_circuit.world.ElectricMixerBlock;
 import com.cem.create_circuit.world.ElectricSawBlock;
 import com.cem.create_circuit.world.HydraulicPressBlock;
@@ -37,7 +38,8 @@ import net.minecraft.world.phys.Vec3;
 final class ElectricMachineRenderers {
 
     private static final PartialModel MIXER_ROTOR = model("electric_mixer_rotor"), MIXER_POLE = model("electric_mixer_pole"),
-            MIXER_HEAD = model("electric_mixer_head"), RAM = model("hydraulic_press_ram"), DEPLOYER_POLE = model("electric_deployer_pole");
+            MIXER_HEAD = model("electric_mixer_head"), RAM = model("hydraulic_press_ram"), DEPLOYER_POLE = model("electric_deployer_pole"),
+            GRINDER_ROLLER = model("electric_grinder_roller");
 
     private ElectricMachineRenderers() {
     }
@@ -79,6 +81,36 @@ final class ElectricMachineRenderers {
 
         @Override
         public boolean shouldRenderOffScreen(ElectricMixerBlock.Entity be) {
+            return true;
+        }
+
+        @Override
+        public int getViewDistance() {
+            return WireRenderer.DISTANCE;
+        }
+    }
+
+    static final class Grinder extends SafeBlockEntityRenderer<ElectricGrinderBlock.Entity> {
+        @Override
+        protected void renderSafe(ElectricGrinderBlock.Entity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            BlockState state = be.getBlockState();
+            // from above into the hopper, the block itself is solid
+            int above = net.minecraft.client.renderer.LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
+            float yaw = AngleHelper.horizontalAngle(state.getValue(ElectricGrinderBlock.FACING)) * Mth.DEG_TO_RAD;
+            for (int side = -1; side <= 1; side += 2) {
+                CachedBuffers.partial(GRINDER_ROLLER, state).rotateCentered(yaw, Direction.UP).translate(0, 3 / 16f, side * 2.5f / 16)
+                        .rotateCentered(side * turned(be, be.getSpeed()), Direction.EAST).light(above).renderInto(pose, buffers.getBuffer(RenderType.solid()));
+            }
+            WireRenderer.draw(be, pose, buffers);
+        }
+
+        @Override
+        public AABB getRenderBoundingBox(ElectricGrinderBlock.Entity be) {
+            return WireRenderer.bounds(be);
+        }
+
+        @Override
+        public boolean shouldRenderOffScreen(ElectricGrinderBlock.Entity be) {
             return true;
         }
 

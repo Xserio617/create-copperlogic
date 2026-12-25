@@ -42,6 +42,11 @@ public interface Electric extends PowerNode, TransformableBlockEntity {
         return Double.POSITIVE_INFINITY;
     }
 
+    /** Whether it is heat that wears it down and not the voltage alone. */
+    default boolean hot() {
+        return false;
+    }
+
     /** Whether it matters which wire goes where; red and blue marks would mislead on a resistor. */
     default boolean polar() {
         return true;

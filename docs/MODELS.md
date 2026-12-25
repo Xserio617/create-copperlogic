@@ -22,7 +22,7 @@ Two rules:
 
 | Files | What they are |
 |---|---|
-| `alternator`, `transformer`, `resistor`, ... | One file for each block |
+| `alternator`, `transformer`, `resistor`, `diode`, `capacitor`, `rheostat` (its slider is `rheostat_slider`), ... | One file for each block |
 | `contactor_open` / `_closed`, `fuse_box_...`, `power_switch_...` | The two states of a block; the body is in both files |
 | `electric_mixer`, `_rotor`, `_head`, `_pole`, `_posts` | A machine, its moving pieces, and its terminals |
 | `industrial_battery_corner_low`, `_edge_mid`, `_fan`, ... | Pieces that join to one large battery |
@@ -59,7 +59,7 @@ Wires between blocks, the traces on a board, the digits of the hex display and t
 The files in `design/aseprite` are the source of the pictures: `item` for items and buckets, `block` for blocks, liquids and the face of the Multimeter, `gui` for windows, buttons and icons.
 
 1. Open the file in Aseprite, change it and save it with Ctrl+S. Keep its size.
-2. Run `sh tools/art.sh`. It writes the PNG files of the game and leaves the pictures alone that did not change.
+2. Save it as PNG as well (File > Export) under the same name in `textures/item`, `textures/block` or `textures/gui/sprites`.
 
 - Liquids have 16 frames; the PNG is one strip with the frames below each other.
 - Windows, panels and buttons are stretched in the game: the corners stay, the edges and the middle repeat. The `.png.mcmeta` file beside the picture in `textures/gui/sprites` says how wide the border is.

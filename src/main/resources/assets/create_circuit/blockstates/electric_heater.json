@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "blaze=none,facing=south": {
+      "model": "create_circuit:block/electric_heater"
+    },
+    "blaze=none,facing=west": {
+      "model": "create_circuit:block/electric_heater",
+      "y": 90
+    },
+    "blaze=none,facing=north": {
+      "model": "create_circuit:block/electric_heater",
+      "y": 180
+    },
+    "blaze=none,facing=east": {
+      "model": "create_circuit:block/electric_heater",
+      "y": 270
+    },
+    "blaze=smouldering,facing=south": {
+      "model": "create_circuit:block/electric_heater"
+    },
+    "blaze=smouldering,facing=west": {
+      "model": "create_circuit:block/electric_heater",
+      "y": 90
+    },
+    "blaze=smouldering,facing=north": {
+      "model": "create_circuit:block/electric_heater",
+      "y": 180
+    },
+    "blaze=smouldering,facing=east": {
+      "model": "create_circuit:block/electric_heater",
+      "y": 270
+    },
+    "blaze=fading,facing=south": {
+      "model": "create_circuit:block/electric_heater_on"
+    },
+    "blaze=fading,facing=west": {
+      "model": "create_circuit:block/electric_heater_on",
+      "y": 90
+    },
+    "blaze=fading,facing=north": {
+      "model": "create_circuit:block/electric_heater_on",
+      "y": 180
+    },
+    "blaze=fading,facing=east": {
+      "model": "create_circuit:block/electric_heater_on",
+      "y": 270
+    },
+    "blaze=kindled,facing=south": {
+      "model": "create_circuit:block/electric_heater_on"
+    },
+    "blaze=kindled,facing=west": {
+      "model": "create_circuit:block/electric_heater_on",
+      "y": 90
+    },
+    "blaze=kindled,facing=north": {
+      "model": "create_circuit:block/electric_heater_on",
+      "y": 180
+    },
+    "blaze=kindled,facing=east": {
+      "model": "create_circuit:block/electric_heater_on",
+      "y": 270
+    },
+    "blaze=seething,facing=south": {
+      "model": "create_circuit:block/electric_heater_hot"
+    },
+    "blaze=seething,facing=west": {
+      "model": "create_circuit:block/electric_heater_hot",
+      "y": 90
+    },
+    "blaze=seething,facing=north": {
+      "model": "create_circuit:block/electric_heater_hot",
+      "y": 180
+    },
+    "blaze=seething,facing=east": {
+      "model": "create_circuit:block/electric_heater_hot",
+      "y": 270
+    }
+  }
+}

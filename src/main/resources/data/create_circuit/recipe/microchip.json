@@ -1,0 +1,80 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create_circuit:silicon_wafer"
+  },
+  "loops": 2,
+  "transitional_item": {
+    "id": "create_circuit:incomplete_microchip"
+  },
+  "results": [
+    {
+      "id": "create_circuit:microchip"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_microchip"
+        },
+        {
+          "type": "neoforge:single",
+          "fluid": "create_circuit:etching_acid",
+          "amount": 50
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_microchip"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_microchip"
+        },
+        {
+          "tag": "c:nuggets/gold"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_microchip"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_microchip"
+        },
+        {
+          "item": "create_circuit:enameled_wire"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_microchip"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_microchip"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_microchip"
+        }
+      ]
+    }
+  ]
+}

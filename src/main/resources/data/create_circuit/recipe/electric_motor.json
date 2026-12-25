@@ -8,25 +8,22 @@
       "item": "create:shaft"
     },
     {
-      "tag": "c:plates/iron"
+      "item": "create_circuit:winding"
+    },
+    {
+      "item": "create_circuit:winding"
+    },
+    {
+      "item": "create_circuit:carbon_brush"
+    },
+    {
+      "item": "create_circuit:carbon_brush"
     },
     {
       "tag": "c:plates/iron"
     },
     {
-      "item": "minecraft:redstone"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
+      "tag": "c:plates/iron"
     }
   ],
   "results": [

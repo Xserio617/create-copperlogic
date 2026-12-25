@@ -1,6 +1,6 @@
 # Create: Copperlogic — Neler Yaptık?
 
-Sürüm **1.0.1.6** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
+Sürüm **1.0.2** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
 
 Bu dosya modda bugün ne olduğunu, hangi sürümde neyin geldiğini ve **ekrana nasıl yazı (ASCII) yazdırılacağını** anlatır.
 Üretimin ayrıntısı [PRODUCTION_CHAIN.md](PRODUCTION_CHAIN.md), sürümlerin tam listesi [CHANGELOG.md](../CHANGELOG.md) dosyasında.
@@ -11,7 +11,7 @@ Bu dosya modda bugün ne olduğunu, hangi sürümde neyin geldiğini ve **ekrana
 
 Bu mod önce **kendimi eğitmek ve derslerimden geçmek için** yaptığım bir araç: mantık kapıları, bellek, işlemci, assembly ve elektrik konularını oyunun içinde kurarak öğreniyorum.
 
-**Yapay zekâ ile yapıldı.** Kodun ve metinlerin büyük kısmı ile makine sesleri Claude ile üretildi. Eşya ikonlarını ve modellerin birçoğunu kendim yeniden çizdim; logo ile blok ve pencere dokularının çoğu yapay zekâ destekli sürümlerden geliyor. 2.1.0 ve 2.2.0'da Gemini de çalıştı. Fikir, kararlar ve oyunda deneme bana ait. Ayrıntısı [README](../README.md) dosyasında.
+**Yapay zekâ ile yapıldı.** Kodun ve metinlerin büyük kısmı ile makine sesleri Claude ile üretildi. Eşya ikonlarının ve modellerin bir kısmını kendim yeniden çizdim; logo, blok ve pencere dokularının çoğu ve 1.0.2 ile gelen görsellerin büyük kısmı yapay zekâ destekli sürümlerden geliyor. 2.1.0 ve 2.2.0'da Gemini de çalıştı. Fikir, kararlar ve oyunda deneme bana ait. Ayrıntısı [README](../README.md) dosyasında.
 
 ## 1. Kısaca mod
 
@@ -76,6 +76,9 @@ Create malzemesi kullanan tarifler yalnızca makineyle yapılır. Yere dökülen
 - **Transformatör** voltajı sarım sayılarının oranında düşürür veya yükseltir. Tıklayınca açılan pencerede her tarafa tekerlekle ya da kolu sürükleyerek 1-20 sarım verirsin (16:4, 20:3 gibi), iki tarafın voltajı ve akımı canlı görünür. Yalnızca AC ile çalışır; DC geçmez.
 - **Yüksek Gerilim Hattı** ve **İzolatörü** 4000 V, 40 A ve tek seferde 64 blok taşır. Bakır Tel ve Kordon 300 V, 20 A ve 24 blokta kalır.
 - **Direnç** bloğunun değeri gerçek renk şeritleriyle seçilir (1 Ω - 9,9 MΩ) ve üstünde yazar. 500 W ısıya dayanır.
+- **Diyot** akımı tek yöne geçirir, **Zener Diyot** ters yönde seçilen voltajı (3 - 240 V) tutar. Dört diyot köprü olur, AC'yi DC yapar.
+- **Kapasitör** (1 - 100 mF) dolar ve boşalır; şarjı dünya ile kaydedilir. 450 V'a dayanır. Diyotların arkasında dalganın tepe voltajına dolar; dört diyot ve bir kapasitör Doğrultucu ile aynı voltajı verir.
+- **Reosta** sürgülü dirençtir (100 Ω, 1 kΩ, 10 kΩ). Elle, Arayüz Modülü'nün Reosta Çıkışı ile (0-255) veya yanındaki işlemcinin `pact` komutuyla ayarlanır.
 - **Multimetre** iki uca dokununca voltajı, telin akımını ve kaybını, elektrik yokken direnci gösterir; bağlantı varsa öter.
 - **Elektrik Anahtarı** elle, **Kontaktör** elle ve redstone ile açılıp kapanır. İkisi de korumaz.
 - **Sigorta Kutusu** korur: eğilip tıklayınca voltaj ve akım sınırı seçilir; sınıra ulaşıldığı anda devreyi keser ve elle açılana kadar öyle kalır (başlangıçta 16 A, voltaj sınırı yok).
@@ -145,11 +148,14 @@ FE kullanan modlarla (TFMG, Power Grid, New Age, Crafts & Additions, Mekanism...
 | **1.0.1.4** | El matkabı, havya ve düz ütü 3D; eşya ikonları 16x16; mod yalnızca Minecraft 1.21.1'i kabul ediyor. |
 | **1.0.1.5** | Mod açıklaması ve README'deki katkı bilgisi değişti. |
 | **1.0.1.6** | Katkı bilgisi düzeltildi: hangi görsellerin yapay zekâ destekli sürümlerden geldiği yazıyor. |
+| **1.0.1.7** | Diyot, Zener Diyot, Kapasitör ve Reosta; reosta bilgisayardan kontrol edilir. Devre editöründe tasarım kaybettiren hatalar düzeltildi. |
+| **1.0.1.8** | Yaratıcı Batarya ve yapı blokları; el kitabı gerçek bir kitap gibi, sonunda editörün bütün parçalarını anlatan Gelişmiş konusu var; devre editörü sadeleşti; Kablo Makası sağ tıkta açılıp kapanıyor; yeni ikonlar. |
+| **1.0.2** | Şerit kabloyla konuşan kartlar, Wrench'te `go x, y, z`; kartlar tren ve zeplinlerde çalışıyor. 11 ham madde, Elektrikli Isıtıcı ve Öğütücü, iki yeni ampul, her ağaç için atölye ahşabı, yeni kaplamalar ve iki kapı. |
 
 2.1.0 ile 2.2.0'ın bir bölümünü Gemini yazdı; sonra gözden geçirildi, 2.2.1 ve 2.3.0'da düzeltildi.
 
 ### Pencereler
-Bütün pencereler aynı görünümü paylaşır: bakır başlık, dokulu gövde, altta onay düğmesi olan taş şerit ve yanda bloğun 3D hâli. Resimleri `design/aseprite/gui` klasöründeki Aseprite dosyalarıdır (`sh tools/art.sh` onları `textures/gui/sprites` içine kaydeder), pencere kodu `ValueScreen` ve `UiTheme` sınıflarındadır. Değerlerin üstünde fare tekerleği çalışır.
+Bütün pencereler aynı görünümü paylaşır: bakır başlık, dokulu gövde, altta onay düğmesi olan taş şerit ve yanda bloğun 3D hâli. Resimleri `design/aseprite/gui` klasöründeki Aseprite dosyalarıdır (PNG hâlleri `textures/gui/sprites` içindedir), pencere kodu `ValueScreen` ve `UiTheme` sınıflarındadır. Değerlerin üstünde fare tekerleği çalışır.
 
 ---
 
@@ -328,7 +334,7 @@ Karta sağ tıkla, pirinç kenarlı parçalara bas ve ne değiştiğine bak. Kol
 
 ## 7. Testler ve durum
 
-- 144 birim testi ve 80 oyun içi test var.
+- 158 birim testi ve 95 oyun içi test var.
 - "Test Profile For Custom Create Mode" profilinde 1.0.0 kurulu.
 
 Olabilecekler: lambadan küçük işlemciye giden görevler, sinyal kaydedici, doğruluk tablosundan devre üretme, Create stok ağı bağlantısı, daha iyi bir Ekran modeli.

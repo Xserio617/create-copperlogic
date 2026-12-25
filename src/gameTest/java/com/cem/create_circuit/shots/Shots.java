@@ -46,6 +46,8 @@ public final class Shots {
     private static int wait;
     private static int phase;
     private static boolean started;
+    /** Set by a shot that turns out to have nothing to show. */
+    static boolean skip;
 
     private Shots() {
     }
@@ -122,11 +124,17 @@ public final class Shots {
                         player.onUpdateAbilities();
                         shot.server().accept(player);
                     });
-                    wait = SETTLE;
+                    wait = shot.name().startsWith("guide_adv_") ? 1 : SETTLE; // nothing in the world to wait for
                     phase = 1;
                 }
                 case 1 -> {
+                    skip = false;
                     shot.client().accept(mc);
+                    if (skip) {
+                        phase = 0;
+                        index++;
+                        return;
+                    }
                     mc.options.hideGui = mc.screen == null && !shot.name().startsWith("world_goggles") && !shot.name().startsWith("world_held") && !shot.name().startsWith("world_tools");
                     wait = Math.max(1, shot.ticks());
                     phase = 2;

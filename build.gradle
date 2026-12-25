@@ -25,6 +25,7 @@ sourceSets {
 
 configurations {
     gameTestCompileOnly.extendsFrom compileOnly
+    testRuntimeOnly.extendsFrom compileOnly
 }
 
 neoForge {
@@ -53,7 +54,7 @@ neoForge {
         // runs every GameTest in this mod and exits; used by the "check" workflow
         gameTestServer {
             type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.findProperty('tests') ?: mod_id
         }
     }
 
@@ -64,6 +65,7 @@ neoForge {
         }
     }
     addModdingDependenciesTo sourceSets.gameTest
+    addModdingDependenciesTo sourceSets.test // the handbook is made of Minecraft classes
 }
 
 repositories {

@@ -23,13 +23,13 @@ final class McuPowerTerminalTest {
         String boot = terminalText(sim);
         assertTrue(boot.contains("COPPERLOGIC OS"), "Expected banner, got: " + boot);
 
-        // Type 'p' -> live power report V=48 B=75% W=120
+        // Type 'p' -> live power report; the reading is a quarter of the watts, the screen shows all of them
         sim.type('p');
         for (int i = 0; i < 6; i++) {
             sim.tick();
         }
         String afterP = terminalText(sim);
-        assertTrue(afterP.contains("V=48") && afterP.contains("B=75") && afterP.contains("W=120"),
+        assertTrue(afterP.contains("V=48") && afterP.contains("B=75") && afterP.contains("W=480"),
                 "Expected power report, got: " + afterP);
 
         // Type 'f' -> PACT 0 (turn bulb off)
@@ -57,6 +57,24 @@ final class McuPowerTerminalTest {
         }
         assertEquals(1, actionOn, "Expected PACT 1 on 'o'");
         assertTrue(terminalText(sim).contains("BULB ON"), "Expected BULB ON on terminal");
+    }
+
+    @Test
+    void powerTerminalShowsRealWatts() {
+        Netlist net = Compiler.compile(Examples.get("power_terminal"), Examples.SOURCE);
+        for (int quarter = 0; quarter < 256; quarter++) {
+            Sim sim = new Sim(net);
+            sim.setPowerTelemetry(48, 75, quarter);
+            for (int i = 0; i < 6; i++) {
+                sim.tick();
+            }
+            sim.type('p');
+            for (int i = 0; i < 6; i++) {
+                sim.tick();
+            }
+            String text = terminalText(sim), want = "W=%02d".formatted(quarter * 4);
+            assertTrue(text.lines().anyMatch(l -> l.strip().endsWith(want)), "Expected " + want + ", got: " + text);
+        }
     }
 
     private static String terminalText(Sim sim) {

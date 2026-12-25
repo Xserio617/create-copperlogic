@@ -1,0 +1,27 @@
+{
+  "values": [
+    "create_circuit:workshop_slab",
+    "create_circuit:jungle_workshop_slab",
+    "create_circuit:oak_workshop_slab",
+    "create_circuit:birch_workshop_slab",
+    "create_circuit:acacia_workshop_slab",
+    "create_circuit:dark_oak_workshop_slab",
+    "create_circuit:mangrove_workshop_slab",
+    "create_circuit:cherry_workshop_slab",
+    "create_circuit:bamboo_workshop_slab",
+    "create_circuit:crimson_workshop_slab",
+    "create_circuit:warped_workshop_slab",
+    "create_circuit:machine_plating_slab",
+    "create_circuit:dark_plating_slab",
+    "create_circuit:hazard_plating_slab",
+    "create_circuit:steel_plating_slab",
+    "create_circuit:corrugated_plating_slab",
+    "create_circuit:workshop_plaster_slab",
+    "create_circuit:copper_plating_slab",
+    "create_circuit:brass_plating_slab",
+    "create_circuit:tread_plating_slab",
+    "create_circuit:concrete_panel_slab",
+    "create_circuit:workshop_bricks_slab",
+    "create_circuit:workshop_tiles_slab"
+  ]
+}

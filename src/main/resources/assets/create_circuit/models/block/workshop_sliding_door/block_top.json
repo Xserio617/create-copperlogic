@@ -1,0 +1,9 @@
+{
+  "parent": "create:block/brass_door/block_top",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "create_circuit:block/workshop_sliding_door_side",
+    "2": "create_circuit:block/workshop_sliding_door_top",
+    "particle": "create_circuit:block/dark_plating"
+  }
+}

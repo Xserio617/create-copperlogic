@@ -8,7 +8,10 @@ public final class Mcu {
     public static final int SYS = 0, ALU = 1, LDI = 2, ADDI = 3, SUBI = 4, ANDI = 5, ORI = 6, XORI = 7, CMPI = 8,
             LD = 9, ST = 10, LDX = 11, STX = 12, LPM = 13, IN = 14, OUT = 15, WAIT = 16, JMP = 17, JZ = 18, JNZ = 19,
             JC = 20, JNC = 21, CALL = 22,
-            PWRV = 23, PWRL = 24, PWRO = 25, PACT = 26, PUTC = 27, GETC = 28;
+            PWRV = 23, PWRL = 24, PWRO = 25, PACT = 26, PUTC = 27, GETC = 28,
+            NET = 29, NAV = 30, TGT = 31;
+    /** What NET does, in the upper half of its second byte; the lower half is the channel. */
+    public static final int N_SEND = 0, N_TAKE = 1, N_WAITING = 2;
     public static final int S_NOP = 0, S_HLT = 1, S_RET = 2, S_SHL = 3, S_SHR = 4, S_NOT = 5, S_RND = 6;
     public static final int A_MOV = 0, A_ADD = 1, A_ADC = 2, A_SUB = 3, A_AND = 4, A_OR = 5, A_XOR = 6, A_CMP = 7,
             A_MUL = 8, A_DIV = 9, A_MOD = 10;
@@ -32,8 +35,12 @@ public final class Mcu {
     int pwrWatts;
     /** Pending electrical action emitted by {@code PACT}, or -1. */
     int powerAction = -1;
+    private final Mail mail;
+    private final Course course;
 
-    Mcu() {
+    Mcu(Mail mail, Course course) {
+        this.mail = mail;
+        this.course = course;
         reset();
     }
 
@@ -126,6 +133,15 @@ public final class Mcu {
                 outValue = s[r] & 255;
             }
             case GETC -> set(r, in0, false);
+            case NET -> {
+                switch (b >> 4) {
+                    case N_SEND -> mail.send(new Mail.Packet(b & 15, s[r], null));
+                    case N_TAKE -> set(r, Math.max(0, mail.take(b & 15)), false);
+                    default -> set(r, mail.waiting(b & 15), false);
+                }
+            }
+            case NAV -> set(r, course.read(b % Course.READINGS), false);
+            case TGT -> course.set(b, s[r]);
             default -> s[FLAGS] |= 4;
         }
     }

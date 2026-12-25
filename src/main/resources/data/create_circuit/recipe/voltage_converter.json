@@ -11,16 +11,16 @@
       "tag": "c:plates/iron"
     },
     {
-      "item": "minecraft:redstone"
+      "item": "create_circuit:diode"
     },
     {
-      "item": "minecraft:redstone"
+      "item": "create_circuit:diode"
     },
     {
-      "item": "minecraft:redstone"
+      "item": "create_circuit:diode"
     },
     {
-      "item": "minecraft:redstone"
+      "item": "create_circuit:diode"
     },
     {
       "item": "create_circuit:copper_wire"

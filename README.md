@@ -13,7 +13,7 @@
   <a href="README.tr.md">Türkçe</a>
 </p>
 
-![A computer and a reaction game on a workshop wall](docs/images/computer.jpg)
+![Boards, a rack, a screen, a keyboard and the Engineer's Table](docs/images/computer.jpg)
 
 Copperlogic adds real circuit boards to Create. You draw one at the Engineer's Table, where it runs while you draw. Then you press, etch, drill, fit and solder it, and hang it on a wall. The first board can be a single sentence. The last one can be an 8-bit computer you built from gates.
 
@@ -39,8 +39,6 @@ Hold **W** over an item for a short scene, or press **F1** over a part in the ed
 
 ## From drawing to board
 
-![Engineer's Table, press and acid basin in a row](docs/images/workshop.jpg)
-
 | Step | What you need |
 |---|---|
 | **Press** | Copper Clad Plate and the printed design in a Basin under a Mechanical Press. You keep the design. |
@@ -63,7 +61,7 @@ A **rule card** is made by clicking words together. Behind it is a real circuit,
 
 ### Draw it
 
-87 parts are there to combine: gates, memory, timers, arithmetic, sensors, wireless links, displays, a keyboard and a processor. Any drawing with pins can become a chip of your own. 40 ready boards can be opened, changed and taken apart.
+91 parts are there to combine: gates, memory, timers, arithmetic, sensors, wireless links, displays, a keyboard and a processor. Any drawing with pins can become a chip of your own. 40 ready boards can be opened, changed and taken apart.
 
 ![Chips with legs, copper traces and lamps on a board](docs/images/chips.jpg)
 
@@ -98,17 +96,31 @@ Registers, an ALU and a program counter are enough for a computer of your own. O
 
 - **Wires** hang between + and − terminals. Voltage, current and resistance are worked out for the whole network.
 - **Generators** in three sizes give AC. Batteries and motors need DC, so a **Rectifier** goes in between.
+- **Resistors, diodes, capacitors and a rheostat** shape the current. A computer can move the slider of the rheostat.
 - **Transformers** are wound turn by turn, and **Fuse Boxes** cut the power at the limits you set.
 - **Batteries** grow together like Fluid Tanks.
-- **Electric machines** work without a shaft. The Electric Mixer and Electric Saw make 3 times as much as Create's machines and the Hydraulic Press 10 times, for a lot of power.
+- **Electric machines** work without a shaft. The Electric Mixer, Saw and Grinder are 3 times as fast as Create's machines and the Hydraulic Press presses 10 items at once, for a lot of power. The **Electric Heater** heats a Basin without a blaze.
 - **Voltmeter**, **Ampermeter** and the hand-held **Multimeter** show what is going on.
 
 Bare wires hurt; Dried Kelp insulates them. Too much voltage melts wires and can blow up machines, unless the server turns that off.
 
-| ![A hydraulic press fed by a battery](docs/images/machines.jpg) | ![The transformer window](docs/images/transformer.jpg) |
+| ![Meters, a switch, a contactor, a fuse box and a resistor in front of transformers and batteries](docs/images/electric.jpg) | ![Grinder, heater, mixer, press, deployer and saw on wires](docs/images/machines.jpg) |
 |---|---|
 
+## On the move
+
+Boards and racks keep working on trains, and on airships of Create: Aeronautics. A program can steer to a place with `go x, y, z`. Boards on the same Ribbon Cable can send each other messages and programs.
+
+## Blocks to build with
+
+![Platings, panels, bricks, doors and workshop wood](docs/images/blocks.jpg)
+
+Platings, panels, tiles, two doors and workshop wood for every kind of tree. They have no recipes yet, so they are for creative mode.
+
 ## Learn by building
+
+| ![The topics of the handbook](docs/images/handbook.jpg) | ![A page of the handbook with a moving picture](docs/images/handbook_page.jpg) |
+|---|---|
 
 The handbook has 22 chapters with circuits you can click, in English and Turkish. Every part has a small practice circuit of its own. Engineer's Goggles tell you why a rule is on or off.
 
@@ -141,7 +153,7 @@ Addon authors can read [INTEGRATION.md](INTEGRATION.md) (Turkish).
 
 I made this mod first of all **to teach myself and to pass my classes**. Logic gates, memory, processors and electric circuits are easier for me to learn by building and breaking them in a game I like. If it helps you too, all the better.
 
-**It was made with AI, and I say so openly.** Most of the code and texts, including most of this page, and all machine sounds come from Claude (Anthropic). I redrew the item icons and many of the models myself; the logo and most block and window textures come from the AI-assisted versions. Gemini (Google) worked on two early versions, and a few old commits are signed by CommandCodeBot. The idea and the decisions are mine, and so is trying it in the game and sending back what I did not like.
+**It was made with AI, and I say so openly.** Most of the code and texts, including most of this page, and all machine sounds come from Claude (Anthropic). I redrew some of the item icons and models myself; the logo, most block and window textures and most of the art added in 1.0.2 come from the AI-assisted versions. Gemini (Google) worked on two early versions, and a few old commits are signed by CommandCodeBot. The idea and the decisions are mine, and so is trying it in the game and sending back what I did not like.
 
 Automated tests cover the code, but mistakes may remain. If something is broken or explained wrongly, please [open an issue](../../issues). Check it against your own course material before you rely on it.
 

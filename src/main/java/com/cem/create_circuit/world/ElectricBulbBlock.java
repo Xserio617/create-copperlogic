@@ -33,17 +33,29 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 
 /**
- * Bulb for 48 V and 8 W. It lights from half the voltage on and burns out when it gets far too much; a
- * copper nugget makes a new filament. A click or the {@code PACT} command of a processor switches it.
+ * A bulb lights from a certain voltage on and burns out when it gets far too much; a copper nugget repairs it.
+ * There are three: a round one for low voltage, the workshop's own for 48 V, and a twisted one for the 240 V of big batteries.
+ * A click or the {@code PACT} command of a processor switches it.
  */
 public final class ElectricBulbBlock extends ElectricBlock.Standing {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    static final double OHMS = PowerMath.NOMINAL * PowerMath.NOMINAL / 8;
-    static final double MAX_VOLTS = 80;
 
-    public ElectricBulbBlock(Properties properties) {
-        super(properties);
+    /** @param light level of the light around it */
+    public record Kind(double ohms, int from, int max, int light) {
+        private static Kind of(double volts, double watts, int from, int max, int light) {
+            return new Kind(volts * volts / watts, from, max, light);
+        }
+    }
+
+    public static final Kind ROUND = Kind.of(PowerMath.NOMINAL, 5, 12, 60, 11), WORKSHOP = Kind.of(PowerMath.NOMINAL, 8, 24, 80, 15),
+            TWISTER = Kind.of(240, 20, 40, (int) PowerMath.LOW_VOLTAGE, 15);
+
+    public final Kind kind;
+
+    public ElectricBulbBlock(Properties properties, Kind kind) {
+        super(properties.lightLevel(s -> s.getValue(LIT) ? kind.light() : 0));
+        this.kind = kind;
         registerDefaultState(defaultBlockState().setValue(LIT, false));
     }
 
@@ -55,7 +67,7 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return foot(state.getValue(FACING), 4, 12);
+        return foot(state.getValue(FACING), 4, kind == ROUND ? 13 : 12);
     }
 
     @Override
@@ -76,7 +88,7 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity e) {
             if (e.burnt) {
-                player.displayClientMessage(Component.translatable("goggles.create_circuit.bulb.burnt").withStyle(ChatFormatting.RED), true);
+                player.displayClientMessage(Component.translatable("goggles.create_circuit.bulb.burnt", kind.max()).withStyle(ChatFormatting.RED), true);
             } else {
                 e.toggleSwitch();
             }
@@ -116,6 +128,10 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
             setChanged();
         }
 
+        private Kind kind() {
+            return ((ElectricBulbBlock) getBlockState().getBlock()).kind;
+        }
+
         void repair() {
             burnt = false;
             strain = 0;
@@ -138,7 +154,7 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
         @Override
         public void stamp(Grid grid, int[] node) {
             if (enabled && !burnt) {
-                grid.resistor(node[0], node[1], OHMS);
+                grid.resistor(node[0], node[1], kind().ohms());
             }
         }
 
@@ -146,8 +162,8 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
         public void solved(Grid grid, int[] node) {
             double volts = Math.abs(grid.seen(node[0], node[1]));
             boolean on = enabled && !burnt;
-            ports().measure(volts, on ? volts / OHMS : 0, on ? volts * volts / OHMS : 0);
-            strain = on && volts > MAX_VOLTS ? strain + 1 : 0;
+            ports().measure(volts, on ? volts / kind().ohms() : 0, on ? volts * volts / kind().ohms() : 0);
+            strain = on && volts > kind().max() ? strain + 1 : 0;
             if (strain > 40) {
                 burnt = true;
                 on = false;
@@ -155,7 +171,7 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
                 ((ServerLevel) level).sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.6,
                         worldPosition.getZ() + 0.5, 8, 0.1, 0.1, 0.1, 0.01);
             }
-            boolean lit = on && volts >= PowerMath.NOMINAL / 2;
+            boolean lit = on && volts >= kind().from();
             if (getBlockState().getValue(LIT) != lit) {
                 level.setBlock(worldPosition, getBlockState().setValue(LIT, lit), Block.UPDATE_ALL);
             }
@@ -180,11 +196,11 @@ public final class ElectricBulbBlock extends ElectricBlock.Standing {
         public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
             super.addToGoggleTooltip(tooltip, sneaking);
             if (burnt) {
-                line(tooltip, Component.translatable("goggles.create_circuit.bulb.burnt").withStyle(ChatFormatting.RED));
+                line(tooltip, Component.translatable("goggles.create_circuit.bulb.burnt", kind().max()).withStyle(ChatFormatting.RED));
             } else if (!enabled) {
                 line(tooltip, Component.translatable("goggles.create_circuit.power.off").withStyle(ChatFormatting.RED));
             } else if (!getBlockState().getValue(LIT)) {
-                line(tooltip, Component.translatable("goggles.create_circuit.bulb." + (ports().volts() < 1 ? "none" : "low")).withStyle(ChatFormatting.GRAY));
+                line(tooltip, Component.translatable("goggles.create_circuit.bulb." + (ports().volts() < 1 ? "none" : "low"), kind().from()).withStyle(ChatFormatting.GRAY));
             }
             return true;
         }

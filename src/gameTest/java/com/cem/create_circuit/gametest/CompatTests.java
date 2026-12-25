@@ -449,7 +449,10 @@ public final class CompatTests {
                 "guide_book",
                 "parts_basic_mixing",
                 "parts_logic_mixing",
-                "parts_advanced_mixing"
+                "parts_advanced_mixing",
+                "silica_powder", "silicon", "silicon_wafer", "microchip", "bakelite", "steel_ingot", "steel_plate", "enameled_wire", "laminated_core",
+                "winding", "carbon_brush", "electric_grinder", "electric_heater", "electric_mixer", "electric_saw", "electric_deployer", "hydraulic_press",
+                "round_bulb", "electric_bulb", "twister_bulb"
         );
         for (String name : expected) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, name);

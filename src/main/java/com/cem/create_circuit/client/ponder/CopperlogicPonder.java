@@ -28,9 +28,9 @@ public final class CopperlogicPonder implements PonderPlugin {
                 .addStoryBoard("table", BoardScenes::table, TAG)
                 .addStoryBoard("volts", BoardScenes::volts, TAG)
                 .addStoryBoard("board", BoardScenes::board, TAG);
-        h.forComponents(Reg.COPPER_WIRE, Reg.POWER_CORD, Reg.CABLE_SCISSORS, Reg.CONNECTOR_ITEM, Reg.BULB_ITEM)
+        h.forComponents(Reg.COPPER_WIRE, Reg.POWER_CORD, Reg.CABLE_SCISSORS, Reg.CONNECTOR_ITEM, Reg.BULB_ITEM, Reg.ROUND_BULB_ITEM, Reg.TWISTER_BULB_ITEM)
                 .addStoryBoard("wires", PowerScenes::wires, TAG);
-        h.forComponents(Reg.BATTERY_ITEM, Reg.INDUSTRIAL_BATTERY_ITEM)
+        h.forComponents(Reg.BATTERY_ITEM, Reg.INDUSTRIAL_BATTERY_ITEM, Reg.CREATIVE_BATTERY_ITEM)
                 .addStoryBoard("batteries", MachineScenes::batteries, TAG)
                 .addStoryBoard("power", PowerScenes::power, TAG)
                 .addStoryBoard("rectifier", PowerScenes::rectifier, TAG);
@@ -42,6 +42,11 @@ public final class CopperlogicPonder implements PonderPlugin {
         h.forComponents(Reg.ELECTRIC_SAW_ITEM, Reg.ELECTRIC_DEPLOYER_ITEM)
                 .addStoryBoard("electric_saw", MachineScenes::saw, TAG)
                 .addStoryBoard("electric_mixer", MachineScenes::mixer, TAG);
+        h.forComponents(Reg.ELECTRIC_HEATER_ITEM)
+                .addStoryBoard("electric_heater", MachineScenes::heater, TAG)
+                .addStoryBoard("electric_mixer", MachineScenes::mixer, TAG);
+        h.forComponents(Reg.ELECTRIC_GRINDER_ITEM)
+                .addStoryBoard("electric_grinder", MachineScenes::grinder, TAG);
         h.forComponents(Reg.HYDRAULIC_PRESS_ITEM, Reg.MOLTEN_ROSIN.bucket)
                 .addStoryBoard("hydraulic_press", MachineScenes::press, TAG)
                 .addStoryBoard("electric_mixer", MachineScenes::mixer, TAG);
@@ -74,6 +79,12 @@ public final class CopperlogicPonder implements PonderPlugin {
                 .addStoryBoard("switch", PowerScenes::powerSwitch, TAG)
                 .addStoryBoard("contactor", PowerScenes::contactor, TAG);
         h.forComponents(Reg.RESISTOR_ITEM, Reg.MULTIMETER)
+                .addStoryBoard("resistor", PowerScenes::resistor, TAG);
+        h.forComponents(Reg.DIODE_ITEM, Reg.ZENER_DIODE_ITEM, Reg.CAPACITOR_ITEM)
+                .addStoryBoard("diode", PowerScenes::diode, TAG)
+                .addStoryBoard("rectifier", PowerScenes::rectifier, TAG);
+        h.forComponents(Reg.RHEOSTAT_ITEM)
+                .addStoryBoard("rheostat", PowerScenes::rheostat, TAG)
                 .addStoryBoard("resistor", PowerScenes::resistor, TAG);
         h.forComponents(Reg.TRANSFORMER_ITEM, Reg.HIGH_VOLTAGE_LINE, Reg.INSULATOR_ITEM)
                 .addStoryBoard("high_voltage", PowerScenes::highVoltage, TAG)
@@ -117,9 +128,9 @@ public final class CopperlogicPonder implements PonderPlugin {
                 Reg.BLANK_PCB, Reg.DRILLED_PCB, Reg.MODULE_ITEM, Reg.CABLE_ITEM, Reg.RACK_ITEM, Reg.SCREEN_ITEM,
                 Reg.KEYBOARD_ITEM, Reg.DYNAMO_ITEM, Reg.ALTERNATOR_ITEM, Reg.INDUSTRIAL_GENERATOR_ITEM, Reg.UTILITY_GENERATOR_ITEM,
                 Reg.HOUSING_ITEM, Reg.RECTIFIER_ITEM, Reg.MOTOR_ITEM, Reg.COPPER_COIL_ITEM, Reg.POWER_CORD,
-                Reg.COPPER_WIRE, Reg.CONNECTOR_ITEM, Reg.CONTACTOR_ITEM, Reg.FUSE_BOX_ITEM, Reg.SOCKET_ITEM, Reg.BATTERY_ITEM, Reg.BULB_ITEM,
-                Reg.SWITCH_ITEM, Reg.RESISTOR_ITEM, Reg.MULTIMETER, Reg.TRANSFORMER_ITEM, Reg.HIGH_VOLTAGE_LINE, Reg.INSULATOR_ITEM,
+                Reg.COPPER_WIRE, Reg.CONNECTOR_ITEM, Reg.CONTACTOR_ITEM, Reg.FUSE_BOX_ITEM, Reg.SOCKET_ITEM, Reg.BATTERY_ITEM, Reg.BULB_ITEM, Reg.ROUND_BULB_ITEM, Reg.TWISTER_BULB_ITEM,
+                Reg.SWITCH_ITEM, Reg.RESISTOR_ITEM, Reg.RHEOSTAT_ITEM, Reg.DIODE_ITEM, Reg.ZENER_DIODE_ITEM, Reg.CAPACITOR_ITEM, Reg.MULTIMETER, Reg.TRANSFORMER_ITEM, Reg.HIGH_VOLTAGE_LINE, Reg.INSULATOR_ITEM,
                 Reg.INDUSTRIAL_BATTERY_ITEM, Reg.VOLTMETER_ITEM, Reg.AMMETER_ITEM, Reg.ELECTRIC_MIXER_ITEM, Reg.ELECTRIC_SAW_ITEM,
-                Reg.ELECTRIC_DEPLOYER_ITEM, Reg.HYDRAULIC_PRESS_ITEM).forEach(tag::add);
+                Reg.ELECTRIC_DEPLOYER_ITEM, Reg.HYDRAULIC_PRESS_ITEM, Reg.ELECTRIC_HEATER_ITEM, Reg.ELECTRIC_GRINDER_ITEM).forEach(tag::add);
     }
 }

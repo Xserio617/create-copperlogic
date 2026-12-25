@@ -127,6 +127,12 @@ public final class Parts {
         part("bus_out", Category.WORLD, 4).in("A", 8).add();
         part("data_in", Category.WORLD, 4).out("Y", 8).add();
 
+        // from board to board, along the Ribbon Cable
+        part("msg_out", Category.LINK, 6).in("A", 8).in("SEND").add();
+        part("msg_in", Category.LINK, 6).out("Y", 8).out("STB").add();
+        part("code_out", Category.LINK, 10).in("SEND").add();
+        part("code_in", Category.LINK, 10).out("OK").add();
+
         // computer
         part("mcu", Category.COMPUTER, 96).in("IN0", 8).in("IN1", 8).in("RUN").in("RST")
                 .out("OUT0", 8).out("OUT1", 8).out("OUT2", 8).out("STB").param(100).add();

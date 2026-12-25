@@ -4,20 +4,39 @@ import com.cem.create_circuit.logic.ColorCode;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.world.BoardRunner;
 import com.cem.create_circuit.world.CircuitRef;
+import com.cem.create_circuit.world.TableBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** Opens the screens of this package and forwards server answers to the one that is open. */
 public final class Screens {
 
+    /** Marks of the drawings as this player last saw them on the open table, by name. */
+    private static final Map<String, Integer> SEEN = new HashMap<>();
+    /** The player's own chips, name to id. The server keeps them. */
+    static final Map<String, String> CHIPS = new LinkedHashMap<>();
+
     private Screens() {
     }
 
-    public static void openTable(BlockPos pos, List<String> drafts) {
-        Minecraft.getInstance().setScreen(new TableScreen(pos, drafts));
+    public static void openTable(BlockPos pos, Map<String, Integer> drafts) {
+        SEEN.clear();
+        SEEN.putAll(drafts);
+        Minecraft.getInstance().setScreen(new TableScreen(pos, List.copyOf(drafts.keySet())));
+    }
+
+    public static void chips(Map<String, String> chips) {
+        CHIPS.clear();
+        CHIPS.putAll(chips);
+    }
+
+    static int seen(String name) {
+        return SEEN.getOrDefault(name, 0);
     }
 
     public static void openEditor(BlockPos pos, List<String> drafts) {
@@ -29,6 +48,7 @@ public final class Screens {
     }
 
     public static void draft(BlockPos pos, String name, byte[] design) {
+        SEEN.put(name, TableBlock.Entity.mark(design));
         if (Minecraft.getInstance().screen instanceof CircuitScreen screen
                 && !screen.isLiveMode() && pos.equals(screen.pos())) {
             screen.receiveDraft(name, design);
@@ -69,15 +89,22 @@ public final class Screens {
         Minecraft.getInstance().setScreen(new TransformerScreen(pos));
     }
 
+    public static void openDial(BlockPos pos) {
+        Minecraft.getInstance().setScreen(new DialScreen(pos, Minecraft.getInstance().level.getBlockState(pos).getBlock()));
+    }
+
     public static void openResistor(BlockPos pos, ColorCode code) {
         Minecraft.getInstance().setScreen(new ResistorScreen(pos, code));
     }
 
-    public static void result(boolean ok, String key) {
+    public static void result(boolean ok, String key, String asked, String name, int mark) {
+        if (ok && mark != 0) {
+            SEEN.put(name, mark);
+        }
         if (Minecraft.getInstance().screen instanceof CircuitScreen screen) {
-            screen.receiveResult(ok, key);
+            screen.receiveResult(ok, key, asked, name);
         } else if (Minecraft.getInstance().screen instanceof RuleScreen screen) {
-            screen.receiveResult(ok, key);
+            screen.receiveResult(ok, key, asked, name);
         }
     }
 }

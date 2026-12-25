@@ -1,5 +1,6 @@
 package com.cem.create_circuit.logic.wrench;
 
+import com.cem.create_circuit.logic.Mail;
 import com.cem.create_circuit.logic.wrench.Lexer.Kind;
 import com.cem.create_circuit.logic.wrench.Lexer.Token;
 import com.cem.create_circuit.logic.wrench.Node.*;
@@ -16,7 +17,7 @@ final class Parser {
     private static final Token EOL = new Token(Kind.SYMBOL, "", 0, 0);
     private static final Set<String> SOURCES = Set.of("key", "random", "volts", "battery", "watts");
     static final Set<String> COMMANDS = new TreeSet<>(Set.of("output", "print", "wait", "stop", "power", "if", "else",
-            "end", "while", "forever", "repeat", "define", "for", "list", "table", "break", "return"));
+            "end", "while", "forever", "repeat", "define", "for", "list", "table", "break", "return", "send", "go"));
     private static final int MAX_NESTING = 32;
 
     private final List<List<Token>> lines = new ArrayList<>();
@@ -29,6 +30,8 @@ final class Parser {
     private int row = -1;
     private int col;
     private int nesting;
+    /** Of values in brackets, counted apart from the blocks around them. */
+    private int brackets;
     private int loops;
     private boolean inDefine;
 
@@ -128,6 +131,9 @@ final class Parser {
                 return out;
             }
             if (accept("define")) {
+                if (peek().is("=")) {
+                    throw problem("reserved:define");
+                }
                 if (opener != null) {
                     throw problem("define_inside:");
                 }
@@ -252,6 +258,11 @@ final class Parser {
                 endOfLine();
                 return new Stmt(line, new Put(t.text(), at, value));
             }
+            if (peek() != EOL && !own.contains(t.text()) && (t.text().equals("send") || t.text().equals("go"))) {
+                Body body = t.text().equals("send") ? send() : go();
+                endOfLine();
+                return new Stmt(line, body);
+            }
             if (peek() != EOL && !own.contains(t.text())) {
                 // "prnt x" is a misspelled command, not a call
                 Set<String> known = new TreeSet<>(COMMANDS);
@@ -266,6 +277,9 @@ final class Parser {
             throw unexpected();
         }
         col++;
+        if (peek().is("=")) {
+            throw new Problem(line, "reserved:" + t.text());
+        }
         Body body = switch (t.text()) {
             case "output" -> {
                 int port = port(3);
@@ -339,13 +353,63 @@ final class Parser {
         return new Stmt(line, body);
     }
 
+    /** {@code send 3, x}; the channel comes first, as in {@code output 0 = x}. */
+    private Send send() {
+        int start = col;
+        if (accept("(")) {
+            int channel = port(Mail.CHANNELS);
+            expect(",");
+            Expr value = expr();
+            if (accept(")") && peek() == EOL) {
+                return new Send(channel, value);
+            }
+            col = start;
+        }
+        int channel = port(Mail.CHANNELS);
+        expect(",");
+        return new Send(channel, expr());
+    }
+
+    /** {@code go 120, 64, -300}, with or without brackets. */
+    private Go go() {
+        boolean bracket = accept("(");
+        int x = place();
+        expect(",");
+        int y = place();
+        expect(",");
+        int z = place();
+        if (bracket) {
+            expect(")");
+        }
+        return new Go(x, y, z);
+    }
+
+    /** A whole number that may be large and below zero. */
+    private int place() {
+        boolean minus = accept("-");
+        Token t = peek();
+        if (t.kind() != Kind.NUMBER) {
+            throw t.kind() == Kind.BAD || t == EOL ? unexpected() : problem("place:");
+        }
+        col++;
+        try {
+            int v = Integer.parseInt(t.text());
+            if (v <= Short.MAX_VALUE) {
+                return minus ? -v : v;
+            }
+        } catch (NumberFormatException e) {
+            // too long or not a number
+        }
+        throw problem("place:");
+    }
+
     /** {@code beep 3, 5} and {@code beep(3, 5)} mean the same. */
     private List<Expr> arguments() {
         if (peek() == EOL) {
             return List.of();
         }
         int start = col;
-        int depth = nesting;
+        int depth = brackets;
         if (accept("(")) {
             try {
                 List<Expr> inside = bracketed();
@@ -356,7 +420,7 @@ final class Parser {
                 // the bracket belongs to the first value, as in beep (a + b) * 2
             }
             col = start;
-            nesting = depth;
+            brackets = depth;
         }
         return values();
     }
@@ -442,14 +506,14 @@ final class Parser {
     // values
 
     private Expr expr() {
-        if (++nesting > MAX_NESTING) {
+        if (++brackets > MAX_NESTING) {
             throw problem("depth:");
         }
         Expr a = and();
         while (accept("or")) {
             a = new Op("or", a, and());
         }
-        nesting--;
+        brackets--;
         return a;
     }
 
@@ -516,6 +580,13 @@ final class Parser {
         }
         if (t.kind() == Kind.NAME) {
             col++;
+            boolean count = t.text().equals("waiting");
+            if (peek().is("(") && !own.contains(t.text()) && (count || t.text().equals("receive"))) {
+                col++;
+                int channel = port(Mail.CHANNELS);
+                expect(")");
+                return new Line(channel, count);
+            }
             if (accept("(")) {
                 return new Result(new Call(t.text(), bracketed(), row + 1));
             }

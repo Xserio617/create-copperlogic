@@ -6,13 +6,16 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * One electrical circuit: resistors, sources, transformers and rectifiers between numbered nodes, solved
+ * One electrical circuit: resistors, sources, transformers, rectifiers and diodes between numbered nodes, solved
  * with the node voltage method. No Minecraft in here.
  *
  * <p>Direct and alternating current pass through the same wires without disturbing each other, so every
  * circuit is solved as two layers: one with the direct voltages, one with the effective (RMS) values of the
  * alternating ones. A transformer joins two places of the alternating layer only, a rectifier leads from the
  * alternating to the direct layer. All alternating sources count as running in step.
+ *
+ * <p>A diode sees both layers at once, so it is asked twice: for the half of the wave that adds to the direct
+ * voltage and for the half that is taken off it. If only one half gets through, it turns the wave into direct current.
  *
  * <p>Nodes are eliminated in order of their number of neighbours. Workshop wiring is mostly chains and
  * trees, so this stays close to linear in the number of terminals.
@@ -26,9 +29,11 @@ public final class Grid {
     private static final double LEAK = 1e-9;
     /** What an ohmmeter sees of a winding of a transformer. */
     private static final double WINDING = 0.5;
+    /** Wires, closed switches and meters have less than this; everything above is a load. */
+    private static final double WIRE = 1;
 
     /** {@code hertz} is 0 for batteries and resistors. */
-    private record Element(int a, int b, double emf, double ohms, Flow flow, double hertz) {
+    private record Element(int a, int b, double emf, double ohms, Flow flow, double hertz, boolean capacitor) {
 
         boolean alternating() {
             return hertz > 0;
@@ -46,10 +51,18 @@ public final class Grid {
     private record Bridge(int a, int b, int c, int d, double ohms) {
     }
 
+    /**
+     * A diode from a to b that keeps {@code drop} volts for itself. From {@code breakdown} volts the wrong way round
+     * it lets current through backwards, which is what a Zener diode is made for.
+     */
+    private record Valve(int a, int b, double drop, double breakdown, double ohms) {
+    }
+
     private final int nodes;
     private final List<Element> elements = new ArrayList<>();
     private final List<Coupling> couplings = new ArrayList<>();
     private final List<Bridge> bridges = new ArrayList<>();
+    private final List<Valve> valves = new ArrayList<>();
     /** Direct voltages first, then the alternating ones if there are any. */
     private double[] volts;
     private boolean[] off;
@@ -58,6 +71,11 @@ public final class Grid {
     /** Whether a bridge gets direct current; the diodes let that through too. */
     private boolean[] direct;
     private double[] hertz;
+    /** For both halves of the wave of each valve: 1 lets through, -1 has broken down, 0 blocks. */
+    private int[] open;
+    /** What a diode sees of one effective volt: its peak if it fills a capacitor, else just that. */
+    private double[] crest;
+    private boolean settled;
 
     public Grid(int nodes) {
         this.nodes = nodes;
@@ -70,13 +88,19 @@ public final class Grid {
 
     /** A battery: {@code a} is plus. Alternating current finds only its {@code ohms}. */
     public int source(int a, int b, double emf, double ohms, Flow flow) {
-        elements.add(new Element(a, b, emf, ohms, flow, 0));
+        elements.add(new Element(a, b, emf, ohms, flow, 0, false));
+        return elements.size() - 1;
+    }
+
+    /** One that is charged to {@code charge} volts, with plus at {@code a}. Diodes fill it up to the top of the wave. */
+    public int capacitor(int a, int b, double charge, double ohms) {
+        elements.add(new Element(a, b, charge, ohms, Flow.BOTH, 0, true));
         return elements.size() - 1;
     }
 
     /** A generator of alternating current. Nothing can drive it, and direct current does not pass. */
     public int wave(int a, int b, double emf, double ohms, double hertz) {
-        elements.add(new Element(a, b, emf, ohms, Flow.OUT, hertz));
+        elements.add(new Element(a, b, emf, ohms, Flow.OUT, hertz, false));
         return elements.size() - 1;
     }
 
@@ -92,12 +116,24 @@ public final class Grid {
         return bridges.size() - 1;
     }
 
+    /** A diode, see {@link Valve}. Returns the number to ask {@link #throughValve} with. */
+    public int valve(int a, int b, double drop, double breakdown, double ohms) {
+        valves.add(new Valve(a, b, drop, breakdown, ohms));
+        return valves.size() - 1;
+    }
+
     /** Takes over the solution of the last tick when nothing has changed since. */
     public boolean sameAs(Grid before) {
         if (before == null || before.volts == null || before.nodes != nodes || !before.elements.equals(elements)
-                || !before.couplings.equals(couplings) || !before.bridges.equals(bridges)) {
+                || !before.couplings.equals(couplings) || !before.bridges.equals(bridges) || !before.valves.equals(valves)) {
+            if (before != null && before.open != null && before.valves.size() == valves.size()) {
+                open = before.open.clone(); // most likely they are as they were
+            }
             return false;
         }
+        open = before.open;
+        crest = before.crest;
+        settled = before.settled;
         volts = before.volts;
         off = before.off;
         gain = before.gain;
@@ -111,12 +147,20 @@ public final class Grid {
         gain = new double[bridges.size()];
         direct = new boolean[bridges.size()];
         hertz = null;
+        settled = false;
+        if (open == null) {
+            open = new int[2 * valves.size()];
+        }
+        crest = crests();
         int size = elements.stream().anyMatch(Element::alternating) ? 2 * nodes : nodes;
         // a blocked source can unblock another one, so go on until nothing switches any more
-        for (int round = 0; round < 24; round++) {
+        int rounds = 24 + 16 * valves.size();
+        for (int round = 0; round < rounds; round++) {
             volts = eliminate(size);
             boolean changed = false;
-            for (int i = 0; i < off.length; i++) {
+            // all at once may go round in circles with diodes, one at a time does not
+            boolean single = round >= 12 && !valves.isEmpty();
+            for (int i = 0; i < off.length && !(single && changed); i++) {
                 Element e = elements.get(i);
                 if (e.flow == Flow.BOTH) {
                     continue;
@@ -128,7 +172,7 @@ public final class Grid {
                     changed = true;
                 }
             }
-            for (int i = 0; i < gain.length; i++) {
+            for (int i = 0; i < gain.length && !(single && changed); i++) {
                 Bridge k = bridges.get(i);
                 double ac = wave(k.a, k.b) * PowerMath.PEAK, dc = volts(k.a, k.b);
                 boolean straight = Math.abs(dc) > Math.abs(ac);
@@ -140,10 +184,88 @@ public final class Grid {
                     changed = true;
                 }
             }
+            for (int i = 0; i < open.length && !(single && changed); i++) {
+                Valve d = valves.get(i / 2);
+                double v = across(i);
+                // one that leads to an open end carries nothing, but it stays as it is
+                int now = v - d.drop > (open[i] > 0 ? -1e-6 : 1e-6) ? 1 : v + d.breakdown < (open[i] < 0 ? 1e-6 : -1e-6) ? -1 : 0;
+                if (now != open[i]) {
+                    open[i] = now;
+                    changed = true;
+                }
+            }
             if (!changed) {
+                settled = true;
                 return;
             }
         }
+    }
+
+    /** Whether the last solution fits all sources and diodes. */
+    boolean settled() {
+        return settled;
+    }
+
+    /** Volts over a valve in one half of the wave; both are the same without alternating current. */
+    private double across(int half) {
+        Valve d = valves.get(half / 2);
+        return volts(d.a, d.b) + (half % 2 == 0 ? 1 : -1) * crest[half / 2] * wave(d.a, d.b);
+    }
+
+    /**
+     * A diode whose ring leads to the plus side of a charged capacitor, or that comes from its minus side, only
+     * opens near the top of the wave. As in a transformer the current grows by as much, so no power is made.
+     */
+    private double[] crests() {
+        double[] out = new double[valves.size()];
+        Arrays.fill(out, 1);
+        if (valves.isEmpty() || elements.stream().noneMatch(Element::capacitor)) {
+            return out;
+        }
+        int[] set = singles();
+        for (Element e : elements) {
+            if (passive(e) && e.ohms < WIRE) {
+                join(set, e.a, e.b);
+            }
+        }
+        boolean[] plus = new boolean[nodes], minus = new boolean[nodes];
+        for (Element e : elements) {
+            if (e.capacitor && Math.abs(e.emf) > 0.1) {
+                plus[root(set, e.emf > 0 ? e.a : e.b)] = true;
+                minus[root(set, e.emf > 0 ? e.b : e.a)] = true;
+            }
+        }
+        for (int i = 0; i < out.length; i++) {
+            Valve d = valves.get(i);
+            if (plus[root(set, d.b)] || minus[root(set, d.a)]) {
+                out[i] = PowerMath.PEAK;
+            }
+        }
+        return out;
+    }
+
+    private double through(int half) {
+        Valve d = valves.get(half / 2);
+        return open[half] == 0 ? 0 : (across(half) - offset(d, open[half])) / d.ohms;
+    }
+
+    private static double offset(Valve d, int way) {
+        return way > 0 ? d.drop : -d.breakdown;
+    }
+
+    /** Direct current through a diode, negative if it goes backwards. */
+    public double throughValve(int valve) {
+        return (through(2 * valve) + through(2 * valve + 1)) / 2;
+    }
+
+    /** Direct and alternating current together. */
+    public double heatingValve(int valve) {
+        return Math.sqrt((Math.pow(through(2 * valve), 2) + Math.pow(through(2 * valve + 1), 2)) / 2);
+    }
+
+    /** What a diode gives off as heat. */
+    public double valveWatts(int valve) {
+        return (through(2 * valve) * across(2 * valve) + through(2 * valve + 1) * across(2 * valve + 1)) / 2;
     }
 
     /** Direct voltage, with its sign. */
@@ -215,6 +337,7 @@ public final class Grid {
                 join(set, k.c, k.d);
                 join(set, k.a, k.c);
             }
+            joinValves(set);
             double[] found = new double[nodes];
             for (int i = 0; i < elements.size(); i++) {
                 Element e = elements.get(i);
@@ -241,6 +364,9 @@ public final class Grid {
             join(set, k.a, k.b);
             join(set, k.c, k.d);
         }
+        if (!passive && open != null) {
+            joinValves(set);
+        }
         for (int i = 0; i < bridges.size() && !passive && gain != null; i++) {
             if (gain[i] != 0) {
                 join(set, bridges.get(i).a, bridges.get(i).b);
@@ -248,6 +374,14 @@ public final class Grid {
             }
         }
         return root(set, from) == root(set, to);
+    }
+
+    private void joinValves(int[] set) {
+        for (int i = 0; i < open.length; i++) {
+            if (open[i] != 0) {
+                join(set, valves.get(i / 2).a, valves.get(i / 2).b);
+            }
+        }
     }
 
     private int[] singles() {
@@ -268,7 +402,7 @@ public final class Grid {
     }
 
     private static boolean passive(Element e) {
-        return e.emf == 0 && e.flow == Flow.BOTH;
+        return e.emf == 0 && e.flow == Flow.BOTH && !e.capacitor;
     }
 
     /** What an ohmmeter shows between two nodes when all batteries and generators are taken out. */
@@ -377,8 +511,13 @@ public final class Grid {
     private double[] eliminate(int size) {
         Equations equations = new Equations(size);
         boolean waves = size > nodes;
+        // the direct current a diode makes has to get home through the windings; nothing else sends any there
+        boolean copper = waves && !valves.isEmpty();
         for (int i = 0; i < elements.size(); i++) {
             Element e = elements.get(i);
+            if (copper && e.alternating() && e.a != e.b) {
+                equations.element(e.a, e.b, 0, e.ohms);
+            }
             if (off[i] || e.a == e.b) {
                 continue;
             }
@@ -392,6 +531,22 @@ public final class Grid {
         for (Coupling k : couplings) {
             if (waves) {
                 equations.windings(nodes + k.a, nodes + k.b, nodes + k.c, nodes + k.d, 1 / k.ratio, 0, k.ohms);
+            }
+            if (copper) {
+                equations.element(k.a, k.b, 0, WINDING);
+                equations.element(k.c, k.d, 0, WINDING);
+            }
+        }
+        for (int i = 0; i < open.length; i++) {
+            Valve d = valves.get(i / 2);
+            if (open[i] == 0 || d.a == d.b) {
+                continue;
+            }
+            double offset = offset(d, open[i]);
+            if (waves) {
+                equations.windings(nodes + d.a, nodes + d.b, d.b, d.a, i % 2 == 0 ? crest[i / 2] : -crest[i / 2], offset, 2 * d.ohms);
+            } else {
+                equations.element(d.a, d.b, offset, 2 * d.ohms);
             }
         }
         for (int i = 0; i < gain.length; i++) {

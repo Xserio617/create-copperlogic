@@ -14,10 +14,10 @@
       "tag": "c:plates/iron"
     },
     {
-      "item": "minecraft:clay_ball"
+      "item": "create_circuit:bakelite"
     },
     {
-      "item": "create_circuit:copper_wire"
+      "item": "create_circuit:bakelite"
     },
     {
       "item": "create_circuit:copper_wire"

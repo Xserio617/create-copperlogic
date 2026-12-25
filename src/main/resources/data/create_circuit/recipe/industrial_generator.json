@@ -8,25 +8,25 @@
       "item": "create:shaft"
     },
     {
-      "item": "minecraft:iron_block"
+      "tag": "c:plates/steel"
     },
     {
-      "item": "minecraft:iron_block"
+      "tag": "c:plates/steel"
+    },
+    {
+      "item": "create_circuit:winding"
+    },
+    {
+      "item": "create_circuit:winding"
+    },
+    {
+      "item": "create_circuit:winding"
     },
     {
       "item": "create_circuit:copper_coil"
     },
     {
       "item": "create_circuit:copper_coil"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
     }
   ],
   "results": [

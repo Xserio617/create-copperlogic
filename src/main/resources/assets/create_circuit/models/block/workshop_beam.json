@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "create_circuit:block/workshop_beam_end",
+    "side": "create_circuit:block/workshop_beam"
+  }
+}

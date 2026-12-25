@@ -13,7 +13,7 @@
   <a href="README.md">English</a>
 </p>
 
-![Atölye duvarında bir bilgisayar ve tepki oyunu](docs/images/computer.jpg)
+![Kartlar, kasa, ekran, klavye ve Mühendis Masası](docs/images/computer.jpg)
 
 Copperlogic, Create'e gerçek devre kartları ekler. Kartını Mühendis Masası'nda çizersin, çizerken çalıştığını görürsün. Sonra bakıra basar, asitte aşındırır, deler, parçalarını takar, lehimler ve duvara asarsın. İlk kartın tek bir cümle olabilir, sonuncusu kapılardan kurduğun 8 bitlik bir bilgisayar.
 
@@ -39,8 +39,6 @@ Bir eşyanın üstünde **W**'ye basılı tutunca kısa bir animasyon açılır.
 
 ## Çizimden karta
 
-![Yan yana Mühendis Masası, pres ve asit haznesi](docs/images/workshop.jpg)
-
 | Adım | Gerekenler |
 |---|---|
 | **Bas** | Mekanik Pres'in altındaki Hazne'de bakır kaplı plaka ve basılı tasarım. Tasarım sende kalır. |
@@ -56,7 +54,7 @@ Son üç adım elle de Dağıtıcı ile de olur, yani bütün hattı otomatik ya
 Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe derine in.
 
 - **Cümleyle anlat:** Kelimelere tıklayarak bir **Kural Kartı** kurarsın. Arkasında gerçek bir devre vardır, tek tıkla açılır.
-- **Çiz:** Kapı, bellek, zamanlayıcı, sensör, ekran ve işlemci dahil 87 parça ile 40 hazır kart var. Çizimini kendi çipine dönüştürebilirsin.
+- **Çiz:** Kapı, bellek, zamanlayıcı, sensör, ekran ve işlemci dahil 91 parça ile 40 hazır kart var. Çizimini kendi çipine dönüştürebilirsin.
 - **Voltla çalış:** Pil, direnç, kondansatör, diyot, LED ve transistör, kapılarla aynı bakırı kullanır. Dirençsiz LED yanar.
 - **Yaz:** İşlemci, bu mod için yapılmış küçük **Wrench** dilini çalıştırır. Programı satır satır deneyebilir, dönüştüğü assembly'yi görebilirsin.
 - **İşlemciyi kendin kur:** Hazır kartlardan biri, Fibonacci sayılarını yazdıran 8 bitlik bir bilgisayardır.
@@ -69,14 +67,32 @@ Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe der
 
 - **Teller** + ve − uçları arasına asılır. Gerilim, akım ve direnç bütün ağ için hesaplanır.
 - Üç boy **jeneratör** AC üretir. Batarya ve motor DC ister, araya **Doğrultucu** girer.
+- **Direnç, diyot, kapasitör ve reosta** akımı ayarlar. Reostanın sürgüsünü bilgisayar da oynatabilir.
 - **Transformatör** sarım sarım ayarlanır, **Sigorta Kutusu** seçtiğin sınırda akımı keser.
 - **Bataryalar** Akışkan Tankı gibi birleşip büyür.
-- **Elektrikli makineler** mil istemez. Elektrikli Mikser ve Testere 3 kat, Hidrolik Pres 10 kat iş yapar, karşılığında çok güç harcar.
+- **Elektrikli makineler** mil istemez. Elektrikli Mikser, Testere ve Öğütücü 3 kat hızlıdır, Hidrolik Pres bir seferde 10 eşya basar, karşılığında çok güç harcar. **Elektrikli Isıtıcı** Hazne'yi alevsiz ısıtır.
 - **Voltmetre**, **Ampermetre** ve elde tutulan **Multimetre** olan biteni gösterir.
 
 Çıplak teller çarpar, Kurutulmuş Su Yosunu onları yalıtır. Fazla gerilim telleri eritir, makineleri patlatabilir; sunucu ayarından kapatılır.
 
+![Transformatör ve bataryaların önünde ölçü aletleri, şalter, kontaktör, sigorta kutusu ve direnç](docs/images/electric.jpg)
+
+![Telle çalışan öğütücü, ısıtıcı, mikser, pres, konuşlandırıcı ve testere](docs/images/machines.jpg)
+
+## Hareket halinde
+
+Kartlar trenlerde ve Create: Aeronautics zeplinlerinde de çalışır. Program `go x, y, z` ile bir yere gidebilir. Aynı şerit kabloya bağlı kartlar birbirine mesaj ve program yollar.
+
+## Yapı blokları
+
+![Kaplamalar, paneller, tuğla, kapılar ve atölye ahşabı](docs/images/blocks.jpg)
+
+Kaplamalar, paneller, karolar, iki kapı ve her ağaç türü için atölye ahşabı var. Henüz tarifleri yok, yani yaratıcı mod için.
+
 ## Kurarak öğren
+
+| ![El kitabının konuları](docs/images/handbook.jpg) | ![Hareketli resimli bir sayfa](docs/images/handbook_page.jpg) |
+|---|---|
 
 El kitabında tıklanabilen devrelerle dolu 22 bölüm var. Her parçanın kendi küçük deneme devresi bulunur. Mühendis gözlüğü, bir kuralın neden açık ya da kapalı olduğunu söyler.
 
@@ -86,7 +102,7 @@ Diğer modlarla uyum, sunucu ayarları ve derleme komutları [İngilizce sayfada
 
 Bu modu önce **kendimi eğitmek ve derslerimden geçmek için** yaptım. Mantık kapılarını, belleği, işlemciyi ve elektrik devrelerini, sevdiğim bir oyunda kurup bozarak daha kolay öğreniyorum. Senin de işine yararsa ne güzel.
 
-**Yapay zekâ ile yapıldı ve bunu saklamıyorum.** Kodun ve metinlerin çoğu, bu sayfanın büyük kısmı da dahil, ve makine seslerinin tamamı Claude'dan (Anthropic) geldi. Eşya ikonlarını ve modellerin birçoğunu kendim yeniden çizdim; logo ile blok ve pencere dokularının çoğu yapay zekâ destekli sürümlerden geliyor. İki eski sürümde Gemini (Google) de çalıştı, birkaç eski commit CommandCodeBot imzalı. Fikir ve kararlar benim. Oyunda deneyip beğenmediğimi geri çeviren de benim.
+**Yapay zekâ ile yapıldı ve bunu saklamıyorum.** Kodun ve metinlerin çoğu, bu sayfanın büyük kısmı da dahil, ve makine seslerinin tamamı Claude'dan (Anthropic) geldi. Eşya ikonlarının ve modellerin bir kısmını kendim yeniden çizdim; logo, blok ve pencere dokularının çoğu ve 1.0.2 ile gelen görsellerin büyük kısmı yapay zekâ destekli sürümlerden geliyor. İki eski sürümde Gemini (Google) de çalıştı, birkaç eski commit CommandCodeBot imzalı. Fikir ve kararlar benim. Oyunda deneyip beğenmediğimi geri çeviren de benim.
 
 Kod otomatik testlerden geçiyor ama hata kalmış olabilir. Bozuk ya da yanlış anlatılmış bir şey görürsen lütfen [bildir](../../issues). Derste kullanacaksan kendi kaynağınla karşılaştır.
 

@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class KeyboardBlock extends HorizontalDirectionalBlock implements BusNetwork.Conductor, Turnable.Lying {
 
     public static final MapCodec<KeyboardBlock> CODEC = simpleCodec(KeyboardBlock::new);
-    private static final VoxelShape[][] SHAPES = Pose.shapes(0, 0, 0, 16, 4, 16);
+    private static final VoxelShape[][] SHAPES = Pose.shapes(0, 0, 1, 16, 9, 15);
 
     public KeyboardBlock(Properties properties) {
         super(properties);
@@ -57,6 +57,16 @@ public final class KeyboardBlock extends HorizontalDirectionalBlock implements B
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return mirrored(state, mirror);
+    }
+
+    @Override
+    public Direction lies(BlockState state) {
+        return top(state).getOpposite();
+    }
+
+    @Override
+    public float gap(BlockState state, Direction side) {
+        return side == top(state) ? 7 : side.getAxis() == front(state).getAxis() ? 1 : side == top(state).getOpposite() ? 0 : 0.5f;
     }
 
     @Override

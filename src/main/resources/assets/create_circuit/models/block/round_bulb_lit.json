@@ -1,0 +1,2659 @@
+{
+  "parent": "create_circuit:block/round_bulb_off",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "glass": "create_circuit:block/round_bulb_lit",
+    "wire": "create_circuit:block/led_filament_lit"
+  },
+  "elements": [
+    {
+      "name": "plate_0",
+      "from": [
+        3,
+        0,
+        5.9289
+      ],
+      "to": [
+        13,
+        1.25,
+        10.0711
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5.9289,
+            14.75,
+            10.0711,
+            16
+          ],
+          "texture": "#plate"
+        },
+        "west": {
+          "uv": [
+            5.9289,
+            14.75,
+            10.0711,
+            16
+          ],
+          "texture": "#plate"
+        },
+        "up": {
+          "uv": [
+            3,
+            5.9289,
+            13,
+            10.0711
+          ],
+          "texture": "#plate"
+        },
+        "down": {
+          "uv": [
+            3,
+            5.9289,
+            13,
+            10.0711
+          ],
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "name": "plate_1",
+      "from": [
+        5.9289,
+        0.012,
+        3
+      ],
+      "to": [
+        10.0711,
+        1.238,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.9289,
+            14.762,
+            10.0711,
+            15.988
+          ],
+          "texture": "#plate"
+        },
+        "south": {
+          "uv": [
+            5.9289,
+            14.762,
+            10.0711,
+            15.988
+          ],
+          "texture": "#plate"
+        },
+        "up": {
+          "uv": [
+            5.9289,
+            3,
+            10.0711,
+            13
+          ],
+          "texture": "#plate"
+        },
+        "down": {
+          "uv": [
+            5.9289,
+            3,
+            10.0711,
+            13
+          ],
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "name": "plate_2",
+      "from": [
+        3,
+        0.024,
+        5.9289
+      ],
+      "to": [
+        13,
+        1.226,
+        10.0711
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5.9289,
+            14.774,
+            10.0711,
+            15.976
+          ],
+          "texture": "#plate"
+        },
+        "west": {
+          "uv": [
+            5.9289,
+            14.774,
+            10.0711,
+            15.976
+          ],
+          "texture": "#plate"
+        },
+        "up": {
+          "uv": [
+            3,
+            5.9289,
+            13,
+            10.0711
+          ],
+          "texture": "#plate"
+        },
+        "down": {
+          "uv": [
+            3,
+            5.9289,
+            13,
+            10.0711
+          ],
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "name": "plate_3",
+      "from": [
+        3,
+        0.036,
+        5.9289
+      ],
+      "to": [
+        13,
+        1.214,
+        10.0711
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5.9289,
+            14.786,
+            10.0711,
+            15.964
+          ],
+          "texture": "#plate"
+        },
+        "west": {
+          "uv": [
+            5.9289,
+            14.786,
+            10.0711,
+            15.964
+          ],
+          "texture": "#plate"
+        },
+        "up": {
+          "uv": [
+            3,
+            5.9289,
+            13,
+            10.0711
+          ],
+          "texture": "#plate"
+        },
+        "down": {
+          "uv": [
+            3,
+            5.9289,
+            13,
+            10.0711
+          ],
+          "texture": "#plate"
+        }
+      }
+    },
+    {
+      "name": "ceramic_0",
+      "from": [
+        4.75,
+        1.25,
+        6.6538
+      ],
+      "to": [
+        11.25,
+        2.25,
+        9.3462
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.6538,
+            13.75,
+            9.3462,
+            14.75
+          ],
+          "texture": "#ceramic"
+        },
+        "west": {
+          "uv": [
+            6.6538,
+            13.75,
+            9.3462,
+            14.75
+          ],
+          "texture": "#ceramic"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            6.6538,
+            11.25,
+            9.3462
+          ],
+          "texture": "#ceramic"
+        },
+        "down": {
+          "uv": [
+            4.75,
+            6.6538,
+            11.25,
+            9.3462
+          ],
+          "texture": "#ceramic"
+        }
+      }
+    },
+    {
+      "name": "ceramic_1",
+      "from": [
+        6.6538,
+        1.262,
+        4.75
+      ],
+      "to": [
+        9.3462,
+        2.238,
+        11.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.6538,
+            13.762,
+            9.3462,
+            14.738
+          ],
+          "texture": "#ceramic"
+        },
+        "south": {
+          "uv": [
+            6.6538,
+            13.762,
+            9.3462,
+            14.738
+          ],
+          "texture": "#ceramic"
+        },
+        "up": {
+          "uv": [
+            6.6538,
+            4.75,
+            9.3462,
+            11.25
+          ],
+          "texture": "#ceramic"
+        },
+        "down": {
+          "uv": [
+            6.6538,
+            4.75,
+            9.3462,
+            11.25
+          ],
+          "texture": "#ceramic"
+        }
+      }
+    },
+    {
+      "name": "ceramic_2",
+      "from": [
+        4.75,
+        1.274,
+        6.6538
+      ],
+      "to": [
+        11.25,
+        2.226,
+        9.3462
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            6.6538,
+            13.774,
+            9.3462,
+            14.726
+          ],
+          "texture": "#ceramic"
+        },
+        "west": {
+          "uv": [
+            6.6538,
+            13.774,
+            9.3462,
+            14.726
+          ],
+          "texture": "#ceramic"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            6.6538,
+            11.25,
+            9.3462
+          ],
+          "texture": "#ceramic"
+        },
+        "down": {
+          "uv": [
+            4.75,
+            6.6538,
+            11.25,
+            9.3462
+          ],
+          "texture": "#ceramic"
+        }
+      }
+    },
+    {
+      "name": "ceramic_3",
+      "from": [
+        4.75,
+        1.286,
+        6.6538
+      ],
+      "to": [
+        11.25,
+        2.214,
+        9.3462
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            6.6538,
+            13.786,
+            9.3462,
+            14.714
+          ],
+          "texture": "#ceramic"
+        },
+        "west": {
+          "uv": [
+            6.6538,
+            13.786,
+            9.3462,
+            14.714
+          ],
+          "texture": "#ceramic"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            6.6538,
+            11.25,
+            9.3462
+          ],
+          "texture": "#ceramic"
+        },
+        "down": {
+          "uv": [
+            4.75,
+            6.6538,
+            11.25,
+            9.3462
+          ],
+          "texture": "#ceramic"
+        }
+      }
+    },
+    {
+      "name": "screw_0",
+      "from": [
+        6.2,
+        2.25,
+        7.2544
+      ],
+      "to": [
+        9.8,
+        4.25,
+        8.7456
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7.2544,
+            11.75,
+            8.7456,
+            13.75
+          ],
+          "texture": "#screw"
+        },
+        "west": {
+          "uv": [
+            7.2544,
+            11.75,
+            8.7456,
+            13.75
+          ],
+          "texture": "#screw"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            7.2544,
+            9.8,
+            8.7456
+          ],
+          "texture": "#screw"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            7.2544,
+            9.8,
+            8.7456
+          ],
+          "texture": "#screw"
+        }
+      }
+    },
+    {
+      "name": "screw_1",
+      "from": [
+        7.2544,
+        2.262,
+        6.2
+      ],
+      "to": [
+        8.7456,
+        4.238,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.2544,
+            11.762,
+            8.7456,
+            13.738
+          ],
+          "texture": "#screw"
+        },
+        "south": {
+          "uv": [
+            7.2544,
+            11.762,
+            8.7456,
+            13.738
+          ],
+          "texture": "#screw"
+        },
+        "up": {
+          "uv": [
+            7.2544,
+            6.2,
+            8.7456,
+            9.8
+          ],
+          "texture": "#screw"
+        },
+        "down": {
+          "uv": [
+            7.2544,
+            6.2,
+            8.7456,
+            9.8
+          ],
+          "texture": "#screw"
+        }
+      }
+    },
+    {
+      "name": "screw_2",
+      "from": [
+        6.2,
+        2.274,
+        7.2544
+      ],
+      "to": [
+        9.8,
+        4.226,
+        8.7456
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            7.2544,
+            11.774,
+            8.7456,
+            13.726
+          ],
+          "texture": "#screw"
+        },
+        "west": {
+          "uv": [
+            7.2544,
+            11.774,
+            8.7456,
+            13.726
+          ],
+          "texture": "#screw"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            7.2544,
+            9.8,
+            8.7456
+          ],
+          "texture": "#screw"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            7.2544,
+            9.8,
+            8.7456
+          ],
+          "texture": "#screw"
+        }
+      }
+    },
+    {
+      "name": "screw_3",
+      "from": [
+        6.2,
+        2.286,
+        7.2544
+      ],
+      "to": [
+        9.8,
+        4.214,
+        8.7456
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            7.2544,
+            11.786,
+            8.7456,
+            13.714
+          ],
+          "texture": "#screw"
+        },
+        "west": {
+          "uv": [
+            7.2544,
+            11.786,
+            8.7456,
+            13.714
+          ],
+          "texture": "#screw"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            7.2544,
+            9.8,
+            8.7456
+          ],
+          "texture": "#screw"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            7.2544,
+            9.8,
+            8.7456
+          ],
+          "texture": "#screw"
+        }
+      }
+    },
+    {
+      "name": "glass_neck_0",
+      "from": [
+        6,
+        4.25,
+        7.1716
+      ],
+      "to": [
+        10,
+        5.25,
+        8.8284
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            10.75,
+            15,
+            11.75
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            10.75,
+            15,
+            11.75
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_neck_1",
+      "from": [
+        7.1716,
+        4.262,
+        6
+      ],
+      "to": [
+        8.8284,
+        5.238,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            10.762,
+            15,
+            11.738
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            12,
+            10.762,
+            15,
+            11.738
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_neck_2",
+      "from": [
+        6,
+        4.274,
+        7.1716
+      ],
+      "to": [
+        10,
+        5.226,
+        8.8284
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            10.774,
+            15,
+            11.726
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            10.774,
+            15,
+            11.726
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_neck_3",
+      "from": [
+        6,
+        4.286,
+        7.1716
+      ],
+      "to": [
+        10,
+        5.214,
+        8.8284
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            10.786,
+            15,
+            11.714
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            10.786,
+            15,
+            11.714
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_low_0",
+      "from": [
+        5,
+        5.25,
+        6.7574
+      ],
+      "to": [
+        11,
+        6.5,
+        9.2426
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            9.5,
+            15,
+            10.75
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            9.5,
+            15,
+            10.75
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_low_1",
+      "from": [
+        6.7574,
+        5.262,
+        5
+      ],
+      "to": [
+        9.2426,
+        6.488,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            9.512,
+            15,
+            10.738
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            12,
+            9.512,
+            15,
+            10.738
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_low_2",
+      "from": [
+        5,
+        5.274,
+        6.7574
+      ],
+      "to": [
+        11,
+        6.476,
+        9.2426
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            9.524,
+            15,
+            10.726
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            9.524,
+            15,
+            10.726
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_low_3",
+      "from": [
+        5,
+        5.286,
+        6.7574
+      ],
+      "to": [
+        11,
+        6.464,
+        9.2426
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            9.536,
+            15,
+            10.714
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            9.536,
+            15,
+            10.714
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_mid_0",
+      "from": [
+        4,
+        6.5,
+        6.3431
+      ],
+      "to": [
+        12,
+        10.5,
+        9.6569
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            5.5,
+            15,
+            9.5
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            5.5,
+            15,
+            9.5
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_mid_1",
+      "from": [
+        6.3431,
+        6.512,
+        4
+      ],
+      "to": [
+        9.6569,
+        10.488,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.3431,
+            5.512,
+            9.6569,
+            9.488
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            12,
+            5.512,
+            15,
+            9.488
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_mid_2",
+      "from": [
+        4,
+        6.524,
+        6.3431
+      ],
+      "to": [
+        12,
+        10.476,
+        9.6569
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            5.524,
+            15,
+            9.476
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            6.3431,
+            5.524,
+            9.6569,
+            9.476
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_mid_3",
+      "from": [
+        4,
+        6.536,
+        6.3431
+      ],
+      "to": [
+        12,
+        10.464,
+        9.6569
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            5.536,
+            15,
+            9.464
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            5.536,
+            15,
+            9.464
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_high_0",
+      "from": [
+        4.8,
+        10.5,
+        6.6745
+      ],
+      "to": [
+        11.2,
+        12,
+        9.3255
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            4,
+            15,
+            5.5
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            4,
+            15,
+            5.5
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_high_1",
+      "from": [
+        6.6745,
+        10.512,
+        4.8
+      ],
+      "to": [
+        9.3255,
+        11.988,
+        11.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            4.012,
+            15,
+            5.488
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            12,
+            4.012,
+            15,
+            5.488
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_high_2",
+      "from": [
+        4.8,
+        10.524,
+        6.6745
+      ],
+      "to": [
+        11.2,
+        11.976,
+        9.3255
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            4.024,
+            15,
+            5.476
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            4.024,
+            15,
+            5.476
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_high_3",
+      "from": [
+        4.8,
+        10.536,
+        6.6745
+      ],
+      "to": [
+        11.2,
+        11.964,
+        9.3255
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            4.036,
+            15,
+            5.464
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            4.036,
+            15,
+            5.464
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_top_0",
+      "from": [
+        6.1,
+        12,
+        7.213
+      ],
+      "to": [
+        9.9,
+        12.8,
+        8.787
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            3.2,
+            15,
+            4
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            3.2,
+            15,
+            4
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_top_1",
+      "from": [
+        7.213,
+        12.012,
+        6.1
+      ],
+      "to": [
+        8.787,
+        12.788,
+        9.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            3.212,
+            15,
+            3.988
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            12,
+            3.212,
+            15,
+            3.988
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_top_2",
+      "from": [
+        6.1,
+        12.024,
+        7.213
+      ],
+      "to": [
+        9.9,
+        12.776,
+        8.787
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            3.224,
+            15,
+            3.976
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            3.224,
+            15,
+            3.976
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "glass_top_3",
+      "from": [
+        6.1,
+        12.036,
+        7.213
+      ],
+      "to": [
+        9.9,
+        12.764,
+        8.787
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12,
+            3.236,
+            15,
+            3.964
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            12,
+            3.236,
+            15,
+            3.964
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            10,
+            2
+          ],
+          "texture": "#glass"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "stem",
+      "from": [
+        7.5,
+        4.25,
+        7.5
+      ],
+      "to": [
+        8.5,
+        6.25,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            9.75,
+            8.5,
+            11.75
+          ],
+          "texture": "#stem"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            9.75,
+            8.5,
+            11.75
+          ],
+          "texture": "#stem"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            9.75,
+            8.5,
+            11.75
+          ],
+          "texture": "#stem"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            9.75,
+            8.5,
+            11.75
+          ],
+          "texture": "#stem"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#stem"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#stem"
+        }
+      }
+    },
+    {
+      "name": "holder_low",
+      "from": [
+        6.4,
+        6.25,
+        6.4
+      ],
+      "to": [
+        9.6,
+        6.5,
+        9.6
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.4,
+            9.5,
+            9.6,
+            9.75
+          ],
+          "texture": "#screw"
+        },
+        "east": {
+          "uv": [
+            6.4,
+            9.5,
+            9.6,
+            9.75
+          ],
+          "texture": "#screw"
+        },
+        "south": {
+          "uv": [
+            6.4,
+            9.5,
+            9.6,
+            9.75
+          ],
+          "texture": "#screw"
+        },
+        "west": {
+          "uv": [
+            6.4,
+            9.5,
+            9.6,
+            9.75
+          ],
+          "texture": "#screw"
+        },
+        "up": {
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ],
+          "texture": "#screw"
+        },
+        "down": {
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ],
+          "texture": "#screw"
+        }
+      }
+    },
+    {
+      "name": "holder_high",
+      "from": [
+        7,
+        10.4,
+        7
+      ],
+      "to": [
+        9,
+        10.65,
+        9
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            5.35,
+            9,
+            5.6
+          ],
+          "texture": "#screw"
+        },
+        "east": {
+          "uv": [
+            7,
+            5.35,
+            9,
+            5.6
+          ],
+          "texture": "#screw"
+        },
+        "south": {
+          "uv": [
+            7,
+            5.35,
+            9,
+            5.6
+          ],
+          "texture": "#screw"
+        },
+        "west": {
+          "uv": [
+            7,
+            5.35,
+            9,
+            5.6
+          ],
+          "texture": "#screw"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#screw"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#screw"
+        }
+      }
+    },
+    {
+      "name": "filament_x0",
+      "from": [
+        6.6,
+        6.5,
+        7.7
+      ],
+      "to": [
+        7.2,
+        10.4,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.6,
+            5.6,
+            7.2,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "east": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "south": {
+          "uv": [
+            6.6,
+            5.6,
+            7.2,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "west": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "up": {
+          "uv": [
+            6.6,
+            7.7,
+            7.2,
+            8.3
+          ],
+          "texture": "#wire"
+        },
+        "down": {
+          "uv": [
+            6.6,
+            7.7,
+            7.2,
+            8.3
+          ],
+          "texture": "#wire"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "filament_z0",
+      "from": [
+        7.7,
+        6.5,
+        6.6
+      ],
+      "to": [
+        8.3,
+        10.4,
+        7.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "east": {
+          "uv": [
+            6.6,
+            5.6,
+            7.2,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "south": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "west": {
+          "uv": [
+            6.6,
+            5.6,
+            7.2,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "up": {
+          "uv": [
+            7.7,
+            6.6,
+            8.3,
+            7.2
+          ],
+          "texture": "#wire"
+        },
+        "down": {
+          "uv": [
+            7.7,
+            6.6,
+            8.3,
+            7.2
+          ],
+          "texture": "#wire"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "filament_x1",
+      "from": [
+        8.8,
+        6.5,
+        7.7
+      ],
+      "to": [
+        9.4,
+        10.4,
+        8.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.8,
+            5.6,
+            9.4,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "east": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "south": {
+          "uv": [
+            8.8,
+            5.6,
+            9.4,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "west": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "up": {
+          "uv": [
+            8.8,
+            7.7,
+            9.4,
+            8.3
+          ],
+          "texture": "#wire"
+        },
+        "down": {
+          "uv": [
+            8.8,
+            7.7,
+            9.4,
+            8.3
+          ],
+          "texture": "#wire"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "filament_z1",
+      "from": [
+        7.7,
+        6.5,
+        8.8
+      ],
+      "to": [
+        8.3,
+        10.4,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "east": {
+          "uv": [
+            8.8,
+            5.6,
+            9.4,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "south": {
+          "uv": [
+            7.7,
+            5.6,
+            8.3,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "west": {
+          "uv": [
+            8.8,
+            5.6,
+            9.4,
+            9.5
+          ],
+          "texture": "#wire"
+        },
+        "up": {
+          "uv": [
+            7.7,
+            8.8,
+            8.3,
+            9.4
+          ],
+          "texture": "#wire"
+        },
+        "down": {
+          "uv": [
+            7.7,
+            8.8,
+            8.3,
+            9.4
+          ],
+          "texture": "#wire"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "post_plus",
+      "from": [
+        3.25,
+        0,
+        7.25
+      ],
+      "to": [
+        4.75,
+        2.5,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            13.5,
+            4.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            13.5,
+            8.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            13.5,
+            4.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            13.5,
+            8.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            7.25,
+            4.75,
+            8.75
+          ],
+          "texture": "#copper"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            7.25,
+            4.75,
+            8.75
+          ],
+          "texture": "#copper"
+        }
+      }
+    },
+    {
+      "name": "ring_plus",
+      "from": [
+        2.75,
+        0.75,
+        6.75
+      ],
+      "to": [
+        5.25,
+        1.55,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.75,
+            14.45,
+            5.25,
+            15.25
+          ],
+          "texture": "#plus"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            14.45,
+            9.25,
+            15.25
+          ],
+          "texture": "#plus"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            14.45,
+            5.25,
+            15.25
+          ],
+          "texture": "#plus"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            14.45,
+            9.25,
+            15.25
+          ],
+          "texture": "#plus"
+        },
+        "up": {
+          "uv": [
+            2.75,
+            6.75,
+            5.25,
+            9.25
+          ],
+          "texture": "#plus"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            6.75,
+            5.25,
+            9.25
+          ],
+          "texture": "#plus"
+        }
+      }
+    },
+    {
+      "name": "post_minus",
+      "from": [
+        11.25,
+        0,
+        7.25
+      ],
+      "to": [
+        12.75,
+        2.5,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.25,
+            13.5,
+            12.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "east": {
+          "uv": [
+            7.25,
+            13.5,
+            8.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "south": {
+          "uv": [
+            11.25,
+            13.5,
+            12.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            13.5,
+            8.75,
+            16
+          ],
+          "texture": "#copper"
+        },
+        "up": {
+          "uv": [
+            11.25,
+            7.25,
+            12.75,
+            8.75
+          ],
+          "texture": "#copper"
+        },
+        "down": {
+          "uv": [
+            11.25,
+            7.25,
+            12.75,
+            8.75
+          ],
+          "texture": "#copper"
+        }
+      }
+    },
+    {
+      "name": "ring_minus",
+      "from": [
+        10.75,
+        0.75,
+        6.75
+      ],
+      "to": [
+        13.25,
+        1.55,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.75,
+            14.45,
+            13.25,
+            15.25
+          ],
+          "texture": "#minus"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            14.45,
+            9.25,
+            15.25
+          ],
+          "texture": "#minus"
+        },
+        "south": {
+          "uv": [
+            10.75,
+            14.45,
+            13.25,
+            15.25
+          ],
+          "texture": "#minus"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            14.45,
+            9.25,
+            15.25
+          ],
+          "texture": "#minus"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            6.75,
+            13.25,
+            9.25
+          ],
+          "texture": "#minus"
+        },
+        "down": {
+          "uv": [
+            10.75,
+            6.75,
+            13.25,
+            9.25
+          ],
+          "texture": "#minus"
+        }
+      }
+    }
+  ]
+}

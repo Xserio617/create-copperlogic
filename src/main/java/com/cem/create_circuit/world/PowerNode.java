@@ -25,4 +25,9 @@ public interface PowerNode {
     /** Remote switch hook used by MCU PACT instructions (Phase 2). */
     default void setRemoteControl(boolean on) {
     }
+
+    /** The whole number of a {@code PACT}, 0..255. Most blocks only care whether it is odd: that is on. */
+    default void setRemoteLevel(int level) {
+        setRemoteControl((level & 1) != 0);
+    }
 }

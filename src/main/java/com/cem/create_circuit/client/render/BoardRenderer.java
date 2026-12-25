@@ -1,5 +1,6 @@
 package com.cem.create_circuit.client.render;
 
+import com.cem.create_circuit.compat.Vessels;
 import com.cem.create_circuit.client.LedColors;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.client.ClientDesigns;
@@ -82,7 +83,7 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
         // 3D parts & live panel elements
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         // the small worlds behind W are not where the camera is
-        boolean close = be.getLevel() != Minecraft.getInstance().level || cam.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) < DETAIL_DIST_SQ;
+        boolean close = be.getLevel() != Minecraft.getInstance().level || cam.distanceToSqr(Vessels.place(be.getLevel(), be.getBlockPos().getCenter())) < DETAIL_DIST_SQ;
 
         PoseStack.Pose pose = poseStack.last();
 

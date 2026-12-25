@@ -1,0 +1,15 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "tag": "c:gems/quartz"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:silica_powder",
+      "count": 2
+    }
+  ],
+  "processing_time": 200
+}

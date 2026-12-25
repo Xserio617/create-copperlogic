@@ -33,6 +33,7 @@ public final class Sim {
         BATTERY, GROUND, RESISTOR, POT, CAPACITOR, DIODE, DIODE_LED, NPN, PNP, ADC8, DAC8,
         CONST1, CONST8, SWITCH, BUTTON, DIAL, LED, HEX, PROBE, BUZZER,
         RS_IN, RS_OUT, RS_AIN, RS_AOUT, LINK_IN, LINK_OUT, LINK_AOUT, SENSOR, SPEED_OUT, BUS_IN, BUS_OUT, DATA_IN,
+        MSG_OUT, MSG_IN, CODE_OUT, CODE_IN,
         MCU, TERMINAL, PIXELS, KEYBOARD, CONTROL_UNIT
     }
 
@@ -65,6 +66,8 @@ public final class Sim {
         int s;
         byte[] mem;
         Mcu mcu;
+        /** A program that came over the cable and runs instead of its own. */
+        byte[] sent;
         boolean queued;
 
         Cell(Netlist.Node n) {
@@ -109,6 +112,10 @@ public final class Sim {
             publish(this);
         }
 
+        byte[] program() {
+            return sent != null ? sent : part.data;
+        }
+
         /** Text or pixel memory of a screen part. */
         public byte[] memory() {
             return mem;
@@ -124,6 +131,8 @@ public final class Sim {
     private int pwrLevel;
     private int pwrWatts;
     private int pendingPowerAction = -1;
+    private final Mail mail = new Mail();
+    private final Course course = new Course();
     private final Cell[] byPart;
     private final int[] val;
     /** 1 = nobody drives the net, 2 = two outputs disagree. */
@@ -203,7 +212,7 @@ public final class Sim {
             }
             switch (c.op) {
                 case CLOCK -> (c.part.param < 0 ? fastClocks : timed).add(c);
-                case DELAY, PULSE, BUTTON -> timed.add(c);
+                case DELAY, PULSE, BUTTON, MSG_IN, CODE_IN -> timed.add(c);
                 case KEYBOARD -> {
                     timed.add(c);
                     c.mem = new byte[KEYS];
@@ -214,7 +223,7 @@ public final class Sim {
                 case TERMINAL -> c.mem = new byte[COLS * ROWS];
                 case PIXELS -> c.mem = new byte[PIXELS * PIXELS / 8];
                 case MCU -> {
-                    c.mcu = new Mcu();
+                    c.mcu = new Mcu(mail, course);
                     mcus.add(c);
                 }
                 default -> {
@@ -223,6 +232,19 @@ public final class Sim {
         }
         analog = Analog.of(this, cells, netlist);
         reset();
+    }
+
+    public Mail mail() {
+        return mail;
+    }
+
+    public Course course() {
+        return course;
+    }
+
+    /** Whether a program from the cable replaced one of its own; that one outlasts a power cut. */
+    public boolean reprogrammed() {
+        return mcus.stream().anyMatch(c -> c.sent != null);
     }
 
     public Netlist netlist() {
@@ -316,6 +338,8 @@ public final class Sim {
 
     /** Power-on: clears all volatile memory; ROM contents and switch defaults stay. */
     public void reset() {
+        mail.clear();
+        Arrays.fill(course.target, 0);
         Arrays.fill(val, 0, netlist.nets, 0);
         Arrays.fill(flag, 0, netlist.nets, (byte) 1);
         Arrays.fill(driver, 0);
@@ -399,6 +423,7 @@ public final class Sim {
         evals = 0;
         overloaded = false;
         oscillating = false;
+        mail.tick();
         for (Cell c : timed) {
             advance(c);
         }
@@ -489,6 +514,33 @@ public final class Sim {
                     c.s -= 256;
                 }
             }
+            case MSG_IN -> {
+                if (c.outVal[1] != 0) {
+                    c.drive(1, 0);
+                } else {
+                    int v = mail.share(c.part.param);
+                    if (v >= 0) {
+                        c.drive(0, v);
+                        settle();
+                        c.drive(1, 1);
+                    }
+                }
+            }
+            case CODE_IN -> {
+                if (c.s > 0 && --c.s == 0) {
+                    c.drive(0, 0);
+                }
+                if (mail.hasProgram(c.part.param) && !mcus.isEmpty()) {
+                    byte[] program = mail.program(c.part.param);
+                    mail.forget(c.part.param);
+                    for (Cell m : mcus) {
+                        m.sent = program;
+                        m.mcu.reset();
+                    }
+                    c.s = 10;
+                    c.drive(0, 1);
+                }
+            }
             default -> {
             }
         }
@@ -520,7 +572,7 @@ public final class Sim {
         m.tick();
         int budget = val[c.in[2]] != 0 ? Math.clamp(c.part.param, 1, MAX_INSTRUCTIONS) : 0;
         while (budget > 0 && !overloaded) {
-            budget = m.run(c.part.data, budget, val[c.in[0]], val[c.in[1]]);
+            budget = m.run(c.program(), budget, val[c.in[0]], val[c.in[1]]);
             if (m.powerAction >= 0) {
                 pendingPowerAction = m.powerAction;
             }
@@ -881,6 +933,16 @@ public final class Sim {
                     print(c, 12);
                 }
             }
+            case MSG_OUT -> {
+                if (rising(c, val[in[1]])) {
+                    mail.send(new Mail.Packet(c.part.param & 15, val[in[0]], null));
+                }
+            }
+            case CODE_OUT -> {
+                if (rising(c, val[in[0]]) && !mcus.isEmpty()) {
+                    mail.send(new Mail.Packet(c.part.param & 15, 0, mcus.getFirst().program()));
+                }
+            }
             case PIXELS -> {
                 if (rising(c, val[in[3]])) {
                     int i = (val[in[1]] % PIXELS) * PIXELS + val[in[0]] % PIXELS;
@@ -1113,10 +1175,80 @@ public final class Sim {
                     out.write(c.mcu.ram);
                 }
             }
+            saveLink(out);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
         return buffer.toByteArray();
+    }
+
+    /** Mail, target and programs from the cable, behind everything else and only when there are any. */
+    private void saveLink(DataOutputStream out) throws IOException {
+        boolean any = reprogrammed() || Arrays.stream(course.target).anyMatch(v -> v != 0);
+        for (int i = 0; i < Mail.CHANNELS; i++) {
+            any |= mail.waiting(i) > 0 || mail.hasProgram(i);
+        }
+        if (!any) {
+            return;
+        }
+        out.writeByte(1);
+        for (int v : course.target) {
+            out.writeByte(v);
+        }
+        for (int i = 0; i < Mail.CHANNELS; i++) {
+            List<Integer> line = mail.line(i);
+            out.writeByte(line.size());
+            for (int v : line) {
+                out.writeByte(v);
+            }
+            bytes(out, mail.program(i));
+        }
+        for (Cell c : mcus) {
+            bytes(out, c.sent);
+        }
+    }
+
+    private void loadLink(DataInputStream in) throws IOException {
+        mail.clear();
+        Arrays.fill(course.target, 0);
+        for (Cell c : mcus) {
+            c.sent = null;
+        }
+        if (in.read() != 1) {
+            return;
+        }
+        for (int i = 0; i < course.target.length; i++) {
+            course.target[i] = in.readUnsignedByte();
+        }
+        for (int i = 0; i < Mail.CHANNELS; i++) {
+            for (int n = in.readUnsignedByte(); n > 0; n--) {
+                mail.deliver(new Mail.Packet(i, in.readUnsignedByte(), null));
+            }
+            byte[] program = bytes(in);
+            if (program != null) {
+                mail.deliver(new Mail.Packet(i, 0, program));
+            }
+        }
+        for (Cell c : mcus) {
+            c.sent = bytes(in);
+        }
+    }
+
+    private static void bytes(DataOutputStream out, byte[] data) throws IOException {
+        out.writeShort(data == null ? 0xFFFF : data.length);
+        if (data != null) {
+            out.write(data);
+        }
+    }
+
+    private static byte[] bytes(DataInputStream in) throws IOException {
+        int n = in.readUnsignedShort();
+        if (n == 0xFFFF) {
+            return null;
+        }
+        byte[] data = new byte[Math.min(n, 4096)];
+        in.readFully(data);
+        return data;
     }
 
     /** Restores {@link #save()}; falls back to a fresh start when the data does not match the design. */
@@ -1151,6 +1283,7 @@ public final class Sim {
                     c.mcu.sanitize();
                 }
             }
+            loadLink(in);
             if (analog != null) {
                 analog.sanitize();
                 for (Cell c : cells) {

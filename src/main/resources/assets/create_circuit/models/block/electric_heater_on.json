@@ -1,0 +1,6 @@
+{
+  "parent": "create_circuit:block/electric_heater",
+  "textures": {
+    "coil": "create_circuit:block/heater_coil_on"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_circuit:diode"
+    },
+    {
+      "item": "create_circuit:silicon_wafer"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:zener_diode",
+      "count": 1
+    }
+  ]
+}

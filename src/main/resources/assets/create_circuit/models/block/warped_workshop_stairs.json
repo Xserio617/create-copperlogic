@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "create_circuit:block/warped_workshop_planks",
+    "top": "create_circuit:block/warped_workshop_planks",
+    "side": "create_circuit:block/warped_workshop_planks"
+  }
+}

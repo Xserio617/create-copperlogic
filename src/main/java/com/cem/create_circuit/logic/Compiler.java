@@ -220,15 +220,16 @@ public final class Compiler {
         for (int i = 0; i < local.specs.length && !overflow; i++) {
             Part part = local.design.parts.get(i);
             PartSpec spec = local.specs[i];
+            // counted even if it is missing, because chips in chips multiply
+            if (++instances > MAX_NODES || depth >= MAX_DEPTH || count > MAX_NETS) {
+                overflow = true;
+                break;
+            }
             if (spec == null) {
                 if (depth > 0) {
                     issues.add(new Issue(Level.ERROR, "missing_inner", 0, 0, part.label));
                 }
                 continue;
-            }
-            if (++instances > MAX_NODES || depth >= MAX_DEPTH || count > MAX_NETS) {
-                overflow = true;
-                break;
             }
             int[] nets = new int[spec.ports().size()];
             for (int k = 0; k < nets.length; k++) {

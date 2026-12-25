@@ -42,10 +42,34 @@ public final class Lessons {
             case "pin_in8", "pin_out8" -> insideChip(type, "8");
             case "tag", "tag4", "tag8" -> tagged(type);
             case "tri", "tri8" -> shared(type);
+            case "msg_out", "msg_in" -> messages(type);
+            case "code_out", "code_in" -> programs(type);
             case "led" -> colours();
             case "battery", "ground", "resistor", "pot", "capacitor", "diode", "diode_led", "npn", "pnp", "adc8", "dac8" -> volts(type);
             default -> Parts.get(type) == null ? null : around(type);
         };
+    }
+
+    /** Sender and receiver on one board. */
+    private static Design messages(String type) {
+        Draft d = new Draft("Lesson: " + type, 0, Examples.SOURCE);
+        Part a = d.add("dial", 2, 3).label("A x16").param(5), send = d.add("button", 2, 9).label("SEND").param(5);
+        Part out = d.add("msg_out", 9, 5).param(3), in = d.add("msg_in", 17, 5).param(3);
+        Part y = d.add("probe", 25, 3).label("Y");
+        Part stb = d.add("led", 25, 9).param(1).label("STB");
+        d.wire(a, "Y", out, "A").wire(send, "Y", out, "SEND").wire(in, "Y", y, "A").wire(in, "STB", stb, "A");
+        return d.design;
+    }
+
+    /** One processor whose own program comes back to it and starts anew. */
+    private static Design programs(String type) {
+        Draft d = new Draft("Lesson: " + type, 0, Examples.SOURCE);
+        Part send = d.add("button", 2, 3).label("SEND").param(5), out = d.add("code_out", 9, 2).param(4);
+        Part in = d.add("code_in", 17, 2).param(4), ok = d.add("led", 25, 3).param(1).label("OK");
+        Part mcu = d.add("mcu", 9, 9), count = d.add("probe", 25, 9).label("OUT0");
+        Examples.wrench(mcu, "forever\n  n = n + 1\n  output 0 = n\n  wait 1 second\nend\n");
+        d.wire(send, "Y", out, "SEND").wire(in, "OK", ok, "A").wire(mcu, "OUT0", count, "A");
+        return d.design;
     }
 
     private static Design around(String type) {

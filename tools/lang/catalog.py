@@ -266,12 +266,12 @@ TEXT = {
         "Sayıyı kartın üstünde iki haneli hex (00-FF) olarak gösterir.",
     ),
     "catalog.create_circuit.part.probe.use": (
-        "Compact live numeric readout for debugging any 1-bit or 8-bit signal.",
-        "Bir hattaki değeri anlık gösterir. Devrede hata ararken en çok bunu kullanırsın.",
+        "Compact live numeric readout of an 8-bit bus, for finding mistakes.",
+        "8 bitlik bir hattaki değeri anlık gösterir. Devrede hata ararken en çok bunu kullanırsın.",
     ),
     "catalog.create_circuit.part.buzzer.use": (
-        "Plays a workshop chime on a rising edge; tune pitch in properties for alarms.",
-        "Girişi açılınca ses çıkarır. Alarmın tonunu özelliklerinden seçersin.",
+        "Beeps again and again while its input is on; set the pitch in its properties.",
+        "Girişi açık kaldıkça bip bip öter. Alarmın tonunu özelliklerinden seçersin.",
     ),
 
     # World
@@ -319,9 +319,25 @@ TEXT = {
         "Writes an 8-bit channel (0-15) onto the shared Ribbon Cable / Rack bus.",
         "Şerit Kablo veya Kart Kasası'ndaki 16 kanaldan (0-15) birine sayı yazar.",
     ),
+    "catalog.create_circuit.part.msg_out.use": (
+        "Sends commands and numbers to other boards. They wait in line until they are read.",
+        "Öteki kartlara komut ve sayı yollar. Okunana kadar sırada beklerler.",
+    ),
+    "catalog.create_circuit.part.msg_in.use": (
+        "Receives what other boards send, one message at a time.",
+        "Öteki kartların yolladıklarını tek tek alır.",
+    ),
+    "catalog.create_circuit.part.code_out.use": (
+        "Updates many boards at once: change one program and send it to all.",
+        "Birçok kartı tek seferde günceller: bir programı değiştir, hepsine yolla.",
+    ),
+    "catalog.create_circuit.part.code_in.use": (
+        "Lets another board change the program of this one.",
+        "Başka bir kartın bu karttaki programı değiştirmesini sağlar.",
+    ),
     "catalog.create_circuit.part.data_in.use": (
-        "Exposes an external 8-bit input channel driven by CC: Tweaked or other integrations.",
-        "CC: Tweaked gibi başka modların karta sayı göndermesini sağlar.",
+        "Exposes an external 8-bit input channel set by a computer of CC: Tweaked.",
+        "CC: Tweaked modunun bilgisayarı karta buradan sayı gönderir.",
     ),
 
     # Computer

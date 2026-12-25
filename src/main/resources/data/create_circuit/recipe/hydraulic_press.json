@@ -1,34 +1,46 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "X": {
       "item": "create:mechanical_press"
     },
-    {
+    "C": {
+      "item": "create_circuit:carbon_brush"
+    },
+    "E": {
+      "item": "create_circuit:microchip"
+    },
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "K": {
+      "item": "create_circuit:bakelite"
+    },
+    "M": {
       "item": "create_circuit:electric_motor"
     },
-    {
-      "item": "minecraft:iron_block"
+    "R": {
+      "item": "create_circuit:enameled_wire"
     },
-    {
-      "item": "minecraft:iron_block"
+    "S": {
+      "tag": "c:plates/steel"
     },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "type": "neoforge:single",
-      "fluid": "create_circuit:molten_rosin",
-      "amount": 1000
+    "W": {
+      "item": "create_circuit:winding"
     }
+  },
+  "pattern": [
+    "SSISS",
+    "SCMCS",
+    "KWXWK",
+    "KRERK",
+    "IS SI"
   ],
-  "results": [
-    {
-      "id": "create_circuit:hydraulic_press",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:hydraulic_press",
+    "count": 1
+  },
+  "show_notification": false
 }

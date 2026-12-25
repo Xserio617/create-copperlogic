@@ -103,6 +103,11 @@ public final class CreateBridge {
             }
         }
 
+        /** Create compares ranges only when a signal changes, but a vehicle drives into them. */
+        public void moved() {
+            Create.REDSTONE_LINK_NETWORK_HANDLER.updateNetworkOf(host.level(), this);
+        }
+
         @Override
         public int getTransmittedStrength() {
             return listening ? 0 : sent;

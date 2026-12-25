@@ -41,7 +41,7 @@ public final class ModuleBlock extends BaseEntityBlock implements BusNetwork.Con
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     /** The first modes are {@link Sensors.Mode}; these follow. */
-    public static final int REDSTONE_IN = 10, REDSTONE_OUT = 11, SPEED_OUT = 12, SPEED_REVERSE_OUT = 13, MODES = 14;
+    public static final int REDSTONE_IN = 10, REDSTONE_OUT = 11, SPEED_OUT = 12, SPEED_REVERSE_OUT = 13, RHEOSTAT_OUT = 14, MODES = 15;
 
     public ModuleBlock(Properties properties) {
         super(properties);
@@ -175,6 +175,12 @@ public final class ModuleBlock extends BaseEntityBlock implements BusNetwork.Con
                 case SPEED_OUT, SPEED_REVERSE_OUT -> {
                     value = bus.read(level, channel);
                     CreateBridge.setSpeed(level, target, mode == SPEED_OUT ? value : -value);
+                }
+                case RHEOSTAT_OUT -> {
+                    value = bus.read(level, channel);
+                    if (level.getBlockEntity(target) instanceof RheostatBlock.Entity rheostat) {
+                        rheostat.setRemoteLevel(value);
+                    }
                 }
                 default -> {
                     if (age++ % 4 == 0) {

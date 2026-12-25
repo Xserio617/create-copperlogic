@@ -1,0 +1,27 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_circuit:silica_powder"
+    },
+    {
+      "item": "create_circuit:silica_powder"
+    },
+    {
+      "item": "create_circuit:silica_powder"
+    },
+    {
+      "item": "create_circuit:silica_powder"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:silicon",
+      "count": 1
+    }
+  ],
+  "heat_requirement": "heated"
+}

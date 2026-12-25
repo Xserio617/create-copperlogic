@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "LCL",
+    "KSK"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "tag": "c:dusts/glowstone"
+    },
+    "C": {
+      "item": "create_circuit:capacitor"
+    },
+    "K": {
+      "item": "create_circuit:bakelite"
+    },
+    "S": {
+      "item": "create_circuit:steel_plate"
+    }
+  },
+  "result": {
+    "id": "create_circuit:twister_bulb",
+    "count": 1
+  }
+}

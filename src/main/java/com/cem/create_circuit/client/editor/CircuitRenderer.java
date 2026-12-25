@@ -695,6 +695,10 @@ final class CircuitRenderer {
             case "speed_out" -> "RPM";
             case "bus_in" -> "B" + (part.param & 15) + ">";
             case "bus_out" -> ">B" + (part.param & 15);
+            case "msg_in" -> "M" + (part.param & 15) + ">";
+            case "msg_out" -> ">M" + (part.param & 15);
+            case "code_in" -> "P" + (part.param & 15) + ">";
+            case "code_out" -> ">P" + (part.param & 15);
             case "data_in" -> "D" + (part.param & 15) + ">";
             case "threshold" -> ">=" + (part.param & 255);
             case "hysteresis" -> "HYS";
@@ -732,6 +736,7 @@ final class CircuitRenderer {
             case PANEL -> UiTheme.SIGNAL;
             case ANALOG -> 0xFFE0D25A;
             case WORLD -> 0xFF62B57A;
+            case LINK -> 0xFF4FB9B0;
             case COMPUTER -> 0xFFE06C5A;
             case CHIP -> UiTheme.BRASS_LIGHT;
         };

@@ -50,6 +50,10 @@ public record ColorCode(int tens, int ones, int zeros) {
             zeros--;
         }
         int two = (int) Math.round(digits);
+        if (two == 100) {
+            two = 10;
+            zeros++;
+        }
         return new ColorCode(two / 10, two % 10, zeros);
     }
 

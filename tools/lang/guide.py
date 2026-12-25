@@ -10,7 +10,7 @@ TEXT = {
     # Volts and amps
     "guide.create_circuit.ch.volts": ("Volts & Amps", "Volt ve Amper"),
     "guide.create_circuit.volts.h1": ("The first LED", "İlk LED"),
-    "guide.create_circuit.volts.intro": ("The Volts tab of the Engineer's Table holds real components. They have no inputs and outputs: current flows through them in either direction, wherever the voltage pushes it. Bright traces are near 5 V, dark ones near 0 V.", "Mühendis Masası'nın Volt sekmesinde gerçek devre elemanları bulunur. Bunların girişi çıkışı yoktur, akım gerilimin ittiği yöne akar. Parlak izler 5 V'a, koyu izler 0 V'a yakındır."),
+    "guide.create_circuit.volts.intro": ("In the Engineer's Table, All > Volts and Amps holds real components. They have no inputs and outputs: current flows through them in either direction, wherever the voltage pushes it. Bright traces are near 5 V, dark ones near 0 V.", "Mühendis Masası'nda Hepsi > Volt ve Amper listesinde gerçek devre elemanları bulunur. Bunların girişi çıkışı yoktur, akım gerilimin ittiği yöne akar. Parlak izler 5 V'a, koyu izler 0 V'a yakındır."),
     "guide.create_circuit.volts.demo1": ("A battery, a resistor and an LED", "Pil, direnç ve LED"),
     "guide.create_circuit.volts.ohm": ("Ohm's law tells how much current flows: volts divided by ohms. The LED keeps about 1.9 V for itself, the resistor gets the rest. Point at any part in the editor to read its volts and milliamperes.", "Ne kadar akım geçeceğini Ohm yasası söyler: volt bölü ohm. LED'in üzerinde yaklaşık 1,9 V kalır, gerisi dirence düşer. Editörde bir parçanın üzerine gelirsen voltunu ve miliamperini okursun."),
     "guide.create_circuit.volts.burn": ("Above 50 mA an LED burns out. Give it a larger resistor and restart the circuit to repair it.", "LED 50 mA'in üstünde yanar. Daha büyük bir direnç koy; devreyi yeniden başlatınca düzelir."),
@@ -255,6 +255,27 @@ TEXT = {
         "The rings tell the value, read from the left: two digits, then what to multiply them by. Yellow, violet, brown is 4, 7, ×10: 470 Ω. The last ring is gold and stands for ±5%. Click the block to choose the rings; the value is also written below them.",
         "Değeri şeritler söyler, soldan okunur: iki rakam, sonra çarpan. Sarı, mor, kahverengi 4, 7, ×10 demektir: 470 Ω. Son şerit altındır ve ±%5 anlamına gelir. Şeritleri seçmek için bloğa tıkla. Değer altlarında da yazar.",
     ),
+    "guide.create_circuit.measure.parts.h": ("Diodes, Capacitor and Rheostat", "Diyotlar, Kapasitör ve Reosta"),
+    "guide.create_circuit.measure.diode": (
+        "A Diode lets current through one way only: towards its ring. The arrow on its foot shows it. Of AC it lets through one half; four of them in a ring make DC out of all of it. It keeps 0.7 V for itself and burns above about 25 A.",
+        "Diyot akımı yalnızca bir yöne geçirir: halkasına doğru. Altındaki ok yönü gösterir. AC'nin yalnızca yarısını geçirir; dört diyotla köprü kurarsan tamamı DC olur. Kendine 0,7 V ayırır, yaklaşık 25 A'in üstünde yanar.",
+    ),
+    "guide.create_circuit.measure.zener": (
+        "A Zener Diode is put in the wrong way round on purpose: the ring towards plus. It blocks up to its voltage and lets everything above it through, so the voltage across it stays the same. Always put a Resistor before it, or it burns. Click it to choose the voltage.",
+        "Zener Diyot bilerek ters bağlanır: halkası artıya bakar. Kendi voltajına kadar akımı tutar, fazlasını geçirir; böylece uçlarındaki voltaj sabit kalır. Önüne mutlaka bir Direnç koy, yoksa yanar. Voltajını seçmek için tıkla.",
+    ),
+    "guide.create_circuit.measure.capacitor": (
+        "A Capacitor charges until it has the voltage it hangs on, and gives it back when that goes away. Hang it beside a load to bridge short gaps. Behind diodes it holds the peak of the wave: four diodes make 46 V DC of 48 V AC, with a Capacitor beside the load 66 V, like a Rectifier. Click it to choose its size. It stands 450 V.",
+        "Kapasitör bağlı olduğu voltaja kadar dolar, elektrik kesilince geri verir. Yükün yanına bağlarsan kısa kesintileri kapatır. Diyotların arkasında dalganın tepesini tutar: dört diyot 48 V AC'den 46 V DC yapar, yükün yanına Kapasitör koyunca Doğrultucu gibi 66 V olur. Kapasitesini seçmek için tıkla. 450 V'a dayanır.",
+    ),
+    "guide.create_circuit.measure.rheostat": (
+        "A Rheostat is a Resistor with a slider. Click it to move the slider and to choose its largest value: 100 Ω, 1 kΩ or 10 kΩ. At 0 it holds back the most, at 255 almost nothing. Like the Resistor it stands 500 W.",
+        "Reosta sürgülü bir Dirençtir. Sürgüyü oynatmak ve en büyük değerini seçmek için tıkla: 100 Ω, 1 kΩ veya 10 kΩ. 0'da akımı en çok kısar, 255'te neredeyse hiç kısmaz. Direnç gibi 500 W'a dayanır.",
+    ),
+    "guide.create_circuit.measure.rheostat.computer": (
+        "A computer can move the slider: point an Interface Module at the Rheostat, choose Rheostat Out and a channel, and send 0 to 255 on it with bus_out. A processor right beside it can do it without a module, with the command pact.",
+        "Sürgüyü bilgisayar da oynatabilir: Arayüz Modülü'nü Reostaya bakacak şekilde koy, Reosta Çıkışı'nı ve bir kanal seç, devreden bus_out ile 0-255 arası sayı gönder. Reostanın hemen yanındaki işlemci modülsüz de yapar: pact komutu.",
+    ),
     "guide.create_circuit.measure.c.color": ("Color", "Renk"),
     "guide.create_circuit.measure.c.digit": ("Digit", "Rakam"),
     "guide.create_circuit.measure.c.times": ("Third ring", "3. şerit"),
@@ -367,9 +388,32 @@ TEXT = {
     "guide.create_circuit.machines.deployer": ("Deployer", "Konuşlandırıcı"),
     "guide.create_circuit.machines.deployer.d": ("× 1", "× 1"),
     "guide.create_circuit.machines.cube": (
-        "More work has its price. Mixer and Saw take the cube of the stress: 4 SU for each RPM become 4 × 4 × 4 = 64. The Press takes ten times as much, 80 instead of 8. 32 SU are one watt.",
-        "Fazla işin bir bedeli var. Mikser ve Testere, stresin küpünü harcar: RPM başına 4 sb yerine 4 × 4 × 4 = 64. Pres on katını ister, 8 yerine 80. 32 sb bir watt eder.",
+        "More work has its price. Mixer and Saw take the cube of the stress: 4 SU for each RPM become 4 × 4 × 4 = 64, and so does the Grinder. The Press takes ten times as much, 80 instead of 8. 32 SU are one watt.",
+        "Fazla işin bir bedeli var. Mikser, Testere ve Öğütücü, stresin küpünü harcar: RPM başına 4 sb yerine 4 × 4 × 4 = 64. Pres on katını ister, 8 yerine 80. 32 sb bir watt eder.",
     ),
+    "guide.create_circuit.machines.grinder": ("Grinder", "Öğütücü"),
+    "guide.create_circuit.machines.grinder.d": ("× 3", "× 3"),
+    "guide.create_circuit.machines.heater": (
+        "The Electric Heater goes under a Basin in place of a Blaze Burner. Click it to choose: off, heated with 200 W or superheated with 800 W. It needs three seconds to get hot. One Workshop Battery is not enough for long, so put it on a generator.",
+        "Elektrikli Isıtıcı, Alev Brülörü yerine Hazne'nin altına konur. Tıklayarak seç: kapalı, 200 W ile ısıtılmış ya da 800 W ile süper ısıtılmış. Isınması üç saniye sürer. Tek Atölye Bataryası uzun süre yetmez, onu bir jeneratöre bağla.",
+    ),
+    "guide.create_circuit.machines.h3": ("Raw materials", "Ham Maddeler"),
+    "guide.create_circuit.machines.raw": (
+        "Motors, windings and chips are made step by step. The big machines are then built in Create's Mechanical Crafters, on 5 by 4 or 5 by 5 of them.",
+        "Motor, bobin ve çipler adım adım yapılır. Büyük makineler sonunda Create'in Mekanik İmalatçılarında, 5'e 4 veya 5'e 5 dizilişle birleştirilir.",
+    ),
+    "guide.create_circuit.machines.item": ("Material", "Malzeme"),
+    "guide.create_circuit.machines.made": ("How it is made", "Nasıl yapılır"),
+    "guide.create_circuit.machines.raw.silica": ("Millstone or Electric Grinder: nether quartz", "Değirmen Taşı veya Elektrikli Öğütücü: nether kuvarsı"),
+    "guide.create_circuit.machines.raw.silicon": ("Heated Mixer: 4 silica powder, 1 coal", "Isıtılmış Mikser: 4 silika tozu, 1 kömür"),
+    "guide.create_circuit.machines.raw.wafer": ("Saw: silicon, 4 at once", "Testere: silisyum, bir seferde 4 tane"),
+    "guide.create_circuit.machines.raw.chip": ("On a wafer, twice: etching acid, gold nugget, enameled wire, press", "Silisyum plakaya iki tur: aşındırma asidi, altın parçacığı, emaye tel, pres"),
+    "guide.create_circuit.machines.raw.bakelite": ("Heated Mixer: 250 mB molten rosin, coal, planks", "Isıtılmış Mikser: 250 mB sıvı reçine, kömür, tahta"),
+    "guide.create_circuit.machines.raw.steel": ("Heated Mixer: 3 iron ingots, 2 coal", "Isıtılmış Mikser: 3 demir külçe, 2 kömür"),
+    "guide.create_circuit.machines.raw.wire": ("Spout: copper wire, 50 mB molten rosin", "Musluk: bakır tel, 50 mB sıvı reçine"),
+    "guide.create_circuit.machines.raw.core": ("Press: 4 iron sheets, 1 bakelite", "Pres: 4 demir levha, 1 bakalit"),
+    "guide.create_circuit.machines.raw.winding": ("Press: 1 laminated core, 4 enameled wires", "Pres: 1 sac paket çekirdek, 4 emaye tel"),
+    "guide.create_circuit.machines.raw.brush": ("Press: 2 coal, 2 copper nuggets", "Pres: 2 kömür, 2 bakır parçacığı"),
     "guide.create_circuit.machines.rosin": (
         "The Hydraulic Press runs on oil, and here that is Molten Rosin: stir 4 Rosin Flux in a heated Basin for one bucket.",
         "Hidrolik Pres yağ ile çalışır, burada yağın yerini Sıvı Reçine tutar: ısıtılan bir Hazne'de 4 Reçine karıştırınca bir kova çıkar.",
@@ -486,8 +530,8 @@ TEXT = {
     # 5. Sensors
     "guide.create_circuit.sens.h1": ("10 Sensor Modes", "Sensörün 10 Modu"),
     "guide.create_circuit.sens.intro": (
-        "A Sensor part reads a neighbouring block (or the mounted block on ANY) every 4 ticks as an 8-bit value (0-255). Works with Create and any NeoForge capability mod.",
-        "Sensör, yanındaki bloğu saniyede beş kez okur ve 0-255 arası bir sayı verir. Yüz seçmezsen önce kartın takılı olduğu bloğa bakar. Create ile ve eşya, sıvı ya da enerji depolayan hemen her modla çalışır.",
+        "A Sensor part reads a neighbouring block (or the mounted block on ANY) every 4 ticks as a number: percentages go from 0 to 100, everything else from 0 to 255. Works with Create and any NeoForge capability mod.",
+        "Sensör, yanındaki bloğu saniyede beş kez okur ve bir sayı verir: yüzdeler 0-100, ötekiler 0-255 arasıdır. Yüz seçmezsen önce kartın takılı olduğu bloğa bakar. Create ile ve eşya, sıvı ya da enerji depolayan hemen her modla çalışır.",
     ),
     "guide.create_circuit.sens.items": ("Inventory fill percentage", "Deponun yüzde kaçı dolu"),
     "guide.create_circuit.sens.fluid": ("Fluid tank fill percentage", "Tankın yüzde kaçı dolu"),
@@ -515,10 +559,10 @@ TEXT = {
     "guide.create_circuit.links.in": ("Receives wireless signal (Y=on/off, S=0-15)", "Kablosuz sinyali alır (Y=var/yok, S=0-15)"),
     "guide.create_circuit.links.out": ("Transmits full strength (15) when A is high", "A 1 iken tam güçte (15) sinyal gönderir"),
     "guide.create_circuit.links.aout": ("Transmits 4-bit analog strength (0-15)", "0-15 arası güçte sinyal gönderir"),
-    "guide.create_circuit.links.h2": ("Frequency Format", "Frekans Nasıl Yazılır"),
+    "guide.create_circuit.links.h2": ("Choosing a Frequency", "Frekans Nasıl Seçilir"),
     "guide.create_circuit.links.freq": (
-        "Set the part text to two item IDs separated by a pipe (|), matching the two frequency slots on a Create Redstone Link. Leave one side blank for an empty slot:",
-        "Create'teki gibi frekans iki eşyadan oluşur. Parçanın metnine iki eşyanın kimliğini, aralarına dik çizgi (|) koyarak yaz. Boş kalacak taraf için hiçbir şey yazma:",
+        "A frequency is two items, as in the two slots of a Create Redstone Link. Take an item in your hand before you open the table, select the part and click the button beside a slot. X empties a slot.",
+        "Create'teki gibi frekans iki eşyadan oluşur. Masayı açmadan önce eşyayı eline al, parçayı seç ve yuvanın yanındaki düğmeye tıkla. X yuvayı boşaltır.",
     ),
     "guide.create_circuit.links.tip": (
         "Tip: Any mod that connects to Create's Redstone Link network (including Create: Better Computer wireless modules) can exchange signals with your circuits.",

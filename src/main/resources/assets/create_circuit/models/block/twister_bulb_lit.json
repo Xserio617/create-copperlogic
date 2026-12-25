@@ -1,0 +1,7 @@
+{
+  "parent": "create_circuit:block/twister_bulb_off",
+  "render_type": "minecraft:solid",
+  "textures": {
+    "tube": "create_circuit:block/twister_tube_lit"
+  }
+}

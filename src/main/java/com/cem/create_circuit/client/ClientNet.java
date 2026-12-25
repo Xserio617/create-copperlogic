@@ -11,15 +11,19 @@ import com.cem.create_circuit.world.ScreenBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
-import java.util.List;
 import java.util.Map;
 
 /** Hands messages from the server to block entities and screens. */
 final class ClientNet implements Net.Client {
 
     @Override
-    public void openTable(BlockPos pos, List<String> drafts) {
+    public void openTable(BlockPos pos, Map<String, Integer> drafts) {
         Screens.openTable(pos, drafts);
+    }
+
+    @Override
+    public void chips(Map<String, String> chips) {
+        Screens.chips(chips);
     }
 
     @Override
@@ -87,6 +91,11 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
+    public void openDial(BlockPos pos) {
+        Screens.openDial(pos);
+    }
+
+    @Override
     public void openResistor(BlockPos pos, ColorCode code) {
         Screens.openResistor(pos, code);
     }
@@ -97,8 +106,8 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
-    public void result(boolean ok, String key) {
-        Screens.result(ok, key);
+    public void result(boolean ok, String key, String asked, String name, int mark) {
+        Screens.result(ok, key, asked, name, mark);
     }
 
     @Override

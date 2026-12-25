@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "create_circuit:block/birch_workshop_beam_end",
+    "side": "create_circuit:block/birch_workshop_beam"
+  }
+}

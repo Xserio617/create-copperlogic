@@ -48,12 +48,14 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
      * @param limit    volts it stands
      * @param width    largest width
      * @param height   largest height, only for batteries wider than one block
+     * @param endless  always full: gives and takes whatever is asked for, at the nominal voltage
      */
-    public record Kind(int capacity, double nominal, double limit, int width, int height, Supplier<BlockEntityType<Entity>> type) {
+    public record Kind(int capacity, double nominal, double limit, int width, int height, boolean endless, Supplier<BlockEntityType<Entity>> type) {
     }
 
-    public static final Kind WORKSHOP = new Kind(250_000, PowerMath.NOMINAL, PowerMath.LOW_VOLTAGE, 2, 2, () -> Reg.BATTERY_ENTITY.get());
-    public static final Kind INDUSTRIAL = new Kind(1_000_000, 240, PowerMath.RECTIFIER_VOLTAGE, 3, 8, () -> Reg.INDUSTRIAL_BATTERY_ENTITY.get());
+    public static final Kind WORKSHOP = new Kind(250_000, PowerMath.NOMINAL, PowerMath.LOW_VOLTAGE, 2, 2, false, () -> Reg.BATTERY_ENTITY.get());
+    public static final Kind INDUSTRIAL = new Kind(1_000_000, 240, PowerMath.RECTIFIER_VOLTAGE, 3, 8, false, () -> Reg.INDUSTRIAL_BATTERY_ENTITY.get());
+    public static final Kind CREATIVE = new Kind(WORKSHOP.capacity, PowerMath.NOMINAL, PowerMath.LOW_VOLTAGE, 2, 2, true, () -> Reg.CREATIVE_BATTERY_ENTITY.get());
 
     /** Whether the battery goes on in a direction. */
     private static final Map<Direction, BooleanProperty> JOINED = PipeBlock.PROPERTY_BY_DIRECTION;
@@ -164,7 +166,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
     /** The block in the corner with the smallest coordinates keeps the FE; the one on top of its column has the posts. */
     public static final class Entity extends Base implements IMultiBlockEntityContainer {
         private static final int MAX_IO = 2_000;
-        private static final double OHMS = 0.2;
+        private static final double OHMS = 0.2, ENDLESS_OHMS = 0.001;
         /** Ticks between two looks whether all parts are still there. */
         private static final int CHECK = 100;
 
@@ -172,6 +174,12 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         private final class Store implements IEnergyStorage {
             private int move(int fe, boolean simulate) {
                 Entity c = main();
+                if (kind.endless) {
+                    if (!simulate) {
+                        c.handed += fe;
+                    }
+                    return Math.abs(fe);
+                }
                 int moved = Math.clamp(fe, -Math.min(c.energy, c.maxIo()), Math.min(Math.max(0, c.capacity() - c.energy), c.maxIo()));
                 if (!simulate) {
                     c.energy += moved;
@@ -191,12 +199,12 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
 
             @Override
             public int getEnergyStored() {
-                return main().energy;
+                return kind.endless ? Integer.MAX_VALUE : main().energy;
             }
 
             @Override
             public int getMaxEnergyStored() {
-                return main().capacity();
+                return kind.endless ? Integer.MAX_VALUE : main().capacity();
             }
 
             @Override
@@ -222,6 +230,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         private double rest; // part of an FE that is left over
         private int lastEnergy;
         private int netFlow;
+        private long handed; // FE an endless battery got without wires in this tick, less than 0 if it gave
         private int shownPercent = -1;
         /** Gets alternating current, which moves back and forth and stores nothing. */
         private boolean wrong;
@@ -231,6 +240,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         public Entity(BlockPos pos, BlockState state) {
             super(((BatteryBankBlock) state.getBlock()).kind.type.get(), pos, state);
             kind = ((BatteryBankBlock) state.getBlock()).kind;
+            energy = kind.endless ? kind.capacity : 0;
         }
 
         public IEnergyStorage energy() {
@@ -239,6 +249,9 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
 
         public void setEnergy(int fe) {
             Entity c = main();
+            if (kind.endless) {
+                return;
+            }
             c.energy = Math.clamp(fe, 0, c.capacity());
             c.lastEnergy = c.energy;
             c.setChanged();
@@ -352,8 +365,10 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         public void setController(BlockPos pos) {
             if (level.getBlockEntity(pos) instanceof Entity to && to != this) {
                 // its size is only set after all blocks have come, so this may be more than it holds right now
-                to.energy += energy;
-                energy = 0;
+                if (!kind.endless) {
+                    to.energy += energy;
+                    energy = 0;
+                }
             }
             offset = worldPosition.subtract(pos);
         }
@@ -361,7 +376,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         /** Create takes a battery apart block by block, the main one first. */
         @Override
         public void removeController(boolean keepContents) {
-            if (isController() && blocks() > 1) {
+            if (isController() && blocks() > 1 && !kind.endless) {
                 List<Entity> parts = parts();
                 int share = energy / Math.max(1, parts.size()), over = energy - share * parts.size();
                 parts.forEach(e -> e.energy = share);
@@ -454,7 +469,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
 
         /** 44 V when nearly empty and 52 V when full, or as much more as the nominal voltage is higher. */
         private double emf() {
-            return kind.nominal * (11 + 2.0 * energy / capacity()) / 12;
+            return kind.endless ? kind.nominal : kind.nominal * (11 + 2.0 * energy / capacity()) / 12;
         }
 
         @Override
@@ -472,7 +487,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         @Override
         public int batteryPercent() {
             Entity c = main();
-            return (int) (c.energy * 100L / c.capacity());
+            return kind.endless ? 100 : (int) (c.energy * 100L / c.capacity());
         }
 
         @Override
@@ -488,8 +503,8 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         public void stamp(Grid grid, int[] node) {
             Entity c = main();
             boolean out = c.outputEnabled && c.energy > 0;
-            boolean in = c.energy < c.capacity();
-            element = !out && !in ? -1 : grid.source(node[0], node[1], c.emf(), OHMS / blocks(),
+            boolean in = kind.endless || c.energy < c.capacity();
+            element = !out && !in ? -1 : grid.source(node[0], node[1], c.emf(), kind.endless ? ENDLESS_OHMS : OHMS / blocks(),
                     out ? in ? Grid.Flow.BOTH : Grid.Flow.OUT : Grid.Flow.IN);
         }
 
@@ -509,10 +524,13 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             rest -= amps * emf();
             int whole = (int) rest;
             rest -= whole;
-            energy = Math.clamp(energy + whole, 0, capacity());
+            if (!kind.endless) {
+                energy = Math.clamp(energy + whole, 0, capacity());
+            }
             serveNeighbours();
 
-            netFlow = energy - lastEnergy;
+            netFlow = kind.endless ? (int) Math.clamp(whole + handed, -Integer.MAX_VALUE, Integer.MAX_VALUE) : energy - lastEnergy;
+            handed = 0;
             if (netFlow != 0) {
                 lastEnergy = energy;
                 setChanged();
@@ -529,7 +547,8 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
 
         /** Hands FE to what stands next to it and has no wires. */
         private void serveNeighbours() {
-            if (!outputEnabled || energy == 0) {
+            // reading blocks keeps their chunk loaded, so this ends with the ticking
+            if (!outputEnabled || energy == 0 || !(level instanceof ServerLevel server) || !server.shouldTickBlocksAt(worldPosition)) {
                 return;
             }
             for (BlockPos p : BlockPos.betweenClosed(worldPosition, worldPosition.offset(width - 1, height - 1, width - 1))) {
@@ -548,7 +567,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             }
             IEnergyStorage to = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, d.getOpposite());
             if (to != null && to.canReceive()) {
-                store.extractEnergy(to.receiveEnergy(store.extractEnergy(MAX_IO, true), false), false);
+                store.extractEnergy(to.receiveEnergy(store.extractEnergy(kind.endless ? Integer.MAX_VALUE : MAX_IO, true), false), false);
             }
         }
 
@@ -571,7 +590,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
                 width = Math.clamp(shape[3], 1, kind.width);
                 height = Math.clamp(shape[4], 1, kind.height);
             }
-            energy = Math.clamp(tag.getInt("Energy"), 0, capacity());
+            energy = kind.endless ? kind.capacity : Math.clamp(tag.getInt("Energy"), 0, capacity());
             outputEnabled = !tag.contains("Out") || tag.getBoolean("Out");
             netFlow = tag.getInt("Net");
             wrong = tag.getBoolean("Wrong");
@@ -585,8 +604,8 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             }
             super.addToGoggleTooltip(tooltip, sneaking);
             Entity c = main();
-            line(tooltip, Component.translatable("goggles.create_circuit.bat.charge",
-                    c.energy, c.capacity(), batteryPercent()).withStyle(ChatFormatting.GREEN));
+            line(tooltip, kind.endless ? Component.translatable("goggles.create_circuit.bat.endless").withStyle(ChatFormatting.LIGHT_PURPLE)
+                    : Component.translatable("goggles.create_circuit.bat.charge", c.energy, c.capacity(), batteryPercent()).withStyle(ChatFormatting.GREEN));
             line(tooltip, Component.translatable("goggles.create_circuit.bat." + (c.netFlow > 0 ? "in" : c.netFlow < 0 ? "out" : "still"),
                     Math.abs(c.netFlow)).withStyle(ChatFormatting.GRAY));
             if (blocks() > 1) {

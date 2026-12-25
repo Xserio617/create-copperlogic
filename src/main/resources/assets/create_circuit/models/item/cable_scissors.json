@@ -2,5 +2,19 @@
   "parent": "item/handheld",
   "textures": {
     "layer0": "create_circuit:item/cable_scissors"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "create_circuit:shut": 0.5
+      },
+      "model": "create_circuit:item/cable_scissors_half"
+    },
+    {
+      "predicate": {
+        "create_circuit:shut": 1
+      },
+      "model": "create_circuit:item/cable_scissors_shut"
+    }
+  ]
 }

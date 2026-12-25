@@ -2,10 +2,13 @@
   "type": "create:compacting",
   "ingredients": [
     {
-      "tag": "c:plates/iron"
+      "item": "create_circuit:winding"
     },
     {
-      "tag": "c:plates/iron"
+      "item": "create_circuit:winding"
+    },
+    {
+      "item": "create_circuit:laminated_core"
     },
     {
       "tag": "c:plates/iron"
@@ -17,16 +20,7 @@
       "item": "create_circuit:wire_connector"
     },
     {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
+      "item": "create_circuit:wire_connector"
     }
   ],
   "results": [

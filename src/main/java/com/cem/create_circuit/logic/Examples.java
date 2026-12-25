@@ -724,7 +724,7 @@ public final class Examples {
         return mcu.text(source).data(r.code());
     }
 
-    static Part wrench(Part mcu, String source) {
+    public static Part wrench(Part mcu, String source) {
         Wrench.Result r = Wrench.compile(source);
         if (!r.ok()) {
             throw new IllegalStateException("line " + r.errorLine() + ": " + r.error());
@@ -949,8 +949,25 @@ public final class Examples {
                         pwro r5
                         mov  r0, wlbl
                         call prints
+                        mov  r7, r5         ; the reading is a quarter of the watts
+                        mov  r2, 25
+                        div  r7, r2         ; so 25 of it are a hundred watts
                         mov  r6, r5
-                        call printnum
+                        mov  r2, 25
+                        mod  r6, r2
+                        mov  r2, 4
+                        mul  r6, r2         ; and the rest is below a hundred
+                        cmp  r7, 0
+                        jz   pw_rest
+                        cmp  r7, 10
+                        jc   pw_100
+                        mov  r2, '1'
+                        putc r2
+                        sub  r7, 10
+                pw_100: add  r7, '0'
+                        putc r7
+                pw_rest:
+                        call pn_tens
                         mov  r0, prompt
                         call prints
                         jmp  idle

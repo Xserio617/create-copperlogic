@@ -1,0 +1,7 @@
+{
+  "parent": "create_circuit:block/battery_bank_low",
+  "textures": {
+    "0": "create_circuit:block/creative_battery",
+    "particle": "create_circuit:block/creative_battery"
+  }
+}

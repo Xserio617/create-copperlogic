@@ -1,0 +1,26 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_circuit:laminated_core"
+    },
+    {
+      "item": "create_circuit:enameled_wire"
+    },
+    {
+      "item": "create_circuit:enameled_wire"
+    },
+    {
+      "item": "create_circuit:enameled_wire"
+    },
+    {
+      "item": "create_circuit:enameled_wire"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:winding",
+      "count": 1
+    }
+  ]
+}

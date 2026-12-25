@@ -314,6 +314,11 @@ final class CodeModal {
                     "+ - * / mod  not or",
                     "key random",
                     "volts battery watts",
+                    "send 3, x   receive(3)",
+                    "waiting(3)",
+                    "go 120, 64, -300",
+                    "distance left right",
+                    "above below heading",
                     "Numbers: 0 to 255"
             } : mode == Mode.HEX ? new String[]{
                     "ROM HEX FORMAT",

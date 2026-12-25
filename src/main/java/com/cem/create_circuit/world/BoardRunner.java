@@ -4,6 +4,7 @@ import com.cem.create_circuit.Config;
 import com.cem.create_circuit.compat.CreateBridge;
 import com.cem.create_circuit.compat.Sensors;
 import com.cem.create_circuit.logic.Design;
+import com.cem.create_circuit.logic.Mail;
 import com.cem.create_circuit.logic.Netlist;
 import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.PartSpec;
@@ -16,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.nio.ByteBuffer;
@@ -45,6 +47,36 @@ public final class BoardRunner {
         void redstoneChanged();
 
         boolean gone();
+
+        /** What its cables lead to. */
+        default BusNetwork bus() {
+            return BusNetwork.at(level(), pos());
+        }
+
+        /** Where a side of the block points now; a vehicle may have turned it. */
+        default Direction turned(Direction side) {
+            return side;
+        }
+
+        /** Sets how fast the vehicle under the board goes; false when there is none. */
+        default boolean drive(int rpm) {
+            return false;
+        }
+
+        /** Whether it is on its way, so that others come into range or leave it. */
+        default boolean travels() {
+            return false;
+        }
+
+        /** Where it is in the world, also when the board travels. */
+        default Vec3 place() {
+            return Vec3.atCenterOf(pos());
+        }
+
+        /** Where somebody looks who reads the board upright: that way is ahead. */
+        default Vec3 ahead() {
+            return Vec3.atLowerCornerOf((front().getAxis().isVertical() ? up() : front().getOpposite()).getNormal());
+        }
     }
 
     /** Problems shown to the player; the names are translation suffixes. */
@@ -72,6 +104,7 @@ public final class BoardRunner {
     private final Set<Sim.Cell> absent = Collections.newSetFromMap(new IdentityHashMap<>());
     private boolean typed;
     private boolean computes;
+    private boolean mails;
     private int age;
 
     public BoardRunner(Host host, int slot, CircuitRef ref, byte[] state) {
@@ -96,7 +129,8 @@ public final class BoardRunner {
                 case "link_in", "link_out", "link_aout" -> links.add(new CreateBridge.Link(host, c));
                 case "terminal", "pixels" -> screens.add(c);
                 case "keyboard" -> typed = true;
-                case "mcu" -> computes = true;
+                case "mcu" -> computes = mails = true;
+                case "msg_out", "msg_in", "code_out", "code_in" -> mails = true;
                 case "buzzer" -> buzzers.add(c);
                 default -> {
                 }
@@ -144,7 +178,7 @@ public final class BoardRunner {
     }
 
     public byte[] save() {
-        return loaded != null ? loaded : sim == null || !running ? new byte[0] : sim.save();
+        return loaded != null ? loaded : sim == null || !running && !sim.reprogrammed() ? new byte[0] : sim.save();
     }
 
     /** FE per tick; small circuits run on their coin cell. */
@@ -192,13 +226,31 @@ public final class BoardRunner {
         read(level);
         if (computes) {
             readPowerTelemetry(level);
+            Vec3 place = host.place(), ahead = host.ahead();
+            sim.course().at(place.x, place.y, place.z, Math.toDegrees(Math.atan2(-ahead.x, ahead.z)));
         }
         sim.tick();
         applyPowerAction(level);
         write(level);
+        if (mails) {
+            post(level);
+        }
         Budget.stop();
         status = sim.overloaded() ? Status.OVERLOAD : sim.oscillating() ? Status.OSCILLATING : Status.OK;
         age++;
+    }
+
+    /** Hands what the board sent to every other running board on the cable. */
+    private void post(ServerLevel level) {
+        List<Mail.Packet> sent = sim.mail().takeSent();
+        if (sent.isEmpty()) {
+            return;
+        }
+        for (BoardRunner r : host.bus().runners(level)) {
+            if (r != this && r.sim != null && r.running && r.mails) {
+                sent.forEach(r.sim.mail()::deliver);
+            }
+        }
     }
 
     private void readPowerTelemetry(ServerLevel level) {
@@ -227,12 +279,11 @@ public final class BoardRunner {
         if (act < 0) {
             return;
         }
-        boolean on = (act & 1) != 0;
         BlockPos origin = host.pos();
         for (Direction d : Direction.values()) {
             BlockPos np = origin.relative(d);
             if (level.isLoaded(np) && level.getBlockEntity(np) instanceof PowerNode node) {
-                node.setRemoteControl(on);
+                node.setRemoteLevel(act);
             }
         }
     }
@@ -242,7 +293,7 @@ public final class BoardRunner {
     }
 
     private Direction direction(int param) {
-        return Side.of(param).resolve(host.front(), host.up());
+        return host.turned(Side.of(param).resolve(host.front(), host.up()));
     }
 
     private void read(ServerLevel level) {
@@ -251,7 +302,7 @@ public final class BoardRunner {
             switch (c.type()) {
                 case "rs_in" -> c.drive(0, signal(level, param) > 0 ? 1 : 0);
                 case "rs_ain" -> c.drive(0, signal(level, param));
-                case "bus_in" -> c.drive(0, BusNetwork.at(level, host.pos()).read(level, param));
+                case "bus_in" -> c.drive(0, host.bus().read(level, param));
                 case "data_in" -> c.drive(0, external[param & BusNetwork.CHANNELS - 1]);
                 case "sensor" -> {
                     if (age % SENSOR_INTERVAL == 0) {
@@ -284,7 +335,7 @@ public final class BoardRunner {
             return Sensors.read(level, host.pos().relative(d), d.getOpposite(), mode);
         }
         if (mode == Sensors.Mode.LIGHT.ordinal()) {
-            return Sensors.read(level, host.pos(), host.front(), mode); // it is dark inside the block behind
+            return Sensors.read(level, host.pos(), host.turned(host.front()), mode); // it is dark inside the block behind
         }
         // automatic: the block the board hangs on first, then the others
         for (int s = 1; s < Side.values().length; s++) {
@@ -315,15 +366,7 @@ public final class BoardRunner {
                 case "rs_aout" -> rs[side] = Math.max(rs[side], c.in(0) & 15);
                 case "speed_out" -> {
                     int rpm = c.in(1) != 0 ? -c.in(0) : c.in(0);
-                    boolean any = false;
-                    if (Side.of(param) != Side.ANY) {
-                        any = CreateBridge.setSpeed(level, neighbour(param), rpm);
-                    } else {
-                        for (Direction d : Direction.values()) {
-                            any |= CreateBridge.setSpeed(level, host.pos().relative(d), rpm);
-                        }
-                    }
-                    found(c, any);
+                    found(c, setSpeed(level, param, rpm));
                 }
                 default -> {
                 }
@@ -332,6 +375,9 @@ public final class BoardRunner {
         writeBus(level);
         for (CreateBridge.Link l : links) {
             l.write();
+            if (host.travels() && age % 10 == 0) {
+                l.moved();
+            }
         }
         for (Sim.Cell c : buzzers) {
             if (c.in(0) != 0 && age % 4 == 0) {
@@ -345,10 +391,25 @@ public final class BoardRunner {
         }
     }
 
+    /** Whether there is a Rotation Speed Controller on that side. */
+    private boolean setSpeed(ServerLevel level, int param, int rpm) {
+        if (host.drive(rpm)) {
+            return true;
+        }
+        if (Side.of(param) != Side.ANY) {
+            return CreateBridge.setSpeed(level, neighbour(param), rpm);
+        }
+        boolean any = false;
+        for (Direction d : Direction.values()) {
+            any |= CreateBridge.setSpeed(level, host.pos().relative(d), rpm);
+        }
+        return any;
+    }
+
     private void writeBus(ServerLevel level) {
         for (Sim.Cell c : outputs) {
             if (c.type().equals("bus_out")) {
-                BusNetwork.at(level, host.pos()).write(level, c.part().param, c.in(0));
+                host.bus().write(level, c.part().param, c.in(0));
             }
         }
     }
@@ -356,6 +417,11 @@ public final class BoardRunner {
     /** Power loss: volatile memory is gone, outputs fall to zero. */
     private void stop() {
         running = false;
+        for (Sim.Cell c : outputs) {
+            if (c.type().equals("speed_out")) {
+                setSpeed(host.level(), c.part().param, 0);
+            }
+        }
         sim.reset();
         close();
         if (Arrays.stream(redstone).anyMatch(v -> v != 0)) {

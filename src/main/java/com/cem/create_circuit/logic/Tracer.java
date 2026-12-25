@@ -12,7 +12,7 @@ public final class Tracer {
     private static final int LONGEST_LINE = 20_000;
 
     private final Wrench.Result program;
-    private final Mcu mcu = new Mcu();
+    private final Mcu mcu = new Mcu(new Mail(), new Course());
     private final byte[] screen = new byte[Sim.COLS * Sim.ROWS];
     private final int[] inputs = new int[2];
     private final int[] outputs = new int[3];

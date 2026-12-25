@@ -1,0 +1,11 @@
+{
+  "parent": "create_circuit:block/capacitor",
+  "transform": {
+    "rotation": [
+      0,
+      -90,
+      0
+    ],
+    "origin": "center"
+  }
+}

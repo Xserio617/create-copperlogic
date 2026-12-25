@@ -1,5 +1,6 @@
 package com.cem.create_circuit.world;
 
+import com.cem.create_circuit.compat.Vessels;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.client.WhyText;
 import com.cem.create_circuit.logic.Sim;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.ArrayList;
@@ -282,6 +284,52 @@ public abstract class CircuitHostEntity extends BlockEntity
         return shown;
     }
 
+    // on a vehicle
+
+    private MovingBoards.Ride ride;
+
+    /** Runs without a place in the world, as cargo of a contraption. */
+    void board(MovingBoards.Ride ride) {
+        this.ride = ride;
+        setLevel(ride.context().world);
+    }
+
+    /** One tick aboard; clients are not told, they keep the picture from the start of the ride. */
+    void rideTick() {
+        runners().forEach(BoardRunner::tick);
+    }
+
+    @Override
+    public BusNetwork bus() {
+        return ride == null ? BoardRunner.Host.super.bus() : ride.bus();
+    }
+
+    @Override
+    public Direction turned(Direction side) {
+        return ride == null ? side : ride.turned(side);
+    }
+
+    @Override
+    public boolean drive(int rpm) {
+        return ride != null && ride.drive(rpm);
+    }
+
+    @Override
+    public boolean travels() {
+        return ride != null;
+    }
+
+    @Override
+    public Vec3 place() {
+        return ride == null ? Vessels.place(level, worldPosition.getCenter()) : ride.context().position;
+    }
+
+    @Override
+    public Vec3 ahead() {
+        Vec3 way = BoardRunner.Host.super.ahead();
+        return ride == null ? Vessels.way(level, worldPosition.getCenter(), way) : ride.context().rotation.apply(way);
+    }
+
     // circuit host
 
     @Override
@@ -291,7 +339,7 @@ public abstract class CircuitHostEntity extends BlockEntity
 
     @Override
     public BlockPos pos() {
-        return worldPosition;
+        return ride == null ? worldPosition : BlockPos.containing(ride.context().position);
     }
 
     @Override
@@ -301,6 +349,9 @@ public abstract class CircuitHostEntity extends BlockEntity
 
     @Override
     public boolean draw(int fe) {
+        if (ride != null) {
+            return true; // the vehicle feeds its boards
+        }
         if (energy < fe) {
             return false;
         }
@@ -314,6 +365,9 @@ public abstract class CircuitHostEntity extends BlockEntity
     }
 
     private void updateRedstone() {
+        if (ride != null) {
+            return; // the blocks around it are cargo and feel nothing
+        }
         int[] now = new int[6];
         for (Direction d : Direction.values()) {
             Side side = Side.facing(d, front(), up());

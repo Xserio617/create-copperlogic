@@ -1,8 +1,11 @@
 package com.cem.create_circuit.client.ponder;
 
+import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.world.BatteryBankBlock;
 import com.cem.create_circuit.world.ElectricBulbBlock;
+import com.cem.create_circuit.world.ElectricGrinderBlock;
+import com.cem.create_circuit.world.ElectricHeaterBlock;
 import com.cem.create_circuit.world.MeterBlock;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
@@ -11,10 +14,16 @@ import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.press.PressingBehaviour;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -111,6 +120,70 @@ final class MachineScenes {
         s.say("It does a recipe three times in one go", LOW);
         s.say("The price: 64 times the RPM in stress units, not 4 times. That is up to 514 watts", TOOL);
         s.end();
+    }
+
+    private static void heat(Stage s, BlockPos heater, HeatLevel level) {
+        s.scene.world().modifyBlock(heater, state -> state.setValue(ElectricHeaterBlock.HEAT, level), false);
+    }
+
+    static void heater(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "electric_heater", "The Electric Heater");
+        BlockPos heater = at(2, 1, 2), basin = heater.above(), mixer = at(2, 4, 2);
+        s.show(heater);
+        s.say("The Electric Heater does the work of a Blaze Burner, without a blaze and without fuel", heater);
+        s.show(BATTERY).wire(BATTERY, 0, heater, 0, true).wait(30);
+        heat(s, heater, HeatLevel.KINDLED);
+        s.say("It takes 200 watts and is hot after three seconds", heater);
+        s.show(basin, mixer).wire(BATTERY, 0, mixer, 0, true).wait(5);
+        s.scene.world().setKineticSpeed(s.sel(mixer), 128);
+        s.scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, b -> {
+            b.getInputInventory().setStackInSlot(0, new ItemStack(material("silica_powder"), 4));
+            b.getInputInventory().setStackInSlot(1, new ItemStack(Items.COAL));
+        });
+        s.say("Put a Basin on top for recipes that need heat, like Silicon", basin);
+        s.scene.world().modifyBlockEntity(mixer, MechanicalMixerBlockEntity.class, MechanicalMixerBlockEntity::startProcessingBasin);
+        s.wait(60);
+        s.scene.world().modifyBlockEntity(basin, BasinBlockEntity.class, b -> {
+            b.getInputInventory().setStackInSlot(0, ItemStack.EMPTY);
+            b.getInputInventory().setStackInSlot(1, ItemStack.EMPTY);
+            b.getOutputInventory().setStackInSlot(0, new ItemStack(material("silicon")));
+        });
+        s.wait(20);
+        s.scene.effects().indicateSuccess(basin);
+        s.wait(20);
+        s.scene.overlay().showControls(util.vector().blockSurface(heater, Direction.WEST), Pointing.LEFT, 30).rightClick();
+        s.wait(35);
+        heat(s, heater, HeatLevel.SEETHING);
+        s.say("A click changes the step. The highest one takes 800 watts and is for superheated recipes", heater);
+        s.say("One battery is soon empty then. A generator lasts longer", util.vector().topOf(BATTERY));
+        s.end();
+    }
+
+    static void grinder(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "electric_grinder", "The Electric Grinder");
+        BlockPos grinder = at(2, 1, 2), funnel = grinder.west();
+        s.show(grinder);
+        power(s, grinder);
+        s.say("The Electric Grinder is a Millstone on wires. It needs 40 volts or more, AC or DC", grinder);
+        var world = s.scene.world();
+        var quartz = world.createItemEntity(util.vector().topOf(grinder).add(0, 1.5, 0), util.vector().of(0, 0, 0), new ItemStack(Items.QUARTZ));
+        s.wait(12);
+        world.modifyEntity(quartz, Entity::discard);
+        world.modifyBlockEntity(grinder, ElectricGrinderBlock.Entity.class, be -> be.inputInv.setStackInSlot(0, new ItemStack(Items.QUARTZ)));
+        s.say("Throw things in from above. It grinds whatever a Millstone does, three times as fast", util.vector().topOf(grinder));
+        world.modifyBlockEntity(grinder, ElectricGrinderBlock.Entity.class, be -> be.inputInv.setStackInSlot(0, ItemStack.EMPTY));
+        s.show(funnel);
+        world.flapFunnel(funnel, true);
+        world.createItemEntity(util.vector().centerOf(funnel).add(-0.2, -0.2, 0), util.vector().of(-0.05, 0, 0), new ItemStack(material("silica_powder"), 2));
+        s.wait(15);
+        s.scene.effects().indicateSuccess(grinder);
+        s.say("Take the result out with a Funnel or a click. Nether Quartz becomes Silica Powder, the start of every Microchip", funnel);
+        s.say("Set the speed on its side. At full speed it takes 514 watts", grinder);
+        s.end();
+    }
+
+    private static Item material(String name) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, name));
     }
 
     private static void depot(Stage s, BlockPos pos, ItemStack stack) {

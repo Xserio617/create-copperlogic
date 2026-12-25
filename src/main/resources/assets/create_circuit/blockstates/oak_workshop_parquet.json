@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_circuit:block/oak_workshop_parquet"
+    }
+  }
+}

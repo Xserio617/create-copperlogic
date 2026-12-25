@@ -20,6 +20,7 @@ public final class Renderers {
         ElectricMachineRenderers.loadModels();
         MultimeterRenderer.loadModels();
         HandDrillRenderer.loadModels();
+        RheostatRenderer.loadModels();
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerBlockEntityRenderer(Reg.BOARD_ENTITY.get(), BoardRenderer::new);
             e.registerBlockEntityRenderer(Reg.RACK_ENTITY.get(), RackRenderer::new);
@@ -33,11 +34,14 @@ public final class Renderers {
             e.registerBlockEntityRenderer(Reg.COPPER_COIL_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.BATTERY_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.INDUSTRIAL_BATTERY_ENTITY.get(), WireRenderer::new);
+            e.registerBlockEntityRenderer(Reg.CREATIVE_BATTERY_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.METER_ENTITY.get(), MeterRenderer::new);
             e.registerBlockEntityRenderer(Reg.ELECTRIC_MIXER_ENTITY.get(), c -> new ElectricMachineRenderers.Mixer());
             e.registerBlockEntityRenderer(Reg.ELECTRIC_SAW_ENTITY.get(), ElectricMachineRenderers.Saw::new);
             e.registerBlockEntityRenderer(Reg.ELECTRIC_DEPLOYER_ENTITY.get(), ElectricMachineRenderers.Deployer::new);
             e.registerBlockEntityRenderer(Reg.HYDRAULIC_PRESS_ENTITY.get(), c -> new ElectricMachineRenderers.Press());
+            e.registerBlockEntityRenderer(Reg.ELECTRIC_GRINDER_ENTITY.get(), c -> new ElectricMachineRenderers.Grinder());
+            e.registerBlockEntityRenderer(Reg.ELECTRIC_HEATER_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.BULB_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.CONNECTOR_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.SOCKET_ENTITY.get(), WireRenderer::new);
@@ -46,7 +50,10 @@ public final class Renderers {
             e.registerBlockEntityRenderer(Reg.SWITCH_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.INSULATOR_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.TRANSFORMER_ENTITY.get(), WireRenderer::new);
-            e.registerBlockEntityRenderer(Reg.RESISTOR_ENTITY.get(), ResistorRenderer::new);
+            e.registerBlockEntityRenderer(Reg.RESISTOR_ENTITY.get(), LabelRenderer::new);
+            e.registerBlockEntityRenderer(Reg.DIODE_ENTITY.get(), LabelRenderer::new);
+            e.registerBlockEntityRenderer(Reg.CAPACITOR_ENTITY.get(), LabelRenderer::new);
+            e.registerBlockEntityRenderer(Reg.RHEOSTAT_ENTITY.get(), RheostatRenderer::new);
         });
         bus.addListener((RegisterColorHandlersEvent.Block e) -> e.register(
                 (state, level, pos, ring) -> ResistorRenderer.ring(ResistorRenderer.code(level, pos), ring), Reg.RESISTOR.get()));

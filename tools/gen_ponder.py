@@ -159,6 +159,12 @@ save("switch", 5, 3, [
     ((2, 1, 4), CC + "battery_bank"), ((2, 1, 2), CC + "power_switch[facing=up,closed=false]"), ((2, 1, 0), BULB)])
 save("resistor", 5, 3, [
     ((4, 1, 1), CC + "battery_bank"), ((2, 1, 2), CC + "resistor[facing=north]"), ((0, 1, 1), BULB)])
+save("diode", 5, 3, [
+    ((4, 1, 1), CC + "battery_bank"), ((2, 1, 1), CC + "diode[facing=north]"), ((0, 1, 1), BULB),
+    ((1, 1, 3), CC + "zener_diode[facing=north]"), ((3, 1, 3), CC + "capacitor[facing=north]")])
+save("rheostat", 5, 3, [
+    ((4, 1, 1), CC + "battery_bank"), ((2, 1, 1), CC + "rheostat[facing=north]"), ((0, 1, 1), BULB),
+    ((2, 1, 2), CC + "interface_module[facing=north]"), ((2, 1, 3), CC + "circuit_board[facing=up,turn=north]")])
 save("high_voltage", 5, 5, [
     ((3, 1, 0), "create:creative_motor[facing=east]"), ((4, 1, 0), CC + "alternator[facing=east]"), ((4, 1, 2), CC + "transformer[facing=up]"), ((0, 1, 2), CC + "transformer[facing=up]"), ((0, 1, 0), BULB)]
     + [((x, y, 4), CASING) for x in (0, 4) for y in (1, 2)] + [((x, 3, 4), CC + "high_voltage_insulator[facing=up]") for x in (0, 4)])
@@ -178,4 +184,10 @@ save("electric_saw", 5, 5, [
     ((2, 1, 3), "create:depot"), ((2, 3, 3), CC + "electric_deployer[facing=down,axis_along_first=false]")])
 save("hydraulic_press", 5, 5, [
     ((2, 1, 2), "create:depot"), ((2, 3, 2), CC + "hydraulic_press[facing=north]"), ((4, 1, 1), CC + "battery_bank")])
+save("electric_heater", 5, 5, [
+    ((2, 1, 2), CC + "electric_heater"), ((2, 2, 2), "create:basin[facing=down]"), ((2, 4, 2), CC + "electric_mixer"),
+    ((4, 1, 1), CC + "battery_bank")])
+save("electric_grinder", 5, 4, [
+    ((2, 1, 2), CC + "electric_grinder"), ((1, 1, 2), "create:andesite_funnel[facing=west,extracting=true,powered=false]"),
+    ((4, 1, 1), CC + "battery_bank")])
 print(len(list(OUT.glob("*.nbt"))), "scenes")

@@ -1,0 +1,39 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "create:millstone"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "create_circuit:carbon_brush"
+    },
+    "K": {
+      "item": "create_circuit:bakelite"
+    },
+    "M": {
+      "item": "create_circuit:electric_motor"
+    },
+    "R": {
+      "item": "create_circuit:enameled_wire"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "SS SS",
+    "SBBBS",
+    "KRXRK",
+    "SCMCS"
+  ],
+  "result": {
+    "id": "create_circuit:electric_grinder",
+    "count": 1
+  },
+  "show_notification": false
+}
