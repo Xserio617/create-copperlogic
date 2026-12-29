@@ -25,7 +25,6 @@ public final class UiTheme {
 
     public static final int PANEL = 0xFF2A2D2B;
     public static final int PANEL_DEEP = 0xFF1D201E;
-    public static final int PANEL_HOVER = 0xFF393E3B;
     public static final int PANEL_ACTIVE = 0xFF454B47;
 
     public static final int BRASS = 0xFFC79A4B;

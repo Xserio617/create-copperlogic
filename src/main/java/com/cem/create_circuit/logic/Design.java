@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -71,34 +72,6 @@ public final class Design {
             }
         }
         return 0;
-    }
-
-    /** Same content on another board size, or null when something would fall off the edge. */
-    public Design withSize(int size, DesignSource source) {
-        Design d = new Design(size);
-        d.name = name;
-        for (int layer = 0; layer < 2; layer++) {
-            for (int i = 0; i < copper[layer].length; i++) {
-                if (copper[layer][i] == 0) {
-                    continue;
-                }
-                int x = i % width;
-                int y = i / width;
-                if (!d.inside(x, y)) {
-                    return null;
-                }
-                d.copper[layer][y * d.width + x] = copper[layer][i];
-            }
-        }
-        for (Part p : parts) {
-            PartSpec spec = Parts.resolve(p, source);
-            if (spec != null && (p.x + spec.width(p.rot) > d.width || p.y + spec.height(p.rot) > d.height)) {
-                return null;
-            }
-            d.parts.add(p.copy());
-        }
-        d.rules = rules.clone();
-        return d;
     }
 
     public boolean inside(int x, int y) {
@@ -259,7 +232,12 @@ public final class Design {
 
     public byte[] toBytes() {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        try (DataOutputStream out = new DataOutputStream(new DeflaterOutputStream(buffer))) {
+        write(new DeflaterOutputStream(buffer));
+        return buffer.toByteArray();
+    }
+
+    private void write(OutputStream to) {
+        try (DataOutputStream out = new DataOutputStream(to)) {
             out.writeByte(MAGIC);
             out.writeByte(VERSION);
             out.writeUTF(clip(name, MAX_NAME));
@@ -288,7 +266,6 @@ public final class Design {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
-        return buffer.toByteArray();
     }
 
     /** Reads a design and rejects anything malformed or oversized; safe for untrusted input. */
@@ -387,10 +364,16 @@ public final class Design {
         }
     }
 
-    /** Content hash; identical drawings share one library entry. */
+    /**
+     * Content hash; identical drawings share one library entry. It is taken before compressing, because two
+     * computers may pack the same drawing differently. Up to 1.0.2 it was taken after that; the library keeps
+     * such designs under their old id.
+     */
     public String hash() {
+        ByteArrayOutputStream content = new ByteArrayOutputStream();
+        write(content);
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(toBytes());
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(content.toByteArray());
             return HexFormat.of().formatHex(digest, 0, 12);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
@@ -422,6 +405,11 @@ public final class Design {
             name = clip(base, MAX_NAME - end.length()) + end;
         }
         return name;
+    }
+
+    /** What a design is saved as: only {@code own}, the drawing it came from, may be replaced by it. */
+    public static String saveName(String wish, String own, Predicate<String> taken) {
+        return wish.equals(own) ? wish : freeName(wish, taken);
     }
 
     private static String clip(String s, int max) {

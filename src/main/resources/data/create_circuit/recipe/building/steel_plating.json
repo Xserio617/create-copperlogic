@@ -1,0 +1,19 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "PP",
+    "PP"
+  ],
+  "result": {
+    "id": "create_circuit:steel_plating",
+    "count": 8
+  },
+  "accept_mirrored": true,
+  "show_notification": false
+}

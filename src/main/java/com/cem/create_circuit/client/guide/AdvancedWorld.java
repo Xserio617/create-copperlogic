@@ -11,7 +11,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
@@ -771,18 +770,18 @@ final class AdvancedWorld {
                 .table("@h.mode | Y | @h.tells",
                         "@m.items | 0-100 | @d.items", "@m.fluid | 0-100 | @d.fluid", "@m.energy | 0-100 | @d.energy", "@m.speed | 0-255 | @d.speed",
                         "@m.stress | 0-100 | @d.stress", "@m.comparator | 0-15 | @d.comparator", "@m.reversed | 0, 1 | @d.reversed",
-                        "@m.count | 0-255 | @d.count", "@m.light | 0-15 | @d.light", "@m.voltage | 0-255 | @d.voltage")
+                        "@m.count | 0-255 | @d.count", "@m.light | 0-15 | @d.light", "@m.voltage | 0-255 | @d.voltage", "@m.vehicle | 0-255 | @d.vehicle")
                 .note("percent")
                 .heading("h.blocks")
                 .table("@h.block | @h.choose",
                         "@b.chest | @c.chest", "@b.tank | @c.tank", "@b.basin | @c.basin", "@b.battery | @c.battery", "@b.shaft | @c.shaft",
-                        "@b.gauge | @c.gauge", "@b.meter | @c.meter", "@b.composter | @c.composter", "@b.air | @c.air")
+                        "@b.gauge | @c.gauge", "@b.meter | @c.meter", "@b.composter | @c.composter", "@b.air | @c.air", "@b.vehicle | @c.vehicle")
                 .heading("h.zero")
                 .table("@h.mode | @h.least | @h.most",
                         "@m.items | @z.empty | @x.items", "@m.fluid | @z.empty | @x.fluid", "@m.energy | @z.empty | @x.energy",
                         "@m.speed | @z.still | @x.speed", "@m.stress | @z.free | @x.stress", "@m.comparator | @z.empty | @x.comparator",
                         "@m.reversed | @z.usual | @x.reversed", "@m.count | @z.empty | @x.count", "@m.light | @z.dark | @x.light",
-                        "@m.voltage | @z.none | @x.voltage")
+                        "@m.voltage | @z.none | @x.voltage", "@m.vehicle | @z.near | @x.vehicle")
                 .heading("#setting").text("setting").text("order")
                 .practice()
                 .heading("#use").text("use")
@@ -1139,7 +1138,8 @@ final class AdvancedWorld {
                     s.text("distance " + (int) (90 * (1 - t)), 60, 14, LIVE, 0.9);
                 }, s -> words(s, "right 35", "above 12"))
                 .text("what")
-                .table("@word | #meaning", "distance | @w.distance", "left, right | @w.turn", "above, below | @w.climb", "heading | @w.heading")
+                .table("@word | #meaning", "distance | @w.distance", "left, right | @w.turn", "above, below | @w.climb", "heading | @w.heading",
+                        "speed | @w.speed", "nose_up, nose_down | @w.nose", "lean_left, lean_right | @w.lean")
                 .heading("#how").text("how")
                 .heading("h.example").text("example")
                 .code("go 120, 80, -300", "forever", "  output 0 = distance > 4", "  if right > 5", "    output 1 = 1", "  else if left > 5",

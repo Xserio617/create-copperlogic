@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create_circuit:machine_plating"
+    },
+    {
+      "item": "create_circuit:machine_plating"
+    },
+    {
+      "item": "create_circuit:machine_plating"
+    },
+    {
+      "item": "create_circuit:machine_plating"
+    },
+    {
+      "tag": "c:dyes/yellow"
+    },
+    {
+      "tag": "c:dyes/black"
+    }
+  ],
+  "result": {
+    "id": "create_circuit:hazard_plating",
+    "count": 4
+  }
+}

@@ -7,6 +7,7 @@ import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.logic.Sim;
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.simibubi.create.AllItems;
 import net.createmod.catnip.math.Pointing;
@@ -15,6 +16,8 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -177,6 +180,68 @@ final class BoardScenes {
         s.scene.world().toggleRedstonePower(s.sel(lamp));
         s.scene.effects().indicateSuccess(store);
         s.say("At 90 percent it stops", util.vector().topOf(lamp));
+        s.end();
+    }
+
+    static void gauge(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "gauge", "Reading a gauge");
+        BlockPos tank = at(4, 1, 2), near = at(4, 1, 1), module = at(4, 1, 3), far = at(0, 1, 3);
+        s.show(tank, near);
+        needle(s, near, 80);
+        s.say("A Gauge reads the block it is fixed to. Here it shows how full the tank is", near);
+        s.show(module);
+        s.say("For a tank far away, put an Interface Module on the tank...", module);
+        s.show(at(3, 1, 3), at(2, 1, 3), at(1, 1, 3), far);
+        needle(s, far, 80);
+        s.say("...and let the Gauge show the same channel of the Ribbon Cable", far);
+        for (int level = 60; level >= 20; level -= 20) {
+            needle(s, near, level);
+            needle(s, far, level);
+            s.wait(20);
+        }
+        s.say("Both show the same", far);
+        s.end();
+    }
+
+    private static void needle(Stage s, BlockPos pos, int level) {
+        s.scene.world().modifyBlockEntity(pos, DashboardGaugeBlock.Entity.class,
+                be -> be.show(DashboardGaugeBlock.Source.FLUID, 100, level));
+    }
+
+    static void speaker(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "speaker", "Music from a speaker");
+        BlockPos board = at(1, 1, 2), speaker = at(3, 1, 2);
+        s.show(speaker);
+        s.say("A Speaker plays the sounds of note blocks", speaker);
+        BlockPos battery = at(1, 1, 0);
+        s.show(battery).wire(battery, 0, speaker, 0, true).wait(10);
+        s.say("Its inputs are on the back: the wires bring power, 12 volts or more...", speaker);
+        s.show(at(2, 1, 2));
+        s.say("...and Ribbon Cable brings the notes", s.flat(at(2, 1, 2)));
+        s.card(board, 0, filler(), 20, 0, 1, 1, 1, 20).show(board);
+        s.say("A board sends the note over Ribbon Cable: 1 is low, 25 is high", s.flat(board));
+        for (int i = 0; i < 5; i++) {
+            s.scene.effects().emitParticles(speaker.getCenter().add(0.7, 0.2, 0),
+                    s.scene.effects().simpleParticleEmitter(ParticleTypes.NOTE, new Vec3(i / 5.0, 0, 0)), 1, 1);
+            s.wait(8);
+        }
+        s.hand(ItemStack.EMPTY, speaker);
+        s.say("Right-click it for the instrument and how far it is heard", speaker);
+        s.end();
+    }
+
+    static void remote(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "remote", "A remote with one button");
+        BlockPos lamp = at(2, 1, 2), link = at(2, 2, 2);
+        s.show(lamp, link);
+        s.hand(new ItemStack(Reg.REMOTE.get()), link);
+        s.say("Click a Redstone Link, and the Remote takes over its frequency", link);
+        Selection both = util.select().fromTo(lamp, link);
+        s.scene.world().toggleRedstonePower(both);
+        s.scene.effects().indicateRedstone(link);
+        s.say("It sends for as long as you hold right click", lamp);
+        s.scene.world().toggleRedstonePower(both);
+        s.wait(20);
         s.end();
     }
 

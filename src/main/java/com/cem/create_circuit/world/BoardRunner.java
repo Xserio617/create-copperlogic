@@ -1,6 +1,7 @@
 package com.cem.create_circuit.world;
 
 import com.cem.create_circuit.Config;
+import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.compat.CreateBridge;
 import com.cem.create_circuit.compat.Sensors;
 import com.cem.create_circuit.logic.Design;
@@ -14,13 +15,15 @@ import com.cem.create_circuit.logic.Readout;
 import com.cem.create_circuit.logic.Sim;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -68,6 +71,11 @@ public final class BoardRunner {
             return false;
         }
 
+        /** Whether it is part of a vehicle, a train or a vessel. */
+        default boolean aboard() {
+            return travels();
+        }
+
         /** Where it is in the world, also when the board travels. */
         default Vec3 place() {
             return Vec3.atCenterOf(pos());
@@ -77,12 +85,20 @@ public final class BoardRunner {
         default Vec3 ahead() {
             return Vec3.atLowerCornerOf((front().getAxis().isVertical() ? up() : front().getOpposite()).getNormal());
         }
+
+        /** Where the roof of the vehicle points. */
+        default Vec3 roof() {
+            return new Vec3(0, 1, 0);
+        }
     }
 
     /** Problems shown to the player; the names are translation suffixes. */
     public enum Status { OK, NO_POWER, MISSING, BROKEN, OVERLOAD, OSCILLATING }
 
     private static final int SENSOR_INTERVAL = 4;
+    /** Blocks per second; whoever is faster was teleported. */
+    private static final int MAX_SPEED = 400;
+    private static final ResourceLocation AUTOPILOT = ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "autopilot");
 
     private final Host host;
     private final int slot;
@@ -91,6 +107,11 @@ public final class BoardRunner {
     private Status status = Status.OK;
     private boolean running;
     private boolean waited;
+    /** It has just got power and knows nothing of the world yet. */
+    private boolean fresh;
+    private Vec3 lastPlace;
+    private long lastMove;
+    private double speed;
     /** What was loaded, until the circuit runs for the first time. */
     private byte[] loaded;
     private final int[] redstone = new int[Side.values().length];
@@ -211,6 +232,7 @@ public final class BoardRunner {
         }
         if (!running) {
             running = true;
+            fresh = true;
             loaded = null;
             for (CreateBridge.Link l : links) {
                 l.connect();
@@ -228,6 +250,7 @@ public final class BoardRunner {
             readPowerTelemetry(level);
             Vec3 place = host.place(), ahead = host.ahead();
             sim.course().at(place.x, place.y, place.z, Math.toDegrees(Math.atan2(-ahead.x, ahead.z)));
+            move(level.getGameTime(), place, ahead, host.roof());
         }
         sim.tick();
         applyPowerAction(level);
@@ -238,6 +261,33 @@ public final class BoardRunner {
         Budget.stop();
         status = sim.overloaded() ? Status.OVERLOAD : sim.oscillating() ? Status.OSCILLATING : Status.OK;
         age++;
+    }
+
+    /** Tells the programs how fast the vehicle is and how it lies in the air. */
+    private void move(long now, Vec3 place, Vec3 ahead, Vec3 roof) {
+        long ticks = now - lastMove;
+        if (lastPlace == null || ticks > 40) {
+            speed = 0;
+        } else if (ticks > 0) {
+            double fresh = place.distanceTo(lastPlace) * 20 / ticks;
+            // a jump to another place is no speed; a few ticks together, for the physics is not even
+            speed = fresh > MAX_SPEED ? 0 : speed + (fresh - speed) * 0.3;
+        }
+        if (ticks != 0) {
+            lastPlace = place;
+            lastMove = now;
+        }
+        double nose = Math.toDegrees(Math.asin(Math.clamp(ahead.y, -1, 1)));
+        double lean = Math.toDegrees(Math.atan2(-ahead.cross(roof).y, roof.y));
+        sim.course().moves(speed, nose, lean);
+        if (age % 20 == 0 && sim.course().underWay() && host.aboard()) {
+            var done = host.level().getServer().getAdvancements().get(AUTOPILOT);
+            for (ServerPlayer p : host.level().players()) {
+                if (done != null && p.distanceToSqr(place) < 64 * 64) {
+                    p.getAdvancements().award(done, "done");
+                }
+            }
+        }
     }
 
     /** Hands what the board sent to every other running board on the cable. */
@@ -305,7 +355,7 @@ public final class BoardRunner {
                 case "bus_in" -> c.drive(0, host.bus().read(level, param));
                 case "data_in" -> c.drive(0, external[param & BusNetwork.CHANNELS - 1]);
                 case "sensor" -> {
-                    if (age % SENSOR_INTERVAL == 0) {
+                    if (fresh || age % SENSOR_INTERVAL == 0) {
                         int v = sense(level, param);
                         found(c, v >= 0);
                         c.drive(0, Math.max(0, v));
@@ -318,6 +368,7 @@ public final class BoardRunner {
         for (CreateBridge.Link l : links) {
             l.read();
         }
+        fresh = false;
     }
 
     private int signal(ServerLevel level, int param) {

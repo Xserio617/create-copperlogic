@@ -14,27 +14,12 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Drawing on the board, rules and Wrench programs: promises that no other test looks at. */
 final class BoardGapTest {
 
     // board
-
-    @Test
-    void aLargerBoardKeepsTracesInTheirPlace() {
-        Design d = new Design(0);
-        d.connect(Design.TOP, 3, 5, 0);
-        d.connect(Design.BOTTOM, 7, 9, 1);
-        Set<String> before = copper(d);
-        assertEquals(4, before.size());
-        Design large = d.withSize(2, DesignSource.NONE);
-        assertNotNull(large);
-        assertTrue(large.width > d.width);
-        assertEquals(before, copper(large));
-        assertEquals(before, copper(large.withSize(0, DesignSource.NONE)));
-    }
 
     private static Set<String> copper(Design d) {
         Set<String> all = new HashSet<>();
@@ -74,6 +59,35 @@ final class BoardGapTest {
         assertEquals("Door", Design.freeName("Door", Set.<String>of()::contains));
         assertEquals("Door 2", Design.freeName("Door", Set.of("Door")::contains));
         assertEquals("Door 4", Design.freeName("Door", Set.of("Door", "Door 2", "Door 3")::contains));
+    }
+
+    @Test
+    void onlyItsOwnDrawingIsReplaced() {
+        Set<String> table = Set.of("Design", "Door");
+        assertEquals("Design 2", Design.saveName("Design", null, table::contains), "a new drawing");
+        assertEquals("Design", Design.saveName("Design", "Design", table::contains), "the opened drawing");
+        assertEquals("Door 2", Design.saveName("Door", "Design", table::contains), "renamed to another drawing");
+        assertEquals("Gate", Design.saveName("Gate", "Design", table::contains), "renamed to a free name");
+    }
+
+    /** The id must not depend on how a computer compresses; this one was worked out from the bare content. */
+    @Test
+    void theIdComesFromTheContent() throws Exception {
+        Design d = new Design(0);
+        d.name = "Door";
+        d.parts.add(new Part("and", 3, 4));
+        byte[] content;
+        try (var in = new java.util.zip.InflaterInputStream(new java.io.ByteArrayInputStream(d.toBytes()))) {
+            content = in.readAllBytes();
+        }
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(content);
+        assertEquals(java.util.HexFormat.of().formatHex(digest, 0, 12), d.hash());
+        assertEquals(d.hash(), Design.fromBytes(d.toBytes()).hash());
+        var fast = new java.io.ByteArrayOutputStream();
+        try (var out = new java.util.zip.DeflaterOutputStream(fast, new java.util.zip.Deflater(java.util.zip.Deflater.NO_COMPRESSION))) {
+            out.write(content);
+        }
+        assertEquals(d.hash(), Design.fromBytes(fast.toByteArray()).hash(), "packed by another computer");
     }
 
     // rules

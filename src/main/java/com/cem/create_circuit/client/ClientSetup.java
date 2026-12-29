@@ -10,6 +10,7 @@ import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.client.ponder.CopperlogicPonder;
 import com.cem.create_circuit.client.render.HandDrillRenderer;
 import com.cem.create_circuit.client.render.MultimeterRenderer;
+import com.cem.create_circuit.client.render.RemoteRenderer;
 import com.cem.create_circuit.client.sound.MachineSounds;
 import com.cem.create_circuit.client.render.Renderers;
 import com.cem.create_circuit.item.CableScissorsItem;
@@ -57,7 +58,9 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(ClientSetup::aim);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Aim.here = false);
         NeoForge.EVENT_BUS.addListener(WirePreview::tick);
+        NeoForge.EVENT_BUS.addListener(AeronauticsNote::tick);
         NeoForge.EVENT_BUS.addListener(MachineSounds::tick);
+        NeoForge.EVENT_BUS.addListener(RemoteRenderer::tick);
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         Renderers.register(bus);
         bus.addListener(CableModel::replace);
@@ -69,6 +72,7 @@ public final class ClientSetup {
                 e.registerFluidType(new LiquidLook(liquid.id), liquid.type.get());
             }
             e.registerItem(SimpleCustomRenderer.create(Reg.MULTIMETER.get(), new MultimeterRenderer()), Reg.MULTIMETER.get());
+            e.registerItem(SimpleCustomRenderer.create(Reg.REMOTE.get(), new RemoteRenderer()), Reg.REMOTE.get());
             e.registerItem(SimpleCustomRenderer.create(Reg.HAND_DRILL.get(), new HandDrillRenderer()), Reg.HAND_DRILL.get());
         });
         bus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {

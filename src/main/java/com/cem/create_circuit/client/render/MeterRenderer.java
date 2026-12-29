@@ -1,5 +1,6 @@
 package com.cem.create_circuit.client.render;
 
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.MeterBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllPartialModels;
@@ -24,15 +25,23 @@ public final class MeterRenderer implements BlockEntityRenderer<MeterBlock.Entit
 
     @Override
     public void render(MeterBlock.Entity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        BlockState state = be.getBlockState();
+        dials(be.getBlockState(), be.needle(partialTick), pose, buffers, light);
+        WireRenderer.draw(be, pose, buffers);
+    }
+
+    /** The same for a gauge without wires. */
+    static void gauge(DashboardGaugeBlock.Entity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        dials(be.getBlockState(), be.needle(partialTick), pose, buffers, light);
+    }
+
+    private static void dials(BlockState state, float needle, PoseStack pose, MultiBufferSource buffers, int light) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (MeterBlock.dial(state, side)) {
                 CachedBuffers.partial(AllPartialModels.GAUGE_DIAL, state).rotateCentered((-side.toYRot() - 90) * Mth.DEG_TO_RAD, Direction.UP)
-                        .translate(0, PIVOT, PIVOT).rotate(-Mth.HALF_PI * be.needle(partialTick), Direction.EAST).translate(0, -PIVOT, -PIVOT)
+                        .translate(0, PIVOT, PIVOT).rotate(-Mth.HALF_PI * needle, Direction.EAST).translate(0, -PIVOT, -PIVOT)
                         .light(light).renderInto(pose, buffers.getBuffer(RenderType.solid()));
             }
         }
-        WireRenderer.draw(be, pose, buffers);
     }
 
     @Override

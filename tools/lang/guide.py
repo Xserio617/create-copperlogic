@@ -80,6 +80,31 @@ TEXT = {
     "guide.create_circuit.ch.screens": ("Screens & Keyboard", "Ekran ve Klavye"),
     "guide.create_circuit.ch.processor": ("Processor & Assembly", "İşlemci ve Assembly"),
     "guide.create_circuit.ch.computer": ("From Gates to CPU", "Kapılardan Bilgisayara"),
+    "guide.create_circuit.ch.vehicles": ("Vehicles", "Araçlar"),
+    "guide.create_circuit.veh.h1": ("Create: Aeronautics", "Create: Aeronautics"),
+    "guide.create_circuit.veh.intro": ("A board also works on a vehicle. It needs energy and a processor with a Wrench program. Replace the numbers after go with the place you want: x, y, z.",
+        "Kart, aracın üstünde de çalışır. Enerjisi ve Wrench programı olan bir işlemcisi olmalı. go'dan sonraki sayılara gitmek istediğin yeri yaz: x, y, z."),
+    "guide.create_circuit.veh.word": ("Word", "Kelime"),
+    "guide.create_circuit.veh.distance": ("blocks to the place", "hedefe kalan blok"),
+    "guide.create_circuit.veh.turn": ("degrees to turn to that side", "o yana dönülecek derece"),
+    "guide.create_circuit.veh.climb": ("blocks to climb or sink", "çıkılacak veya inilecek blok"),
+    "guide.create_circuit.veh.speed": ("blocks in a second", "saniyede kaç blok"),
+    "guide.create_circuit.veh.nose": ("degrees the nose points up or down", "burun kaç derece yukarıda veya aşağıda"),
+    "guide.create_circuit.veh.lean": ("degrees it leans to that side", "o yana kaç derece yatmış"),
+    "guide.create_circuit.veh.wires": ("On the board, lead OUT0 and OUT1 each through a Threshold set to 1 into a Redstone Output (rs_out). For the burner lead OUT2 through Byte to Nibbles (LO) into rs_aout. From there redstone goes to the Clutches.",
+        "Kartta OUT0 ve OUT1'i, sınırı 1 olan birer Eşik'ten geçirip rs_out'a bağla. Brülör için OUT2'yi Baytı İkiye Böl'ün LO ucundan rs_aout'a bağla. Oradan redstone kavramalara gider."),
+    "guide.create_circuit.veh.h.airship": ("Airship", "Zeplin"),
+    "guide.create_circuit.veh.airship": ("Put a Clutch between each engine and its propeller. Output 0 goes to the left Clutch, output 1 to the right one: a side that stands still turns the ship there. Output 2 is the signal strength for the burner. A burner acts slowly, so aim looks six seconds ahead and the ship does not shoot past its height. If the ship climbs or sinks by itself, change the 2 after lift.",
+        "Her motor ile pervanesi arasına bir Kavrama koy. Çıkış 0 sol kavramaya, çıkış 1 sağ kavramaya gider: duran taraf gemiyi o yana döndürür. Çıkış 2 brülöre giden sinyalin gücüdür. Brülör yavaş tepki verir; aim altı saniye sonrasına bakar, gemi yüksekliğini aşıp geçmez. Gemi kendi kendine yükseliyor veya alçalıyorsa lift'in yanındaki 2'yi değiştir."),
+    "guide.create_circuit.veh.h.car": ("Car", "Araba"),
+    "guide.create_circuit.veh.car": ("Drive the wheels of each side through Clutches. Output 0 stops the left wheels, output 1 the right ones. Shortly before the place the car slows down, then it stops.",
+        "Her yandaki tekerlekleri Kavrama üzerinden döndür. Çıkış 0 sol tekerlekleri, çıkış 1 sağ tekerlekleri durdurur. Araba hedefe yaklaşınca yavaşlar, varınca durur."),
+    "guide.create_circuit.veh.h.plane": ("Plane", "Uçak"),
+    "guide.create_circuit.veh.plane": ("One propeller on each side, each behind a Clutch: output 0 for the left one, output 1 for the right one. The program turns a flying plane to the place and keeps it from tipping over.",
+        "Her yanda bir pervane, her birinin önünde bir Kavrama: çıkış 0 sol, çıkış 1 sağ pervane için. Program, havadaki uçağı gideceği yere çevirir ve devrilmesini önler."),
+    "guide.create_circuit.veh.plane.note": ("You take off and land yourself. Choose a place that lies ahead: turning right round is too much for this program, and it does not stop at the place.",
+        "Kalkış ve iniş sende. Önünde kalan bir yer seç: bu program geri dönmeyi beceremez, varınca da durmaz."),
+    "guide.create_circuit.veh.wrong": ("The board does not see mountains or walls. Choose a way that is free.", "Kart dağları ve duvarları görmez. Önü açık bir yol seç."),
     "guide.create_circuit.ch.compat": ("Other Mods", "Diğer Modlar"),
     "guide.create_circuit.ch.troubleshooting": ("Troubleshooting", "Sorun Giderme"),
 
@@ -386,7 +411,7 @@ TEXT = {
     "guide.create_circuit.machines.press": ("Hydraulic Press", "Hidrolik Pres"),
     "guide.create_circuit.machines.press.d": ("× 10", "× 10"),
     "guide.create_circuit.machines.deployer": ("Deployer", "Konuşlandırıcı"),
-    "guide.create_circuit.machines.deployer.d": ("× 1", "× 1"),
+    "guide.create_circuit.machines.deployer.d": ("× 3", "× 3"),
     "guide.create_circuit.machines.cube": (
         "More work has its price. Mixer and Saw take the cube of the stress: 4 SU for each RPM become 4 × 4 × 4 = 64, and so does the Grinder. The Press takes ten times as much, 80 instead of 8. 32 SU are one watt.",
         "Fazla işin bir bedeli var. Mikser, Testere ve Öğütücü, stresin küpünü harcar: RPM başına 4 sb yerine 4 × 4 × 4 = 64. Pres on katını ister, 8 yerine 80. 32 sb bir watt eder.",
@@ -561,8 +586,8 @@ TEXT = {
     "guide.create_circuit.links.aout": ("Transmits 4-bit analog strength (0-15)", "0-15 arası güçte sinyal gönderir"),
     "guide.create_circuit.links.h2": ("Choosing a Frequency", "Frekans Nasıl Seçilir"),
     "guide.create_circuit.links.freq": (
-        "A frequency is two items, as in the two slots of a Create Redstone Link. Take an item in your hand before you open the table, select the part and click the button beside a slot. X empties a slot.",
-        "Create'teki gibi frekans iki eşyadan oluşur. Masayı açmadan önce eşyayı eline al, parçayı seç ve yuvanın yanındaki düğmeye tıkla. X yuvayı boşaltır.",
+        "A frequency is two items, as in the two slots of a Create Redstone Link. Select the part, click a slot and type the first letters of an item, then choose it from the list. X empties a slot.",
+        "Create'teki gibi frekans iki eşyadan oluşur. Parçayı seç, bir yuvaya tıkla, eşyanın ilk harflerini yaz ve listeden seç. X yuvayı boşaltır.",
     ),
     "guide.create_circuit.links.tip": (
         "Tip: Any mod that connects to Create's Redstone Link network (including Create: Better Computer wireless modules) can exchange signals with your circuits.",
@@ -638,8 +663,8 @@ TEXT = {
     ),
     "guide.create_circuit.chips.h2": ("Sharing Designs", "Tasarımlarını Paylaş"),
     "guide.create_circuit.chips.share": (
-        "Use Export / Import in the Engineer's Table to copy designs as compact CC3:... text strings and share them with friends or between worlds.",
-        "Mühendis Masası'ndaki Dışa Aktar, tasarımını CC3:... diye başlayan kısa bir metin olarak kopyalar. Bunu arkadaşına gönder ya da başka bir dünyada İçe Aktar ile aç.",
+        "Use Export / Import in the Engineer's Table to copy designs as compact CC3:... text strings and share them with friends or between worlds. Save File and Open File do the same with a .txt file.",
+        "Mühendis Masası'ndaki Dışa Aktar, tasarımını CC3:... diye başlayan kısa bir metin olarak kopyalar. Bunu arkadaşına gönder ya da başka bir dünyada İçe Aktar ile aç. Dosya Yaz ve Dosya Aç aynısını bir .txt dosyasıyla yapar.",
     ),
 
     # 11. Buses & Racks
@@ -654,8 +679,21 @@ TEXT = {
     ),
     "guide.create_circuit.bus.h2": ("Interface Modules", "Arayüz Modülleri"),
     "guide.create_circuit.bus.module": (
-        "Place an Interface Module pointing at a distant chest, tank, motor or speed controller, right-click to choose a mode (all 10 sensor modes plus Redstone In/Out and Speed Out) and a bus channel.",
-        "Arayüz Modülü'nü uzaktaki bir sandığa, tanka, motora veya hız denetleyicisine tak. Sağ tıklayıp ne yapacağını (10 sensör modu, redstone giriş/çıkış, hız çıkışı) ve hangi kanalı kullanacağını seç.",
+        "Place an Interface Module pointing at a distant chest, tank, motor or speed controller, right-click to choose a mode (all 11 sensor modes plus Redstone In/Out and Speed Out) and a bus channel.",
+        "Arayüz Modülü'nü uzaktaki bir sandığa, tanka, motora veya hız denetleyicisine tak. Sağ tıklayıp ne yapacağını (11 sensör modu, redstone giriş/çıkış, hız çıkışı) ve hangi kanalı kullanacağını seç.",
+    ),
+    "guide.create_circuit.bus.h3": ("Gauge, Speaker and Remote", "Gösterge, Hoparlör ve Kumanda"),
+    "guide.create_circuit.bus.gauge": (
+        "Fix a Gauge to a tank, a shaft, a battery or a sensor of Create: Aeronautics and choose what it shows. For a tank far away, put an Interface Module on the tank and let the Gauge show the same channel of the Ribbon Cable. It can also show the strength on a Redstone Link frequency. A comparator reads the needle.",
+        "Gösterge'yi bir tanka, mile, bataryaya ya da Create: Aeronautics sensörüne tak ve neyi göstereceğini seç. Tank uzaktaysa tanka bir Arayüz Modülü koy, Gösterge'de de Şerit Kablo'nun aynı kanalını seç. Kablosuz bir frekanstaki sinyal gücünü de gösterebilir. Karşılaştırıcı ibreyi okur.",
+    ),
+    "guide.create_circuit.bus.speaker": (
+        "The Speaker plays the sounds of note blocks. Both inputs are on its back: Ribbon Cable at the bottom, and above it the two wires for its power, 12 V or more, AC or DC. A board sends the note with bus_out: 1 to 25 from low to high, 0 is silence. To play the same note twice, send 0 in between. Right-click it for the instrument, the channel and how far it is heard. With Next Channel the board chooses the instrument too, 0 to 15 on the channel after it.",
+        "Hoparlör nota bloklarının seslerini çalar. İki girişi de arkasındadır: altta Şerit Kablo, üstünde elektrik için iki tel. En az 12 V ister, AC de olur DC de. Kart notayı bus_out ile gönderir: 1 ile 25 arası, kalından inceye. 0 sessizliktir. Aynı notayı iki kez çalmak için araya 0 koy. Sağ tıklayıp çalgıyı, kanalı ve ne kadar uzaktan duyulacağını seç. Sonraki Kanal'ı seçersen çalgıyı da kart belirler, bir sonraki kanalda 0 ile 15 arası.",
+    ),
+    "guide.create_circuit.bus.remote": (
+        "The One-Button Remote is a cheap Linked Controller with a single button. Click a Redstone Link with it to take over its frequency, then hold right click to send. A click on a Gauge gives the Gauge that frequency.",
+        "Tek Tuşlu Kumanda, Create'in Kumanda'sının ucuz ve tek tuşlu halidir. Frekansını almak için bir Redstone Bağlantısı'na tıkla, sinyal göndermek için sağ tıkı basılı tut. Bir Gösterge'ye tıklarsan o frekansı Gösterge'ye verir.",
     ),
     "guide.create_circuit.bus.tip": (
         "Bus channels update with a clean 1-tick pipeline so block tick order never causes glitches. Multiple writers on the same channel are combined with bitwise OR.",

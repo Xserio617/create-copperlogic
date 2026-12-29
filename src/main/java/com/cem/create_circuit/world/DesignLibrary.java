@@ -1,5 +1,6 @@
 package com.cem.create_circuit.world;
 
+import com.cem.create_circuit.Config;
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.logic.Compiler;
 import com.cem.create_circuit.logic.Design;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -33,6 +35,7 @@ public final class DesignLibrary extends SavedData implements DesignSource {
     private static final int CACHE = 256;
 
     private final Map<String, byte[]> stored = new HashMap<>();
+    private long size;
     /** What each player has made with Use as Chip: name to id. */
     private final Map<UUID, Map<String, String>> chips = new HashMap<>();
     private static final int CHIPS_PER_PLAYER = 128;
@@ -59,6 +62,7 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         CompoundTag all = tag.getCompound("designs");
         for (String id : all.getAllKeys()) {
             lib.stored.put(id, all.getByteArray(id));
+            lib.size += lib.stored.get(id).length;
         }
         CompoundTag players = tag.getCompound("chips");
         for (String player : players.getAllKeys()) {
@@ -127,10 +131,25 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         return data;
     }
 
+    /** Whether uploaded chips, and {@code design} unless it is null, still fit. What is known already needs no room. */
+    public boolean room(Collection<Design> chips, Design design) {
+        long more = design == null ? 0 : fresh(design);
+        for (Design d : chips) {
+            more += fresh(d);
+        }
+        return more == 0 || size + more <= Config.LIBRARY_MEGABYTES.get() * 1_000_000L;
+    }
+
+    private long fresh(Design d) {
+        return stored.containsKey(d.hash()) ? 0 : d.toBytes().length;
+    }
+
     /** Stores a design and returns its id. */
     public String add(Design design) {
         String id = design.hash();
-        if (stored.putIfAbsent(id, design.toBytes()) == null) {
+        byte[] data = design.toBytes();
+        if (stored.putIfAbsent(id, data) == null) {
+            size += data.length;
             netlists.clear(); // a chip that was missing may exist now
             setDirty();
         }

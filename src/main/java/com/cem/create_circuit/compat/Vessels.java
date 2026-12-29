@@ -42,6 +42,11 @@ public final class Vessels {
         }
     }
 
+    /** Whether that block is part of a vessel. */
+    public static boolean aboard(Level level, Vec3 point) {
+        return PLACE != null && place(level, point).distanceToSqr(point) > 1;
+    }
+
     /** Which way a direction at that point of a block goes in the world. */
     public static Vec3 way(Level level, Vec3 point, Vec3 way) {
         // half a block at most, so that both ends belong to the same vessel

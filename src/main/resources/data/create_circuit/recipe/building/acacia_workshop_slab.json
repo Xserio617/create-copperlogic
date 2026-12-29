@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "item": "create_circuit:acacia_workshop_planks"
+    }
+  },
+  "pattern": [
+    "PPP"
+  ],
+  "result": {
+    "id": "create_circuit:acacia_workshop_slab",
+    "count": 6
+  }
+}

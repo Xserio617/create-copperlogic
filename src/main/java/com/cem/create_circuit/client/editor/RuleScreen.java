@@ -3,6 +3,7 @@ package com.cem.create_circuit.client.editor;
 import com.cem.create_circuit.Config;
 import com.cem.create_circuit.client.ClientDesigns;
 import com.cem.create_circuit.client.LedColors;
+import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.logic.Rules.Condition;
 import com.cem.create_circuit.logic.Rules.Result;
@@ -57,6 +58,10 @@ final class RuleScreen extends Screen {
     private int scroll;
     private int contentHeight;
     private Menu menu;
+    /** The only drawing on the table that saving may replace. */
+    private String own;
+    /** The player knows that these rules cannot be saved. */
+    private boolean leaveAnyway;
     private String toast;
     private boolean toastOk;
     private int toastTicks;
@@ -70,11 +75,13 @@ final class RuleScreen extends Screen {
     private int clipTop, clipBottom;
     private int mouseX, mouseY;
 
-    RuleScreen(BlockPos pos, List<String> drafts, String name, List<Rule> rules) {
+    /** {@code own}: the drawing on the table that the rules came from, null if they are new. */
+    RuleScreen(BlockPos pos, List<String> drafts, String name, String own, List<Rule> rules) {
         super(Component.translatable("rule.create_circuit.title"));
         this.pos = pos;
         this.drafts = drafts;
         this.name = name;
+        this.own = own;
         this.rules = new ArrayList<>(rules);
         rebuild();
     }
@@ -117,6 +124,7 @@ final class RuleScreen extends Screen {
 
     private void changed() {
         dirty = true;
+        leaveAnyway = false;
         rebuild();
     }
 
@@ -136,6 +144,11 @@ final class RuleScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (closing == 0 && dirty && plan == null && !rules.isEmpty() && !leaveAnyway) {
+            leaveAnyway = true;
+            receiveResult(false, "no_room", "", "");
+            return;
+        }
         // waits for the answer, so work that finds no place on the table is not lost
         if (closing > 0 || !dirty || plan == null) {
             super.onClose();
@@ -148,8 +161,14 @@ final class RuleScreen extends Screen {
     /** Like in the circuit editor, leaving never loses work. */
     private void save() {
         if (dirty && plan != null) {
-            plan.design().name = cardName();
-            Net.saveDraft(pos, cardName(), Screens.seen(cardName()), plan.design(), ClientDesigns.INSTANCE);
+            String as = Design.saveName(cardName(), own, drafts::contains);
+            if (!as.equals(cardName())) {
+                nameBox.setValue(as);
+                name = as; // the field cuts long names
+            }
+            own = as;
+            plan.design().name = as;
+            Net.saveDraft(pos, as, Screens.seen(as), plan.design(), ClientDesigns.INSTANCE);
             dirty = false;
         }
     }
@@ -157,6 +176,7 @@ final class RuleScreen extends Screen {
     void receiveResult(boolean ok, String key, String asked, String saved) {
         if (ok && !saved.isEmpty()) {
             if (!asked.equals(saved) && asked.equals(cardName())) {
+                own = saved;
                 nameBox.setValue(saved);
             }
             if (closing > 0) {
@@ -399,7 +419,7 @@ final class RuleScreen extends Screen {
         minecraft.setScreen(editor);
         var design = plan.design().copy();
         design.name = cardName();
-        editor.open(design, cardName());
+        editor.open(design, own);
     }
 
     // words

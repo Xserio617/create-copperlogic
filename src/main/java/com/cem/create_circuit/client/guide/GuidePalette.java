@@ -17,9 +17,6 @@ final class GuidePalette {
     static final int BRASS_LIGHT = 0xFFE3BE76;
 
     // Sidebar & parchment pages
-    static final int SIDEBAR_BG = 0xFF2E312E;
-    static final int SIDEBAR_HOVER = 0xFF3D413C;
-    static final int SIDEBAR_ACTIVE = 0xFF494333;
     static final int SIDEBAR_TEXT = 0xFFE6DEC8;
     static final int SIDEBAR_MUTED = 0xFFA7A295;
 

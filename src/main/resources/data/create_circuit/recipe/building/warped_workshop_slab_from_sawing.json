@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "create_circuit:warped_workshop_planks"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "create_circuit:warped_workshop_slab",
+      "count": 2
+    }
+  ]
+}

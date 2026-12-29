@@ -36,6 +36,9 @@ public abstract class HostBlock extends BaseEntityBlock implements BusNetwork.Co
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
         BusNetwork.changed(level, pos);
+        if (old.is(this) && level.getBlockEntity(pos) instanceof CircuitHostEntity host) {
+            host.turned();
+        }
     }
 
     @Override

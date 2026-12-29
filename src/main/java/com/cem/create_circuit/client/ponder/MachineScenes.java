@@ -207,7 +207,7 @@ final class MachineScenes {
         s.wait(20).say("It fells trees three times as fast too. Like the Mixer it takes 64 SU for each RPM", saw);
         s.show(depot, deployer).wire(saw, 0, deployer, 0, true).wait(5);
         s.scene.world().setKineticSpeed(s.sel(deployer), 128);
-        s.say("The Electric Deployer works like the one with a shaft and needs only 34 watts at most", deployer);
+        s.say("The Electric Deployer is three times as fast as the one with a shaft. It needs up to 514 watts", deployer);
         var world = s.scene.world();
         depot(s, depot, new ItemStack(Items.OAK_LOG));
         world.modifyBlockEntityNBT(s.sel(deployer), DeployerBlockEntity.class,

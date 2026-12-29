@@ -9,8 +9,8 @@ import com.cem.create_circuit.world.ElectricGrinderBlock;
 import com.cem.create_circuit.world.ElectricHeaterBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.cem.create_circuit.world.MeterBlock;
-import com.cem.create_circuit.world.HangingWires;
 import com.cem.create_circuit.world.Electric;
+import com.cem.create_circuit.world.HangingWires;
 import com.cem.create_circuit.world.Ports;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.DyeColor;
@@ -38,7 +38,9 @@ import com.cem.create_circuit.world.DynamoBlock;
 import com.cem.create_circuit.world.ElectricBlock;
 import com.cem.create_circuit.world.ElectricBulbBlock;
 import com.cem.create_circuit.world.KeyboardBlock;
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.ModuleBlock;
+import com.cem.create_circuit.world.SpeakerBlock;
 import com.cem.create_circuit.world.Pose;
 import com.cem.create_circuit.world.PowerGrids;
 import com.cem.create_circuit.world.WireKind;
@@ -424,6 +426,68 @@ final class WorldShots {
             look(player, level, new Vec3(base.getX() - 3, base.getY() + 5, -6), Vec3.atCenterOf(base).add(-0.3, 0.3, 1));
         }, mc -> {
         }, 100));
+        // gauges on a tank, on the floor and beside voltmeters; speakers; the remote
+        all.add(new Shots.Shot("world_panel", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(5380, -59, 0);
+            floor(level, base, 5, 4);
+            BlockState gauge = Reg.DASHBOARD_GAUGE.get().defaultBlockState();
+            level.setBlockAndUpdate(base, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState());
+            var tank = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, base, Direction.NORTH);
+            tank.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, tank.getTankCapacity(0) * 3 / 4),
+                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            level.setBlockAndUpdate(base.north(), gauge.setValue(DashboardGaugeBlock.FACING, Direction.NORTH));
+            ((DashboardGaugeBlock.Entity) level.getBlockEntity(base.north())).configure(1, 0, 100);
+            level.setBlockAndUpdate(base.offset(-2, 0, -1), gauge.setValue(DashboardGaugeBlock.TURNED, true));
+            level.setBlockAndUpdate(base.offset(2, 0, -1), Reg.SPEAKER.get().defaultBlockState());
+            // one from behind, with its cable and wires
+            BlockPos back = base.offset(3, 0, 1), battery = base.offset(4, 0, -1);
+            level.setBlockAndUpdate(back, Reg.SPEAKER.get().defaultBlockState().setValue(SpeakerBlock.FACING, Direction.SOUTH));
+            level.setBlockAndUpdate(back.north(), Reg.CABLE.get().defaultBlockState().setValue(CableBlock.NORTH, true).setValue(CableBlock.SOUTH, true));
+            level.setBlockAndUpdate(battery, Reg.BATTERY_BANK.get().defaultBlockState());
+            PowerGrids.connect(level.getBlockEntity(battery), 0, level.getBlockEntity(back), 0, WireKind.CORD);
+            level.setBlockAndUpdate(base.offset(-3, 0, 0), Reg.CABLE.get().defaultBlockState());
+            ItemStack remote = new ItemStack(Reg.REMOTE.get());
+            remote.set(Reg.FREQUENCY.get(), "minecraft:gold_ingot|minecraft:red_wool");
+            player.setItemInHand(InteractionHand.MAIN_HAND, remote);
+            look(player, level, new Vec3(base.getX() + 0.5, base.getY() + 2.6, -4.2), Vec3.atCenterOf(base).add(0, 0, -1));
+        }, mc -> {
+        }, 100));
+        all.add(new Shots.Shot("world_tools_machines", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(5600, -59, 0);
+            floor(level, base, 9, 5);
+            List<BlockState> row = List.of(Reg.ELECTRIC_MIXER.get().defaultBlockState(),
+                    Reg.HYDRAULIC_PRESS.get().defaultBlockState(),
+                    Reg.ELECTRIC_DEPLOYER.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.DOWN),
+                    Reg.ELECTRIC_SAW.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.UP),
+                    Reg.ELECTRIC_GRINDER.get().defaultBlockState(), Reg.ELECTRIC_HEATER.get().defaultBlockState());
+            for (int i = 0; i < row.size(); i++) {
+                player.getInventory().setItem(i, new ItemStack(row.get(i).getBlock()));
+                level.setBlockAndUpdate(base.offset(i % 3 * 2 - 2, i < 3 ? 3 : 0, 0), row.get(i));
+            }
+            Vec3 middle = Vec3.atCenterOf(base).add(0, 1.4, 0);
+            look(player, level, middle.add(1.6, 0.6, -5), middle);
+        }, mc -> {
+        }, 40));
+        all.add(new Shots.Shot("world_held_panel", player -> {
+            Vec3 back = new Vec3(5383.5, -58.5, 1);
+            look(player, player.serverLevel(), back.add(-0.9, 0.9, -2.2), back);
+        }, mc -> {
+        }, 40));
+        all.add(new Shots.Shot("world_held_panel_front", player -> {
+            Vec3 front = new Vec3(5383.5, -58.5, 2);
+            look(player, player.serverLevel(), front.add(1.1, 0.6, 1.3), front);
+        }, mc -> {
+        }, 40));
+        all.add(new Shots.Shot("world_held_panel_down", player -> {
+            Vec3 eye = new Vec3(5383.5, -56, -4);
+            look(player, player.serverLevel(), eye, eye.add(0, 0.1, -5));
+        }, mc -> mc.options.keyUse.setDown(true), 30));
+        all.add(new Shots.Shot("world_held_panel_up", player -> {
+        }, mc -> mc.options.keyUse.setDown(false), 30));
         // the redrawn workshop: rack, table, typewriter, plaster, steel and the ribbon cable on its ways
         for (int v = 0; v < 5; v++) {
             int view = v;
@@ -478,7 +542,6 @@ final class WorldShots {
                     DesignLibrary lib = DesignLibrary.get(level.getServer());
                     return Reg.finished(CircuitRef.of(lib.add(d), d, lib));
                 });
-                ((CircuitHostEntity) level.getBlockEntity(base.offset(2, 1, 0))).energy().receiveEnergy(20_000, false);
                 look(player, level, near ? base.getCenter().add(-1.5, 1.2, 1) : base.getCenter().add(-9, 7, 17), base.getCenter().add(near ? 2 : 1, near ? 0.8 : 5, 0));
             }, mc -> mc.getSingleplayerServer().execute(() -> AirshipTests.lift(mc.getSingleplayerServer().overworld(), base)), near ? 30 : 90));
         }

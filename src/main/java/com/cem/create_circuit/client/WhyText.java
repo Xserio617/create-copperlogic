@@ -1,5 +1,6 @@
 package com.cem.create_circuit.client;
 
+import com.cem.create_circuit.compat.Sensors;
 import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.Readout;
@@ -122,7 +123,7 @@ public final class WhyText {
                 return;
             }
             boolean input = Readout.input(part.type);
-            MutableComponent name = part.type.equals("sensor") ? tr("module.create_circuit.mode." + (part.param >> 3 & 15))
+            MutableComponent name = part.type.equals("sensor") ? tr(Sensors.Mode.key(part.param >> 3 & 15))
                     : tr("part.create_circuit." + part.type);
             if (!part.label.isEmpty()) {
                 name = Component.literal(part.label);

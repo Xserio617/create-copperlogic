@@ -8,7 +8,6 @@ import com.cem.create_circuit.world.Ports;
 import com.cem.create_circuit.world.PowerGrids;
 import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;

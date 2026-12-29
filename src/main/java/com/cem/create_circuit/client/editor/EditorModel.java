@@ -32,7 +32,7 @@ public final class EditorModel {
     public static final int MAX_HISTORY = 64;
 
     private Design design;
-    private DesignSource source;
+    private final DesignSource source;
     private Tool tool = Tool.SELECT;
     private int activeLayer = Design.TOP;
 
@@ -60,10 +60,6 @@ public final class EditorModel {
 
     public DesignSource source() {
         return source;
-    }
-
-    public void setSource(DesignSource source) {
-        this.source = source;
     }
 
     public Tool tool() {
@@ -670,6 +666,27 @@ public final class EditorModel {
         return true;
     }
 
+    private int rubberX = -1, rubberY = -1;
+    private boolean rubberOnCopper;
+
+    /** The rubber goes down: a click takes one thing. */
+    public boolean startErase(int gx, int gy) {
+        rubberX = gx;
+        rubberY = gy;
+        rubberOnCopper = hitTrace(gx, gy) >= 0;
+        return eraseAt(gx, gy);
+    }
+
+    /** The rubber is dragged: once for every cell, and along a wire it does not take the parts below. */
+    public boolean dragErase(int gx, int gy) {
+        if (gx == rubberX && gy == rubberY) {
+            return false;
+        }
+        rubberX = gx;
+        rubberY = gy;
+        return (!rubberOnCopper || hitTrace(gx, gy) >= 0) && eraseAt(gx, gy);
+    }
+
     public boolean eraseAt(int gx, int gy) {
         if (!design.inside(gx, gy)) {
             return false;
@@ -754,19 +771,5 @@ public final class EditorModel {
             }
         }
         changed();
-    }
-
-    public boolean resizeBoard(int newSize) {
-        if (newSize < 0 || newSize >= Design.SIZES.length || newSize == design.size()) {
-            return false;
-        }
-        Design resized = design.withSize(newSize, source);
-        if (resized == null) {
-            return false;
-        }
-        recordBeforeChange();
-        design = resized;
-        changed();
-        return true;
     }
 }

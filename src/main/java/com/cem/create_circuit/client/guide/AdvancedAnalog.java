@@ -8,7 +8,6 @@ import com.cem.create_circuit.logic.Part;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 

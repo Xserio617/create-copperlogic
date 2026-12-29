@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.List;
 
-/** The scenes shown when holding W over an item. Layouts come from tools/gen_ponder.py. */
+/** The scenes shown when holding W over an item. The layouts are the files in assets/create_circuit/ponder. */
 public final class CopperlogicPonder implements PonderPlugin {
 
     private static final ResourceLocation TAG = ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "copperlogic");
@@ -110,6 +110,12 @@ public final class CopperlogicPonder implements PonderPlugin {
                 .addStoryBoard("assemble", WorkshopScenes::assemble, TAG);
         h.forComponents(Reg.MODULE_ITEM, Reg.CABLE_ITEM)
                 .addStoryBoard("module", BoardScenes::module, TAG);
+        h.forComponents(Reg.DASHBOARD_GAUGE_ITEM)
+                .addStoryBoard("gauge", BoardScenes::gauge, TAG);
+        h.forComponents(Reg.SPEAKER_ITEM)
+                .addStoryBoard("speaker", BoardScenes::speaker, TAG);
+        h.forComponents(Reg.REMOTE)
+                .addStoryBoard("remote", BoardScenes::remote, TAG);
         h.forComponents(Reg.RACK_ITEM)
                 .addStoryBoard("rack", BoardScenes::rack, TAG)
                 .addStoryBoard("dynamo", BoardScenes::dynamo, TAG);
@@ -125,7 +131,7 @@ public final class CopperlogicPonder implements PonderPlugin {
                 .title("Copperlogic").description("Circuits, from a lamp to a computer").register();
         var tag = helper.<DeferredHolder<?, ?>>withKeyFunction(DeferredHolder::getId).addToTag(TAG);
         List.<DeferredHolder<?, ?>>of(Reg.TABLE_ITEM, Reg.PCB_DESIGN, Reg.COPPER_CLAD_PLATE, Reg.ETCHING_ACID.bucket,
-                Reg.BLANK_PCB, Reg.DRILLED_PCB, Reg.MODULE_ITEM, Reg.CABLE_ITEM, Reg.RACK_ITEM, Reg.SCREEN_ITEM,
+                Reg.BLANK_PCB, Reg.DRILLED_PCB, Reg.MODULE_ITEM, Reg.DASHBOARD_GAUGE_ITEM, Reg.SPEAKER_ITEM, Reg.REMOTE, Reg.CABLE_ITEM, Reg.RACK_ITEM, Reg.SCREEN_ITEM,
                 Reg.KEYBOARD_ITEM, Reg.DYNAMO_ITEM, Reg.ALTERNATOR_ITEM, Reg.INDUSTRIAL_GENERATOR_ITEM, Reg.UTILITY_GENERATOR_ITEM,
                 Reg.HOUSING_ITEM, Reg.RECTIFIER_ITEM, Reg.MOTOR_ITEM, Reg.COPPER_COIL_ITEM, Reg.POWER_CORD,
                 Reg.COPPER_WIRE, Reg.CONNECTOR_ITEM, Reg.CONTACTOR_ITEM, Reg.FUSE_BOX_ITEM, Reg.SOCKET_ITEM, Reg.BATTERY_ITEM, Reg.BULB_ITEM, Reg.ROUND_BULB_ITEM, Reg.TWISTER_BULB_ITEM,

@@ -74,7 +74,7 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
-        PowerGrids.removed(state, level, pos, now);
+        PowerGrids.removed(state, level, pos, now, moved);
         super.onRemove(state, level, pos, now, moved);
     }
 
@@ -175,8 +175,9 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
                     }
                 }
                 double wanted = enabled ? PowerMath.motorRpm(volts) : 0;
-                if (Math.abs(wanted - rpm) >= STEP || Math.abs(wanted) < STEP && rpm != 0) {
-                    rpm = (int) Math.round(wanted / STEP) * STEP;
+                int next = (int) Math.round(wanted / STEP) * STEP;
+                if (next != rpm && (Math.abs(wanted - rpm) >= STEP || Math.abs(wanted) < STEP && rpm != 0)) {
+                    rpm = next;
                     updateGeneratedRotation();
                 }
             }

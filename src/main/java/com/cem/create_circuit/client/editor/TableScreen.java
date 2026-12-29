@@ -32,7 +32,7 @@ final class TableScreen extends ValueScreen {
         int gap = 6, w = (pw - 2 * MARGIN - gap) / 2, right = px + MARGIN + w + gap;
         choice(g, px + MARGIN, py + 22, w, new ItemStack(Reg.PCB_DESIGN.get()), "rule",
                 () -> minecraft.setScreen(new RuleScreen(pos, drafts,
-                        Component.translatable("template.create_circuit.new").getString(), List.of(Rules.fresh()))));
+                        Component.translatable("template.create_circuit.new").getString(), null, List.of(Rules.fresh()))));
         choice(g, right, py + 22, w, Reg.example("blinker"), "draw", () -> minecraft.setScreen(new CircuitScreen(pos, drafts)));
 
         int top = py + 22 + CARD + 5;
@@ -78,7 +78,7 @@ final class TableScreen extends ValueScreen {
             design.name = name;
             editor.open(design);
         } else {
-            minecraft.setScreen(new RuleScreen(pos, drafts, name, t.rules()));
+            minecraft.setScreen(new RuleScreen(pos, drafts, name, null, t.rules()));
         }
     }
 

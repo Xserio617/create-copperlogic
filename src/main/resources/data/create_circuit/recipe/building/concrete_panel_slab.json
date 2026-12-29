@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_circuit:concrete_panel"
+  },
+  "result": {
+    "id": "create_circuit:concrete_panel_slab",
+    "count": 2
+  }
+}

@@ -44,6 +44,27 @@ final class AnalogTest {
         return sim.amps(cell(p));
     }
 
+    /** Many circuits side by side that never come to rest share the limit, and each of them gets its turn. */
+    @Test
+    void manyGroupsStopAtTheLimit() {
+        Part[] caps = new Part[3];
+        for (int i = 0; i < caps.length; i++) {
+            int x = 2, y = 2 + i * 11;
+            Part b = d.add("battery", x, y), r = d.add("resistor", x + 12, y).param(1000);
+            caps[i] = d.add("capacitor", x + 24, y).param(1000);
+            d.wire(b, "+", r, "A").wire(r, "B", caps[i], "A").wire(caps[i], "B", b, "-");
+        }
+        run();
+        sim.evalLimit(10);
+        ticks(1);
+        assertTrue(sim.overloaded());
+        assertTrue(sim.evals() < 60, "work " + sim.evals());
+        ticks(400);
+        for (Part c : caps) {
+            assertTrue(volts(c, "A") > 1, "a group never had its turn: " + volts(c, "A"));
+        }
+    }
+
     @Test
     void twoEqualResistorsHalveTheVoltage() {
         Part b = d.add("battery", 2, 2).param(9), r1 = d.add("resistor", 14, 2).param(1000), r2 = d.add("resistor", 14, 10).param(1000);

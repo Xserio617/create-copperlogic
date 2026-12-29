@@ -15,6 +15,8 @@ import com.cem.create_circuit.client.guide.GuidePage.PartCard;
 import com.cem.create_circuit.client.guide.GuidePage.StepStrip;
 import com.cem.create_circuit.client.guide.GuidePage.Table;
 import com.cem.create_circuit.client.guide.GuidePage.Title;
+import com.cem.create_circuit.compat.Compat;
+import com.cem.create_circuit.logic.Autopilots;
 import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Lessons;
 import com.cem.create_circuit.logic.PartSpec;
@@ -72,12 +74,7 @@ final class GuideChapters {
                         shown(chWiring(), item(Reg.POWER_CORD), Scenes.loop(), Scenes.generator(), Scenes.motor()),
                         shown(chMeasure(), item(Reg.VOLTMETER_ITEM), Scenes.meter(), Scenes.line()),
                         shown(chVolts(), item(Reg.RESISTOR_ITEM), Scenes.led()))),
-                new Subject("automation", 0xFFD08A50, List.of(
-                        shown(chRedstone(), stack(Items.REDSTONE), Scenes.redstone()),
-                        shown(chSensors(), stack(Items.OBSERVER), Scenes.sensor()),
-                        shown(chLinks(), AllBlocks.REDSTONE_LINK::asStack, Scenes.air()),
-                        shown(chAutomation(), AllItems.BELT_CONNECTOR::asStack, Scenes.belt()),
-                        shown(chCompat(), AllBlocks.DISPLAY_LINK::asStack, Scenes.friends()))),
+                new Subject("automation", 0xFFD08A50, automation()),
                 new Subject("circuits", 0xFF6FBF8A, List.of(
                         shown(chGates(), item(Reg.PARTS_LOGIC), Scenes.gates()),
                         shown(chMemory(), stack(Items.CLOCK), Scenes.memory()),
@@ -92,6 +89,19 @@ final class GuideChapters {
                         shown(chComputer(), item(Reg.RACK_ITEM), Scenes.ladder()))),
                 new Subject("advanced", 0xFF9C7FD0, Advanced.chapters())
         );
+    }
+
+    private static List<Chapter> automation() {
+        List<Chapter> all = new ArrayList<>(List.of(
+                shown(chRedstone(), stack(Items.REDSTONE), Scenes.redstone()),
+                shown(chSensors(), stack(Items.OBSERVER), Scenes.sensor()),
+                shown(chLinks(), AllBlocks.REDSTONE_LINK::asStack, Scenes.air()),
+                shown(chAutomation(), AllItems.BELT_CONNECTOR::asStack, Scenes.belt()),
+                shown(chCompat(), AllBlocks.DISPLAY_LINK::asStack, Scenes.friends())));
+        if (Compat.AERONAUTICS) {
+            all.add(shown(chVehicles(), Scenes.PROPELLER, Scenes.vehicles()));
+        }
+        return all;
     }
 
     /** The moving pictures come first, then a circuit to play with; the long texts wait behind a link. */
@@ -564,6 +574,11 @@ final class GuideChapters {
                 new Paragraph("guide.create_circuit.bus.cable"),
                 new Heading("guide.create_circuit.bus.h2"),
                 new Paragraph("guide.create_circuit.bus.module"),
+                new Heading("guide.create_circuit.bus.h3"),
+                new ItemStrip(List.of(item(Reg.DASHBOARD_GAUGE_ITEM), item(Reg.SPEAKER_ITEM), item(Reg.REMOTE))),
+                new Paragraph("guide.create_circuit.bus.gauge"),
+                new Paragraph("guide.create_circuit.bus.speaker"),
+                new Paragraph("guide.create_circuit.bus.remote"),
                 new Callout("guide.create_circuit.bus.tip")
         ));
     }
@@ -721,6 +736,39 @@ final class GuideChapters {
                         true, true
                 ),
                 new ItemStrip(List.of(item(Reg.MODULE_ITEM), item(Reg.DYNAMO_ITEM), stack(Items.REDSTONE)))
+        ));
+    }
+
+    /** Only there while Create: Aeronautics is in the game. */
+    private static Chapter chVehicles() {
+        String k = "guide.create_circuit.veh.";
+        return new Chapter("vehicles", "guide.create_circuit.ch.vehicles", List.of(
+                new Heading(k + "h1"),
+                new Paragraph(k + "intro"),
+                new Table(
+                        List.of(k + "word", "guide.create_circuit.tbl.role"),
+                        List.of(
+                                List.of("distance", k + "distance"),
+                                List.of("left, right", k + "turn"),
+                                List.of("above, below", k + "climb"),
+                                List.of("speed", k + "speed"),
+                                List.of("nose_up, nose_down", k + "nose"),
+                                List.of("lean_left, lean_right", k + "lean")
+                        ),
+                        true, true
+                ),
+                new Paragraph(k + "wires"),
+                new Callout(k + "wrong"),
+                new Heading(k + "h.airship"),
+                new Paragraph(k + "airship"),
+                new CodeBlock(Autopilots.AIRSHIP.lines().toList()),
+                new Heading(k + "h.car"),
+                new Paragraph(k + "car"),
+                new CodeBlock(Autopilots.CAR.lines().toList()),
+                new Heading(k + "h.plane"),
+                new Paragraph(k + "plane"),
+                new Callout(k + "plane.note"),
+                new CodeBlock(Autopilots.PLANE.lines().toList())
         ));
     }
 

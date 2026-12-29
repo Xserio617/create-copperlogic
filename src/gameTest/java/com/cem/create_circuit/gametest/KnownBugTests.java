@@ -15,6 +15,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -22,7 +24,7 @@ import static com.cem.create_circuit.gametest.WorldTests.ROOM;
 import static com.cem.create_circuit.gametest.WorldTests.check;
 import static com.cem.create_circuit.gametest.WorldTests.eq;
 
-/** Right expectations that the mod does not meet yet. Make a test required when its bug is fixed. */
+/** Bugs that stayed open for a while; both are fixed, and the tests keep it that way. */
 @GameTestHolder(CreateCircuit.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class KnownBugTests {
@@ -30,7 +32,7 @@ public final class KnownBugTests {
     private KnownBugTests() {
     }
 
-    /** Optional: BoardRunner.stop() clears redstone, bus and links, but the Speed Controller keeps the last speed. */
+    /** BoardRunner.stop() has to clear the Speed Controller too, not only redstone, bus and links. */
     @GameTest(template = ROOM)
     public static void speedOutStopsWithoutPower(GameTestHelper t) {
         BlockPos pos = new BlockPos(4, 2, 4);
@@ -49,8 +51,8 @@ public final class KnownBugTests {
     }
 
     /**
-     * Optional: PowerGrids goes on with a battery whose chunk should unload, and BatteryBankBlock.serve() reads the
-     * blocks around it each tick. Every read is a new ticket for the chunk, so it is never unloaded.
+     * BatteryBankBlock.serve() reads the blocks around it. If it did so in a chunk that should unload, every read
+     * would be a new ticket and the chunk would stay for ever.
      */
     @GameTest(template = ROOM, timeoutTicks = 600, batch = "chunks")
     public static void batteryLetsItsChunkUnload(GameTestHelper t) {
@@ -76,6 +78,37 @@ public final class KnownBugTests {
                     boolean stays = level.isLoaded(full);
                     level.removeBlock(full, false);
                     check(t, !stays, "The chunk with a charged battery is still loaded after 200 ticks");
+                })
+                .thenSucceed();
+    }
+
+    /** A grid runs in the whole world; a generator at the edge of what is loaded must not load the chunk next to it. */
+    @GameTest(template = ROOM, timeoutTicks = 600, batch = "chunks")
+    public static void generatorLetsItsNeighbourUnload(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        ChunkPos first = new ChunkPos(t.absolutePos(BlockPos.ZERO).offset(0, 0, -1600));
+        GapTests.force(level, first, 1, true);
+        BlockPos[] edge = new BlockPos[1];
+        t.startSequence()
+                .thenWaitUntil(() -> check(t, GapTests.ticks(level, first.getBlockAt(8, 100, 8)), "The chunk does not tick yet"))
+                .thenIdle(100)
+                .thenExecute(() -> {
+                    int x = first.x;
+                    while (level.hasChunk(x + 1, first.z)) {
+                        x++;
+                    }
+                    edge[0] = new ChunkPos(x, first.z).getBlockAt(15, 100, 8);
+                    level.setBlock(edge[0], Reg.ALTERNATOR.get().defaultBlockState()
+                            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    check(t, level.getBlockEntity(edge[0]) != null, "No generator");
+                })
+                .thenIdle(200)
+                .thenExecute(() -> {
+                    boolean loaded = level.isLoaded(edge[0].east()), there = level.isLoaded(edge[0]);
+                    level.removeBlock(edge[0], false);
+                    GapTests.force(level, first, 1, false);
+                    check(t, there, "The chunk of the generator is gone itself");
+                    check(t, !loaded, "The generator keeps the chunk next to it loaded");
                 })
                 .thenSucceed();
     }

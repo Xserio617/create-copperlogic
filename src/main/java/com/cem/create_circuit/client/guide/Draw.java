@@ -35,18 +35,26 @@ final class Draw {
         s.box(x - w / 2, y - h / 2, w, h, EDGE);
         s.box(x - w / 2 + 1, y - h / 2 + 1, w - 2, h - 2, FACE);
         s.box(x - w / 2 + 1, y - h / 2 + 1, w - 2, 1, LIGHT);
+        double from = x - w / 2 + 2, to = x + w / 2 - 2; // what the pins beside the name leave free
         for (int i = 0; i < left.length + right.length; i++) {
             boolean first = i < left.length;
             int n = first ? left.length : right.length, k = first ? i : i - left.length;
             double py = y - h / 2 + h * (k + 0.5) / n;
             String pin = first ? left[k] : right[k];
             s.line(pin, first ? x - w / 2 + 3 : x + w / 2 - 3 - s.font.width(pin) * 0.6, py, Stage.MUTED, 0.6);
+            if (Math.abs(py - y) < 7 && first) {
+                from = Math.max(from, x - w / 2 + 5 + s.font.width(pin) * 0.6);
+            } else if (Math.abs(py - y) < 7) {
+                to = Math.min(to, x + w / 2 - 5 - s.font.width(pin) * 0.6);
+            }
         }
         if (pic != null) {
             s.pic(pic, x, name == null ? y : y - 4);
         }
         if (name != null) {
-            s.text(name, x, pic == null ? y : y + 10, Stage.TEXT, 0.7);
+            double half = s.font.width(name) * 0.75 / 2;
+            boolean fits = pic != null || to - from >= 2 * half; // else it goes above the pins
+            s.text(name, pic == null && fits ? Math.clamp(x, from + half, to - half) : x, pic != null ? y + 10 : fits ? y : y - h / 2 + 7, Stage.TEXT, 0.7);
         }
     }
 

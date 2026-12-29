@@ -1,5 +1,12 @@
 package com.cem.create_circuit.gametest;
 
+import com.cem.create_circuit.world.ElectricDeployerBlock;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.world.BatteryBankBlock;
@@ -201,6 +208,53 @@ public final class MachineTests {
         return e;
     }
 
+    /** Even at full speed it works on what lies on a Depot. */
+    @GameTest(template = ROOM, timeoutTicks = 200)
+    public static void electricDeployerWorksOnADepot(GameTestHelper t) {
+        BlockPos depot = new BlockPos(2, 2, 2);
+        t.setBlock(depot, AllBlocks.DEPOT.get());
+        ElectricDeployerBlock.Entity hand = machine(t, 2, 4, 2, Reg.ELECTRIC_DEPLOYER.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.DOWN), 256);
+        t.runAtTickTime(40, () -> {
+            hand.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_PLANKS, 3));
+            ((DepotBlockEntity) t.getBlockEntity(depot)).setHeldItem(AllBlocks.SHAFT.asStack());
+        });
+        t.succeedWhen(() -> {
+            check(t, t.getTick() > 45 && ((DepotBlockEntity) t.getBlockEntity(depot)).getHeldItem().is(AllBlocks.COGWHEEL.asItem()), "No cogwheel");
+            WorldTests.eq(t, 2, hand.getPlayer().getMainHandItem().getCount(), "planks left");
+        });
+    }
+
+    /** At the same RPM the hand of the electric one goes three times as often. */
+    @GameTest(template = ROOM, timeoutTicks = 300)
+    public static void electricDeployerIsFaster(GameTestHelper t) {
+        BlockState down = Reg.ELECTRIC_DEPLOYER.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.DOWN);
+        BlockPos fast = new BlockPos(1, 4, 1), slow = new BlockPos(6, 4, 6);
+        machine(t, 1, 4, 1, down, 128);
+        t.setBlock(slow, AllBlocks.DEPLOYER.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.DOWN)
+                .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, true));
+        t.setBlock(slow.west(), AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(CreativeMotorBlock.FACING, Direction.EAST));
+        BlockPos[] at = {fast, slow};
+        String[] before = {"", ""};
+        int[] count = {0, 0};
+        t.runAtTickTime(5, () -> {
+            BlockEntityBehaviour.get(t.getLevel(), t.absolutePos(slow.west()), ScrollValueBehaviour.TYPE).setValue(128);
+            for (BlockPos p : at) {
+                ((DeployerBlockEntity) t.getBlockEntity(p)).getPlayer().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+            }
+        });
+        t.onEachTick(() -> {
+            for (int i = 0; i < 2 && t.getTick() > 40; i++) {
+                String now = t.getBlockEntity(at[i]).saveWithoutMetadata(t.getLevel().registryAccess()).getString("State");
+                count[i] += now.equals("EXPANDING") && !now.equals(before[i]) ? 1 : 0;
+                before[i] = now;
+            }
+        });
+        t.runAtTickTime(290, () -> {
+            check(t, count[1] >= 5 && count[0] > count[1] * 2.4 && count[0] < count[1] * 3.6, "Electric " + count[0] + " times, with a shaft " + count[1]);
+            t.succeed();
+        });
+    }
+
     /** Placed on a Basin or Depot they leave one block free, as Create's do, and do not go where there is no room. */
     @GameTest(template = ROOM)
     public static void machinesLeaveAGapAboveTheirWork(GameTestHelper t) {
@@ -358,7 +412,6 @@ public final class MachineTests {
         });
     }
 
-    /** Four Rosin Flux, heated and stirred, give a bucket of what the Hydraulic Press is made with. */
     /** Heated after the warm up, superheated a step further, cold without current. */
     @GameTest(template = ROOM, timeoutTicks = 400)
     public static void heaterHeatsABasin(GameTestHelper t) {
@@ -406,6 +459,7 @@ public final class MachineTests {
         t.succeedWhen(() -> check(t, count(t, new BlockPos(4, 3, 4), Reg.STEEL_INGOT.get()) == 3, "No steel yet, mixer at " + mixer.getSpeed()));
     }
 
+    /** Four Rosin Flux, heated and stirred, give a bucket of what the Hydraulic Press is made with. */
     @GameTest(template = ROOM, timeoutTicks = 400)
     public static void rosinMeltsAndDoesNotHurt(GameTestHelper t) {
         BlockPos basin = new BlockPos(1, 3, 1);

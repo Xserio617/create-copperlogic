@@ -50,7 +50,7 @@ public final class AlternatorBlock extends HorizontalKineticBlock implements IBE
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
-        PowerGrids.removed(state, level, pos, now);
+        PowerGrids.removed(state, level, pos, now, moved);
         super.onRemove(state, level, pos, now, moved);
     }
 

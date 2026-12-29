@@ -94,9 +94,10 @@ final class Scene implements GuidePage.Element {
         g.flush();
         g.enableScissor(x + 3, y + 3, x + width - 3, y + stageH - 3);
         g.pose().pushPose();
-        g.pose().translate(x + (width - Stage.W * s) / 2, y + 3, 0);
+        float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        g.pose().translate(x + Math.round((width - Stage.W * s) / 2 * gui) / gui, y + 3, 0);
         g.pose().scale(s, s, 1);
-        steps.get(step).accept(new Stage(g, font, (now - began) / 1000.0));
+        steps.get(step).accept(new Stage(g, font, (now - began) / 1000.0, Math.max(1, Math.round(s * gui))));
         g.pose().popPose();
         g.flush();
         g.disableScissor();

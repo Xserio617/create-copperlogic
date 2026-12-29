@@ -226,6 +226,23 @@ final class EditorGapTest {
     }
 
     @Test
+    void aShakyClickErasesOneThing() {
+        EditorModel m = fresh();
+        m.placePart("and", 8, 8, 0);
+        assertTrue(m.drawTraceStep(Design.BOTTOM, 9, 9, 10, 9));
+        assertTrue(m.drawTraceStep(Design.BOTTOM, 10, 9, 11, 9));
+        assertTrue(m.startErase(9, 9));
+        assertFalse(m.dragErase(9, 9));
+        assertFalse(m.dragErase(9, 9));
+        assertEquals(1, m.design().parts.size(), "the part under the wire stays");
+        assertTrue(m.dragErase(10, 9), "the next cell");
+        assertFalse(m.dragErase(11, 9), "the wire has ended");
+        assertEquals(1, m.design().parts.size(), "the part at the end of the wire stays");
+        assertTrue(m.startErase(9, 9), "a second click");
+        assertEquals(0, m.design().parts.size());
+    }
+
+    @Test
     void theRubberTakesCopperBeforeParts() {
         EditorModel m = fresh();
         m.placePart("switch", 2, 2, 0);
@@ -392,21 +409,6 @@ final class EditorGapTest {
         assertFalse(m.routeWire(5, 5, 15, 5));
         assertEquals(before, m.undoSize());
         assertEquals(version, m.version());
-    }
-
-    @Test
-    void aBoardShrinksOnlyIfEverythingFits() {
-        EditorModel m = new EditorModel(new Design(1), Examples.SOURCE);
-        int far = m.design().width - 4;
-        m.placePart("switch", far, 2, 0);
-        assertFalse(m.resizeBoard(0));
-        assertFalse(m.resizeBoard(1), "it has that size");
-        assertFalse(m.resizeBoard(-1));
-        assertFalse(m.resizeBoard(Design.SIZES.length));
-        assertEquals(1, m.undoSize());
-        m.moveSelected(2 - far, 0);
-        assertTrue(m.resizeBoard(0));
-        assertEquals("switch 2,2 r0", where(part(m, 0)));
     }
 
     @Test

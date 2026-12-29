@@ -2,6 +2,7 @@ package com.cem.create_circuit.shots;
 
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.client.guide.GuideScreen;
+import com.cem.create_circuit.compat.Compat;
 import net.minecraft.client.resources.language.I18n;
 import org.lwjgl.glfw.GLFW;
 
@@ -12,7 +13,7 @@ import java.util.function.Consumer;
 final class GuideShots {
 
     private static final String[] CHAPTERS = {"start", "fabrication", "troubleshooting", "power", "wiring", "measure", "volts", "redstone",
-            "sensors", "links", "automation", "compat", "gates", "memory", "chips", "part_catalog", "example_catalog", "buses", "screens", "wrench",
+            "sensors", "links", "automation", "compat", "vehicles", "gates", "memory", "chips", "part_catalog", "example_catalog", "buses", "screens", "wrench",
             "processor", "computer"};
 
     private GuideShots() {
@@ -100,14 +101,20 @@ final class GuideShots {
         }, 5));
 
         for (String chapter : CHAPTERS) {
+            if (chapter.equals("vehicles") && !Compat.AERONAUTICS) {
+                continue;
+            }
             open(all, "guide_main_" + chapter, 6, true, s -> s.selectChapter(chapter));
         }
         // every step of every moving picture; the number of steps, and on which pages the chapter goes on
         String[] scenes = {"start 0 5", "fabrication 0 5", "troubleshooting 0 3", "power 0 4", "wiring 0 4", "wiring 2 5", "measure 0 5", "measure 2 3",
                 "volts 0 3", "redstone 0 3", "sensors 0 3", "links 0 2", "automation 0 3", "compat 0 2", "gates 0 4", "memory 0 3", "chips 0 3",
-                "buses 0 3", "screens 0 3", "wrench 0 4", "processor 0 4", "computer 0 3"};
+                "buses 0 3", "screens 0 3", "wrench 0 4", "processor 0 4", "computer 0 3", "vehicles 0 4"};
         for (String line : scenes) {
             String[] scene = line.split(" ");
+            if (scene[0].equals("vehicles") && !Compat.AERONAUTICS) {
+                continue;
+            }
             for (int step = 0; step < Integer.parseInt(scene[2]); step++) {
                 int at = step;
                 open(all, "guide_step_" + scene[0] + "_" + scene[1] + "_" + (step + 1), 24, true, s -> {
@@ -122,6 +129,9 @@ final class GuideShots {
             s.clickDemoSwitch();
         });
         for (String chapter : CHAPTERS) {
+            if (chapter.equals("vehicles") && !Compat.AERONAUTICS) {
+                continue;
+            }
             for (int page = 0; page < 14; page += 2) {
                 int at = page;
                 open(all, "guide_details_" + chapter + "_" + page, 4, true, s -> {

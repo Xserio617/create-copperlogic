@@ -4,6 +4,7 @@ import com.cem.create_circuit.logic.ColorCode;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.world.BoardRunner;
 import com.cem.create_circuit.world.CircuitRef;
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.TableBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,7 @@ public final class Screens {
     }
 
     public static void openRules(BlockPos pos, String name, List<Rules.Rule> rules) {
-        Minecraft.getInstance().setScreen(new RuleScreen(pos, List.of(), name, rules));
+        Minecraft.getInstance().setScreen(new RuleScreen(pos, List.of(), name, null, rules));
     }
 
     public static void draft(BlockPos pos, String name, byte[] design) {
@@ -79,6 +80,17 @@ public final class Screens {
         if (Minecraft.getInstance().screen instanceof ModuleScreen screen && pos.equals(screen.pos())) {
             screen.receive(value);
         }
+    }
+
+    /** The client knows a gauge, its settings are drawn on the needle. */
+    public static void openGauge(BlockPos pos) {
+        if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof DashboardGaugeBlock.Entity gauge) {
+            Minecraft.getInstance().setScreen(new GaugeScreen(gauge));
+        }
+    }
+
+    public static void openSpeaker(BlockPos pos, int instrument, int channel, int loudness) {
+        Minecraft.getInstance().setScreen(new SpeakerScreen(pos, instrument, channel, loudness));
     }
 
     public static void openFuseBox(BlockPos pos, int volts, int amps) {

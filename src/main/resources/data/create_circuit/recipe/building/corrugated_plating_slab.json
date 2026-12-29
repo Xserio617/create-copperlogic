@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_circuit:corrugated_plating"
+  },
+  "result": {
+    "id": "create_circuit:corrugated_plating_slab",
+    "count": 2
+  }
+}

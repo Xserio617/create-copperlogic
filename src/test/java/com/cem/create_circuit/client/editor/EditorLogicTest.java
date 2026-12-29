@@ -188,18 +188,6 @@ final class EditorLogicTest {
     }
 
     @Test
-    void resizeBoardPreservesPartsAndSupportsUndo() {
-        EditorModel m = fresh();
-        m.placePart("switch", 2, 2, 0);
-        assertEquals(0, m.design().size());
-        assertTrue(m.resizeBoard(1));
-        assertEquals(1, m.design().size());
-        assertEquals(1, m.design().parts.size());
-        assertTrue(m.undo());
-        assertEquals(0, m.design().size());
-    }
-
-    @Test
     void mutateSelectedPartRecordsUndo() {
         EditorModel m = fresh();
         m.placePart("clock", 4, 4, 0);

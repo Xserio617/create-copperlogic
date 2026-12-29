@@ -54,6 +54,8 @@ neoForge {
         // runs every GameTest in this mod and exits; used by the "check" workflow
         gameTestServer {
             type = 'gameTestServer'
+            // a world of its own, which tools/gametest.sh throws away before each run
+            programArguments.addAll '--world', 'gametest'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.findProperty('tests') ?: mod_id
         }
     }

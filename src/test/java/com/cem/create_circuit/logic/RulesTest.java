@@ -72,6 +72,22 @@ class RulesTest {
     }
 
     @Test
+    void betweenTheLimitsItWaitsForTheLowerOne() {
+        for (int first : new int[]{20, 50, 89}) {
+            Bench b = new Bench(rule(REDSTONE, 0, measured(When.FLUID, false, 20, 90)));
+            assertEquals(0, b.feed(0, 0, first).in("rs_out"), "starts at " + first);
+            assertEquals(1, b.feed(0, 0, 19).in("rs_out"));
+            assertEquals(1, b.feed(0, 0, 50).in("rs_out"));
+            b.sim.reset();
+            assertEquals(0, b.feed(0, 0, 50).in("rs_out"), "after a power cut");
+        }
+        Bench empty = new Bench(rule(REDSTONE, 0, measured(When.FLUID, false, 20, 90)));
+        assertEquals(1, empty.feed(0, 0, 0).in("rs_out"), "an empty tank is filled at once");
+        Bench full = new Bench(rule(REDSTONE, 0, measured(When.FLUID, true, 80, 10)));
+        assertEquals(0, full.feed(0, 0, 50).in("rs_out"));
+    }
+
+    @Test
     void drainsAboveTheUpperLimitUntilTheLowerOne() {
         Bench b = new Bench(rule(REDSTONE, 0, measured(When.FLUID, true, 80, 10)));
         assertEquals(0, b.feed(0, 0, 79).in("rs_out"));

@@ -2,7 +2,48 @@
 
 All notable changes to **Create: Copperlogic** are documented in this file.
 
-## [Unreleased]
+## [1.0.3] - 2026-12-29
+
+### Added
+- The wireless parts find their items by typing: "a" shows all items that begin with a.
+- Lessons in the circuit editor: 130 small steps. 30 build the basics, from the first lamp to a board that talks to redstone, then comes one for every other part, and at last 21 about the language Wrench. Each one tells what the part is and why it did what it did. The ? button opens them.
+- Create: Aeronautics: the handbook gets the page Vehicles, with a program for an airship, a car and a plane. It is only there while that mod is installed, and a note tells you once.
+- Wrench knows how a vehicle moves: `speed`, `nose_up`, `nose_down`, `lean_left` and `lean_right`.
+- Recipes for all building blocks and both doors. A Saw turns the planks of a tree into workshop planks, and those into slabs, stairs and beams.
+- Machine Sensor and Interface Module read the sensors of Create: Aeronautics: altitude, speed, tilt and distance as real numbers.
+- Gauge: a needle for speed, fluid, items, energy, stress or a vehicle sensor. Far away it shows a channel of the Ribbon Cable or a Redstone Link frequency.
+- Speaker: plays the sounds of note blocks. A board sends the notes, and it can be heard from up to 64 blocks away. Cable and power go into its back.
+- One-Button Remote: a cheap Linked Controller with one frequency.
+- Save File and Open File in the Engineer's Table keep a design as a .txt file. A file can also be dropped on the editor.
+- Advancement Autopilot, for a board that steers a vehicle or a train to a place.
+
+### Changed
+- The Electric Deployer is three times as fast as the one with a shaft. It needs up to 514 W now.
+- The electric machines have a little less detail.
+- The Steel Ingot, Steel Plate, Silica Powder and Bakelite have the shapes of the ingots, sheets and powders of Minecraft and Create.
+- Handbook: gears, dials, boards and the NOT, XOR and XNOR gates are redrawn, and every picture has even pixels.
+
+### Fixed
+- Saving a new drawing no longer replaces another one with the same name on the table. It gets a number, like "Design 2".
+- Rules that do not fit on a card are no longer lost without a word when the window closes. The first Esc warns, the second one leaves.
+- The rubber takes one thing for each click, not the wire and the part below it.
+- A board or rack that is turned with the Wrench gives its redstone to the new side at once.
+- Turning an Electromagnet or another electric block updates the power grid.
+- The rotor of the Utility Generator goes along with a vehicle of Create: Aeronautics as one piece and no longer drops extra ones.
+- A rule like "below 20 until 90" waits for the lower limit when it starts between the two.
+- The same design has the same id on every computer. Designs that are already in a world keep theirs.
+- Generators and magnets no longer load the chunk next to them.
+- Large analog circuits count their real work, so they cannot slow the server down.
+- Chips that a design does not use are no longer kept in the world. `libraryMegabytes` limits the room for all designs.
+- The game no longer crashes when a part is deleted in the middle of the first lesson.
+- The game no longer crashes when a very long Wrench program is pasted.
+- Wires on a vehicle of Create: Aeronautics no longer drop a second time when it is assembled. Only wires to the ground fall off.
+- Wrench names that begin with an underscore no longer mix with the counters of repeat and for.
+- A board keeps its state when a long program came over the Ribbon Cable.
+- The name of a part stays in its field when the window changes its size.
+- The search finds Turkish words with i and ı, in small and capital letters.
+- Shift + Tab no longer moves the cursor on a line without an indent.
+- Handbook: what a click on the Potentiometer does in the world, and what a Speed Controller does when its board has no energy.
 
 ## [1.0.2] - 2026-12-25
 

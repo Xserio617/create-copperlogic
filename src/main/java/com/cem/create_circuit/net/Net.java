@@ -20,7 +20,9 @@ import com.cem.create_circuit.world.CircuitRef;
 import com.cem.create_circuit.world.DesignLibrary;
 import com.cem.create_circuit.world.KeyboardBlock;
 import com.cem.create_circuit.world.FuseBoxBlock;
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.ModuleBlock;
+import com.cem.create_circuit.world.SpeakerBlock;
 import com.cem.create_circuit.world.Dial;
 import com.cem.create_circuit.world.ResistorBlock;
 import com.cem.create_circuit.world.ScreenBlock;
@@ -92,6 +94,10 @@ public final class Net {
 
         void moduleValue(BlockPos pos, int value);
 
+        void openGauge(BlockPos pos);
+
+        void openSpeaker(BlockPos pos, int instrument, int channel, int loudness);
+
         void openFuseBox(BlockPos pos, int volts, int amps);
 
         void openResistor(BlockPos pos, ColorCode code);
@@ -117,9 +123,11 @@ public final class Net {
     private static final double REACH = 10;
 
     private static final int S_UPLOAD = 0, S_LOAD = 1, S_DELETE = 2, S_DESIGN = 3, S_WATCH = 4, S_USE = 5, S_KEY = 6, S_MODULE = 7, S_FUSE_BOX = 8,
-            S_RESISTOR = 9, S_TRANSFORMER = 10, S_READ_MODULE = 11, S_AIM = 12, S_DIAL = 13, S_DROP_CHIP = 14;
+            S_RESISTOR = 9, S_TRANSFORMER = 10, S_READ_MODULE = 11, S_AIM = 12, S_DIAL = 13, S_DROP_CHIP = 14,
+            S_GAUGE = 15, S_SPEAKER = 16;
     private static final int C_TABLE = 0, C_DRAFT = 1, C_DESIGN = 2, C_BOARD = 3, C_PANEL = 4, C_PORTS = 5, C_SCREEN = 6,
-            C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11, C_CHIPS = 12;
+            C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11, C_CHIPS = 12,
+            C_GAUGE = 13, C_SPEAKER = 14;
     private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2;
 
     private Net() {
@@ -150,7 +158,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("10")
+        event.registrar("11")
                 .playToServer(ToServer.TYPE, ToServer.CODEC, Net::onServer)
                 .playToClient(ToClient.TYPE, ToClient.CODEC, Net::onClient);
     }
@@ -264,6 +272,14 @@ public final class Net {
 
     public static void configureModule(BlockPos pos, int mode, int channel) {
         up(S_MODULE, b -> b.writeBlockPos(pos).writeVarInt(mode).writeVarInt(channel));
+    }
+
+    public static void configureGauge(BlockPos pos, int source, int channel, int max) {
+        up(S_GAUGE, b -> b.writeBlockPos(pos).writeVarInt(source).writeVarInt(channel).writeVarInt(max));
+    }
+
+    public static void configureSpeaker(BlockPos pos, int instrument, int channel, int loudness) {
+        up(S_SPEAKER, b -> b.writeBlockPos(pos).writeVarInt(instrument).writeVarInt(channel).writeVarInt(loudness));
     }
 
     /** Asks for the value the module works with now. */
@@ -403,6 +419,18 @@ public final class Net {
                     module.configure(b.readVarInt(), b.readVarInt());
                 }
             }
+            case S_GAUGE -> {
+                DashboardGaugeBlock.Entity gauge = changed(player, b.readBlockPos(), DashboardGaugeBlock.Entity.class);
+                if (gauge != null) {
+                    gauge.configure(b.readVarInt(), b.readVarInt(), b.readVarInt());
+                }
+            }
+            case S_SPEAKER -> {
+                SpeakerBlock.Entity speaker = changed(player, b.readBlockPos(), SpeakerBlock.Entity.class);
+                if (speaker != null) {
+                    speaker.configure(b.readVarInt(), b.readVarInt(), b.readVarInt());
+                }
+            }
             case S_READ_MODULE -> {
                 ModuleBlock.Entity module = at(player, b.readBlockPos(), ModuleBlock.Entity.class);
                 if (module != null) {
@@ -482,15 +510,31 @@ public final class Net {
             case UP_SAVE -> save(player, table, name.isEmpty() ? "Design" : name, seen, design, lib, chips);
             case UP_PRINT -> print(player, lib, design, chips);
             case UP_CHIP -> {
+                List<Design> needed = needed(design, lib, chips);
+                if (!lib.room(needed, design)) {
+                    result(player, false, "library_full", "", "", 0);
+                    return;
+                }
                 boolean ok = lib.keepChip(player.getUUID(), name.isEmpty() ? "Chip" : name, design);
                 if (ok) {
-                    chips.values().forEach(lib::add);
+                    needed.forEach(lib::add);
                 }
                 sendChips(player);
                 result(player, ok, ok ? "chip" : "chips_full", "", "", 0);
             }
             default -> throw new IOException("unknown action");
         }
+    }
+
+    /** The chips of an upload that the design really contains; anything else would lie in the library for ever. */
+    private static List<Design> needed(Design design, DesignLibrary lib, Map<String, Design> chips) {
+        List<Design> out = new ArrayList<>();
+        for (String ref : DesignLibrary.dependencies(design, ref -> chips.containsKey(ref) ? chips.get(ref) : lib.design(ref))) {
+            if (chips.containsKey(ref)) {
+                out.add(chips.get(ref));
+            }
+        }
+        return out;
     }
 
     private static void save(ServerPlayer player, TableBlock.Entity table, String name, int seen, Design design,
@@ -502,11 +546,16 @@ public final class Net {
         if (beside) {
             design.name = as;
         }
+        List<Design> needed = needed(design, lib, chips);
+        if (!lib.room(needed, null)) {
+            result(player, false, "library_full", name, name, 0);
+            return;
+        }
         if (!table.save(as, design)) {
             result(player, false, "table_full", name, name, 0);
             return;
         }
-        chips.values().forEach(lib::add);
+        needed.forEach(lib::add);
         result(player, true, beside ? "saved_beside" : "saved", name, as, TableBlock.Entity.mark(table.drafts().get(as)));
     }
 
@@ -514,6 +563,11 @@ public final class Net {
         String problem = printProblem(design, ref -> chips.containsKey(ref) ? chips.get(ref) : lib.design(ref));
         if (problem != null) {
             result(player, false, problem, "", "", 0);
+            return;
+        }
+        List<Design> needed = needed(design, lib, chips);
+        if (!lib.room(needed, design)) {
+            result(player, false, "library_full", "", "", 0);
             return;
         }
         if (!player.hasInfiniteMaterials()) {
@@ -524,7 +578,7 @@ public final class Net {
             }
             player.getInventory().getItem(slot).shrink(1);
         }
-        chips.values().forEach(lib::add);
+        needed.forEach(lib::add);
         ItemStack paper = new ItemStack(Reg.PCB_DESIGN.get());
         paper.set(Reg.CIRCUIT.get(), CircuitRef.of(lib.add(design), design, lib));
         Fabrication.give(player, paper);
@@ -625,6 +679,14 @@ public final class Net {
         down(player, C_MODULE, b -> b.writeBlockPos(pos).writeVarInt(mode).writeVarInt(channel).writeVarInt(value));
     }
 
+    public static void openGauge(ServerPlayer player, BlockPos pos) {
+        down(player, C_GAUGE, b -> b.writeBlockPos(pos));
+    }
+
+    public static void openSpeaker(ServerPlayer player, BlockPos pos, int instrument, int channel, int loudness) {
+        down(player, C_SPEAKER, b -> b.writeBlockPos(pos).writeVarInt(instrument).writeVarInt(channel).writeVarInt(loudness));
+    }
+
     private static void result(ServerPlayer player, boolean ok, String key, String asked, String name, int mark) {
         down(player, C_RESULT, b -> {
             b.writeBoolean(ok);
@@ -660,6 +722,8 @@ public final class Net {
             case C_SCREEN -> client.screen(b.readBlockPos(), b.readBoolean(), b.readByteArray());
             case C_KEYBOARD -> client.openKeyboard(b.readBlockPos());
             case C_MODULE -> client.openModule(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+            case C_GAUGE -> client.openGauge(b.readBlockPos());
+            case C_SPEAKER -> client.openSpeaker(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
             case C_MODULE_VALUE -> client.moduleValue(b.readBlockPos(), b.readVarInt());
             case C_RESULT -> client.result(b.readBoolean(), b.readUtf(), b.readUtf(), b.readUtf(), b.readInt());
             default -> CreateCircuit.LOGGER.warn("Unknown message kind {}", message.kind());

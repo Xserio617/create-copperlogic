@@ -51,7 +51,6 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -80,7 +79,8 @@ import static com.cem.create_circuit.gametest.WorldTests.part;
 public final class NetTests {
 
     private static final int UPLOAD = 0, LOAD = 1, DELETE = 2, DESIGN = 3, WATCH = 4, USE = 5, KEY = 6, MODULE = 7, FUSE_BOX = 8,
-            RESISTOR = 9, TRANSFORMER = 10, READ_MODULE = 11, AIM = 12, DIAL = 13, KINDS = 14;
+            RESISTOR = 9, TRANSFORMER = 10, READ_MODULE = 11, AIM = 12, DIAL = 13, DROP_CHIP = 14,
+            GAUGE = 15, SPEAKER = 16, KINDS = 17;
     private static final int C_DRAFT = 1, C_DESIGN = 2, C_PORTS = 5, C_RESULT = 9;
     private static final BlockPos TABLE = new BlockPos(1, 2, 1), BOARD = new BlockPos(4, 3, 4);
 
@@ -221,13 +221,15 @@ public final class NetTests {
         TableBlock.Entity table = table(t);
         table.save("old", lamp(1));
         BlockPos module = new BlockPos(6, 2, 1), fuses = new BlockPos(6, 2, 3), resistor = new BlockPos(6, 2, 5),
-                transformer = new BlockPos(1, 2, 5), dial = new BlockPos(1, 2, 7), keys = new BlockPos(4, 2, 6), typed = new BlockPos(5, 2, 6);
+                transformer = new BlockPos(1, 2, 5), dial = new BlockPos(1, 2, 7), gauge = new BlockPos(6, 2, 7), speaker = new BlockPos(3, 2, 7), keys = new BlockPos(4, 2, 6), typed = new BlockPos(5, 2, 6);
         t.setBlock(module, Reg.MODULE.get());
         t.setBlock(fuses, Reg.FUSE_BOX.get());
         t.setBlock(resistor, Reg.RESISTOR.get());
         t.setBlock(transformer, Reg.TRANSFORMER.get());
         t.setBlock(dial, Reg.RHEOSTAT.get());
         t.setBlock(keys, Reg.KEYBOARD.get());
+        t.setBlock(gauge, Reg.DASHBOARD_GAUGE.get());
+        t.setBlock(speaker, Reg.SPEAKER.get());
         CircuitHostEntity board = board(t, BOARD, Direction.NORTH, lamp(1));
         CircuitHostEntity typewriter = board(t, typed, Direction.UP, Examples.get("typewriter"));
         for (CircuitHostEntity h : List.of(board, typewriter)) {
@@ -250,6 +252,8 @@ public final class NetTests {
         out.add(new Act(RESISTOR, body(b -> b.writeBlockPos(t.absolutePos(resistor)).writeVarInt(new ColorCode(2, 2, 3).pack())), () -> tag(t, resistor)));
         out.add(new Act(TRANSFORMER, body(b -> b.writeBlockPos(t.absolutePos(transformer)).writeVarInt(9).writeVarInt(3)), () -> tag(t, transformer)));
         out.add(new Act(DIAL, body(b -> b.writeBlockPos(t.absolutePos(dial)).writeVarInt(3).writeVarInt(1)), () -> tag(t, dial)));
+        out.add(new Act(GAUGE, body(b -> b.writeBlockPos(t.absolutePos(gauge)).writeVarInt(1).writeVarInt(3).writeVarInt(80)), () -> tag(t, gauge)));
+        out.add(new Act(SPEAKER, body(b -> b.writeBlockPos(t.absolutePos(speaker)).writeVarInt(5).writeVarInt(3).writeVarInt(4)), () -> tag(t, speaker)));
         return out;
     }
 
@@ -279,7 +283,7 @@ public final class NetTests {
     /** Every message that names a block works beside it and does nothing from far away. */
     @GameTest(template = ROOM)
     public static void messagesNeedReach(GameTestHelper t) {
-        List<Integer> all = List.of(UPLOAD, LOAD, DELETE, WATCH, USE, KEY, MODULE, READ_MODULE, FUSE_BOX, RESISTOR, TRANSFORMER, DIAL);
+        List<Integer> all = List.of(UPLOAD, LOAD, DELETE, WATCH, USE, KEY, MODULE, READ_MODULE, FUSE_BOX, RESISTOR, TRANSFORMER, DIAL, GAUGE, SPEAKER);
         eq(t, all, works(t, guest(t)), "messages that work beside the blocks");
         Guest far = new Guest(t, new BlockPos(3, 30, 3), GameType.SURVIVAL);
         eq(t, List.of(), works(t, far).stream().filter(k -> k != UPLOAD).toList(), "messages that work from 25 blocks away");
@@ -293,7 +297,7 @@ public final class NetTests {
         Guest p = guest(t);
         BlockPos away = t.absolutePos(BOARD).offset(5000, 0, 5000);
         for (int kind = 0; kind < KINDS; kind++) {
-            if (kind != UPLOAD && kind != AIM && kind != DESIGN) {
+            if (kind != UPLOAD && kind != AIM && kind != DESIGN && kind != DROP_CHIP) {
                 send(p, kind, b -> b.writeBlockPos(away).writeVarInt(0).writeVarInt(0).writeInt(1));
             }
         }
@@ -333,7 +337,7 @@ public final class NetTests {
     public static void adventurersSetNothing(GameTestHelper t) {
         Guest p = new Guest(t, new BlockPos(3, 2, 3), GameType.ADVENTURE);
         check(t, !p.mayBuild(), "the guest may not build");
-        eq(t, List.of(), works(t, p).stream().filter(List.of(UPLOAD, DELETE, MODULE, FUSE_BOX, RESISTOR, TRANSFORMER, DIAL)::contains).toList(),
+        eq(t, List.of(), works(t, p).stream().filter(List.of(UPLOAD, DELETE, MODULE, FUSE_BOX, RESISTOR, TRANSFORMER, DIAL, GAUGE, SPEAKER)::contains).toList(),
                 "messages by which somebody in adventure mode changes settings");
         t.succeed();
     }
@@ -491,6 +495,26 @@ public final class NetTests {
         sendUpload(p, upload(t.absolutePos(TABLE), 0, "one more", lamp(1).toBytes(), List.of(chip.toBytes())));
         eq(t, "table_full", p.result(), "answer");
         check(t, DesignLibrary.get(t.getLevel().getServer()).bytes(chip.hash()) == null, "The chip of a refused drawing stays in the world for ever");
+        // and a chip that the drawing does not contain is not kept either
+        DesignLibrary lib = DesignLibrary.get(t.getLevel().getServer());
+        table.delete("d0");
+        Design with = many(chip.hash(), 1), other = lamp(1);
+        other.name = "unused " + UUID.randomUUID().toString().substring(0, 12);
+        sendUpload(p, upload(t.absolutePos(TABLE), 0, "one more", with.toBytes(), List.of(chip.toBytes(), other.toBytes())));
+        eq(t, "saved", p.result(), "answer with room on the table");
+        check(t, lib.bytes(chip.hash()) != null, "The chip of the drawing is missing");
+        check(t, lib.bytes(other.hash()) == null, "A chip that nothing uses stays in the world for ever");
+        // the library has an end
+        Design big = new Design(2);
+        java.util.Random random = new java.util.Random(1);
+        for (int i = 0; i < 100; i++) {
+            Part p1 = new Part("rom", 0, 0);
+            random.nextBytes(p1.data = new byte[Design.MAX_DATA]);
+            big.parts.add(p1);
+        }
+        check(t, lib.room(List.of(big), null), "One large chip should fit");
+        check(t, !lib.room(java.util.Collections.nCopies(1300, big), null), "1000 MB should not fit");
+        check(t, lib.room(List.of(chip), null), "What is known needs no room");
         t.succeed();
     }
 

@@ -1,6 +1,7 @@
 package com.cem.create_circuit.client.guide;
 
 import com.cem.create_circuit.CreateCircuit;
+import com.cem.create_circuit.client.Search;
 import com.cem.create_circuit.client.editor.TextField;
 import com.cem.create_circuit.client.editor.UiTheme;
 import com.cem.create_circuit.client.guide.BookPages.Picture;
@@ -24,7 +25,6 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -393,10 +393,6 @@ public final class GuideScreen extends Screen {
         return place.chapter == null ? "" : place.chapter.id();
     }
 
-    public int pageCount() {
-        return place.chapter == null ? 0 : pages(place).size();
-    }
-
     /** Puts the open book on the screen at once. */
     public void skipAnimation() {
         if (state != State.CLOSING) {
@@ -480,7 +476,7 @@ public final class GuideScreen extends Screen {
     // ---- search
 
     private void search() {
-        String q = query.trim().toLowerCase(Locale.ROOT);
+        String q = Search.plain(query.trim());
         if (q.isEmpty()) {
             found = List.of();
             return;
@@ -489,7 +485,7 @@ public final class GuideScreen extends Screen {
         for (Subject subject : subjects) {
             for (Chapter chapter : subject.chapters()) {
                 String title = Component.translatable(chapter.titleKey()).getString();
-                boolean named = title.toLowerCase(Locale.ROOT).contains(q);
+                boolean named = Search.plain(title).contains(q);
                 if (named || chapter.elements().stream().anyMatch(e -> has(e, q)) || !isCatalog(chapter) && chapter.details().stream().anyMatch(e -> has(e, q))) {
                     (named ? titles : texts).add(new Found(title, Component.translatable(subject.key()).getString(), chapter.icon().get(),
                             () -> go(named ? new Place(subject, chapter, false, 0) : pageWith(subject, chapter, q))));
@@ -507,7 +503,7 @@ public final class GuideScreen extends Screen {
                     boolean part = e instanceof GuidePage.PartCard;
                     String id = e instanceof GuidePage.PartCard c ? c.spec().id() : ((GuidePage.ExampleCard) e).exampleId();
                     String name = Component.translatable((part ? "part" : "example") + ".create_circuit." + id).getString();
-                    if (id.contains(q) || name.toLowerCase(Locale.ROOT).contains(q)) {
+                    if (id.contains(q) || Search.plain(name).contains(q)) {
                         cards.add(new Found(name, Component.translatable("guide.create_circuit.book." + (part ? "part" : "example")).getString(),
                                 chapter.icon().get(), () -> go(cardOf(id, part))));
                     }
@@ -524,7 +520,7 @@ public final class GuideScreen extends Screen {
     }
 
     private static boolean has(GuidePage.Element e, String q) {
-        return e.searchableText().toLowerCase(Locale.ROOT).contains(q);
+        return Search.plain(e.searchableText()).contains(q);
     }
 
     private Place pageWith(Subject subject, Chapter chapter, String q) {

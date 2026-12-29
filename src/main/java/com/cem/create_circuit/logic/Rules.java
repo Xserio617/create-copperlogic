@@ -240,7 +240,7 @@ public final class Rules {
     private static Node truth(Graph g, Condition c, Node source) {
         if (c.when.measured()) {
             Node limit = c.release == c.value ? g.add("threshold", c.value, "", "A", source)
-                    : g.add("hysteresis", c.above ? c.release | c.value << 8 : c.value - 1 | c.release << 8, "", "A", source);
+                    : g.add("hysteresis", c.above ? c.release | c.value << 8 : c.value - 1 | c.release << 8 | Sim.STARTS_ON, "", "A", source);
             return c.above ? limit : g.add("not", 0, "", "A", limit);
         }
         return switch (c.when) {

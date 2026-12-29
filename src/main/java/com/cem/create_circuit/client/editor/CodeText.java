@@ -235,9 +235,13 @@ final class CodeText {
             insert(STEP);
             return;
         }
-        remember();
         int a = startLine();
         int b = endLine();
+        if (back && lines.subList(a, b + 1).stream().allMatch(s -> indent(s).isEmpty())) {
+            return;
+        }
+        remember();
+        int length = lines.get(a).length();
         for (int i = a; i <= b; i++) {
             String s = lines.get(i);
             if (back) {
@@ -247,7 +251,7 @@ final class CodeText {
             }
         }
         if (a == b) {
-            moveTo(a, Math.max(0, endCol() - STEP.length()), false);
+            moveTo(a, Math.max(0, endCol() - (length - lines.get(a).length())), false);
             return;
         }
         moveTo(a, 0, false);

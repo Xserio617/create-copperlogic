@@ -607,4 +607,29 @@ final class WrenchTest {
         assertEquals("a = 1", Wrench.source(Wrench.HEADER + "a = 1"));
         assertEquals("mov r1, 1", Wrench.source("mov r1, 1"));
     }
+
+    @Test
+    void namesWithAnUnderscoreStayApart() {
+        Machine m = new Machine("_repeat1 = 7\nrepeat 3 times\nx = x + 1\nend\noutput 0 = _repeat1\noutput 1 = x").ticks(2);
+        assertEquals(7, m.out(0));
+        assertEquals(3, m.out(1));
+        m = new Machine("_limit1 = 7\nn = 3\nfor i = 1 to n\nx = x + 1\nend\noutput 0 = _limit1").ticks(2);
+        assertEquals(7, m.out(0));
+        m = new Machine("_keep0_1 = 7\na = 2\noutput 1 = a + twice(3)\noutput 0 = _keep0_1\ndefine twice v\nreturn v * 2\nend").ticks(2);
+        assertEquals(7, m.out(0));
+        assertEquals(8, m.out(1));
+        assertEquals(List.of("_a", "__b", "c"), Wrench.compile("_a = 1\n__b = 2\nc = 3\nrepeat 2 times\nend").memory().stream().map(Wrench.Slot::name).toList());
+        fails(2, "name_hint:_lamb|_lamp", "_lamp = 1\noutput 0 = _lamb");
+    }
+
+    @Test
+    void endlessLinesAndChainsAreRefused() {
+        for (int n : new int[]{1_000, 100_000}) {
+            fails(2, "depth:", "a = 1\nb = 1" + " + a".repeat(n));
+            fails(2, "depth:", "a = 1\nb = a" + " and a".repeat(n));
+            assertEquals("nested:", Wrench.compile("a = 1\nif a == 2\n" + "else if a == 3\n".repeat(n) + "end").error());
+        }
+        assertTrue(Wrench.compile("a = 1\nb = 1" + " + a".repeat(100)).ok());
+        assertTrue(Wrench.compile("a = 1\nif a == 2\n" + "else if a == 3\nb = 1\n".repeat(200) + "end").ok());
+    }
 }

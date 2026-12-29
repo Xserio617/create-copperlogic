@@ -40,8 +40,8 @@ public final class ModuleBlock extends BaseEntityBlock implements BusNetwork.Con
     /** Points at the machine. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    /** The first modes are {@link Sensors.Mode}; these follow. */
-    public static final int REDSTONE_IN = 10, REDSTONE_OUT = 11, SPEED_OUT = 12, SPEED_REVERSE_OUT = 13, RHEOSTAT_OUT = 14, MODES = 15;
+    /** The first modes are {@link Sensors.Mode}; these follow. The number is stored, so {@link Sensors.Mode#VEHICLE} came last. */
+    public static final int REDSTONE_IN = 10, REDSTONE_OUT = 11, SPEED_OUT = 12, SPEED_REVERSE_OUT = 13, RHEOSTAT_OUT = 14, VEHICLE = 15, MODES = 16;
 
     public ModuleBlock(Properties properties) {
         super(properties);
@@ -185,7 +185,7 @@ public final class ModuleBlock extends BaseEntityBlock implements BusNetwork.Con
                 default -> {
                     if (age++ % 4 == 0) {
                         value = mode == REDSTONE_IN ? level.getSignal(target, d)
-                                : Math.max(0, Sensors.read(level, target, d.getOpposite(), mode));
+                                : Math.max(0, Sensors.read(level, target, d.getOpposite(), mode == VEHICLE ? Sensors.Mode.VEHICLE.ordinal() : mode));
                     }
                     bus.write(level, channel, value);
                 }

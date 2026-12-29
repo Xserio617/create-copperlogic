@@ -1,6 +1,6 @@
 # Create: Copperlogic — Neler Yaptık?
 
-Sürüm **1.0.2** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
+Sürüm **1.0.3** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
 
 Bu dosya modda bugün ne olduğunu, hangi sürümde neyin geldiğini ve **ekrana nasıl yazı (ASCII) yazdırılacağını** anlatır.
 Üretimin ayrıntısı [PRODUCTION_CHAIN.md](PRODUCTION_CHAIN.md), sürümlerin tam listesi [CHANGELOG.md](../CHANGELOG.md) dosyasında.
@@ -151,6 +151,7 @@ FE kullanan modlarla (TFMG, Power Grid, New Age, Crafts & Additions, Mekanism...
 | **1.0.1.7** | Diyot, Zener Diyot, Kapasitör ve Reosta; reosta bilgisayardan kontrol edilir. Devre editöründe tasarım kaybettiren hatalar düzeltildi. |
 | **1.0.1.8** | Yaratıcı Batarya ve yapı blokları; el kitabı gerçek bir kitap gibi, sonunda editörün bütün parçalarını anlatan Gelişmiş konusu var; devre editörü sadeleşti; Kablo Makası sağ tıkta açılıp kapanıyor; yeni ikonlar. |
 | **1.0.2** | Şerit kabloyla konuşan kartlar, Wrench'te `go x, y, z`; kartlar tren ve zeplinlerde çalışıyor. 11 ham madde, Elektrikli Isıtıcı ve Öğütücü, iki yeni ampul, her ağaç için atölye ahşabı, yeni kaplamalar ve iki kapı. |
+| **1.0.3** | Devre editöründe 130 canlı ders, sonunda Wrench dili; kablosuz parçalarda yazarak eşya arama; Gösterge, Hoparlör ve Tek Tuşlu Kumanda; Aeronautics için Araçlar sayfası ve algılayıcılar; yapı blokları ve kapı tarifleri; tasarımı dosyaya kaydetme; kitap resimleri düzeldi. |
 
 2.1.0 ile 2.2.0'ın bir bölümünü Gemini yazdı; sonra gözden geçirildi, 2.2.1 ve 2.3.0'da düzeltildi.
 
@@ -325,11 +326,11 @@ Karta sağ tıkla, pirinç kenarlı parçalara bas ve ne değiştiğine bak. Kol
 
 ### Sıfırlama ve kurulum
 - **Sıfırlama:** En sondaki düğme veya `/function copperlogic:reset` atölyeyi ve ders duvarını ilk haline döndürür: bloklar, kartlar, sandıklar, teller, yazılar. Atölye alanına konan her şey ve masada kayıtlı tasarımların listesi silinir.
-- **Kurmak:** `sh tools/demo_world.sh` dünyayı oyunda kurar, dener ve `build/Copperlogic-Tutorial-World.zip` olarak paketler. Zip'i `saves` klasörüne aç.
+- **Kurmak:** `sh tools/world.sh demo` dünyayı oyunda kurar, dener ve `build/Copperlogic-Tutorial-World.zip` olarak paketler. Zip'i `saves` klasörüne aç.
 - **Denemek:** `sh tools/shots.sh demo_open` paketlenmiş dünyayı açar, atölyeyi yıkar, düğmeyle geri getirir ve blok blok karşılaştırır.
 
 ### Tanıtım videosu için sahne
-- `sh tools/showcase.sh` "Copperlogic Showcase" dünyasını kurar ve `build/Copperlogic-Showcase.zip` olarak paketler; `sh tools/shots.sh showcase_open` paketi açıp dener.
+- `sh tools/world.sh showcase` "Copperlogic Showcase" dünyasını kurar ve `build/Copperlogic-Showcase.zip` olarak paketler; `sh tools/shots.sh showcase_open` paketi açıp dener.
 - Konusu devre kartı tasarlamak: masada çiz, presle bakıra bas, asitle aşındır, del, parça tak, lehimle, iki kolun arasına as. Aynı duvarın sağında bilgisayar, tepki oyunu ve beş küçük kart çalışır. Arkadaki duvarda sıfırlama ve eşya düğmeleri var.
 
 ## 7. Testler ve durum

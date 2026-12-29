@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_circuit:machine_plating"
+  },
+  "result": {
+    "id": "create_circuit:tread_plating",
+    "count": 1
+  }
+}

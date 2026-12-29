@@ -367,7 +367,19 @@ public final class Sim {
         settleOneByOne();
         settle();
         boot = false;
+        for (Cell c : cells) {
+            if (startsOn(c)) {
+                enqueue(c); // decides once the world has been read
+            }
+        }
         screenVersion++;
+    }
+
+    /** A hysteresis with this bit is on when the power comes and its value lies between the limits. */
+    static final int STARTS_ON = 1 << 16;
+
+    private static boolean startsOn(Cell c) {
+        return c.op == Op.HYSTERESIS && (c.part.param & STARTS_ON) != 0;
     }
 
     void wakeForTest() {
@@ -430,7 +442,8 @@ public final class Sim {
         settle();
         if (analog != null) {
             for (int i = 0; i < Analog.steps(); i++) {
-                evals += analog.pass();
+                evals += analog.pass(evalLimit - evals);
+                overloaded |= analog.behind();
                 analog.report(listener);
                 settle();
             }
@@ -610,7 +623,10 @@ public final class Sim {
             return;
         }
         for (int rounds = 0; !overloaded; rounds++) {
-            int work = analog.follow();
+            int work = analog.follow(evalLimit - evals);
+            if (analog.behind()) {
+                overloaded = true; // the rest follows in the next tick
+            }
             if (work == 0) {
                 return;
             }
@@ -908,7 +924,9 @@ public final class Sim {
             }
             case THRESHOLD -> o[0] = val[in[0]] >= (c.part.param & 255) ? 1 : 0;
             case HYSTERESIS -> {
-                if (val[in[0]] >= (c.part.param >> 8 & 255)) {
+                if (boot && startsOn(c)) {
+                    c.s = 1;
+                } else if (val[in[0]] >= (c.part.param >> 8 & 255)) {
                     c.s = 1;
                 } else if (val[in[0]] <= (c.part.param & 255)) {
                     c.s = 0;
@@ -1246,7 +1264,7 @@ public final class Sim {
         if (n == 0xFFFF) {
             return null;
         }
-        byte[] data = new byte[Math.min(n, 4096)];
+        byte[] data = new byte[n];
         in.readFully(data);
         return data;
     }

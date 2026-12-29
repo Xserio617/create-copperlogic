@@ -51,7 +51,8 @@ public final class ElectromagnetBlock extends ElectricBlock.Standing {
     static double fieldAround(Level level, BlockPos pos, Direction.Axis axis) {
         double sum = 0;
         for (Direction d : Direction.values()) {
-            if (d.getAxis() != axis && level.getBlockEntity(pos.relative(d)) instanceof Entity e
+            // a grid also runs where its neighbours are not loaded, and asking would load them
+            if (d.getAxis() != axis && level.isLoaded(pos.relative(d)) && level.getBlockEntity(pos.relative(d)) instanceof Entity e
                     && e.getBlockState().getValue(FACING) == d.getOpposite()) {
                 sum += e.field;
             }
@@ -88,7 +89,7 @@ public final class ElectromagnetBlock extends ElectricBlock.Standing {
 
         private Machine machine() {
             Direction facing = getBlockState().getValue(FACING);
-            return level != null && level.getBlockEntity(worldPosition.relative(facing)) instanceof Machine m
+            return level != null && level.isLoaded(worldPosition.relative(facing)) && level.getBlockEntity(worldPosition.relative(facing)) instanceof Machine m
                     && m.shaftAxis() != facing.getAxis() ? m : null;
         }
 

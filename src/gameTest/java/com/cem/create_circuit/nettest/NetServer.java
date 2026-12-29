@@ -4,7 +4,6 @@ import com.cem.create_circuit.Config;
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.logic.Design;
-import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Sim;
 import com.cem.create_circuit.world.BoardBlock;
 import com.cem.create_circuit.world.BoardRunner;

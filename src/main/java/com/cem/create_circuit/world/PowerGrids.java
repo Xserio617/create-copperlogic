@@ -1,9 +1,11 @@
 package com.cem.create_circuit.world;
 
 import com.cem.create_circuit.Config;
+import com.cem.create_circuit.compat.Vessels;
 import com.cem.create_circuit.logic.Grid;
 import com.cem.create_circuit.logic.PowerMath;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -15,6 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -191,10 +195,12 @@ public final class PowerGrids {
             }
             for (Ports.Link l : List.copyOf(e.ports().links())) {
                 BlockPos pos = be.getBlockPos().offset(l.offset);
-                if (!level.isLoaded(pos)) {
+                boolean loaded = level.isLoaded(pos);
+                // a vessel loads as a whole, so what is not there does not belong to it
+                if (!loaded && !Vessels.aboard(level, be.getBlockPos().getCenter())) {
                     continue; // joins again when its chunk loads
                 }
-                BlockEntity other = level.getBlockEntity(pos);
+                BlockEntity other = loaded ? level.getBlockEntity(pos) : null;
                 if (!(other instanceof Electric o) || l.from >= e.terminals() || l.to >= o.terminals()
                         || o.ports().links().stream().noneMatch(l::mirrors)) {
                     // a contraption took the other end away, or a terminal is gone
@@ -384,10 +390,31 @@ public final class PowerGrids {
         return back.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    /** For {@code onRemove} of every electric block, before the block entity goes. */
-    static void removed(BlockState state, Level level, BlockPos pos, BlockState now) {
+    /**
+     * For {@code onRemove} of every electric block, before the block entity goes. A block that is {@code moved}, as Sable does it for
+     * a vessel, takes its wires along; what stays behind notices by itself that the other end is gone.
+     */
+    static void removed(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         if (!level.isClientSide && !state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof Electric e) {
-            strip((BlockEntity) e, -1);
+            if (moved) {
+                changed(level);
+            } else {
+                strip((BlockEntity) e, -1);
+            }
+        } else if (!level.isClientSide && turned(state, now)) {
+            changed(level); // its terminals and what it touches are somewhere else
         }
+    }
+
+    /** Whether the same block looks another way; lights and switches do not count. */
+    private static boolean turned(BlockState a, BlockState b) {
+        for (Property<?> p : a.getProperties()) {
+            Object was = a.getValue(p);
+            if ((was instanceof Direction || was instanceof Direction.Axis || was instanceof AttachFace || p == Pose.TURN)
+                    && b.hasProperty(p) && !was.equals(b.getValue(p))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

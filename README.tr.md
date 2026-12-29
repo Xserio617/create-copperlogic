@@ -73,6 +73,7 @@ Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe der
 - **Bataryalar** Akışkan Tankı gibi birleşip büyür.
 - **Elektrikli makineler** mil istemez. Elektrikli Mikser, Testere ve Öğütücü 3 kat hızlıdır, Hidrolik Pres bir seferde 10 eşya basar, karşılığında çok güç harcar. **Elektrikli Isıtıcı** Hazne'yi alevsiz ısıtır.
 - **Voltmetre**, **Ampermetre** ve elde tutulan **Multimetre** olan biteni gösterir.
+- **Gösterge** hızı, sıvıyı, eşyayı ya da uzaktaki bir değeri ibreyle gösterir, **Hoparlör** kartın yolladığı notaları çalar, **Tek Tuşlu Kumanda** tek bir Redstone Bağlantısı frekansı yollar.
 
 Çıplak teller çarpar, Kurutulmuş Su Yosunu onları yalıtır. Fazla gerilim telleri eritir, makineleri patlatabilir; sunucu ayarından kapatılır.
 
@@ -82,18 +83,20 @@ Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe der
 
 ## Hareket halinde
 
-Kartlar trenlerde ve Create: Aeronautics zeplinlerinde de çalışır. Program `go x, y, z` ile bir yere gidebilir. Aynı şerit kabloya bağlı kartlar birbirine mesaj ve program yollar.
+Kartlar trenlerde ve Create: Aeronautics zeplin, araba ve uçaklarında da çalışır. Program `go x, y, z` ile bir yere gidebilir; uçağı yine sen kaldırıp indirirsin. Aynı şerit kabloya bağlı kartlar birbirine mesaj ve program yollar.
 
 ## Yapı blokları
 
 ![Kaplamalar, paneller, tuğla, kapılar ve atölye ahşabı](docs/images/blocks.jpg)
 
-Kaplamalar, paneller, karolar, iki kapı ve her ağaç türü için atölye ahşabı var. Henüz tarifleri yok, yani yaratıcı mod için.
+Kaplamalar, paneller, karolar, iki kapı ve her ağaç türü için atölye ahşabı var. Atölye ahşabını istediğin ağacın tahtasını testereyle keserek yaparsın; kalanı için metal levha, taş kesici ya da testere ve birkaç pirinç parçası yeter.
 
 ## Kurarak öğren
 
 | ![El kitabının konuları](docs/images/handbook.jpg) | ![Hareketli resimli bir sayfa](docs/images/handbook_page.jpg) |
 |---|---|
+
+Devre editörü kendini öğretir: 130 küçük canlı ders ilk lambadan başlar, bütün parçalardan geçer ve Wrench diliyle biter. ? düğmesi açar.
 
 El kitabında tıklanabilen devrelerle dolu 22 bölüm var. Her parçanın kendi küçük deneme devresi bulunur. Mühendis gözlüğü, bir kuralın neden açık ya da kapalı olduğunu söyler.
 

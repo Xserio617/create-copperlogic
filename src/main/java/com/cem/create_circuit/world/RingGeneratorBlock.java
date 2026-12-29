@@ -10,6 +10,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -95,6 +97,19 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
         if (!level.isClientSide && !old.is(this) && size.radius > 1) {
+            if (moved) { // its parts are still to come
+                level.scheduleTick(pos, this, 3);
+            } else {
+                RotorPartBlock.placeAround(level, pos, getRotationAxis(state));
+            }
+        }
+    }
+
+    /** After a move, when parts that did not fit are gone. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        super.tick(state, level, pos, random);
+        if (size.radius > 1) {
             RotorPartBlock.placeAround(level, pos, getRotationAxis(state));
         }
     }
@@ -102,7 +117,7 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         boolean gone = !level.isClientSide && !state.is(now.getBlock());
-        PowerGrids.removed(state, level, pos, now);
+        PowerGrids.removed(state, level, pos, now, moved);
         super.onRemove(state, level, pos, now, moved);
         if (gone) {
             for (BlockPos p : ring(pos, getRotationAxis(state), size.radius)) {
@@ -110,7 +125,9 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
                     housing.release();
                 }
             }
-            if (size.radius > 1) {
+            if (size.radius > 1 && moved) {
+                RotorPartBlock.leaveAround(level, pos, getRotationAxis(state));
+            } else if (size.radius > 1) {
                 RotorPartBlock.removeAround(level, pos, getRotationAxis(state));
             }
         }

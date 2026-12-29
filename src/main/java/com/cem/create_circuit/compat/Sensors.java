@@ -1,5 +1,6 @@
 package com.cem.create_circuit.compat;
 
+import com.cem.create_circuit.world.ModuleBlock;
 import com.cem.create_circuit.world.PowerNode;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
@@ -20,7 +21,13 @@ import net.neoforged.neoforge.items.IItemHandler;
 public final class Sensors {
 
     /** Order is stored in designs; only append. */
-    public enum Mode { ITEMS, FLUID, ENERGY, SPEED, STRESS, COMPARATOR, REVERSED, ITEM_COUNT, LIGHT, VOLTAGE }
+    public enum Mode { ITEMS, FLUID, ENERGY, SPEED, STRESS, COMPARATOR, REVERSED, ITEM_COUNT, LIGHT, VOLTAGE, VEHICLE;
+
+        /** The name of a mode. The Interface Module had more modes of its own before the last one came, so that one is behind them. */
+        public static String key(int mode) {
+            return "module.create_circuit.mode." + (mode == VEHICLE.ordinal() ? ModuleBlock.VEHICLE : mode);
+        }
+    }
 
     private static final Mode[] MODES = Mode.values();
 
@@ -57,6 +64,7 @@ public final class Sensors {
                 }
                 yield be == null ? -1 : ElectricMods.voltage(be);
             }
+            case VEHICLE -> VehicleSensors.read(level.getBlockEntity(pos));
         };
     }
 

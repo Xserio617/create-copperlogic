@@ -147,6 +147,8 @@ public final class Analog {
     private final Sim sim;
     private final Layout layout;
     private final Group[] groups;
+    private int turn;
+    private boolean behind;
     private final Device[] devices;
 
     private Analog(Sim sim, Layout layout, List<Sim.Cell> cells, List<Netlist.Node> nodes) {
@@ -303,11 +305,32 @@ public final class Analog {
 
     // time
 
-    /** Follows the last changes at once; capacitors keep their charge. Returns the work done. */
-    int follow() {
-        int work = 0;
-        for (Group g : groups) {
+    /** Whether the last call stopped before all groups had their turn. */
+    boolean behind() {
+        return behind;
+    }
+
+    /** True when there is no room left; the group that has to wait is the first one next time. */
+    private boolean full(int work, int room, int group) {
+        if (work < room) {
+            return false;
+        }
+        behind = true;
+        turn = group;
+        return true;
+    }
+
+    /** Follows the last changes at once; capacitors keep their charge. Stops at {@code room} and returns the work done. */
+    int follow(int room) {
+        int work = 0, from = turn;
+        behind = false;
+        for (int i = 0; i < groups.length; i++) {
+            int at = (from + i) % groups.length;
+            Group g = groups[at];
             if (g.dirty) {
+                if (full(work, room, at)) {
+                    break;
+                }
                 g.dirty = false;
                 work += solve(g, INSTANT);
             }
@@ -316,11 +339,17 @@ public final class Analog {
     }
 
     /** Lets one of {@link #STEPS} parts of a tick pass for the capacitors. */
-    int pass() {
-        int work = 0;
-        for (Group g : groups) {
+    int pass(int room) {
+        int work = 0, from = turn;
+        behind = false;
+        for (int i = 0; i < groups.length; i++) {
+            int at = (from + i) % groups.length;
+            Group g = groups[at];
             if (!g.charges || !g.awake) {
                 continue;
+            }
+            if (full(work, room, at)) {
+                break;
             }
             work += solve(g, STEP);
             double most = 0;
@@ -442,7 +471,7 @@ public final class Analog {
         for (Device d : g.devices) {
             d.amps = current(d, dt);
         }
-        return n * round;
+        return round * (n + n * n * n / 64); // about 64 steps of the elimination take as long as one gate
     }
 
     /** Adds the equations of one part; false while its tangent is still moving. */

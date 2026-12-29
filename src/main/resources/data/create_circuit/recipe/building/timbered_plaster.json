@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create_circuit:workshop_plaster"
+    },
+    {
+      "item": "create_circuit:workshop_plaster"
+    },
+    {
+      "item": "create_circuit:workshop_plaster"
+    },
+    {
+      "item": "create_circuit:workshop_plaster"
+    },
+    {
+      "tag": "create_circuit:workshop_beams"
+    }
+  ],
+  "result": {
+    "id": "create_circuit:timbered_plaster",
+    "count": 4
+  }
+}

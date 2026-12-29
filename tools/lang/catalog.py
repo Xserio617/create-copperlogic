@@ -24,7 +24,6 @@ TEXT = {
         "Copied to clipboard — open Engineer's Table and use Import.",
         "Panoya kopyalandı. Mühendis Masası'nda İçe Aktar'a bas.",
     ),
-    "guide.create_circuit.cat.f1_hint": ("F1: Handbook", "F1: El Kitabı"),
 
     # What each part is for
     # Logic
@@ -304,8 +303,8 @@ TEXT = {
         "Redstone Bağlantısı ile 0-15 arası güçte sinyal gönderir.",
     ),
     "catalog.create_circuit.part.sensor.use": (
-        "Reads an adjacent chest, tank, battery, kinetic shaft, comparator, light, or voltage (10 modes).",
-        "Yanındaki sandığı, tankı, bataryayı, dönen şaftı, ışığı veya voltajı okur. 10 ayrı modu var.",
+        "Reads an adjacent chest, tank, battery, kinetic shaft, comparator, light, voltage or a sensor of Create: Aeronautics (11 modes).",
+        "Yanındaki sandığı, tankı, bataryayı, dönen şaftı, ışığı, voltajı veya Create: Aeronautics sensörünü okur. 11 ayrı modu var.",
     ),
     "catalog.create_circuit.part.speed_out.use": (
         "Sets the target RPM and direction of an adjacent Create Rotation Speed Controller.",

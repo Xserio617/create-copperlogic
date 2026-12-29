@@ -8,6 +8,9 @@ import net.neoforged.neoforge.common.NeoForge;
 /** Starts the connections to other mods; optional ones only when the mod is present. */
 public final class Compat {
 
+    /** Whether the vehicles of Create: Aeronautics are in the game; the handbook then has a page about them. */
+    public static final boolean AERONAUTICS = ModList.get().isLoaded("aeronautics");
+
     private Compat() {
     }
 

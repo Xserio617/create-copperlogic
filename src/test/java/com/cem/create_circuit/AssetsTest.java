@@ -274,4 +274,33 @@ final class AssetsTest {
             });
         }
     }
+
+    /** A picture nobody names only makes the mod larger. Some names are put together in the code, those are given as patterns. */
+    @Test
+    void everyPictureIsUsed() throws IOException {
+        StringBuilder all = new StringBuilder();
+        for (Path root : List.of(JAVA, ASSETS.resolve("models"), ASSETS.resolve("blockstates"), ASSETS.resolve("particles"),
+                Path.of("src/generated/resources/assets"))) {
+            if (!Files.exists(root)) {
+                continue;
+            }
+            try (Stream<Path> files = Files.walk(root)) {
+                for (Path p : files.filter(p -> p.toString().endsWith(".java") || p.toString().endsWith(".json")).toList()) {
+                    all.append(Files.readString(p));
+                }
+            }
+        }
+        Pattern built = Pattern.compile("gui/sprites/(book/(mini|subject)_\\w+|button_\\w+|icon/\\w+|part/\\w+|scene/(gear|wave)_\\d)|gui/turn/(cover|leaf)_\\d+|block/\\w+_flow");
+        List<String> unused = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(ASSETS.resolve("textures"))) {
+            for (Path p : files.filter(p -> p.toString().endsWith(".png")).toList()) {
+                String name = ASSETS.resolve("textures").relativize(p).toString().replace('\\', '/').replace(".png", "");
+                String last = Pattern.quote(name.substring(name.lastIndexOf('/') + 1));
+                if (!built.matcher(name).matches() && !Pattern.compile("[\"/:]" + last + "(\\.png)?\"").matcher(all).find()) {
+                    unused.add(name);
+                }
+            }
+        }
+        assertEquals(List.of(), unused);
+    }
 }

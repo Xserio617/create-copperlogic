@@ -6,7 +6,7 @@ import com.cem.create_circuit.logic.Draft;
 import com.cem.create_circuit.world.BatteryBankBlock;
 import com.cem.create_circuit.world.CircuitHostEntity;
 import com.cem.create_circuit.world.Electric;
-import com.cem.create_circuit.world.ElectricMachine;
+import com.cem.create_circuit.world.ElectromagnetBlock;
 import com.cem.create_circuit.world.PowerGrids;
 import com.cem.create_circuit.world.Side;
 import com.cem.create_circuit.world.TableBlock;
@@ -14,6 +14,8 @@ import com.cem.create_circuit.world.WireKind;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.StructureTransform;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -39,6 +41,7 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -171,6 +174,64 @@ public final class RegressionTests {
             eq(t, 2, lying(t, Reg.COPPER_WIRE.get()), "pieces after landing");
             t.succeed();
         });
+    }
+
+    /** The outputs belong to the sides of the board, so they go around with it. */
+    @GameTest(template = ROOM)
+    public static void turnedBoardTurnsItsSignal(GameTestHelper t) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        CircuitHostEntity be = board(t, pos, Direction.NORTH, link(part("const1", 1), "Y", part("rs_out", Side.LEFT.ordinal()), "A"));
+        Direction[] on = new Direction[1];
+        t.runAtTickTime(8, () -> {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                on[0] = signalFrom(t, pos, d) > 0 ? d : on[0];
+            }
+            check(t, on[0] != null, "The board should give a signal");
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                t.setBlock(pos.relative(d), Blocks.REDSTONE_LAMP);
+            }
+            t.getLevel().setBlockAndUpdate(t.absolutePos(pos), t.getBlockState(pos).rotate(t.getLevel(), t.absolutePos(pos), Rotation.CLOCKWISE_90));
+        });
+        t.runAtTickTime(20, () -> {
+            check(t, be.front() == Direction.EAST, "It looks to " + be.front());
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                boolean wanted = d == on[0].getClockWise();
+                eq(t, wanted, signalFrom(t, pos, d) > 0, "signal to " + d);
+                eq(t, wanted, t.getBlockState(pos.relative(d)).getValue(BlockStateProperties.LIT), "lamp " + d);
+            }
+            t.succeed();
+        });
+    }
+
+    /**
+     * A magnet without wires is fed by the machine it points to, also when it is turned there later.
+     * It runs alone: any electric block that another test places would refresh the grids of the whole world.
+     */
+    @GameTest(template = ROOM, timeoutTicks = 400, batch = "turned")
+    public static void turnedMagnetFindsItsGenerator(GameTestHelper t) {
+        BlockPos at = new BlockPos(3, 2, 3), up = at.above(), motor = at.south();
+        t.setBlock(motor, AllBlocks.CREATIVE_MOTOR.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.NORTH));
+        t.setBlock(at, Reg.ALTERNATOR.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        BlockState away = Reg.COPPER_COIL.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
+        t.setBlock(up, away);
+        t.runAtTickTime(3, () -> ((CreativeMotorBlockEntity) t.getBlockEntity(motor)).getAllBehaviours().stream()
+                .filter(b -> b instanceof ScrollValueBehaviour).forEach(b -> ((ScrollValueBehaviour) b).setValue(128)));
+        t.runAtTickTime(60, () -> {
+            check(t, field(t, up) < 0.05, "It looks away but has a field of " + field(t, up));
+            t.setBlock(up, away.setValue(BlockStateProperties.FACING, Direction.DOWN));
+        });
+        t.runAtTickTime(180, () -> {
+            check(t, field(t, up) > 0.5, "Turned to the generator it has a field of " + field(t, up));
+            t.setBlock(up, away);
+        });
+        t.runAtTickTime(300, () -> {
+            check(t, field(t, up) < 0.05, "Turned away it still has a field of " + field(t, up));
+            t.succeed();
+        });
+    }
+
+    private static double field(GameTestHelper t, BlockPos magnet) {
+        return ((ElectromagnetBlock.Entity) t.getBlockEntity(magnet)).field();
     }
 
     /** A chunk can be saved before its boards ran once, and a design may be missing for a while. */

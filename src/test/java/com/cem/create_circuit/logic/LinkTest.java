@@ -119,9 +119,25 @@ final class LinkTest {
         assertEquals(64, c.read(Course.HEADING));
         c.at(100.5, 90.5, -100.5, -90); // looks east
         assertEquals(90, c.read(Course.LEFT));
+        c.moves(12.4, -20, 7);
+        assertEquals(12, c.read(Course.SPEED));
+        assertEquals(0, c.read(Course.NOSE_UP));
+        assertEquals(20, c.read(Course.NOSE_DOWN));
+        assertEquals(0, c.read(Course.LEAN_LEFT));
+        assertEquals(7, c.read(Course.LEAN_RIGHT));
         c.at(-300, 0, 0, 0);
         assertEquals(-300, (short) (c.read(Course.PLACE) | c.read(Course.PLACE + 1) << 8));
         assertEquals(255, c.read(Course.DISTANCE));
+    }
+
+    @Test
+    void aVehicleKnowsHowItMoves() {
+        Sim sim = board("output 0 = speed\noutput 1 = nose_up + nose_down\noutput 2 = lean_left\n");
+        sim.course().moves(9, 15, -30);
+        run(sim, 2);
+        assertEquals(9, cell(sim, "mcu").out(0));
+        assertEquals(15, cell(sim, "mcu").out(1));
+        assertEquals(30, cell(sim, "mcu").out(2));
     }
 
     @Test
@@ -136,5 +152,17 @@ final class LinkTest {
         assertTrue(Wrench.compile("go 1, 2\n").error() != null);
         assertTrue(Wrench.compile("go 1, 2, 40000\n").error().startsWith("place:"));
         assertTrue(Wrench.compile("send 16, 1\n").error().startsWith("port:"));
+    }
+
+    @Test
+    void longProgramsFromTheCableAreSavedWhole() {
+        Sim to = board("output 0 = 1\n", "code_in", "msg_in"), again = board("output 0 = 1\n", "code_in", "msg_in");
+        byte[] program = new byte[Design.MAX_DATA];
+        java.util.Arrays.fill(program, (byte) 5);
+        to.mail().deliver(new Mail.Packet(2, 0, program));
+        to.mail().deliver(new Mail.Packet(9, 77, null));
+        assertTrue(again.load(to.save()));
+        assertArrayEquals(program, again.mail().program(2));
+        assertEquals(77, again.mail().take(9));
     }
 }

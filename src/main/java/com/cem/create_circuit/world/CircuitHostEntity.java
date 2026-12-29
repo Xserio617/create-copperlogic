@@ -54,6 +54,7 @@ public abstract class CircuitHostEntity extends BlockEntity
     private boolean unloaded;
     /** False until the signal that was saved has been compared with what the circuits say now. */
     private boolean settled;
+    private boolean turned;
 
     /** Takes energy only. Handing it back out would let two storages push it back and forth forever. */
     private final IEnergyStorage input = new IEnergyStorage() {
@@ -191,6 +192,12 @@ public abstract class CircuitHostEntity extends BlockEntity
         if (!settled && !waited) {
             settled = true;
             updateRedstone();
+            if (turned) { // even the same signals now go through other blocks
+                turned = false;
+                for (Direction d : Direction.values()) {
+                    level.updateNeighborsAt(worldPosition.relative(d), getBlockState().getBlock());
+                }
+            }
         }
         if (age++ % 2 == 0) {
             sync();
@@ -320,6 +327,11 @@ public abstract class CircuitHostEntity extends BlockEntity
     }
 
     @Override
+    public boolean aboard() {
+        return ride != null || Vessels.aboard(level, worldPosition.getCenter());
+    }
+
+    @Override
     public Vec3 place() {
         return ride == null ? Vessels.place(level, worldPosition.getCenter()) : ride.context().position;
     }
@@ -327,6 +339,12 @@ public abstract class CircuitHostEntity extends BlockEntity
     @Override
     public Vec3 ahead() {
         Vec3 way = BoardRunner.Host.super.ahead();
+        return ride == null ? Vessels.way(level, worldPosition.getCenter(), way) : ride.context().rotation.apply(way);
+    }
+
+    @Override
+    public Vec3 roof() {
+        Vec3 way = BoardRunner.Host.super.roof();
         return ride == null ? Vessels.way(level, worldPosition.getCenter(), way) : ride.context().rotation.apply(way);
     }
 
@@ -362,6 +380,12 @@ public abstract class CircuitHostEntity extends BlockEntity
     @Override
     public void redstoneChanged() {
         updateRedstone();
+    }
+
+    /** The block was turned; its entity learns that only after the block, so the signals follow in the next tick. */
+    void turned() {
+        turned = true;
+        settled = false;
     }
 
     private void updateRedstone() {

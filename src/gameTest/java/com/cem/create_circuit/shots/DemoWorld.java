@@ -80,7 +80,7 @@ import java.util.function.Consumer;
 
 /**
  * Builds the sample world: one long workshop wall with a station for each thing the mod can do, all of them
- * running, each with a text that says what to try. Made by tools/demo_world.sh, photographed on the way.
+ * running, each with a text that says what to try. Made by tools/world.sh, photographed on the way.
  */
 final class DemoWorld {
 

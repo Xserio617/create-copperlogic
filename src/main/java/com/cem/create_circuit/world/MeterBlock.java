@@ -12,9 +12,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -60,8 +58,12 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
     /** On the floor and at the ceiling a dial looks at the player. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return towards(defaultBlockState(), context);
+    }
+
+    static BlockState towards(BlockState state, BlockPlaceContext context) {
         Direction face = Aim.top(context);
-        return super.getStateForPlacement(context).setValue(TURNED,
+        return state.setValue(FACING, face).setValue(TURNED,
                 face.getAxis().isVertical() && context.getHorizontalDirection().getAxis() == Direction.Axis.Z);
     }
 
@@ -74,12 +76,20 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
     /** Around its own axis the terminals change places, otherwise it goes to another side. */
     @Override
     public BlockState getRotatedBlockState(BlockState state, Direction side) {
+        return wrenched(state, side);
+    }
+
+    static BlockState wrenched(BlockState state, Direction side) {
         Direction facing = state.getValue(FACING);
         return facing.getAxis() == side.getAxis() ? state.cycle(TURNED) : state.setValue(FACING, facing.getClockWise(side.getAxis()));
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape(state);
+    }
+
+    static VoxelShape shape(BlockState state) {
         Direction facing = state.getValue(FACING);
         return GaugeBlock.GAUGE.get(facing, facing.getAxis() == Direction.Axis.Z ? !state.getValue(TURNED) : state.getValue(TURNED));
     }

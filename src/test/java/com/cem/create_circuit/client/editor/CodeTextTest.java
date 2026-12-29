@@ -116,4 +116,21 @@ final class CodeTextTest {
             assertEquals(last, t.text());
         }
     }
+
+    @Test
+    void shiftTabWithoutAnIndentLeavesTheCursorAlone() {
+        CodeText t = new CodeText("abcdef\n  xy\n z");
+        t.moveTo(0, 4, false);
+        t.tab(true);
+        assertEquals(4, t.col());
+        assertFalse(t.undo(), "nothing was changed");
+        t.moveTo(1, 3, false);
+        t.tab(true);
+        assertEquals("abcdef\nxy\n z", t.text());
+        assertEquals(1, t.col());
+        t.moveTo(2, 2, false);
+        t.tab(true);
+        assertEquals("abcdef\nxy\nz", t.text());
+        assertEquals(1, t.col());
+    }
 }

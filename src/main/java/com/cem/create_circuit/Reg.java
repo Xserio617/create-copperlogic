@@ -10,9 +10,9 @@ import com.cem.create_circuit.item.CircuitBlockItem;
 import com.cem.create_circuit.item.CircuitItem;
 import com.cem.create_circuit.item.GuideBookItem;
 import com.cem.create_circuit.item.MultimeterItem;
+import com.cem.create_circuit.item.RemoteItem;
 import com.cem.create_circuit.item.RefillableItem;
 import com.cem.create_circuit.item.WireItem;
-import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.world.AlternatorBlock;
 import com.cem.create_circuit.world.RotorPartBlock;
@@ -38,7 +38,9 @@ import com.cem.create_circuit.world.ElectricMixerBlock;
 import com.cem.create_circuit.world.ElectricMotorBlock;
 import com.cem.create_circuit.world.ElectricSawBlock;
 import com.cem.create_circuit.world.HydraulicPressBlock;
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.MeterBlock;
+import com.cem.create_circuit.world.SpeakerBlock;
 import com.cem.create_circuit.world.ElectromagnetBlock;
 import com.cem.create_circuit.world.InsulatorBlock;
 import com.cem.create_circuit.world.KeyboardBlock;
@@ -109,7 +111,6 @@ public final class Reg {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateCircuit.MOD_ID);
 
-    /** Made by tools/gen_sounds.py. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SOUND_MOTOR = sound("electric_motor"), SOUND_GENERATOR = sound("generator"),
             SOUND_LARGE_GENERATOR = sound("large_generator"), SOUND_SAW = sound("electric_saw"), SOUND_GEARBOX = sound("gearbox"),
             SOUND_PUMP = sound("hydraulic_pump"), SOUND_PRESS = sound("press_hit"), SOUND_ARM = sound("pneumatic_arm");
@@ -121,6 +122,9 @@ public final class Reg {
     /** Parts have been put on the board, but not soldered. */
     public static final Supplier<DataComponentType<Boolean>> FITTED = flag("fitted");
     public static final Supplier<DataComponentType<Boolean>> SOLDERED = flag("pcb_soldered");
+    /** What a remote sends on, two items written as "namespace:item|namespace:item". */
+    public static final Supplier<DataComponentType<String>> FREQUENCY = COMPONENTS.register("frequency",
+            () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
     /** Drawing of version 1 and 2; converted when found. */
     public static final Supplier<DataComponentType<CompoundTag>> LEGACY_DESIGN = COMPONENTS.register("pcb_design",
             () -> DataComponentType.<CompoundTag>builder().persistent(CompoundTag.CODEC)
@@ -240,6 +244,8 @@ public final class Reg {
     public static final List<DeferredBlock<SlidingDoorBlock>> DOORS = List.of(STEEL_FOLDING_DOOR, WORKSHOP_SLIDING_DOOR);
     public static final DeferredBlock<MeterBlock> VOLTMETER = block("voltmeter", p -> new MeterBlock(p, false), machine(MapColor.STONE));
     public static final DeferredBlock<MeterBlock> AMMETER = block("ammeter", p -> new MeterBlock(p, true), machine(MapColor.STONE));
+    public static final DeferredBlock<DashboardGaugeBlock> DASHBOARD_GAUGE = block("dashboard_gauge", DashboardGaugeBlock::new, machine(MapColor.COLOR_CYAN));
+    public static final DeferredBlock<SpeakerBlock> SPEAKER = block("speaker", SpeakerBlock::new, wood().noOcclusion());
     public static final DeferredBlock<ElectricMixerBlock> ELECTRIC_MIXER = block("electric_mixer", ElectricMixerBlock::new, machine(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<ElectricSawBlock> ELECTRIC_SAW = block("electric_saw", ElectricSawBlock::new, machine(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<ElectricDeployerBlock> ELECTRIC_DEPLOYER = block("electric_deployer", ElectricDeployerBlock::new, machine(MapColor.COLOR_ORANGE));
@@ -287,6 +293,8 @@ public final class Reg {
     public static final Supplier<BlockEntityType<BatteryBankBlock.Entity>> CREATIVE_BATTERY_ENTITY = entity("creative_battery", BatteryBankBlock.Entity::new, CREATIVE_BATTERY);
     public static final Supplier<BlockEntityType<MeterBlock.Entity>> METER_ENTITY = ENTITIES.register("meter",
             () -> BlockEntityType.Builder.of(MeterBlock.Entity::new, VOLTMETER.get(), AMMETER.get()).build(null));
+    public static final Supplier<BlockEntityType<DashboardGaugeBlock.Entity>> DASHBOARD_GAUGE_ENTITY = entity("dashboard_gauge", DashboardGaugeBlock.Entity::new, DASHBOARD_GAUGE);
+    public static final Supplier<BlockEntityType<SpeakerBlock.Entity>> SPEAKER_ENTITY = entity("speaker", SpeakerBlock.Entity::new, SPEAKER);
     public static final Supplier<BlockEntityType<ElectricMixerBlock.Entity>> ELECTRIC_MIXER_ENTITY = entity("electric_mixer", ElectricMixerBlock.Entity::new, ELECTRIC_MIXER);
     public static final Supplier<BlockEntityType<ElectricSawBlock.Entity>> ELECTRIC_SAW_ENTITY = entity("electric_saw", ElectricSawBlock.Entity::new, ELECTRIC_SAW);
     public static final Supplier<BlockEntityType<ElectricDeployerBlock.Entity>> ELECTRIC_DEPLOYER_ENTITY = entity("electric_deployer", ElectricDeployerBlock.Entity::new, ELECTRIC_DEPLOYER);
@@ -336,6 +344,9 @@ public final class Reg {
 
     public static final DeferredItem<BlockItem> VOLTMETER_ITEM = ITEMS.registerSimpleBlockItem(VOLTMETER);
     public static final DeferredItem<BlockItem> AMMETER_ITEM = ITEMS.registerSimpleBlockItem(AMMETER);
+    public static final DeferredItem<BlockItem> DASHBOARD_GAUGE_ITEM = ITEMS.registerSimpleBlockItem(DASHBOARD_GAUGE);
+    public static final DeferredItem<BlockItem> SPEAKER_ITEM = ITEMS.registerSimpleBlockItem(SPEAKER);
+    public static final DeferredItem<RemoteItem> REMOTE = ITEMS.registerItem("remote", p -> new RemoteItem(p.stacksTo(1)));
     public static final DeferredItem<BlockItem> ELECTRIC_MIXER_ITEM = operator(ELECTRIC_MIXER);
     public static final DeferredItem<BlockItem> ELECTRIC_SAW_ITEM = ITEMS.registerSimpleBlockItem(ELECTRIC_SAW);
     public static final DeferredItem<BlockItem> ELECTRIC_DEPLOYER_ITEM = operator(ELECTRIC_DEPLOYER);
@@ -407,7 +418,7 @@ public final class Reg {
             .icon(() -> example("blinker"))
             .displayItems((params, out) -> {
                 for (DeferredItem<?> i : List.<DeferredItem<?>>of(GUIDE_BOOK, TABLE_ITEM, RACK_ITEM, CABLE_ITEM, SCREEN_ITEM,
-                        KEYBOARD_ITEM, MODULE_ITEM, DYNAMO_ITEM, ALTERNATOR_ITEM, INDUSTRIAL_GENERATOR_ITEM, UTILITY_GENERATOR_ITEM, HOUSING_ITEM, RECTIFIER_ITEM,
+                        KEYBOARD_ITEM, MODULE_ITEM, DASHBOARD_GAUGE_ITEM, SPEAKER_ITEM, REMOTE, DYNAMO_ITEM, ALTERNATOR_ITEM, INDUSTRIAL_GENERATOR_ITEM, UTILITY_GENERATOR_ITEM, HOUSING_ITEM, RECTIFIER_ITEM,
                         TRANSFORMER_ITEM, MOTOR_ITEM, COPPER_COIL_ITEM, COPPER_WIRE, POWER_CORD, HIGH_VOLTAGE_LINE, INSULATOR_ITEM, CABLE_SCISSORS, MULTIMETER,
                         CONNECTOR_ITEM, SOCKET_ITEM, SWITCH_ITEM, CONTACTOR_ITEM, FUSE_BOX_ITEM, RESISTOR_ITEM, RHEOSTAT_ITEM, DIODE_ITEM, ZENER_DIODE_ITEM, CAPACITOR_ITEM, VOLTMETER_ITEM, AMMETER_ITEM,
                         BATTERY_ITEM, INDUSTRIAL_BATTERY_ITEM, CREATIVE_BATTERY_ITEM, ROUND_BULB_ITEM, BULB_ITEM, TWISTER_BULB_ITEM, ELECTRIC_MIXER_ITEM, ELECTRIC_SAW_ITEM, ELECTRIC_DEPLOYER_ITEM, HYDRAULIC_PRESS_ITEM, ELECTRIC_GRINDER_ITEM, ELECTRIC_HEATER_ITEM,

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:ribbon_cable"
+    }
+  ],
+  "result": {
+    "id": "create_circuit:cable_panel",
+    "count": 4
+  }
+}

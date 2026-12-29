@@ -40,6 +40,7 @@ for id, text in {
     "sensors": ("Read a tank, set a speed", "Tankı oku, hızı ayarla"),
     "links": ("Signals without a cable", "Kablosuz sinyal"),
     "automation": ("Boards made by machines alone", "Kartları makineler kendisi yapsın"),
+    "vehicles": ("Boards that steer airships, cars and planes", "Zeplini, arabayı, uçağı süren kartlar"),
     "compat": ("What works together with Copperlogic", "Copperlogic ile birlikte çalışanlar"),
     "gates": ("AND, OR, NOT and XOR", "AND, OR, NOT ve XOR"),
     "memory": ("Keep a value, count, wait", "Değeri sakla, say, bekle"),
@@ -126,6 +127,11 @@ scene("belt",
       ("Two Basins do the copper work: a Press prints, a Mixer etches.", "Bakır işini iki Hazne yapar: Pres basar, Mikser aşındırır."),
       ("A Belt carries the boards under three Deployers: drill, parts, solder.", "Kayış kartları üç Konuşlandırıcı'nın altından geçirir: del, tak, lehimle."),
       ("Finished boards arrive as long as you supply plates.", "Plaka verdiğin sürece bitmiş kartlar gelir."))
+scene("vehicles",
+      ("Hang the board on the front wall of the cabin. Ahead is where you look when you read it.", "Kartı kabinin ön duvarına as. Ön, kartı okurken baktığın yöndür."),
+      ("go sets the place. distance tells how many blocks are left.", "go gidilecek yeri belirler. distance kaç blok kaldığını söyler."),
+      ("left and right tell how far to turn, above and below how far to climb or sink.", "left ve right ne kadar döneceğini, above ve below ne kadar çıkıp ineceğini söyler."),
+      ("speed, nose and lean tell how the vehicle moves right now.", "speed, nose ve lean aracın o an nasıl gittiğini söyler."))
 scene("friends",
       ("Cables of other mods that carry FE feed boards and racks directly.", "FE taşıyan başka modların kabloları kartları ve kasaları doğrudan besler."),
       ("Everything on Create's Redstone Links can talk with your boards.", "Create'in Redstone Bağlantısı'nı kullanan her şey kartlarınla konuşabilir."))

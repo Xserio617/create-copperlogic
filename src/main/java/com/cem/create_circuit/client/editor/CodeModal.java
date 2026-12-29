@@ -74,6 +74,11 @@ final class CodeModal {
     private boolean confirmConvert;
     private int blink;
 
+    /** Lines that were run one by one on the page that tries the program. */
+    private int linesTried;
+    /** Room at the top that belongs to the lesson. */
+    private int lessonH;
+
     // Layout bounds computed on render
     private int mx, my, mw, mh;
     private int edX, edY, edW, edH;
@@ -137,11 +142,41 @@ final class CodeModal {
         return mode == Mode.WRENCH ? Wrench.HEADER + text.text() : text.text();
     }
 
-    private void apply() {
+    void apply() {
         if (error == null) {
             onApply.accept(stored(), code);
             onClose.run();
         }
+    }
+
+    String source() {
+        return text.text();
+    }
+
+    int linesTried() {
+        return linesTried;
+    }
+
+    /** Writes a program into the window, for the lessons. */
+    void write(String source) {
+        text = new CodeText(source);
+        mode = Mode.WRENCH;
+        page = Page.TEXT;
+        scrollLine = 0;
+        scrollX = 0;
+        int at = text.lines().size() - 1;
+        for (int i = at; i >= 0; i--) {
+            if (text.lines().get(i).isBlank()) {
+                at = i; // the gap that is meant to be filled
+            }
+        }
+        text.moveTo(at, Integer.MAX_VALUE, false);
+        reassemble();
+    }
+
+    /** Leaves room for the lesson above the window. */
+    void below(int height) {
+        lessonH = height;
     }
 
     /** Opens the assembly page of a Wrench program. */
@@ -175,6 +210,7 @@ final class CodeModal {
 
     void nextTrialLine() {
         running = false;
+        linesTried++;
         trial.next();
         followTrial();
     }
@@ -217,9 +253,9 @@ final class CodeModal {
 
     private void computeLayout(int screenW, int screenH) {
         mw = Math.min(screenW - 20, 480);
-        mh = Math.min(screenH - 20, 300);
+        mh = Math.min(screenH - lessonH - (lessonH > 0 ? 8 : 20), 300);
         mx = (screenW - mw) / 2;
-        my = (screenH - mh) / 2;
+        my = lessonH + (screenH - lessonH - mh) / 2;
 
         boolean refVisible = page == Page.TRIAL || showRef && mw >= 340;
         int refW = !refVisible ? 0 : page == Page.TRIAL ? Math.min(170, mw / 2) : 132;
@@ -319,6 +355,8 @@ final class CodeModal {
                     "go 120, 64, -300",
                     "distance left right",
                     "above below heading",
+                    "speed nose_up nose_down",
+                    "lean_left lean_right",
                     "Numbers: 0 to 255"
             } : mode == Mode.HEX ? new String[]{
                     "ROM HEX FORMAT",

@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "create_circuit:item/remote",
+    "particle": "create_circuit:item/remote"
+  },
+  "elements": [
+    {
+      "name": "button",
+      "from": [6.5, 1, 7.5],
+      "to": [9.5, 3, 10.5],
+      "faces": {
+        "north": {
+          "uv": [9, 12, 12, 14],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [9, 12, 12, 14],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [9, 12, 12, 14],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [9, 12, 12, 14],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [6, 12, 9, 15],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,8 @@
     "create_circuit:circuit_rack",
     "create_circuit:circuit_screen",
     "create_circuit:circuit_keyboard",
+    "create_circuit:dashboard_gauge",
+    "create_circuit:speaker",
     "create_circuit:interface_module",
     "create_circuit:circuit_dynamo",
     "create_circuit:machine_plating",

@@ -22,7 +22,7 @@ final class ModuleScreen extends ValueScreen {
     private final BlockPos pos;
     private final List<ItemStack> icons = Stream.<ItemLike>of(Items.CHEST, AllBlocks.FLUID_TANK, Reg.BATTERY_BANK, AllBlocks.SPEEDOMETER,
             AllBlocks.STRESSOMETER, Items.COMPARATOR, AllBlocks.GEARSHIFT, Items.HOPPER, Items.LANTERN, Reg.VOLTMETER,
-            Items.REDSTONE_TORCH, Items.REDSTONE_LAMP, AllBlocks.ROTATION_SPEED_CONTROLLER, AllBlocks.LARGE_COGWHEEL, Reg.RHEOSTAT).map(ItemStack::new).toList();
+            Items.REDSTONE_TORCH, Items.REDSTONE_LAMP, AllBlocks.ROTATION_SPEED_CONTROLLER, AllBlocks.LARGE_COGWHEEL, Reg.RHEOSTAT, Items.COMPASS).map(ItemStack::new).toList();
     private int mode, channel, value, age;
 
     ModuleScreen(BlockPos pos, int mode, int channel, int value) {

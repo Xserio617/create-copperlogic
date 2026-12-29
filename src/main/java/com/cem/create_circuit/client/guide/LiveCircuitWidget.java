@@ -81,8 +81,8 @@ public final class LiveCircuitWidget {
             x1 = design.width;
             y1 = design.height;
         }
-        this.minX = Math.max(0, x0 - 1);
-        this.minY = Math.max(0, y0 - 1);
+        this.minX = Math.clamp(x0 - 1, 0, design.width - 8); // room for the smallest view
+        this.minY = Math.clamp(y0 - 1, 0, design.height - 6);
         int maxX = Math.min(design.width, x1 + 1);
         int maxY = Math.min(design.height, y1 + 1);
         this.spanX = Math.max(8, maxX - minX);

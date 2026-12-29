@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** How the block states of the electric machines turn their models, for the ends of the wires; see gen_power_assets.py. */
+/** How the block states of the electric machines turn their models, for the ends of the wires. */
 final class MachineTurn {
 
     private MachineTurn() {

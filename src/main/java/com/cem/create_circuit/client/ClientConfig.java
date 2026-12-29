@@ -9,6 +9,8 @@ public final class ClientConfig {
     public static final ModConfigSpec.DoubleValue MACHINE_VOLUME;
     public static final ModConfigSpec.BooleanValue ADVANCED_EDITOR;
     public static final ModConfigSpec.BooleanValue LESSON_DONE;
+    public static final ModConfigSpec.IntValue LESSON_STEP;
+    public static final ModConfigSpec.BooleanValue AERONAUTICS_NOTE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -18,14 +20,18 @@ public final class ClientConfig {
                 .define("advancedEditor", false);
         LESSON_DONE = b.comment("The first lesson of the circuit editor is over and does not open by itself any more.")
                 .define("lessonDone", false);
+        LESSON_STEP = b.comment("Where the lessons in the circuit editor go on.")
+                .defineInRange("lessonStep", 1, 1, 999);
+        AERONAUTICS_NOTE = b.comment("The note about the handbook page for Create: Aeronautics was shown and does not come again.")
+                .define("aeronauticsNoteShown", false);
         SPEC = b.build();
     }
 
     private ClientConfig() {
     }
 
-    public static void remember(ModConfigSpec.BooleanValue setting, boolean value) {
-        if (setting.get() != value) {
+    public static <T> void remember(ModConfigSpec.ConfigValue<T> setting, T value) {
+        if (!setting.get().equals(value)) {
             setting.set(value);
             setting.save();
         }

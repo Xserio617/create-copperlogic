@@ -1,7 +1,14 @@
 package com.cem.create_circuit.gametest;
 
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.DoorBlock;
+import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.cem.create_circuit.CreateCircuit;
@@ -72,6 +79,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.util.ArrayList;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -230,6 +239,31 @@ public final class GapTests {
 
     // blocks to build with
 
+    /** Every full building block can be put into a Copycat Panel and a Copycat Step by hand, and comes out again. */
+    @GameTest(template = ROOM)
+    public static void buildingBlocksDressCopycats(GameTestHelper t) {
+        BlockPos pos = t.absolutePos(new BlockPos(4, 2, 4));
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        int seen = 0;
+        for (var built : Reg.BUILDING) {
+            if (built.get() instanceof StairBlock || built.get() instanceof SlabBlock) {
+                continue; // Create takes full blocks only, also from the game itself
+            }
+            seen++;
+            for (Block copycat : List.of(AllBlocks.COPYCAT_PANEL.get(), AllBlocks.COPYCAT_STEP.get())) {
+                t.getLevel().setBlockAndUpdate(pos, copycat.defaultBlockState());
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(built.get()));
+                BlockHitResult hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+                t.getLevel().getBlockState(pos).useItemOn(player.getMainHandItem(), t.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+                CopycatBlockEntity be = (CopycatBlockEntity) t.getLevel().getBlockEntity(pos);
+                check(t, be.getMaterial().is(built.get()), copycat + " does not take " + built.get());
+                check(t, be.getConsumedItem().is(built.get().asItem()) && player.getMainHandItem().isEmpty(), copycat + " does not keep the item of " + built.get());
+            }
+        }
+        check(t, seen > 50, "Only " + seen + " blocks");
+        t.succeed();
+    }
+
     private static void drops(GameTestHelper t, BlockState state, ItemStack tool, Item item, int count) {
         BlockPos pos = t.absolutePos(new BlockPos(4, 2, 4));
         List<ItemStack> all = Block.getDrops(state, t.getLevel(), pos, t.getLevel().getBlockEntity(pos), null, tool);
@@ -352,21 +386,62 @@ public final class GapTests {
         });
     }
 
-    /** They have no recipes yet, and nobody may make a creative battery. */
+    /** Everything to build with can be made, and nobody may make a creative battery. */
     @GameTest(template = ROOM)
-    public static void creativeThingsHaveNoRecipe(GameTestHelper t) {
-        List<Item> none = List.of(item("creative_battery"), item("workshop_planks"), item("workshop_stairs"), item("workshop_slab"), item("workshop_parquet"),
-                item("workshop_panel"), item("workshop_beam"), item("machine_plating"), item("dark_plating"), item("hazard_plating"),
-                item("steel_plating"), item("corrugated_plating"), item("banded_plating"), item("vent_panel"), item("workshop_plaster"),
-                item("copper_plating"), item("brass_plating"), item("tread_plating"), item("concrete_panel"), item("workshop_bricks"), item("pipe_panel"), item("cable_panel"), item("indicator_panel"), item("timbered_plaster"), item("workshop_tiles"), item("steel_folding_door"), item("workshop_sliding_door"));
-        int ours = 0;
-        for (var holder : t.getLevel().getRecipeManager().getRecipes()) {
-            ItemStack result = holder.value().getResultItem(t.getLevel().registryAccess());
-            check(t, none.stream().noneMatch(result::is) && Reg.BUILDING.stream().noneMatch(b -> result.is(b.asItem())), holder.id() + " makes " + result);
-            ours += result.is(item("battery_bank")) ? 1 : 0;
-        }
-        check(t, ours > 0, "The search must find the recipe of the Workshop Battery");
+    public static void buildingBlocksHaveRecipes(GameTestHelper t) {
+        Set<Item> made = new HashSet<>();
+        t.getLevel().getRecipeManager().getRecipes().forEach(r -> made.add(r.value().getResultItem(t.getLevel().registryAccess()).getItem()));
+        check(t, !made.contains(item("creative_battery")), "Somebody can make a creative battery");
+        Reg.BUILDING.forEach(b -> check(t, made.contains(b.asItem()), "No recipe for " + b.getId()));
+        Reg.DOORS.forEach(b -> check(t, made.contains(b.asItem()), "No recipe for " + b.getId()));
         t.succeed();
+    }
+
+    /** What lies in the grid for one of them must not make something else. A Mechanical Crafter asks the recipes of the table first. */
+    @GameTest(template = ROOM)
+    public static void buildingRecipesDoNotClash(GameTestHelper t) {
+        RecipeManager recipes = t.getLevel().getRecipeManager();
+        int seen = 0;
+        for (var holder : recipes.getRecipes()) {
+            if (!holder.id().getNamespace().equals(CreateCircuit.MOD_ID) || !holder.id().getPath().startsWith("building/")
+                    || !(holder.value() instanceof CraftingRecipe recipe)) {
+                continue;
+            }
+            List<ItemStack> grid = new ArrayList<>(recipe.getIngredients().stream().map(i -> i.isEmpty() ? ItemStack.EMPTY : i.getItems()[0]).toList());
+            int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
+            while (grid.size() % width != 0) {
+                grid.add(ItemStack.EMPTY);
+            }
+            CraftingInput input = CraftingInput.of(width, grid.size() / width, grid);
+            check(t, recipe.getType() != RecipeType.CRAFTING || recipe.matches(input, t.getLevel()), holder.id() + " does not take its own things");
+            for (var other : recipes.getRecipesFor(RecipeType.CRAFTING, input, t.getLevel())) {
+                check(t, other.id().equals(holder.id()), holder.id() + " also makes " + other.id());
+            }
+            seen++;
+        }
+        eq(t, 44, seen, "recipes in a grid");
+        t.succeed();
+    }
+
+    /** Planks of a tree become workshop planks on a saw; with a filter those become slabs. */
+    @GameTest(template = ROOM, timeoutTicks = 400)
+    public static void sawMakesWorkshopWood(GameTestHelper t) {
+        BlockState up = Reg.ELECTRIC_SAW.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.UP);
+        Item[] in = {Items.CHERRY_PLANKS, item("workshop_planks")}, out = {item("cherry_workshop_planks"), item("workshop_slab")};
+        for (int i = 0; i < 2; i++) {
+            BlockPos pos = new BlockPos(1 + 4 * i, 2, 1 + 4 * i);
+            MachineTests.machine(t, pos.getX(), 2, pos.getZ(), up, 128);
+            int n = i;
+            t.runAtTickTime(30, () -> {
+                BlockEntityBehaviour.get(t.getLevel(), t.absolutePos(pos), FilteringBehaviour.TYPE).setFilter(new ItemStack(out[n]));
+                IItemHandler items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(pos), Direction.UP);
+                check(t, ItemHandlerHelper.insertItem(items, new ItemStack(in[n], 3), false).isEmpty(), "No room for " + in[n]);
+            });
+        }
+        t.succeedWhen(() -> {
+            eq(t, 3, lying(t, out[0]), "cherry workshop planks");
+            eq(t, 6, lying(t, out[1]), "slabs");
+        });
     }
 
     /** The recipes do not only load, they make the right thing in the right number. */
@@ -745,7 +820,6 @@ public final class GapTests {
                 .thenExecute(() -> {
                     eq(t, 77, read(level, reader), "value over the cable");
                     check(t, lit(bulb), "The bulb should be lit");
-                    // a battery that gives power never lets its chunk go, see KnownBugTests
                     battery.setRemoteControl(false);
                     stored[0] = battery.energy().getEnergyStored();
                     force(level, away, 4, false);

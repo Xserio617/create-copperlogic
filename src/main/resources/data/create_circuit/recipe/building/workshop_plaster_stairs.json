@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_circuit:workshop_plaster"
+  },
+  "result": {
+    "id": "create_circuit:workshop_plaster_stairs",
+    "count": 1
+  }
+}

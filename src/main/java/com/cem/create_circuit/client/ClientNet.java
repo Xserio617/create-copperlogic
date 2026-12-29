@@ -86,6 +86,16 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
+    public void openGauge(BlockPos pos) {
+        Screens.openGauge(pos);
+    }
+
+    @Override
+    public void openSpeaker(BlockPos pos, int instrument, int channel, int loudness) {
+        Screens.openSpeaker(pos, instrument, channel, loudness);
+    }
+
+    @Override
     public void openFuseBox(BlockPos pos, int volts, int amps) {
         Screens.openFuseBox(pos, volts, amps);
     }

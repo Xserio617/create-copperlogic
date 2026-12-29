@@ -26,9 +26,14 @@ final class CodeGen {
     /** Instructions that fit in front of the text page. */
     static final int MAX_STEPS = Mcu.DATA / 2;
     private static final int MEMORY = 256;
-    /** Words about the way to the place set with go, in the order of {@link Course}; a variable of that name wins. */
-    static final List<String> COURSE = List.of("distance", "left", "right", "above", "below", "heading");
+    /** Words about the way to the place set with go and about the vehicle, as {@link Course} reads them; a variable of that name wins. */
+    static final Map<String, Integer> COURSE = Map.ofEntries(Map.entry("distance", Course.DISTANCE), Map.entry("left", Course.LEFT),
+            Map.entry("right", Course.RIGHT), Map.entry("above", Course.ABOVE), Map.entry("below", Course.BELOW),
+            Map.entry("heading", Course.HEADING), Map.entry("speed", Course.SPEED), Map.entry("nose_up", Course.NOSE_UP),
+            Map.entry("nose_down", Course.NOSE_DOWN), Map.entry("lean_left", Course.LEAN_LEFT), Map.entry("lean_right", Course.LEAN_RIGHT));
     private static final int MAX_TEXT = 256;
+    /** In front of names of its own in RAM; those of the player begin with _ or the number of a command. */
+    private static final String HIDDEN = "t_";
     /** Return addresses the processor remembers. */
     private static final int MAX_CALLS = 16;
 
@@ -135,7 +140,7 @@ final class CodeGen {
     private List<Wrench.Slot> memory() {
         List<Wrench.Slot> slots = new ArrayList<>();
         variables.forEach((name, address) -> {
-            if (name.startsWith("__")) {
+            if (name.startsWith(HIDDEN)) {
                 return;
             }
             String plain = name.substring(name.indexOf('_') + 1);
@@ -325,12 +330,12 @@ final class CodeGen {
             known.addAll(defines.keySet());
             known.addAll(Parser.COMMANDS);
         } else {
-            variables.keySet().stream().filter(v -> v.startsWith("_") && !v.startsWith("__")).forEach(v -> known.add(v.substring(1)));
+            variables.keySet().stream().filter(v -> v.startsWith("_")).forEach(v -> known.add(v.substring(1)));
             if (inside != null) {
                 known.addAll(inside.takes());
             }
             known.addAll(List.of("key", "random", "volts", "battery", "watts"));
-            known.addAll(COURSE);
+            known.addAll(COURSE.keySet());
         }
         return new Problem(at, hint(command ? "word" : "name", name, known));
     }
@@ -448,7 +453,7 @@ final class CodeGen {
             }
             case Repeat r -> {
                 // the counter sits in RAM, the commands inside may use every register
-                String counter = "__repeat" + ++counters;
+                String counter = HIDDEN + "repeat" + ++counters;
                 reserve(counter, line);
                 String top = newLabel();
                 String end = newLabel();
@@ -495,7 +500,7 @@ final class CodeGen {
         String limit = null;
         eval(f.from(), 1);
         if (last == null) {
-            limit = "__limit" + ++counters;
+            limit = HIDDEN + "limit" + ++counters;
             reserve(limit, line);
             eval(f.to(), 2);
             op("st", "[" + limit + "], r2");
@@ -606,7 +611,7 @@ final class CodeGen {
         for (int i = 0; i < c.args().size(); i++) {
             op("st", "[p" + numbers.get(d.name()) + "_" + d.takes().get(i) + "], r" + (r + i));
         }
-        String keep = "__keep" + (inside == null ? 0 : numbers.get(inside.name())) + "_";
+        String keep = HIDDEN + "keep" + (inside == null ? 0 : numbers.get(inside.name())) + "_";
         for (int k = 1; k < r; k++) {
             reserve(keep + k, line);
             op("st", "[" + keep + k + "], r" + k);
@@ -792,8 +797,8 @@ final class CodeGen {
                     throw new Problem(v.line(), "parens:" + v.name());
                 }
                 if (!variables.containsKey(variable(v.name()))) {
-                    if (COURSE.contains(v.name())) {
-                        op("nav", "r" + r + ", " + COURSE.indexOf(v.name()));
+                    if (COURSE.containsKey(v.name())) {
+                        op("nav", "r" + r + ", " + COURSE.get(v.name()));
                         return;
                     }
                     throw unknown(v.name(), v.line(), false);

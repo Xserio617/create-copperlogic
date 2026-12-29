@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "item": "minecraft:cherry_planks"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "create_circuit:cherry_workshop_planks",
+      "count": 1
+    }
+  ]
+}

@@ -3,8 +3,10 @@ package com.cem.create_circuit.shots;
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.client.editor.CircuitScreen;
+import com.cem.create_circuit.client.editor.Course;
 import com.cem.create_circuit.client.editor.EditorModel;
 import com.cem.create_circuit.client.editor.Screens;
+import com.cem.create_circuit.client.editor.WrenchTask;
 import com.cem.create_circuit.logic.Tracer;
 import com.cem.create_circuit.logic.ColorCode;
 import com.cem.create_circuit.logic.Design;
@@ -13,6 +15,7 @@ import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.PartSpec;
 import com.cem.create_circuit.logic.Parts;
 import com.cem.create_circuit.logic.Rules;
+import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.BoardBlock;
 import com.cem.create_circuit.world.CircuitHostEntity;
 import com.cem.create_circuit.world.CircuitRef;
@@ -247,50 +250,244 @@ final class EditorShots {
         return (EditorModel) object(screen, "model");
     }
 
-    /** The whole first lesson, by clicks, and then a wire deleted by a click. */
+    /** All thirty lessons, by clicks. */
     private static void lesson(Minecraft mc) {
         CircuitScreen screen = editor(mc, true);
-        later(mc, 1, () -> {
-            expect("lesson starts", 1, object(screen, "lessonStep"));
-            clickPlace(screen, "part.switch");
-            clickCell(screen, 7.5, 11.5);
-        });
-        later(mc, 2, () -> {
-            expect("switch is down", 2, object(screen, "lessonStep"));
-            clickPlace(screen, "part.led");
-            clickCell(screen, 23.5, 11.5);
-        });
-        later(mc, 3, () -> {
-            expect("lamp is down", 3, object(screen, "lessonStep"));
-            Design d = model(screen).design();
-            double[] a = cell(screen, pin(d, 0, true) + 0.5, pin(d, 0, false) + 0.5), b = cell(screen, pin(d, 1, true) + 0.5, pin(d, 1, false) + 0.5);
-            screen.mouseClicked(a[0], a[1], 0);
-            screen.mouseDragged(b[0], b[1], 0, b[0] - a[0], b[1] - a[1]);
-            screen.mouseReleased(b[0], b[1], 0);
-        });
-        later(mc, 4, () -> {
-            expect("wire is drawn", 4, object(screen, "lessonStep"));
-            Part p = model(screen).design().parts.getFirst();
-            clickCell(screen, p.x + 1.5, p.y + 0.5);
-        });
-        later(mc, 5, () -> {
-            expect("the clicked switch is selected", 1, model(screen).selected().size());
-            expect("lamp is lit", 5, object(screen, "lessonStep"));
-            expect("lesson is remembered", true, com.cem.create_circuit.client.ClientConfig.LESSON_DONE.get());
-            set(screen, "hintVisible", false);
-            Design d = model(screen).design();
-            clickCell(screen, pin(d, 1, true) - 0.5, pin(d, 1, false) + 0.5);
-            screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE, 0, 0);
-            int copper = 0;
-            for (byte[] layer : d.copper) {
-                for (byte c : layer) {
-                    copper += c == 0 ? 0 : 1;
-                }
+        later(mc, 1, () -> play(mc, screen, 1));
+    }
+
+    private static void play(Minecraft mc, CircuitScreen screen, int n) {
+        drawn(mc, screen);
+        expect("step", n, object(screen, "lessonStep"));
+        expect("step " + n + " is open", false, object(screen, "lessonDone"));
+        Course.Step step = Course.step(n);
+        EditorModel m = model(screen);
+        if (step.act() == Course.Act.TRIAL) {
+            settings(mc, screen, step.trial());
+            tryPart(mc, screen, n, 0, 40);
+            return;
+        }
+        if (step.act() == Course.Act.CODE) {
+            code(mc, screen, step.task());
+            soon(2, () -> finish(mc, screen, n, 60));
+            return;
+        }
+        if (n == 3) {
+            m.undo();
+            expect("the lamp is gone again", true, drawn(mc, screen));
+            m.redo();
+            expect("the lamp is back", true, drawn(mc, screen));
+        }
+        for (Course.Put put : step.puts()) {
+            drawn(mc, screen);
+            clickPlace(screen, "part." + put.type());
+            clickCell(screen, put.x() + 0.5, put.y() + 0.5);
+            drawn(mc, screen);
+        }
+        for (Course.Wire wire : step.wires()) {
+            List<Integer> from = parts(m, wire.a()), to = parts(m, wire.b());
+            // the second switch goes to B, and a lamp that was put down last is the one without a wire
+            drag(screen, Course.pin(m.design(), wire.to().equals("B") ? from.getLast() : from.getFirst(), wire.from()), Course.pin(m.design(), to.getLast(), wire.to()));
+            drawn(mc, screen);
+        }
+        int part = step.part() == null ? -1 : Course.first(m.design(), step.part());
+        switch (step.act()) {
+            case PRESS -> {
+                Part p = m.design().parts.get(n == 14 ? part + 1 : part);
+                clickCell(screen, p.x + 1.5, p.y + 0.5);
             }
-            expect("a clicked wire is deleted", 0, copper);
-            expect("the parts stay", 2, d.parts.size());
-            CreateCircuit.LOGGER.info("SHOT CHECK finished lesson");
-        });
+            case SETTINGS -> {
+                screen.selectPartIndex(part);
+                screen.setSelectedParam(switch (step.part()) {
+                    case "clock" -> 4;
+                    case "threshold" -> 10;
+                    case "rs_out" -> 2;
+                    default -> 1;
+                });
+            }
+            case MOVE -> {
+                Part p = m.design().parts.get(part);
+                drag(screen, new int[]{p.x + 1, p.y}, new int[]{p.x + 1, p.y + 4});
+            }
+            case UNDO -> m.undo();
+            case CUT -> {
+                int[] pin = Course.pin(m.design(), Course.first(m.design(), "led"), "A");
+                clickCell(screen, pin[0] - 0.5, pin[1] + 0.5);
+                screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE, 0, 0);
+                expect("the parts stay", 2, m.design().parts.size());
+            }
+            case PRINT -> clickPlace(screen, "print");
+            default -> {
+            }
+        }
+        later(mc, 1, () -> finish(mc, screen, n, 60));
+    }
+
+    /** Settings of a practice board; the items of a frequency are typed. */
+    private static void settings(Minecraft mc, CircuitScreen screen, Course.Trial trial) {
+        for (String act : trial.how()) {
+            int at = act.indexOf('#');
+            if (at < 0) {
+                continue;
+            }
+            screen.selectPartIndex(Course.first(model(screen).design(), act.substring(0, at)));
+            drawn(mc, screen);
+            if (act.contains(":")) {
+                set(screen, "frequencySlot", 0);
+                drawn(mc, screen);
+                var box = (net.minecraft.client.gui.components.EditBox) object(screen, "itemBox");
+                box.setValue("");
+                screen.mouseClicked(box.getX() + 3, box.getY() + 3, 0);
+                screen.charTyped('a', 0);
+                List<?> found = (List<?>) object(screen, "foundItems");
+                boolean all = found.stream().allMatch(s -> com.cem.create_circuit.client.Search.plain(((net.minecraft.world.item.ItemStack) s).getHoverName().getString()).startsWith("a"));
+                expect("items that begin with a", true, all && found.size() > 5);
+                int before = found.size();
+                screen.charTyped('l', 0);
+                expect("fewer with al", true, found.size() < before && !found.isEmpty());
+                drawn(mc, screen);
+                screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
+                expect("the first one is taken", false, model(screen).selectedPart().text.startsWith("minecraft:redstone|"));
+            } else {
+                screen.setSelectedParam(Integer.parseInt(act.substring(at + 1)));
+            }
+            drawn(mc, screen);
+        }
+    }
+
+    /** After some ticks. */
+    private static void soon(int ticks, Runnable what) {
+        CompletableFuture.delayedExecutor(50L * ticks, TimeUnit.MILLISECONDS).execute(() -> Minecraft.getInstance().execute(what));
+    }
+
+    /** Clicks what the arrow points at until the step is over. */
+    private static void tryPart(Minecraft mc, CircuitScreen screen, int n, int at, int left) {
+        drawn(mc, screen);
+        List<String> how = Course.step(n).trial().how();
+        if (at == how.size() || Boolean.TRUE.equals(object(screen, "lessonDone"))) {
+            finish(mc, screen, n, 60);
+            return;
+        }
+        String act = how.get(at);
+        if (act.startsWith("~")) {
+            soon(Integer.parseInt(act.substring(1)), () -> tryPart(mc, screen, n, at + 1, 40));
+            return;
+        }
+        String name = act.split("[=!@#]")[0];
+        if (!act.contains("#")) {
+            Course.Lab lab = new Course.Lab(model(screen).design(), null, (com.cem.create_circuit.logic.Sim) object(screen, "sim"), null, false);
+            boolean met = !act.endsWith("!") && lab.acted(act);
+            if (!met || act.endsWith("!")) {
+                Part p = model(screen).design().parts.get(lab.find(name));
+                PartSpec spec = Parts.get(p.type);
+                boolean down = act.contains("=") && lab.read(name) > Integer.parseInt(act.substring(act.indexOf('=') + 1));
+                double[] c = cell(screen, p.x + spec.width(p.rot) / 2.0, p.y + spec.height(p.rot) / 2.0);
+                screen.mouseClicked(c[0], c[1], down && Parts.turns(p.type) ? 1 : 0);
+                screen.mouseReleased(c[0], c[1], down && Parts.turns(p.type) ? 1 : 0);
+            }
+            if (!met && !act.endsWith("!") && left > 0) {
+                soon(1, () -> tryPart(mc, screen, n, at, left - 1));
+                return;
+            }
+        }
+        soon(2, () -> tryPart(mc, screen, n, at + 1, 40));
+    }
+
+    private static void code(Minecraft mc, CircuitScreen screen, WrenchTask task) {
+        if (task.kind() == WrenchTask.Kind.OPEN) {
+            screen.selectPartIndex(Course.first(model(screen).design(), "mcu"));
+            drawn(mc, screen);
+            call(screen, "openLessonCode");
+        } else if (task.kind() == WrenchTask.Kind.WRITE) {
+            if (task.start().isEmpty() && !task.answer().contains("\n")) {
+                task.answer().chars().forEach(c -> screen.charTyped((char) c, 0));
+            } else {
+                clickPlace(screen, "lesson.go");
+            }
+        } else {
+            clickPlace(screen, "lesson.go");
+        }
+        drawn(mc, screen);
+    }
+
+    private static void call(CircuitScreen screen, String name) {
+        try {
+            var method = CircuitScreen.class.getDeclaredMethod(name);
+            method.setAccessible(true);
+            method.invoke(screen);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void finish(Minecraft mc, CircuitScreen screen, int n, int tries) {
+        if (Boolean.FALSE.equals(object(screen, "lessonDone")) && tries > 0) {
+            soon(4, () -> finish(mc, screen, n, tries - 1));
+            return;
+        }
+        expect("step " + n + " is done", true, object(screen, "lessonDone"));
+        if (Boolean.FALSE.equals(object(screen, "lessonDone"))) {
+            // stop here, the steps after it would only fail as well
+            var sim = (com.cem.create_circuit.logic.Sim) object(screen, "sim");
+            for (int i = 0; i < model(screen).design().parts.size(); i++) {
+                Part p = model(screen).design().parts.get(i);
+                CreateCircuit.LOGGER.info("SHOT STATE {} {} {} {} out {}", n, p.type, p.label, p.x + "," + p.y, sim.cell(i) == null ? -1 : sim.look(sim.cell(i)));
+            }
+            return;
+        }
+        if (Course.step(n).act() == Course.Act.PRINT) {
+            screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+        }
+        drawn(mc, screen);
+        clickPlace(screen, "lesson.go");
+        if (n < Course.STEPS.size()) {
+            play(mc, screen, n + 1);
+            return;
+        }
+        expect("the lessons are closed", false, object(screen, "hintVisible"));
+        expect("lessons are remembered", true, com.cem.create_circuit.client.ClientConfig.LESSON_DONE.get());
+        Part p = model(screen).design().parts.getFirst();
+        clickCell(screen, p.x + 1.5, p.y + 0.5);
+        model(screen).mutateSelectedPart(q -> q.label = "door");
+        screen.resize(mc, screen.width, screen.height);
+        drawn(mc, screen);
+        expect("the name stays when the window changes", "door", ((net.minecraft.client.gui.components.EditBox) object(screen, "labelBox")).getValue());
+        CreateCircuit.LOGGER.info("SHOT CHECK finished lesson");
+    }
+
+    private static List<Integer> parts(EditorModel m, String type) {
+        return IntStream.range(0, m.design().parts.size()).filter(i -> m.design().parts.get(i).type.equals(type)).boxed().toList();
+    }
+
+    private static void drag(CircuitScreen screen, int[] from, int[] to) {
+        double[] a = cell(screen, from[0] + 0.5, from[1] + 0.5), b = cell(screen, to[0] + 0.5, to[1] + 0.5);
+        screen.mouseClicked(a[0], a[1], 0);
+        screen.mouseDragged(b[0], b[1], 0, b[0] - a[0], b[1] - a[1]);
+        screen.mouseReleased(b[0], b[1], 0);
+    }
+
+    private static void call(CircuitScreen screen, String name, int value) {
+        try {
+            var method = CircuitScreen.class.getDeclaredMethod(name, int.class);
+            method.setAccessible(true);
+            method.invoke(screen, value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Draws a frame at once, before the next tick. */
+    private static boolean drawn(Minecraft mc, CircuitScreen screen) {
+        var g = new net.minecraft.client.gui.GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        try {
+            screen.render(g, 0, 0, 0);
+            return true;
+        } catch (RuntimeException e) {
+            CreateCircuit.LOGGER.error("SHOT FAILED to draw the editor", e);
+            return false;
+        } finally {
+            g.flush();
+        }
     }
 
     private static int pin(Design d, int part, boolean x) {
@@ -313,29 +510,39 @@ final class EditorShots {
 
     static void add(List<Shots.Shot> all) {
         all.add(new Shots.Shot("simple_play", player ->
-                player.serverLevel().setBlockAndUpdate(POS, Reg.TABLE.get().defaultBlockState()), EditorShots::lesson, 130));
-        view(all, "simple_1", s -> {
-        }, true);
-        view(all, "simple_2_drop", s -> {
-            s.placePart("switch", 6, 10);
-            model(s).startPlacing("led");
-        }, true);
-        view(all, "simple_3", s -> {
-            s.placePart("switch", 6, 10);
-            s.placePart("led", 22, 10);
-            model(s).clearSelection();
-        }, true);
-        for (int step = 4; step <= 5; step++) {
-            int at = step;
+                player.serverLevel().setBlockAndUpdate(POS, Reg.TABLE.get().defaultBlockState()), EditorShots::lesson, 4000));
+        for (int step : new int[]{1, 4, 6, 11, 20, 23, 26, 28, 30}) {
             view(all, "simple_lesson_" + step, s -> {
-                s.placePart("switch", 6, 10);
-                s.placePart("led", 22, 10);
-                model(s).clearSelection();
-                Design d = model(s).design();
-                model(s).routeWire(pin(d, 0, true), pin(d, 0, false), pin(d, 1, true), pin(d, 1, false));
-                set(s, "lessonStep", at);
+                int chapter = Course.step(step).chapter();
+                call(s, "openChapter", chapter);
+                if (step > 1 && Course.step(step - 1).chapter() == chapter) {
+                    Course.draw(model(s), step - 1);
+                }
+                call(s, "enterStep", step);
+                if (step == 6) {
+                    s.selectPartIndex(1);
+                }
             }, true);
         }
+        for (int step : new int[]{44, 51, 53, 86, 94, 109, 111, 114, 117, 130}) {
+            view(all, "simple_more_" + step, s -> call(s, "openStep", step), true);
+        }
+        view(all, "simple_items", s -> {
+            call(s, "openStep", 93);
+            s.selectPartIndex(Course.first(model(s).design(), "link_in"));
+            set(s, "frequencySlot", 0);
+            drawn(Minecraft.getInstance(), s);
+            var box = (net.minecraft.client.gui.components.EditBox) object(s, "itemBox");
+            s.mouseClicked(box.getX() + 3, box.getY() + 3, 0);
+            s.charTyped('a', 0);
+            s.charTyped('l', 0);
+        }, true);
+        view(all, "simple_lesson_drop", s -> model(s).startPlacing("switch"), true);
+        view(all, "simple_lesson_why", s -> {
+            call(s, "openChapter", 4);
+            Course.draw(model(s), 24);
+            call(s, "enterStep", 24);
+        }, true);
         view(all, "simple_logic", s -> {
             s.loadExample("two_keys");
             set(s, "hintVisible", false);
@@ -620,6 +827,20 @@ final class EditorShots {
         // Interface Module configuration screen
         all.add(new Shots.Shot("editor_module", player -> {
         }, mc -> Screens.openModule(POS, 2, 5, 78), 5));
+
+        for (int source : new int[]{1, 6, 7}) {
+            all.add(new Shots.Shot("editor_panel_gauge_" + source, player -> {
+                player.serverLevel().setBlockAndUpdate(POS.above(3), Reg.DASHBOARD_GAUGE.get().defaultBlockState());
+                ((DashboardGaugeBlock.Entity) player.serverLevel().getBlockEntity(POS.above(3))).configure(source, 4, 100);
+            }, mc -> Screens.openGauge(POS.above(3)), 5));
+        }
+        all.add(new Shots.Shot("editor_panel_speaker", player -> {
+        }, mc -> Screens.openSpeaker(POS, 6, 4, 2), 5));
+        all.add(new Shots.Shot("editor_panel_files", player -> {
+        }, mc -> {
+            Screens.openEditor(POS, List.of("Door", "Design"));
+            project((CircuitScreen) mc.screen);
+        }, 5));
 
         all.add(new Shots.Shot("editor_fuse_box", player -> {
         }, mc -> Screens.openFuseBox(POS, 300, 16), 5));

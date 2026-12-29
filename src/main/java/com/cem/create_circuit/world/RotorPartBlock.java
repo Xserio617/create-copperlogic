@@ -7,6 +7,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -84,6 +86,31 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
         }
     }
 
+    /** Something moves the middle: its parts come along or go by themselves. */
+    static void leaveAround(Level level, BlockPos middle, Direction.Axis axis) {
+        for (int i = 0; i < 9; i++) {
+            if (i != 4) {
+                level.scheduleTick(at(middle, axis, i), Reg.ROTOR_PART.get(), 2);
+            }
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (moved) {
+            level.scheduleTick(pos, this, 2);
+        }
+    }
+
+    /** After a move: a part that does not fit its middle any more goes, and the middle makes a new one. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.isLoaded(middle(pos, state)) && !hasMiddle(level, pos, state)) {
+            level.removeBlock(pos, false);
+        }
+    }
+
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && hasMiddle(level, pos, state)) {
@@ -96,7 +123,11 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         super.onRemove(state, level, pos, now, moved);
         if (!level.isClientSide && !now.is(this) && hasMiddle(level, pos, state)) {
-            level.destroyBlock(middle(pos, state), true);
+            if (moved) {
+                level.scheduleTick(middle(pos, state), Reg.UTILITY_GENERATOR.get(), 3);
+            } else {
+                level.destroyBlock(middle(pos, state), true);
+            }
         }
     }
 

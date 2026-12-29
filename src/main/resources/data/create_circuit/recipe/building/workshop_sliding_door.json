@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_door"
+    },
+    {
+      "item": "create_circuit:machine_plating"
+    }
+  ],
+  "result": {
+    "id": "create_circuit:workshop_sliding_door",
+    "count": 1
+  }
+}

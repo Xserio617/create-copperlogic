@@ -45,6 +45,7 @@ public final class Lessons {
             case "msg_out", "msg_in" -> messages(type);
             case "code_out", "code_in" -> programs(type);
             case "led" -> colours();
+            case "wrench" -> workshop();
             case "battery", "ground", "resistor", "pot", "capacitor", "diode", "diode_led", "npn", "pnp", "adc8", "dac8" -> volts(type);
             default -> Parts.get(type) == null ? null : around(type);
         };
@@ -69,6 +70,16 @@ public final class Lessons {
         Part mcu = d.add("mcu", 9, 9), count = d.add("probe", 25, 9).label("OUT0");
         Examples.wrench(mcu, "forever\n  n = n + 1\n  output 0 = n\n  wait 1 second\nend\n");
         d.wire(send, "Y", out, "SEND").wire(in, "OK", ok, "A").wire(mcu, "OUT0", count, "A");
+        return d.design;
+    }
+
+    /** An empty processor with something at every pin, for the lessons about programs. */
+    private static Design workshop() {
+        Draft d = new Draft("Lesson: wrench", 0, Examples.SOURCE);
+        Part a = d.add("dial", 1, 4).label("IN0"), b = d.add("dial", 1, 9).label("IN1"), mcu = d.add("mcu", 8, 4);
+        Part x = d.add("probe", 26, 2).label("OUT0"), y = d.add("probe", 26, 6).label("OUT1"), screen = d.add("terminal", 21, 12);
+        d.wire(a, "Y", mcu, "IN0").wire(b, "Y", mcu, "IN1").wire(mcu, "OUT0", x, "A").wire(mcu, "OUT1", y, "A");
+        d.wire(mcu, "OUT2", screen, "D").wire(mcu, "STB", screen, "WR");
         return d.design;
     }
 

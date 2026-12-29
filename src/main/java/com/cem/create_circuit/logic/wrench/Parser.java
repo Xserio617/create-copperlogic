@@ -19,6 +19,8 @@ final class Parser {
     static final Set<String> COMMANDS = new TreeSet<>(Set.of("output", "print", "wait", "stop", "power", "if", "else",
             "end", "while", "forever", "repeat", "define", "for", "list", "table", "break", "return", "send", "go"));
     private static final int MAX_NESTING = 32;
+    /** Signs in one value and "else if" in one chain; far more than fits on a line or in a processor. */
+    private static final int MAX_SIGNS = 200, MAX_CHAIN = 500;
 
     private final List<List<Token>> lines = new ArrayList<>();
     private final List<Define> defines = new ArrayList<>();
@@ -32,6 +34,8 @@ final class Parser {
     private int nesting;
     /** Of values in brackets, counted apart from the blocks around them. */
     private int brackets;
+    private int signs;
+    private int chain;
     private int loops;
     private boolean inDefine;
 
@@ -453,7 +457,11 @@ final class Parser {
             if (accept("if")) {
                 // "else if" shares the end of the first if
                 int at = row + 1;
+                if (++chain > MAX_CHAIN) {
+                    throw problem("nested:");
+                }
                 no = List.of(new Stmt(at, condition(at)));
+                chain--;
             } else {
                 endOfLine();
                 no = block(line, "else");
@@ -506,21 +514,31 @@ final class Parser {
     // values
 
     private Expr expr() {
+        if (brackets == 0) {
+            signs = 0;
+        }
         if (++brackets > MAX_NESTING) {
             throw problem("depth:");
         }
         Expr a = and();
         while (accept("or")) {
-            a = new Op("or", a, and());
+            a = op("or", a, and());
         }
         brackets--;
         return a;
     }
 
+    private Op op(String sign, Expr a, Expr b) {
+        if (++signs > MAX_SIGNS) {
+            throw problem("depth:");
+        }
+        return new Op(sign, a, b);
+    }
+
     private Expr and() {
         Expr a = not();
         while (accept("and")) {
-            a = new Op("and", a, not());
+            a = op("and", a, not());
         }
         return a;
     }
@@ -548,9 +566,9 @@ final class Parser {
         Expr a = product();
         while (true) {
             if (accept("+")) {
-                a = new Op("+", a, product());
+                a = op("+", a, product());
             } else if (accept("-")) {
-                a = new Op("-", a, product());
+                a = op("-", a, product());
             } else {
                 return a;
             }
@@ -561,11 +579,11 @@ final class Parser {
         Expr a = atom();
         while (true) {
             if (accept("*")) {
-                a = new Op("*", a, atom());
+                a = op("*", a, atom());
             } else if (accept("/")) {
-                a = new Op("/", a, atom());
+                a = op("/", a, atom());
             } else if (accept("mod")) {
-                a = new Op("mod", a, atom());
+                a = op("mod", a, atom());
             } else {
                 return a;
             }

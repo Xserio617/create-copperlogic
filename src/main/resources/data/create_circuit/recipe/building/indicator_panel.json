@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    },
+    {
+      "tag": "c:dyes/cyan"
+    }
+  ],
+  "result": {
+    "id": "create_circuit:indicator_panel",
+    "count": 4
+  }
+}

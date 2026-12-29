@@ -1,0 +1,7 @@
+{
+  "parent": "create_circuit:block/voltmeter_wall",
+  "textures": {
+    "0": "create_circuit:block/dashboard_gauge",
+    "particle": "create_circuit:block/dashboard_gauge"
+  }
+}

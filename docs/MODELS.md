@@ -27,7 +27,7 @@ Two rules:
 | `electric_mixer`, `_rotor`, `_head`, `_pole`, `_posts` | A machine, its moving pieces, and its terminals |
 | `industrial_battery_corner_low`, `_edge_mid`, `_fan`, ... | Pieces that join to one large battery |
 | `generator_housing_edge`, `_corner` | Pieces of the ring around a generator |
-| `*_turn1` to `3`, `generator_housing_*_1` to `3` | Turned copies, written by `tools/gen_power_assets.py`. Do not edit them |
+| `*_turn1` to `3`, `generator_housing_*_1` to `3` | Copies of the model without a number, each turned by 90 degrees more. Change them together with it |
 | `part/` | Everything on a circuit board, and the cards in a rack |
 
 The ends of the wires are set in the code (`terminal()` of the blocks). If a terminal moves in a model, the wire does not follow by itself.

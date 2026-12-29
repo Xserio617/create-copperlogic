@@ -23,6 +23,7 @@ TEXT = {
     "goggles.create_circuit.heater.off": ("Heater off", "Isıtıcı kapalı"),
     "goggles.create_circuit.heater.hot": ("Heated: 200 W", "Isıtılmış: 200 W"),
     "goggles.create_circuit.heater.super": ("Superheated: 800 W", "Süper ısıtılmış: 800 W"),
+    "goggles.create_circuit.speaker.weak": ("Needs at least %s V", "En az %s V ister"),
     "goggles.create_circuit.heater.weak": ("Needs %1$s W and at least %2$s V", "%1$s W ve en az %2$s V ister"),
     "machine.create_circuit.speed": ("Speed", "Hız"),
     "block.create_circuit.wire_connector": ("Wire Connector", "Tel Bağlantı Ucu"),

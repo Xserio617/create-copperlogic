@@ -102,6 +102,7 @@ Registers, an ALU and a program counter are enough for a computer of your own. O
 - **Batteries** grow together like Fluid Tanks.
 - **Electric machines** work without a shaft. The Electric Mixer, Saw and Grinder are 3 times as fast as Create's machines and the Hydraulic Press presses 10 items at once, for a lot of power. The **Electric Heater** heats a Basin without a blaze.
 - **Voltmeter**, **Ampermeter** and the hand-held **Multimeter** show what is going on.
+- **Gauge** shows speed, fluid, items or a value from far away with a needle, **Speaker** plays notes sent by a board, and the **One-Button Remote** sends one Redstone Link frequency.
 
 Bare wires hurt; Dried Kelp insulates them. Too much voltage melts wires and can blow up machines, unless the server turns that off.
 
@@ -110,18 +111,20 @@ Bare wires hurt; Dried Kelp insulates them. Too much voltage melts wires and can
 
 ## On the move
 
-Boards and racks keep working on trains, and on airships of Create: Aeronautics. A program can steer to a place with `go x, y, z`. Boards on the same Ribbon Cable can send each other messages and programs.
+Boards and racks keep working on trains, and on airships, cars and planes of Create: Aeronautics. A program can steer to a place with `go x, y, z`; a plane you still take off and land yourself. Boards on the same Ribbon Cable can send each other messages and programs.
 
 ## Blocks to build with
 
 ![Platings, panels, bricks, doors and workshop wood](docs/images/blocks.jpg)
 
-Platings, panels, tiles, two doors and workshop wood for every kind of tree. They have no recipes yet, so they are for creative mode.
+Platings, panels, tiles, two doors and workshop wood for every kind of tree. Saw the planks of any tree into workshop wood; sheets of metal, a Stonecutter or Saw and a few brass nuggets make the rest.
 
 ## Learn by building
 
 | ![The topics of the handbook](docs/images/handbook.jpg) | ![A page of the handbook with a moving picture](docs/images/handbook_page.jpg) |
 |---|---|
+
+The circuit editor teaches itself: 130 small live lessons go from the first lamp through every part to the language Wrench. The ? button opens them.
 
 The handbook has 22 chapters with circuits you can click, in English and Turkish. Every part has a small practice circuit of its own. Engineer's Goggles tell you why a rule is on or off.
 
@@ -146,6 +149,7 @@ Addon authors can read [INTEGRATION.md](INTEGRATION.md) (Turkish).
 | `freeCost` | `64` | Highest part cost that runs without energy |
 | `costPerFe` | `32` | Part cost for each 1 FE/t |
 | `budgetMicros` | `2000` | Time all circuits together may take per tick, in µs |
+| `libraryMegabytes` | `64` | Room for all printed designs and chips of the world, in MB |
 | `gatesOnly` | `false` | Turns off ready-made memory, arithmetic and processors |
 | `overvoltage` | `EXPLOSION` | What too much voltage may do: `NONE`, `FIRE` or `EXPLOSION` |
 | `bareWiresHurt` | `true` | Touching a bare live wire hurts |

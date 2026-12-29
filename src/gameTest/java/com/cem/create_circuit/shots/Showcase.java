@@ -30,7 +30,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CommandBlock;
@@ -56,7 +55,7 @@ import java.util.function.Consumer;
 
 /**
  * A small world for filming a short video about designing a circuit board: draw it, press it, etch it, drill, fit and
- * solder it, hang it between two levers. Further right on the same wall, finished boards run. Made by tools/showcase.sh.
+ * solder it, hang it between two levers. Further right on the same wall, finished boards run. Made by tools/world.sh.
  * The wall runs along x, z grows towards the camera.
  */
 final class Showcase {

@@ -74,6 +74,14 @@ public final class Shots {
             DemoWorld.check(all);
             return all;
         }
+        if (WANTED.equals("vehicles")) {
+            VehicleWorld.add(all);
+            return all;
+        }
+        if (WANTED.equals("vehicles_open")) {
+            VehicleWorld.check(all);
+            return all;
+        }
         EditorShots.add(all);
         WorldShots.add(all);
         GuideShots.add(all);
@@ -174,7 +182,7 @@ public final class Shots {
     }
 
     private static void start(Minecraft mc) {
-        if (WANTED.equals("demo_open") || WANTED.equals("showcase_open")) {
+        if (WANTED.endsWith("_open")) {
             mc.createWorldOpenFlows().openWorld("shots-packed", () -> CreateCircuit.LOGGER.error("SHOT FAILED: world did not open"));
             return;
         }
@@ -182,7 +190,7 @@ public final class Shots {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
         rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
         rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
-        LevelSettings settings = new LevelSettings(WANTED.equals("demo") ? DemoWorld.NAME : WANTED.equals("showcase") ? Showcase.NAME : "shots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
+        LevelSettings settings = new LevelSettings(WANTED.equals("demo") ? DemoWorld.NAME : WANTED.equals("showcase") ? Showcase.NAME : WANTED.equals("vehicles") ? VehicleWorld.NAME : "shots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
                 WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel("shots-" + System.currentTimeMillis(), settings,
                 new WorldOptions(1, false, false),

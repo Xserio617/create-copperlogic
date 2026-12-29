@@ -43,6 +43,9 @@ final class ComputerCraft {
             event.registerBlockEntity(PeripheralCapability.get(), Reg.RACK_ENTITY.get(), (be, side) -> of(be));
         });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
+            if (event.getLevel().isClientSide) {
+                return; // another thread in singleplayer
+            }
             for (Peripheral p : ALL.values()) {
                 CircuitHostEntity host = p.host.get();
                 if (host != null && host.getLevel() == event.getLevel()) {

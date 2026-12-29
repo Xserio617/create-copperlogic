@@ -1,0 +1,15 @@
+{
+  "values": [
+    "create_circuit:workshop_beam",
+    "create_circuit:jungle_workshop_beam",
+    "create_circuit:oak_workshop_beam",
+    "create_circuit:birch_workshop_beam",
+    "create_circuit:acacia_workshop_beam",
+    "create_circuit:dark_oak_workshop_beam",
+    "create_circuit:mangrove_workshop_beam",
+    "create_circuit:cherry_workshop_beam",
+    "create_circuit:bamboo_workshop_beam",
+    "create_circuit:crimson_workshop_beam",
+    "create_circuit:warped_workshop_beam"
+  ]
+}

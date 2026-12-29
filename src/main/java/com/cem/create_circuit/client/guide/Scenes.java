@@ -3,9 +3,13 @@ package com.cem.create_circuit.client.guide;
 import com.cem.create_circuit.Reg;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+
+import java.util.function.Supplier;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
@@ -403,7 +407,7 @@ final class Scenes {
                 s -> {
                     battery(s, 40, 44, 0.8);
                     double a = s.go(0.4, 0.5), b = s.go(1.1, 0.5);
-                    s.wire(RED, 100, 30, mix(100, 33, a), 30);
+                    s.wire(RED, 100, 30, mix(100, 45, a), 30);
                     s.wire(BLUE, 100, 58, mix(100, 47, b), 58);
                     s.item(of(Reg.MULTIMETER), 116, 44, 44);
                     if (b == 1) {
@@ -645,6 +649,44 @@ final class Scenes {
                 });
     }
 
+    /** A picture from Create: Aeronautics, nothing without that mod. */
+    static final Supplier<ItemStack> PROPELLER = () -> of(BuiltInRegistries.ITEM.get(ResourceLocation.parse("aeronautics:andesite_propeller")));
+
+    static Scene vehicles() {
+        return new Scene("vehicles",
+                s -> {
+                    s.box(14, 66, 100, 5, COPPER); // floor, front wall and roof of the cabin, the bow is on the right
+                    s.box(109, 18, 5, 48, COPPER);
+                    s.box(14, 14, 100, 4, COPPER);
+                    s.item(lampBoard(), 98, 42, 24);
+                    s.pic("eye", 40, 42);
+                    s.pic("arrow", 66 + 5 * Math.sin(s.t * 4), 42, 0.8, 0);
+                    s.item(PROPELLER.get(), 132, 42, 26);
+                },
+                s -> {
+                    double t = s.loop(4) / 4;
+                    s.pic("cross", 136, 40, 0.9, 0);
+                    s.item(lampBoard(), 20 + 100 * t, 42, 28);
+                    s.text("go 120, 80, -300", 76, 12, TEXT, 0.9);
+                    s.text("distance " + (int) (90 * (1 - t)), 76, 72, LIVE, 0.9);
+                },
+                s -> {
+                    boolean turn = s.loop(4) < 2;
+                    s.item(lampBoard(), 40, 42, 34);
+                    s.pic("arrow", 74, 42, 1, turn ? 35 : -35);
+                    s.pic("cross", 104, turn ? 64 : 20, 0.9, 0);
+                    s.text(turn ? "right 35" : "above 12", 122, 42, LIVE, 0.9);
+                },
+                s -> {
+                    double tilt = 25 * Math.sin(s.t * 1.6);
+                    int lean = (int) Math.abs(tilt);
+                    s.pic("board", 44, 42, 1.4, tilt);
+                    s.line("speed 18", 88, 24, TEXT, 0.8);
+                    s.line("nose_up 4", 88, 42, TEXT, 0.8);
+                    s.line((tilt < 0 ? "lean_left " : "lean_right ") + lean, 88, 60, LIVE, 0.8);
+                });
+    }
+
     static Scene belt() {
         return new Scene("belt",
                 s -> {
@@ -778,9 +820,9 @@ final class Scenes {
                 s -> {
                     s.pic("board", 76, 42, 2.6, 0);
                     for (int i = 0; i < 4; i++) {
-                        double x = 30 + i * 31;
+                        double x = 34 + i * 28;
                         if (i > 0 && s.t > i * 0.5 + 0.3) {
-                            s.wire(LIVE, x - 21, 42, x - 10, 42);
+                            s.wire(LIVE, x - 17, 42, x - 11, 42);
                         }
                         if (s.t > i * 0.5) {
                             s.pic("chip", x, 42 - 26 * (1 - s.go(i * 0.5, 0.35)), 0.7, 0);
@@ -956,7 +998,7 @@ final class Scenes {
                     int n = (int) (s.loop(6) / 1.2);
                     s.wire(LIVE, 76, 46, 76, 64, 112, 64);
                     s.flow(28, 76, 46, 76, 64, 112, 64);
-                    s.pic("hex", 124, 64, 1.5, 0);
+                    s.digit(124, 64, 1.5, n);
                     s.text("out 0, r0", 38, 64, LIVE, 0.8);
                     s.text(Integer.toString(n), 142, 64, LIVE);
                 },

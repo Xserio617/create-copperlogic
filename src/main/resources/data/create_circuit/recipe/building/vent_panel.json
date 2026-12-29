@@ -1,0 +1,16 @@
+{
+  "type": "create:item_application",
+  "ingredients": [
+    {
+      "item": "create_circuit:dark_plating"
+    },
+    {
+      "tag": "c:nuggets/brass"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:vent_panel"
+    }
+  ]
+}

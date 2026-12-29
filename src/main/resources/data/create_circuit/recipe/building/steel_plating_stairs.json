@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_circuit:steel_plating"
+  },
+  "result": {
+    "id": "create_circuit:steel_plating_stairs",
+    "count": 1
+  }
+}

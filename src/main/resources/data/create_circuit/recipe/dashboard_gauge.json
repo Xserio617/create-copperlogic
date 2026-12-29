@@ -1,0 +1,26 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create:andesite_alloy"
+    },
+    {
+      "item": "create:copper_sheet"
+    },
+    {
+      "item": "create:copper_sheet"
+    },
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "create_circuit:ribbon_cable"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:dashboard_gauge",
+      "count": 1
+    }
+  ]
+}

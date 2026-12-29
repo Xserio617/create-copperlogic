@@ -20,11 +20,12 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 
-/** Create's Deployer on wires instead of a shaft; it does the same work for the same power. */
+/** Create's Deployer on wires instead of a shaft; three times as fast, for the cube of the stress. */
 public final class ElectricDeployerBlock extends DeployerBlock {
 
-    /** As much as Create's Deployer. */
-    public static final double STRESS = 4;
+    public static final int FASTER = 3;
+    /** Create's Deployer needs 4 for each RPM. */
+    public static final double STRESS = 4 * 4 * 4;
 
     public ElectricDeployerBlock(Properties properties) {
         super(properties);
@@ -43,7 +44,7 @@ public final class ElectricDeployerBlock extends DeployerBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
-        PowerGrids.removed(state, level, pos, now);
+        PowerGrids.removed(state, level, pos, now, moved);
         super.onRemove(state, level, pos, now, moved);
     }
 
@@ -100,6 +101,21 @@ public final class ElectricDeployerBlock extends DeployerBlock {
         public boolean busy() {
             Object now = state; // its type is hidden
             return !now.toString().equals("WAITING");
+        }
+
+        /** One way of the hand is 1000 long. */
+        @Override
+        protected int getTimerSpeed() {
+            return Math.min(1000, super.getTimerSpeed() * FASTER);
+        }
+
+        /** Create waits one more tick at the end of each way, which is a lot for a hand as fast as this. */
+        @Override
+        public void tick() {
+            if (timer > 0 && timer <= getTimerSpeed()) {
+                timer = 0;
+            }
+            super.tick();
         }
 
         @Override
