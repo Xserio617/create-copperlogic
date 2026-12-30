@@ -14,6 +14,8 @@ TEXT = {
     "editor.create_circuit.rules.open": ("Edit rules", "Kuralları düzenle"),
     "editor.create_circuit.rules.cut": ("Changed by hand: no longer linked to its rules (undo brings them back)",
                                         "Elle değiştirdin, artık kurallara bağlı değil (geri alırsan tekrar bağlanır)"),
+    "editor.create_circuit.make.path": ("You get the finished board at once: no paper, no acid, no soldering.",
+                                        "Kart direkt bitmiş olarak gelir: kağıt, asit ya da lehim gerekmez."),
     "editor.create_circuit.print.path": (
         "Full board: Print > press on copper > etch in acid > drill > fit %s > solder. Uses 1 Transfer Paper.",
         "Tam kart: Bas > bakıra presle > asitte aşındır > del > %s tak > lehimle. 1 Transfer Kağıdı harcar."),
@@ -84,6 +86,8 @@ TEXT = {
     "rule.create_circuit.show.tip": ("Opens the real circuit behind these words", "Bu kuralların arkasındaki gerçek devreyi açar"),
     "rule.create_circuit.save": ("Save", "Kaydet"),
     "rule.create_circuit.save.tip": ("Keeps the rules on this table", "Kuralları bu masaya kaydeder"),
+    "rule.create_circuit.make": ("Get Card", "Kartı Al"),
+    "rule.create_circuit.make.tip": ("Gives the finished card at once.", "Bitmiş kartı direkt verir."),
     "rule.create_circuit.print": ("Print", "Bas"),
     "rule.create_circuit.print.tip": ("Prints the rules on 1 Transfer Paper. From there they become a board like any other design.",
                                       "Kuralları 1 Transfer Kağıdı'na basar. Sonrası diğer tasarımlar gibi: kağıttan kart yaparsın."),

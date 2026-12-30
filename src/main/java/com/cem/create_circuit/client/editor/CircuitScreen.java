@@ -622,6 +622,11 @@ public final class CircuitScreen extends Screen {
         }
     }
 
+    /** The creative table gives finished boards, every other one prints. */
+    private String printKey() {
+        return pos != null && TableBlock.creative(minecraft.level, pos) ? "make" : "print";
+    }
+
     public void openPrint() {
         modal = ModalKind.PRINT;
         lessonPrinting = true;
@@ -1518,7 +1523,7 @@ public final class CircuitScreen extends Screen {
 
         String layerKey = model.activeLayer() == Design.TOP ? "layer.top" : "layer.bot";
         String runKey = simRunning ? "sim.pause" : "sim.run";
-        List<String> keys = new ArrayList<>(List.of("file", runKey, "advanced", "print"));
+        List<String> keys = new ArrayList<>(List.of("file", runKey, "advanced", printKey()));
         if (advanced) {
             keys.addAll(List.of("tool.select", "tool.wire", "tool.trace", "tool.via", "tool.erase", layerKey, "sim.step", "sim.reset", "fit"));
         }
@@ -1586,8 +1591,8 @@ public final class CircuitScreen extends Screen {
             addTool(g, x, "fit", "fit", named, false, true, mouseX, mouseY, this::fitView);
         }
 
-        int right = this.width - 4 - toolWidth(Component.translatable("editor.create_circuit.print").getString(), true);
-        addTool(g, right, "print", "print", true, false, true, mouseX, mouseY, this::openPrint);
+        int right = this.width - 4 - toolWidth(Component.translatable("editor.create_circuit." + printKey()).getString(), true);
+        addTool(g, right, "print", printKey(), true, false, true, mouseX, mouseY, this::openPrint);
         places.put("print", new Rect(right, 2, this.width - 4 - right, topH - 5));
         right -= 6 + toolWidth(Component.translatable("editor.create_circuit.advanced").getString(), named || !advanced);
         addTool(g, right, "more", "advanced", named || !advanced, advanced, true, mouseX, mouseY, () -> setAdvanced(!advanced));
@@ -2771,11 +2776,12 @@ public final class CircuitScreen extends Screen {
     private void renderPrintModal(GuiGraphics g, int mouseX, int mouseY) {
         modalButtons.clear();
         g.fill(0, 0, this.width, this.height, 0x99000000);
+        boolean finished = printKey().equals("make");
         int mw = Math.min(this.width - 20, 300);
         int mh = 132;
         int mx = (this.width - mw) / 2;
         int my = (this.height - mh) / 2;
-        UiTheme.drawWindow(g, this.font, Component.translatable("editor.create_circuit.print.title"), mx, my, mw, mh);
+        UiTheme.drawWindow(g, this.font, Component.translatable(finished ? "editor.create_circuit.make.title" : "editor.create_circuit.print.title"), mx, my, mw, mh);
         UiTheme.drawFooter(g, mx, my, mw, mh);
 
         Design d = model.design();
@@ -2792,7 +2798,8 @@ public final class CircuitScreen extends Screen {
         y += 14;
         g.fill(mx + 8, y - 3, mx + mw - 8, y - 2, UiTheme.FRAME_DARK);
         y += 2;
-        for (FormattedCharSequence line : this.font.split(Component.translatable("editor.create_circuit.print.path", kitName), mw - 16)) {
+        for (FormattedCharSequence line : this.font.split(finished
+                ? Component.translatable("editor.create_circuit.make.path") : Component.translatable("editor.create_circuit.print.path", kitName), mw - 16)) {
             g.drawString(this.font, line, mx + 8, y, UiTheme.TEXT_MUTED, false);
             y += 10;
         }
@@ -2807,7 +2814,7 @@ public final class CircuitScreen extends Screen {
                 Component.translatable("editor.create_circuit.cancel").getString(),
                 false, true, mouseX, mouseY, () -> modal = ModalKind.NONE);
         addModalBtn(g, mx + mw - 64, my + mh - 22, 56, 18,
-                Component.translatable("editor.create_circuit.print").getString(),
+                Component.translatable(finished ? "editor.create_circuit.make" : "editor.create_circuit.print").getString(),
                 problem == null, problem == null, mouseX, mouseY, () -> {
                     d.name = activeDraftName.isBlank() ? "Design" : activeDraftName;
                     uploads.add(new Upload(d.name, -1, null)); // it is answered like a save

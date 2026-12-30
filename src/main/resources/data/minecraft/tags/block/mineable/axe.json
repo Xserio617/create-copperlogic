@@ -1,6 +1,7 @@
 {
   "values": [
     "create_circuit:engineers_table",
+    "create_circuit:creative_engineers_table",
     "create_circuit:workshop_planks",
     "create_circuit:workshop_stairs",
     "create_circuit:workshop_slab",

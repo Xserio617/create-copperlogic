@@ -14,6 +14,7 @@ import com.cem.create_circuit.world.BoardRunner;
 import com.cem.create_circuit.world.CircuitHostEntity;
 import com.cem.create_circuit.world.CircuitRef;
 import com.cem.create_circuit.world.DesignLibrary;
+import com.cem.create_circuit.world.RackBlock;
 import com.cem.create_circuit.world.TableBlock;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.ByteBuf;
@@ -949,6 +950,31 @@ public final class NetTests {
         // the numbers on the item come from the server's own count, not from the client
         CircuitRef ref = p.getInventory().items.stream().filter(s -> s.is(Reg.PCB_DESIGN.get())).findFirst().orElseThrow().get(Reg.CIRCUIT.get());
         eq(t, lamp(1).cost(Examples.SOURCE), ref.cost(), "cost on the paper");
+        t.succeed();
+    }
+
+    /** The creative table skips every step, but not the check of the design. */
+    @GameTest(template = ROOM)
+    public static void creativeTableGivesFinishedBoards(GameTestHelper t) {
+        t.setBlock(TABLE, Reg.CREATIVE_TABLE.get());
+        BlockPos at = t.absolutePos(TABLE);
+        Guest p = guest(t);
+        sendUpload(p, upload(at, 1, "x", new Design(0).toBytes(), List.of()));
+        eq(t, "empty", p.result(), "answer to an empty drawing");
+        eq(t, 0, p.getInventory().countItem(Reg.DRILLED_PCB.get()), "boards from an empty drawing");
+        sendUpload(p, upload(at, 1, "x", lamp(1).toBytes(), List.of()));
+        eq(t, "made", p.result(), "answer without paper");
+        eq(t, 0, p.papers(), "printed papers");
+        ItemStack board = p.getInventory().items.stream().filter(s -> s.is(Reg.DRILLED_PCB.get())).findFirst().orElseThrow();
+        eq(t, true, board.getOrDefault(Reg.SOLDERED.get(), false), "soldered");
+        eq(t, lamp(1).cost(Examples.SOURCE), board.get(Reg.CIRCUIT.get()).cost(), "cost on the board");
+        // it goes into a rack like any other board, and drawings stay on this table too
+        t.setBlock(TABLE.above(2), Reg.RACK.get());
+        RackBlock.Entity rack = (RackBlock.Entity) t.getBlockEntity(TABLE.above(2));
+        rack.setCard(0, board);
+        eq(t, true, rack.circuit(0) != null, "board in the rack");
+        save(p, at, "Door", lamp(1));
+        eq(t, 1, ((TableBlock.Entity) t.getBlockEntity(TABLE)).drafts().size(), "drawings on the table");
         t.succeed();
     }
 

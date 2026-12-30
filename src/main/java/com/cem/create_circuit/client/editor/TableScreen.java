@@ -3,7 +3,9 @@ package com.cem.create_circuit.client.editor;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Rules;
+import com.cem.create_circuit.world.TableBlock;
 import com.simibubi.create.AllBlocks;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -22,7 +24,11 @@ final class TableScreen extends ValueScreen {
     private final List<String> drafts;
 
     TableScreen(BlockPos pos, List<String> drafts) {
-        super(Component.translatable("editor.create_circuit.title"), Reg.TABLE.get(), 392, 230);
+        this(TableBlock.creative(Minecraft.getInstance().level, pos) ? Reg.CREATIVE_TABLE.get() : Reg.TABLE.get(), pos, drafts);
+    }
+
+    private TableScreen(TableBlock table, BlockPos pos, List<String> drafts) {
+        super(table.getName(), table, 392, 230);
         this.pos = pos;
         this.drafts = List.copyOf(drafts);
     }

@@ -392,6 +392,7 @@ public final class GapTests {
         Set<Item> made = new HashSet<>();
         t.getLevel().getRecipeManager().getRecipes().forEach(r -> made.add(r.value().getResultItem(t.getLevel().registryAccess()).getItem()));
         check(t, !made.contains(item("creative_battery")), "Somebody can make a creative battery");
+        check(t, !made.contains(item("creative_engineers_table")), "Somebody can make a creative table");
         Reg.BUILDING.forEach(b -> check(t, made.contains(b.asItem()), "No recipe for " + b.getId()));
         Reg.DOORS.forEach(b -> check(t, made.contains(b.asItem()), "No recipe for " + b.getId()));
         t.succeed();

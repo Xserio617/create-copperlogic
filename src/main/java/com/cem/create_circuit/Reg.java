@@ -165,6 +165,9 @@ public final class Reg {
             machine(MapColor.COLOR_GREEN).strength(1.5f, 6).noLootTable());
     public static final DeferredBlock<TableBlock> TABLE = block("engineers_table", TableBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2, 6).sound(SoundType.WOOD).noOcclusion());
+    /** Gives finished boards at once. */
+    public static final DeferredBlock<TableBlock> CREATIVE_TABLE = block("creative_engineers_table", TableBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2, 6).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<RackBlock> RACK = block("circuit_rack", RackBlock::new, machine(MapColor.STONE));
     public static final DeferredBlock<CableBlock> CABLE = block("ribbon_cable", CableBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.4f).sound(SoundType.WOOL).noOcclusion());
@@ -282,7 +285,7 @@ public final class Reg {
 
     // block entities
     public static final Supplier<BlockEntityType<BoardEntity>> BOARD_ENTITY = entity("circuit_board", BoardEntity::new, BOARD);
-    public static final Supplier<BlockEntityType<TableBlock.Entity>> TABLE_ENTITY = entity("engineers_table", TableBlock.Entity::new, TABLE);
+    public static final Supplier<BlockEntityType<TableBlock.Entity>> TABLE_ENTITY = entity("engineers_table", TableBlock.Entity::new, TABLE, CREATIVE_TABLE);
     public static final Supplier<BlockEntityType<RackBlock.Entity>> RACK_ENTITY = entity("circuit_rack", RackBlock.Entity::new, RACK);
     public static final Supplier<BlockEntityType<ScreenBlock.Entity>> SCREEN_ENTITY = entity("circuit_screen", ScreenBlock.Entity::new, SCREEN);
     public static final Supplier<BlockEntityType<ModuleBlock.Entity>> MODULE_ENTITY = entity("interface_module", ModuleBlock.Entity::new, MODULE);
@@ -325,6 +328,7 @@ public final class Reg {
 
     // items: machines
     public static final DeferredItem<BlockItem> TABLE_ITEM = ITEMS.registerSimpleBlockItem(TABLE);
+    public static final DeferredItem<BlockItem> CREATIVE_TABLE_ITEM = ITEMS.registerSimpleBlockItem(CREATIVE_TABLE, new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<BlockItem> RACK_ITEM = ITEMS.registerSimpleBlockItem(RACK);
     public static final DeferredItem<BlockItem> CABLE_ITEM = ITEMS.registerSimpleBlockItem(CABLE);
     public static final DeferredItem<BlockItem> SCREEN_ITEM = ITEMS.registerSimpleBlockItem(SCREEN);
@@ -423,7 +427,7 @@ public final class Reg {
             .title(Component.translatable("itemGroup.create_circuit"))
             .icon(() -> example("blinker"))
             .displayItems((params, out) -> {
-                for (DeferredItem<?> i : List.<DeferredItem<?>>of(GUIDE_BOOK, TABLE_ITEM, RACK_ITEM, CABLE_ITEM, SCREEN_ITEM,
+                for (DeferredItem<?> i : List.<DeferredItem<?>>of(GUIDE_BOOK, TABLE_ITEM, CREATIVE_TABLE_ITEM, RACK_ITEM, CABLE_ITEM, SCREEN_ITEM,
                         KEYBOARD_ITEM, MODULE_ITEM, DASHBOARD_GAUGE_ITEM, GAUGE_PANEL_ITEM, SPEAKER_ITEM, REMOTE, DYNAMO_ITEM, ALTERNATOR_ITEM, INDUSTRIAL_GENERATOR_ITEM, UTILITY_GENERATOR_ITEM, HOUSING_ITEM, RECTIFIER_ITEM,
                         TRANSFORMER_ITEM, MOTOR_ITEM, COPPER_COIL_ITEM, COPPER_WIRE, POWER_CORD, HIGH_VOLTAGE_LINE, INSULATOR_ITEM, CABLE_SCISSORS, MULTIMETER,
                         CONNECTOR_ITEM, SOCKET_ITEM, SWITCH_ITEM, CONTACTOR_ITEM, FUSE_BOX_ITEM, RESISTOR_ITEM, RHEOSTAT_ITEM, DIODE_ITEM, ZENER_DIODE_ITEM, CAPACITOR_ITEM, VOLTMETER_ITEM, AMMETER_ITEM,

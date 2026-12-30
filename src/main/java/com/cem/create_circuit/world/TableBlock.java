@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -54,7 +55,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The Engineer's Table: opens the editor and keeps all unfinished drawings. */
+/** The Engineer's Table: opens the editor and keeps all unfinished drawings. The creative one gives finished boards. */
 public final class TableBlock extends BaseEntityBlock implements IWrenchable {
 
     public static final MapCodec<TableBlock> CODEC = simpleCodec(TableBlock::new);
@@ -63,6 +64,11 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
     public TableBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    /** Whether the table there gives finished boards instead of printed paper. */
+    public static boolean creative(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos).is(Reg.CREATIVE_TABLE.get());
     }
 
     @Override
@@ -158,6 +164,9 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (this == Reg.CREATIVE_TABLE.get()) {
+            tooltip.add(Component.translatable("tooltip.create_circuit.creative_table").withStyle(ChatFormatting.GRAY));
+        }
         List<Kept> kept = stack.getOrDefault(Reg.DRAWINGS.get(), List.of());
         if (!kept.isEmpty()) {
             tooltip.add(Component.translatable("tooltip.create_circuit.drawings", kept.size()).withStyle(ChatFormatting.GRAY));

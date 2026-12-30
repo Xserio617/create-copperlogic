@@ -5,6 +5,7 @@ All notable changes to **Create: Copperlogic** are documented in this file.
 ## [1.0.3] - 2026-12-30
 
 ### Added
+- Creative Engineer's Table: draw a circuit or a rule card and take the finished board at once, without paper, acid, drill or solder. Only in creative mode, it has no recipe.
 - Pong: a ready board with a Wrench program. Play against the computer with a Keyboard and Screens.
 - Right-click a Keyboard and the view goes in front of the Screen on its network. Esc brings it back.
 - Click a part of a running board to read what it is, how it is set and what is on its pins right now. The code of a processor can be read there too.

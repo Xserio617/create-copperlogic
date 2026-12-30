@@ -1080,8 +1080,6 @@ public final class Examples {
     }
 
     private static final String PONG_PROGRAM = """
-            # PONG against the computer, first to 5
-            # W up, S down, any other key stops
             table digits = 7,5,5,5,7, 2,2,2,2,2, 7,1,7,4,7,
               7,1,7,1,7, 5,5,7,1,1, 7,4,7,1,7
 
@@ -1097,7 +1095,7 @@ public final class Examples {
                   steer
                   think
                   move_ball
-                  if hits > 5       # long rallies get faster
+                  if hits > 5
                     move_ball
                   end
                 end
@@ -1106,7 +1104,7 @@ public final class Examples {
             end
 
             define new_field
-              output 2 = 2          # clears the screen
+              output 2 = 2
               output 2 = 0
               box 0, 8, 64, 1, 1
               me = 31
@@ -1140,7 +1138,6 @@ public final class Examples {
               wait 15 ticks
             end
 
-            # the player's paddle keeps going until another key
             define steer
               k = key
               if k > 0
@@ -1152,12 +1149,11 @@ public final class Examples {
                   going = 2
                 end
               end
-              repeat 2 times      # twice as fast as the computer
+              repeat 2 times
                 me = slide(2, me, going)
               end
             end
 
-            # the computer looks late and is sometimes lazy
             define think
               way = 0
               if right == 1 and bx > 22 and random mod 5 > 0
@@ -1220,7 +1216,7 @@ public final class Examples {
                 end
                 if bx == 0
                   theirs = theirs + 1
-                  right = 1       # the next ball goes to the computer
+                  right = 1
                   playing = 0
                 end
               end
@@ -1229,7 +1225,6 @@ public final class Examples {
               end
             end
 
-            # the edge of a paddle sends the ball off steeply
             define bounce top
               if by + 1 >= top and by < top + 10
                 right = 1 - right

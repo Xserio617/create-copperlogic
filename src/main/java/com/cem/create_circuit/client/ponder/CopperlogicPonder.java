@@ -23,7 +23,7 @@ public final class CopperlogicPonder implements PonderPlugin {
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         PonderSceneRegistrationHelper<DeferredHolder<?, ?>> h = helper.withKeyFunction(DeferredHolder::getId);
-        h.forComponents(Reg.TABLE_ITEM)
+        h.forComponents(Reg.TABLE_ITEM, Reg.CREATIVE_TABLE_ITEM)
                 .addStoryBoard("rule", BoardScenes::rule, TAG)
                 .addStoryBoard("table", BoardScenes::table, TAG)
                 .addStoryBoard("volts", BoardScenes::volts, TAG)

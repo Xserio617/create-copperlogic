@@ -23,6 +23,7 @@ import com.cem.create_circuit.world.TableBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Map;
@@ -632,6 +633,41 @@ final class EditorShots {
             table.save("Door", Examples.get("door_timer"));
             table.save("Design", Examples.get("combination_lock"));
         }, EditorShots::drafts, 160));
+        // the creative table beside the normal one, its windows, and the board it gives
+        all.add(new Shots.Shot("ctable_world", player -> {
+            var level = player.serverLevel();
+            level.setDayTime(6000);
+            level.setBlockAndUpdate(POS, Reg.CREATIVE_TABLE.get().defaultBlockState());
+            level.setBlockAndUpdate(POS.east(2), Reg.TABLE.get().defaultBlockState());
+            player.getInventory().clearContent();
+            player.getInventory().setItem(0, new ItemStack(Reg.CREATIVE_TABLE_ITEM.get()));
+            player.getInventory().setItem(1, new ItemStack(Reg.TABLE_ITEM.get()));
+            player.teleportTo(level, POS.getX() + 1.5, POS.getY() + 0.6, POS.getZ() - 2.2, 0, 32);
+        }, mc -> mc.setScreen(null), 20));
+        all.add(new Shots.Shot("ctable_window", player -> {
+        }, mc -> Screens.openTable(POS, Map.of()), 5));
+        all.add(new Shots.Shot("ctable_rules", player -> {
+        }, mc -> Screens.openRules(POS, "Store keeper", Rules.TEMPLATES.getFirst().rules()), 5));
+        all.add(new Shots.Shot("ctable_print", player -> {
+        }, mc -> {
+            Screens.openEditor(POS, List.of());
+            ((CircuitScreen) mc.screen).loadExample("tank_keeper");
+            ((CircuitScreen) mc.screen).openPrint();
+        }, 5));
+        all.add(new Shots.Shot("ctable_taken", player -> {
+        }, mc -> {
+            Screens.openEditor(POS, List.of());
+            CircuitScreen screen = (CircuitScreen) mc.screen;
+            screen.loadExample("tank_keeper");
+            screen.openPrint();
+            int mw = Math.min(screen.width - 20, 300);
+            later(mc, 1, () -> screen.mouseClicked((screen.width + mw) / 2.0 - 36, (screen.height + 132) / 2.0 - 13, 0));
+            later(mc, 3, () -> {
+                expect("the player holds a finished board", true, mc.player.getInventory().contains(
+                        i -> i.is(Reg.DRILLED_PCB.get()) && i.getOrDefault(Reg.SOLDERED.get(), false)));
+                CreateCircuit.LOGGER.info("SHOT CHECK finished");
+            });
+        }, 80));
         // empty Engineer's Table with first-time hint and palette
         all.add(new Shots.Shot("editor_empty", player -> {
             player.serverLevel().setBlockAndUpdate(POS, Reg.TABLE.get().defaultBlockState());

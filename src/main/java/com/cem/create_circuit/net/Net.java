@@ -549,7 +549,7 @@ public final class Net {
         DesignLibrary lib = DesignLibrary.get(player.server);
         switch (action) {
             case UP_SAVE -> save(player, table, name.isEmpty() ? "Design" : name, seen, design, lib, chips);
-            case UP_PRINT -> print(player, lib, design, chips);
+            case UP_PRINT -> print(player, TableBlock.creative(player.level(), pos), lib, design, chips);
             case UP_CHIP -> {
                 List<Design> needed = needed(design, lib, chips);
                 if (!lib.room(needed, design)) {
@@ -624,7 +624,7 @@ public final class Net {
         result(player, true, beside ? "saved_beside" : "saved", name, as, TableBlock.Entity.mark(table.drafts().get(as)));
     }
 
-    private static void print(ServerPlayer player, DesignLibrary lib, Design design, Map<String, Design> chips) {
+    private static void print(ServerPlayer player, boolean finished, DesignLibrary lib, Design design, Map<String, Design> chips) {
         String problem = printProblem(design, ref -> chips.containsKey(ref) ? chips.get(ref) : lib.design(ref));
         if (problem != null) {
             result(player, false, problem, "", "", 0);
@@ -635,7 +635,7 @@ public final class Net {
             result(player, false, "library_full", "", "", 0);
             return;
         }
-        if (!player.hasInfiniteMaterials()) {
+        if (!finished && !player.hasInfiniteMaterials()) {
             int slot = player.getInventory().findSlotMatchingItem(new ItemStack(Reg.TRANSFER_PAPER.get()));
             if (slot < 0) {
                 result(player, false, "need_paper", "", "", 0);
@@ -644,10 +644,11 @@ public final class Net {
             player.getInventory().getItem(slot).shrink(1);
         }
         needed.forEach(lib::add);
-        ItemStack paper = new ItemStack(Reg.PCB_DESIGN.get());
-        paper.set(Reg.CIRCUIT.get(), CircuitRef.of(lib.add(design), design, lib));
-        Fabrication.give(player, paper);
-        result(player, true, "printed", "", "", 0);
+        CircuitRef ref = CircuitRef.of(lib.add(design), design, lib);
+        ItemStack made = finished ? Reg.finished(ref) : new ItemStack(Reg.PCB_DESIGN.get());
+        made.set(Reg.CIRCUIT.get(), ref);
+        Fabrication.give(player, made);
+        result(player, true, finished ? "made" : "printed", "", "", 0);
     }
 
     /** Null when the design may be printed. */

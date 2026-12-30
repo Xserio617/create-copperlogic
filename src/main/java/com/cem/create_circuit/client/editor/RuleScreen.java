@@ -12,6 +12,7 @@ import com.cem.create_circuit.logic.Rules.Then;
 import com.cem.create_circuit.logic.Rules.When;
 import com.cem.create_circuit.net.Net;
 import com.cem.create_circuit.world.Side;
+import com.cem.create_circuit.world.TableBlock;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -401,13 +402,14 @@ final class RuleScreen extends Screen {
         clipTop = 0;
         clipBottom = height;
         int w = (pw - 24) / 3;
+        boolean finished = TableBlock.creative(minecraft.level, pos);
         y = py + ph - 22;
         button(g, px + 8, y, w, tr("show"), false, plan != null, tr("show.tip"), this::showCircuit);
         button(g, px + 12 + w, y, w, tr("save"), false, plan != null, tr("save.tip"), () -> {
             dirty = true;
             save();
         });
-        button(g, px + 16 + 2 * w, y, w, tr("print"), true, plan != null, tr("print.tip"), () -> {
+        button(g, px + 16 + 2 * w, y, w, tr(finished ? "make" : "print"), true, plan != null, tr(finished ? "make.tip" : "print.tip"), () -> {
             plan.design().name = cardName();
             Net.print(pos, plan.design(), ClientDesigns.INSTANCE);
         });

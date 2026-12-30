@@ -1,0 +1,9 @@
+{
+  "parent": "create_circuit:block/engineers_table",
+  "textures": {
+    "particle": "create:block/creative_casing",
+    "side": "create:block/creative_fluid_tank",
+    "top": "create:block/creative_casing",
+    "drawers": "create:block/creative_casing"
+  }
+}

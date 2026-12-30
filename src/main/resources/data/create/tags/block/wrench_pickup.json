@@ -14,6 +14,7 @@
     "create_circuit:copper_coil",
     "create_circuit:battery_bank",
     "create_circuit:creative_battery",
+    "create_circuit:creative_engineers_table",
     "create_circuit:wire_connector",
     "create_circuit:power_socket",
     "create_circuit:contactor",
