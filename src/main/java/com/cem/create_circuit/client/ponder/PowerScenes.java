@@ -212,7 +212,7 @@ final class PowerScenes {
         s.wire(battery, 0, motor, 0, false).wire(battery, 1, motor, 1, false).wait(5);
         s.scene.world().setKineticSpeed(turning, 96);
         s.scene.effects().rotationSpeedIndicator(motor);
-        s.say("A motor needs DC and turns twice as many RPM as it gets volts", motor);
+        s.say("A motor needs DC. Set its speed and direction on the panel, up to 128 RPM", motor);
         s.show(magnet, at(2, 1, 3));
         s.say("Every Electromagnet around it makes it stronger", util.vector().topOf(magnet));
         s.scene.world().setKineticSpeed(turning, 0);

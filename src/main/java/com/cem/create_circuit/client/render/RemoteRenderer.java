@@ -2,6 +2,7 @@ package com.cem.create_circuit.client.render;
 
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
+import com.cem.create_circuit.item.RemoteItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.AllSoundEvents;
@@ -45,7 +46,8 @@ public final class RemoteRenderer extends CustomRenderedItemModelRenderer {
         if (mc.isPaused()) {
             return;
         }
-        boolean now = mc.player != null && mc.player.isUsingItem() && mc.player.getUseItem().is(Reg.REMOTE.get());
+        boolean now = mc.player != null && (mc.player.isUsingItem() && mc.player.getUseItem().is(Reg.REMOTE.get())
+                || RemoteItem.sending(mc.player.getMainHandItem()) || RemoteItem.sending(mc.player.getOffhandItem()));
         if (now != pressed) {
             pressed = now;
             if (mc.player != null) {
@@ -71,7 +73,7 @@ public final class RemoteRenderer extends CustomRenderedItemModelRenderer {
             pose.mulPose(Axis.YP.rotationDegrees(lift * -30 * side));
             pose.mulPose(Axis.ZP.rotationDegrees(lift * -30));
         }
-        boolean on = mine && pressed;
+        boolean on = mine && pressed || RemoteItem.sending(stack);
         renderer.render(on ? ON.get() : model.getOriginalModel(), light);
         pose.translate(0, mine ? -DEPTH * PRESS.getValue(time) : 0, 0);
         renderer.render(on ? BUTTON_ON.get() : BUTTON.get(), light);

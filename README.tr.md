@@ -55,7 +55,7 @@ Son üç adım elle de Dağıtıcı ile de olur, yani bütün hattı otomatik ya
 Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe derine in.
 
 - **Cümleyle anlat:** Kelimelere tıklayarak bir **Kural Kartı** kurarsın. Arkasında gerçek bir devre vardır, tek tıkla açılır.
-- **Çiz:** Kapı, bellek, zamanlayıcı, sensör, ekran ve işlemci dahil 91 parça ile 40 hazır kart var. Çizimini kendi çipine dönüştürebilirsin.
+- **Çiz:** Kapı, bellek, zamanlayıcı, sensör, ekran ve işlemci dahil 91 parça ile biri Pong olan 41 hazır kart var. Çizimini kendi çipine dönüştürebilirsin.
 - **Voltla çalış:** Pil, direnç, kondansatör, diyot, LED ve transistör, kapılarla aynı bakırı kullanır. Dirençsiz LED yanar.
 - **Yaz:** İşlemci, bu mod için yapılmış küçük **Wrench** dilini çalıştırır. Programı satır satır deneyebilir, dönüştüğü assembly'yi görebilirsin.
 - **İşlemciyi kendin kur:** Hazır kartlardan biri, Fibonacci sayılarını yazdıran 8 bitlik bir bilgisayardır.
@@ -73,7 +73,7 @@ Hepsi aynı kartlarda çalışır. İstediğin yerden başla, merak ettikçe der
 - **Bataryalar** Akışkan Tankı gibi birleşip büyür.
 - **Elektrikli makineler** mil istemez. Elektrikli Mikser, Testere ve Öğütücü 3 kat hızlıdır, Hidrolik Pres bir seferde 10 eşya basar, karşılığında çok güç harcar. **Elektrikli Isıtıcı** Hazne'yi alevsiz ısıtır.
 - **Voltmetre**, **Ampermetre** ve elde tutulan **Multimetre** olan biteni gösterir.
-- **Gösterge** hızı, sıvıyı, eşyayı ya da uzaktaki bir değeri ibreyle gösterir, **Hoparlör** kartın yolladığı notaları çalar, **Tek Tuşlu Kumanda** tek bir Redstone Bağlantısı frekansı yollar.
+- **Gösterge** hızı, sıvıyı, eşyayı ya da uzaktaki bir değeri ibreyle gösterir, **Hoparlör** kartın yolladığı notaları çalar, **Tek Tuşlu Kumanda** tek bir Redstone Bağlantısı frekansı yollar. Yassı **Gösterge Paneli** dört ibrelidir, duvara ya da tanka takılır.
 
 Çıplak teller çarpar, Kurutulmuş Su Yosunu onları yalıtır. Fazla gerilim telleri eritir, makineleri patlatabilir; sunucu ayarından kapatılır.
 

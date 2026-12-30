@@ -1,0 +1,65 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "create_circuit:block/circuit_screen_side",
+		"frame": "create_circuit:block/circuit_screen_frame"
+	},
+	"elements": [
+		{
+			"name": "cable_socket",
+			"from": [
+				0,
+				4,
+				14
+			],
+			"to": [
+				4,
+				12,
+				16.05
+			],
+			"faces": {
+				"south": {
+					"uv": [
+						4,
+						4,
+						12,
+						8
+					],
+					"texture": "#frame",
+					"rotation": 90
+				},
+				"up": {
+					"uv": [
+						2,
+						4,
+						4,
+						8
+					],
+					"texture": "#frame",
+					"rotation": 90
+				},
+				"down": {
+					"uv": [
+						2,
+						4,
+						4,
+						8
+					],
+					"texture": "#frame",
+					"rotation": 90
+				},
+				"east": {
+					"uv": [
+						4,
+						8,
+						12,
+						10
+					],
+					"texture": "#frame",
+					"rotation": 90
+				}
+			}
+		}
+	]
+}

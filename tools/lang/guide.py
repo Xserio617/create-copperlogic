@@ -497,8 +497,8 @@ TEXT = {
     ),
     "guide.create_circuit.wiring.h3": ("Motors and magnets", "Motorlar ve Mıknatıslar"),
     "guide.create_circuit.wiring.motor": (
-        "The Electric Motor needs DC and turns twice as many RPM as it gets volts: 96 RPM on a battery, 192 RPM on two in a row. Swap + and − and it turns the other way. Each Electromagnet adds its first strength once more. It uses current only for the work it does.",
-        "Elektrik Motoru DC ister. Hızı voltajın iki katıdır: bir bataryayla 96, art arda bağlı iki bataryayla 192 RPM. + ile − tellerini değiştirirsen ters döner. Her Elektromıknatıs, motora başlangıç gücü kadar güç ekler. Motor yalnızca yaptığı iş kadar elektrik harcar.",
+        "The Electric Motor needs DC. Hold right-click on its panel to set speed and direction, up to 128 RPM. It needs 40 V for full speed, one battery is enough; with less it turns slower. Swap + and − and it turns the other way. Each Electromagnet adds its first strength once more. It uses current only for the work it does.",
+        "Elektrik Motoru DC ister. Panelinde sağ tıka basılı tutup hızını ve yönünü ayarla, en fazla 128 RPM. Tam hız için 40 V gerekir, bir batarya yeter; voltaj düşerse yavaşlar. + ile − tellerini değiştirirsen ters döner. Her Elektromıknatıs, motora başlangıç gücü kadar güç ekler. Motor yalnızca yaptığı iş kadar elektrik harcar.",
     ),
     "guide.create_circuit.wiring.magnet": (
         "Without wires an Electromagnet runs on the machine it touches. Give it wires of its own and a circuit can control the strength. Standing alone it pulls dropped items to its pole, up to 6 blocks.",
@@ -687,13 +687,17 @@ TEXT = {
         "Fix a Gauge to a tank, a shaft, a battery or a sensor of Create: Aeronautics and choose what it shows. For a tank far away, put an Interface Module on the tank and let the Gauge show the same channel of the Ribbon Cable. It can also show the strength on a Redstone Link frequency. A comparator reads the needle.",
         "Gösterge'yi bir tanka, mile, bataryaya ya da Create: Aeronautics sensörüne tak ve neyi göstereceğini seç. Tank uzaktaysa tanka bir Arayüz Modülü koy, Gösterge'de de Şerit Kablo'nun aynı kanalını seç. Kablosuz bir frekanstaki sinyal gücünü de gösterebilir. Karşılaştırıcı ibreyi okur.",
     ),
+    "guide.create_circuit.bus.gauge_panel": (
+        "The Gauge Panel has three dials and is flat, so it fits on a wall, the floor or directly on a tank. The large dial has a red and a black needle, each small one a red needle. Right-click a dial to choose what its needle shows. On a tank the red needle in the middle shows the tank at once. A board can move all four needles through one Ribbon Cable, each on a channel of its own. A comparator reads the red needle in the middle.",
+        "Gösterge Paneli'nde üç kadran var ve panel incedir: duvara, yere ya da doğrudan bir tankın üstüne takılır. Büyük kadranda kırmızı ve siyah iki ibre, küçüklerde birer kırmızı ibre bulunur. İbrenin neyi göstereceğini seçmek için kadrana sağ tıkla. Tanka takınca ortadaki kırmızı ibre hemen tankı gösterir. Bir kart tek Şerit Kablo ile dört ibreyi de oynatabilir, her biri ayrı kanalda olur. Karşılaştırıcı ortadaki kırmızı ibreyi okur.",
+    ),
     "guide.create_circuit.bus.speaker": (
         "The Speaker plays the sounds of note blocks. Both inputs are on its back: Ribbon Cable at the bottom, and above it the two wires for its power, 12 V or more, AC or DC. A board sends the note with bus_out: 1 to 25 from low to high, 0 is silence. To play the same note twice, send 0 in between. Right-click it for the instrument, the channel and how far it is heard. With Next Channel the board chooses the instrument too, 0 to 15 on the channel after it.",
         "Hoparlör nota bloklarının seslerini çalar. İki girişi de arkasındadır: altta Şerit Kablo, üstünde elektrik için iki tel. En az 12 V ister, AC de olur DC de. Kart notayı bus_out ile gönderir: 1 ile 25 arası, kalından inceye. 0 sessizliktir. Aynı notayı iki kez çalmak için araya 0 koy. Sağ tıklayıp çalgıyı, kanalı ve ne kadar uzaktan duyulacağını seç. Sonraki Kanal'ı seçersen çalgıyı da kart belirler, bir sonraki kanalda 0 ile 15 arası.",
     ),
     "guide.create_circuit.bus.remote": (
-        "The One-Button Remote is a cheap Linked Controller with a single button. Click a Redstone Link with it to take over its frequency, then hold right click to send. A click on a Gauge gives the Gauge that frequency.",
-        "Tek Tuşlu Kumanda, Create'in Kumanda'sının ucuz ve tek tuşlu halidir. Frekansını almak için bir Redstone Bağlantısı'na tıkla, sinyal göndermek için sağ tıkı basılı tut. Bir Gösterge'ye tıklarsan o frekansı Gösterge'ye verir.",
+        "The One-Button Remote is a cheap Linked Controller with a single button. Click a Redstone Link with it to take over its frequency, then hold right click to send. Sneak and right-click to choose the frequency yourself, or to make the button switch on and off. A click on a Gauge gives the Gauge that frequency.",
+        "Tek Tuşlu Kumanda, Create'in Kumanda'sının ucuz ve tek tuşlu halidir. Frekansını almak için bir Redstone Bağlantısı'na tıkla, sinyal göndermek için sağ tıkı basılı tut. Eğilip sağ tıklarsan frekansı kendin seçer, düğmeyi aç/kapat haline getirebilirsin. Bir Gösterge'ye tıklarsan o frekansı Gösterge'ye verir.",
     ),
     "guide.create_circuit.bus.tip": (
         "Bus channels update with a clean 1-tick pipeline so block tick order never causes glitches. Multiple writers on the same channel are combined with bitwise OR.",

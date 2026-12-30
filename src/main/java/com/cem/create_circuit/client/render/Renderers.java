@@ -20,6 +20,7 @@ public final class Renderers {
         ElectricMachineRenderers.loadModels();
         MultimeterRenderer.loadModels();
         HandDrillRenderer.loadModels();
+        GaugePanelRenderer.loadModels();
         RemoteRenderer.loadModels();
         RheostatRenderer.loadModels();
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
@@ -38,6 +39,7 @@ public final class Renderers {
             e.registerBlockEntityRenderer(Reg.CREATIVE_BATTERY_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.METER_ENTITY.get(), MeterRenderer::new);
             e.registerBlockEntityRenderer(Reg.DASHBOARD_GAUGE_ENTITY.get(), c -> MeterRenderer::gauge);
+            e.registerBlockEntityRenderer(Reg.GAUGE_PANEL_ENTITY.get(), c -> new GaugePanelRenderer());
             e.registerBlockEntityRenderer(Reg.ELECTRIC_MIXER_ENTITY.get(), c -> new ElectricMachineRenderers.Mixer());
             e.registerBlockEntityRenderer(Reg.ELECTRIC_SAW_ENTITY.get(), ElectricMachineRenderers.Saw::new);
             e.registerBlockEntityRenderer(Reg.ELECTRIC_DEPLOYER_ENTITY.get(), ElectricMachineRenderers.Deployer::new);

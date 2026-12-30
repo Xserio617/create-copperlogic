@@ -290,7 +290,7 @@ final class AssetsTest {
                 }
             }
         }
-        Pattern built = Pattern.compile("gui/sprites/(book/(mini|subject)_\\w+|button_\\w+|icon/\\w+|part/\\w+|scene/(gear|wave)_\\d)|gui/turn/(cover|leaf)_\\d+|block/\\w+_flow");
+        Pattern built = Pattern.compile("gui/sprites/(book/(mini|subject)_\\w+|button_\\w+|icon/\\w+|part/\\w+|scene/(gear|wave)_\\d)|gui/turn/(cover|leaf)_\\d+|block/\\w+_(flow|connected)");
         List<String> unused = new ArrayList<>();
         try (Stream<Path> files = Files.walk(ASSETS.resolve("textures"))) {
             for (Path p : files.filter(p -> p.toString().endsWith(".png")).toList()) {

@@ -7,6 +7,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -1321,6 +1322,24 @@ public final class Sim {
             reset();
             return false;
         }
+    }
+
+    /** The lit pixels of a picture as rectangles that do not overlap, each as x, y, width and height in one byte each. */
+    public static int[] rectangles(byte[] picture) {
+        int n = PIXELS;
+        BitSet left = BitSet.valueOf(picture);
+        List<Integer> out = new ArrayList<>();
+        for (int i = left.nextSetBit(0); i >= 0 && i < n * n; i = left.nextSetBit(i)) {
+            int x = i % n, y = i / n, w = Math.min(left.nextClearBit(i) - i, n - x), h = 1;
+            while (y + h < n && left.nextClearBit(i + h * n) >= i + h * n + w) {
+                h++;
+            }
+            for (int r = 0; r < h; r++) {
+                left.clear(i + r * n, i + r * n + w);
+            }
+            out.add(x | y << 8 | w << 16 | h << 24);
+        }
+        return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
     /** Text of a terminal part as lines, for displays and tests. */

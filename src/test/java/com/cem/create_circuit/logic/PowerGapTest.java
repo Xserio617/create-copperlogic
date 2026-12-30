@@ -102,10 +102,10 @@ final class PowerGapTest {
     /** 96 RPM on a battery, 192 on two in a row; each magnet adds the first strength once more. */
     @Test
     void motorFollowsVoltageAndMagnets() {
-        assertEquals(96, PowerMath.motorRpm(48));
-        assertEquals(192, PowerMath.motorRpm(96));
-        assertEquals(-96, PowerMath.motorRpm(-48), "swapped wires turn it round");
-        assertEquals(256, PowerMath.motorRpm(1000));
+        assertEquals(96, PowerMath.motorRpm(48, 96));
+        assertEquals(48, PowerMath.motorRpm(20, 96), "half the voltage, half the speed");
+        assertEquals(-96, PowerMath.motorRpm(-48, 96), "swapped wires turn it round");
+        assertEquals(-128, PowerMath.motorRpm(1000, -128));
         double alone = PowerMath.motorTorque(0);
         assertTrue(alone > 0);
         assertEquals(2 * alone, PowerMath.motorTorque(1), 1e-9);

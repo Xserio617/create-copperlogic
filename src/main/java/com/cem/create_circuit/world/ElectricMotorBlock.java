@@ -5,15 +5,22 @@ import com.cem.create_circuit.logic.Grid;
 import com.cem.create_circuit.logic.PowerMath;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.simibubi.create.content.kinetics.motor.KineticScrollValueBehaviour;
 import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -21,13 +28,15 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
 /**
- * Turns power back into rotation. The voltage sets the speed and its polarity the direction, magnets
- * around it set the strength, and it takes as much power as the shaft needs.
+ * Turns power back into rotation. Speed and direction are set on its control panel; too little voltage slows it
+ * down and swapped wires turn it round. Magnets around it set the strength, and it takes as much power as the
+ * shaft needs.
  */
 public final class ElectricMotorBlock extends DirectionalKineticBlock implements IBE<ElectricMotorBlock.Entity>, Turnable.Standing {
 
@@ -91,12 +100,14 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
     public static final class Entity extends GeneratingKineticBlockEntity implements ElectromagnetBlock.Machine {
         /** Speed changes make the whole shaft start again, so small wobbles of the voltage are left out. */
         private static final int STEP = 8;
+        private static final int DEFAULT_RPM = 96;
         private static final double IDLE_WATTS = 2;
 
         private final Ports ports = new Ports(this);
         private boolean enabled = true;
         private double field;
         private int rpm;
+        private ScrollValueBehaviour speed;
         /** Gets alternating current: it would push back and forth and never turn. */
         private boolean wrong;
         private float torque = (float) PowerMath.motorTorque(0);
@@ -104,6 +115,19 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
 
         public Entity(BlockPos pos, BlockState state) {
             super(Reg.MOTOR_ENTITY.get(), pos, state);
+        }
+
+        @Override
+        public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+            super.addBehaviours(behaviours);
+            speed = new Speed(this).between(-PowerMath.MOTOR_RPM, PowerMath.MOTOR_RPM);
+            speed.value = DEFAULT_RPM;
+            behaviours.add(speed);
+        }
+
+        /** @param rpm below zero for the other direction */
+        public void setTarget(int rpm) {
+            speed.setValue(rpm);
         }
 
         @Override
@@ -123,7 +147,7 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
 
         @Override
         public Vec3 terminal(BlockState state, int index) {
-            return ((Turnable) state.getBlock()).point(state, new Vec3(index == 0 ? 4.5 / 16 : 11.5 / 16, 7 / 16.0, 15.7 / 16));
+            return ((Turnable) state.getBlock()).point(state, new Vec3(index == 0 ? 4.5 / 16 : 11.5 / 16, 6.5 / 16, 15.7 / 16));
         }
 
         @Override
@@ -174,9 +198,10 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
                         notifyStressCapacityChange(torque);
                     }
                 }
-                double wanted = enabled ? PowerMath.motorRpm(volts) : 0;
-                int next = (int) Math.round(wanted / STEP) * STEP;
-                if (next != rpm && (Math.abs(wanted - rpm) >= STEP || Math.abs(wanted) < STEP && rpm != 0)) {
+                int target = speed.getValue();
+                double wanted = enabled ? PowerMath.motorRpm(volts, target) : 0;
+                int next = Math.abs(wanted) == Math.abs(target) ? (int) wanted : (int) Math.round(wanted / STEP) * STEP;
+                if (next != rpm && (next == wanted || Math.abs(wanted - rpm) >= STEP || Math.abs(wanted) < STEP && rpm != 0)) {
                     rpm = next;
                     updateGeneratedRotation();
                 }
@@ -248,6 +273,12 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
             ElectricBlock.line(tooltip, ElectricBlock.reading(ports));
             ElectricBlock.line(tooltip, Component.translatable("goggles.create_circuit.machine.field",
                     ElectricBlock.number(field, 1)).withStyle(ChatFormatting.GOLD));
+            ElectricBlock.line(tooltip, Component.translatable("goggles.create_circuit.machine.set", Math.abs(rpm), Math.abs(speed.getValue()))
+                    .withStyle(ChatFormatting.GRAY));
+            if (!wrong && enabled && Math.abs(rpm) < Math.abs(speed.getValue())) {
+                ElectricBlock.line(tooltip, Component.translatable("goggles.create_circuit.machine.weak", (int) PowerMath.MOTOR_VOLTS)
+                        .withStyle(ChatFormatting.YELLOW));
+            }
             if (wrong) {
                 ElectricBlock.needs(tooltip, "dc");
             }
@@ -256,6 +287,48 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
             }
             ElectricBlock.strain(tooltip, this);
             return true;
+        }
+    }
+
+    /** The board of Create's own motor, but only up to what this one can do. */
+    private static final class Speed extends KineticScrollValueBehaviour {
+        Speed(Entity be) {
+            super(Component.translatable("machine.create_circuit.speed"), be, new Slot());
+        }
+
+        @Override
+        public ValueSettingsBoard createBoard(Player player, BlockHitResult hit) {
+            ValueSettingsBoard board = super.createBoard(player, hit);
+            return new ValueSettingsBoard(board.title(), PowerMath.MOTOR_RPM, 16, board.rows(), board.formatter());
+        }
+    }
+
+    /** On the control panels at both sides. */
+    private static final class Slot extends ValueBoxTransform.Sided {
+        private static final double Y = 7 / 16.0, OUT = 0.9 / 16;
+
+        private static Vec3 panel(BlockState state, int index) {
+            return ((Turnable) state.getBlock()).point(state, new Vec3(index == 0 ? OUT : 1 - OUT, Y, 0.5));
+        }
+
+        private static Direction side(BlockState state, int index) {
+            Vec3 out = ((Turnable) state.getBlock()).point(state, new Vec3(index, 0.5, 0.5)).subtract(0.5, 0.5, 0.5);
+            return Direction.getNearest(out.x, out.y, out.z);
+        }
+
+        @Override
+        public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
+            return panel(state, getSide() == side(state, 0) ? 0 : 1);
+        }
+
+        @Override
+        protected Vec3 getSouthLocation() {
+            return Vec3.ZERO;
+        }
+
+        @Override
+        protected boolean isSideActive(BlockState state, Direction side) {
+            return side == side(state, 0) || side == side(state, 1);
         }
     }
 }

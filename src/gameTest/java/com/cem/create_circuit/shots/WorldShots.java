@@ -39,6 +39,7 @@ import com.cem.create_circuit.world.ElectricBlock;
 import com.cem.create_circuit.world.ElectricBulbBlock;
 import com.cem.create_circuit.world.KeyboardBlock;
 import com.cem.create_circuit.world.DashboardGaugeBlock;
+import com.cem.create_circuit.world.GaugePanelBlock;
 import com.cem.create_circuit.world.ModuleBlock;
 import com.cem.create_circuit.world.SpeakerBlock;
 import com.cem.create_circuit.world.Pose;
@@ -360,6 +361,33 @@ final class WorldShots {
             }, new int[]{100, 4, 6, 30}[v]));
         }
 
+        // framed blocks grow together: a floor with a notch, a wall behind it, and one block alone
+        for (int v = 0; v < 2; v++) {
+            int half = v * 8;
+            BlockPos base = new BlockPos(5500, -59, 200 * v);
+            all.add(new Shots.Shot("world_joined_" + v, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                floor(level, base, 12, 12);
+                var joined = Reg.BUILDING.stream().filter(d -> d.getId().getPath().matches(".*workshop_panel|(steel|dark|brass)_plating|concrete_panel|vent_panel")).toList();
+                for (int i = 0; i < 8; i++) {
+                    BlockState state = joined.get(half + i).get().defaultBlockState();
+                    BlockPos p = base.offset(8 - 5 * (i % 4), 0, 1 + 5 * (i / 4));
+                    for (int x = 0; x < 3; x++) {
+                        for (int z = 0; z < 3; z++) {
+                            for (int y = 0; y < (z == 2 ? 3 : 1); y++) {
+                                if (!(x == 0 && z == 0) && !(x == 2 && y == 2)) {
+                                    level.setBlockAndUpdate(p.offset(-x, y, z), state);
+                                }
+                            }
+                        }
+                    }
+                    level.setBlockAndUpdate(p.offset(1, 0, -1), state);
+                }
+                look(player, level, new Vec3(base.getX() + 0.5, base.getY() + 9, -5 + base.getZ()), Vec3.atCenterOf(base).add(0, 0, 4.5));
+            }, mc -> { }, 60));
+        }
+
         // blocks to build with, and the creative battery alone and as one of eight blocks
         for (int v = 0; v < 2; v++) {
             int view = v;
@@ -488,6 +516,117 @@ final class WorldShots {
         }, mc -> mc.options.keyUse.setDown(true), 30));
         all.add(new Shots.Shot("world_held_panel_up", player -> {
         }, mc -> mc.options.keyUse.setDown(false), 30));
+        // Create's controller for comparison, then the settings of the remote as a click opens them
+        all.add(new Shots.Shot("world_held_panel_create", player -> player.setItemInHand(InteractionHand.MAIN_HAND, com.simibubi.create.AllItems.LINKED_CONTROLLER.asStack()),
+                mc -> { }, 30));
+        all.add(new Shots.Shot("world_held_panel_window", player -> {
+            ItemStack remote = new ItemStack(Reg.REMOTE.get());
+            remote.set(Reg.FREQUENCY.get(), "minecraft:gold_ingot|minecraft:red_wool");
+            player.setItemInHand(InteractionHand.MAIN_HAND, remote);
+        }, mc -> { }, 10));
+        all.add(new Shots.Shot("world_held_panel_window_open", player -> {
+            player.setShiftKeyDown(true);
+            player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+            player.setShiftKeyDown(false);
+        }, mc -> { }, 20));
+        // the search for an item, then a remote that has been switched on
+        all.add(new Shots.Shot("world_held_panel_window_search", player -> { }, mc -> {
+            var window = mc.getWindow();
+            com.cem.create_circuit.client.editor.Screens.openRemote(InteractionHand.MAIN_HAND);
+            EditorShots.drawn(mc, mc.screen);
+            mc.screen.mouseClicked(window.getGuiScaledWidth() / 2.0, window.getGuiScaledHeight() / 2.0 - 59, 0);
+            for (char c : "al".toCharArray()) {
+                mc.screen.charTyped(c, 0);
+            }
+        }, 10));
+        all.add(new Shots.Shot("world_held_panel_latched", player -> {
+            com.cem.create_circuit.item.RemoteItem.configure(player, player.getMainHandItem(), "minecraft:gold_ingot|", true);
+            player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+        }, mc -> mc.setScreen(null), 40));
+        // screens: text on 3x2, a drawing on 2x2, one alone and one without a picture, from the front and from behind
+        for (int v = 0; v < 2; v++) {
+            int view = v;
+            all.add(new Shots.Shot("world_screens_" + v, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                BlockPos base = new BlockPos(6200, -59, 0);
+                if (view == 0) {
+                    floor(level, base, 8, 6);
+                    BlockState screen = Reg.SCREEN.get().defaultBlockState();
+                    for (int i = 0; i < 6; i++) {
+                        level.setBlockAndUpdate(base.offset(1 + i % 3, i / 3, 0), screen);
+                    }
+                    for (int i = 0; i < 4; i++) {
+                        level.setBlockAndUpdate(base.offset(-2 + i % 2, i / 2, 0), screen);
+                    }
+                    level.setBlockAndUpdate(base.offset(5, 0, 0), screen);
+                    level.setBlockAndUpdate(base.offset(-4, 0, 0), screen);
+                    if (level.getBlockEntity(base.offset(3, 1, 0)) instanceof ScreenBlock.Entity text) {
+                        text.print(0, "COPPERLOGIC TERMINAL");
+                        text.print(2, "> tank 1 ........ 75%");
+                        text.print(3, "> tank 2 ........ 12%");
+                        text.print(5, "0123456789 ABCDEFGHIJKLMNOPQRSTU");
+                        text.print(11, "last line");
+                    }
+                    level.setBlockAndUpdate(base.offset(-3, 0, 0), Reg.RACK.get().defaultBlockState().setValue(RackBlock.FACING, Direction.NORTH));
+                    setupBoard(level, base.offset(-3, 0, 0), "pong");
+                }
+                Vec3 middle = Vec3.atCenterOf(base).add(0.5, 0.4, 0);
+                look(player, level, middle.add(view == 0 ? 1.5 : -2.5, 0.9, view == 0 ? -5.5 : 5), middle);
+            }, mc -> {
+            }, v == 0 ? 120 : 30));
+        }
+        // gauge panels on a wall, a tank and the floor, and screens with cables from behind
+        for (int v = 0; v < 2; v++) {
+            int view = v;
+            all.add(new Shots.Shot("world_gauges_" + v, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(6000);
+                BlockPos base = new BlockPos(6400, -59, 0);
+                BlockState cable = Reg.CABLE.get().defaultBlockState();
+                java.util.function.BiConsumer<BlockPos, Direction> lay = (at, side) -> level.setBlockAndUpdate(at,
+                        Block.updateFromNeighbourShapes(cable.setValue(CableBlock.SIDE, side), level, at));
+                if (view == 0) {
+                    floor(level, base, 6, 6);
+                    backdrop(level, base.offset(0, 0, 2), 6, 4);
+                    BlockState panel = Reg.GAUGE_PANEL.get().defaultBlockState();
+                    BlockPos tank = base.offset(0, 0, 1);
+                    level.setBlockAndUpdate(tank, com.simibubi.create.AllBlocks.FLUID_TANK.getDefaultState());
+                    var fluid = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, tank, Direction.NORTH);
+                    fluid.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, fluid.getTankCapacity(0) * 3 / 4),
+                            net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                    BlockState floor = panel.setValue(GaugePanelBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)
+                            .setValue(GaugePanelBlock.FACING, Direction.SOUTH);
+                    level.setBlockAndUpdate(tank.above(), floor);
+                    level.setBlockAndUpdate(tank.north(), panel);
+                    level.setBlockAndUpdate(base.offset(2, 1, 1), panel);
+                    level.setBlockAndUpdate(base.offset(-2, 0, 0), floor);
+                    level.setBlockAndUpdate(base.offset(-2, 2, 1), panel);
+                    lay.accept(base.offset(2, 0, 1), Direction.SOUTH);
+                    lay.accept(base.offset(-2, 0, -1), Direction.DOWN);
+                    for (BlockPos p : List.of(tank.above(), tank.north())) {
+                        ((GaugePanelBlock.Entity) level.getBlockEntity(p)).configure(1, 1, 0, 100);
+                        ((GaugePanelBlock.Entity) level.getBlockEntity(p)).configure(2, 1, 0, 255);
+                        ((GaugePanelBlock.Entity) level.getBlockEntity(p)).configure(3, 1, 0, 150);
+                    }
+                } else {
+                    BlockPos back = base.offset(0, 0, 20);
+                    floor(level, back, 6, 6);
+                    for (int i = 0; i < 6; i++) {
+                        level.setBlockAndUpdate(back.offset(i % 3 - 1, i / 3, 0), Reg.SCREEN.get().defaultBlockState());
+                    }
+                    level.setBlockAndUpdate(back.offset(3, 0, 0), Reg.SCREEN.get().defaultBlockState());
+                    level.setBlockAndUpdate(back.offset(4, 0, 1), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                    lay.accept(back.offset(0, 0, 2), Direction.DOWN);
+                    lay.accept(back.offset(0, 0, 1), Direction.DOWN);
+                    lay.accept(back.offset(3, 0, 1), Direction.EAST);
+                    base = back;
+                }
+                Vec3 middle = Vec3.atCenterOf(base).add(view == 0 ? 0 : 1, 0.6, 0);
+                look(player, level, middle.add(view == 0 ? 0.8 : -0.8, 1.6, view == 0 ? -4 : 4), middle);
+            }, mc -> {
+            }, 100));
+        }
         // the redrawn workshop: rack, table, typewriter, plaster, steel and the ribbon cable on its ways
         for (int v = 0; v < 5; v++) {
             int view = v;

@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "face=floor,facing=north": {
+      "model": "create_circuit:block/gauge_panel",
+      "y": 180
+    },
+    "face=wall,facing=north": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 90
+    },
+    "face=ceiling,facing=north": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 180,
+      "y": 180
+    },
+    "face=floor,facing=east": {
+      "model": "create_circuit:block/gauge_panel",
+      "y": 270
+    },
+    "face=wall,facing=east": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 90,
+      "y": 90
+    },
+    "face=ceiling,facing=east": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 180,
+      "y": 270
+    },
+    "face=floor,facing=south": {
+      "model": "create_circuit:block/gauge_panel"
+    },
+    "face=wall,facing=south": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 90,
+      "y": 180
+    },
+    "face=ceiling,facing=south": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 180
+    },
+    "face=floor,facing=west": {
+      "model": "create_circuit:block/gauge_panel",
+      "y": 90
+    },
+    "face=wall,facing=west": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 90,
+      "y": 270
+    },
+    "face=ceiling,facing=west": {
+      "model": "create_circuit:block/gauge_panel",
+      "x": 180,
+      "y": 90
+    }
+  }
+}

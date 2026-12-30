@@ -1,0 +1,31 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "create_circuit:block/circuit_screen_side",
+		"side": "create_circuit:block/circuit_screen_side",
+		"frame": "create_circuit:block/circuit_screen_frame"
+	},
+	"elements": [
+		{
+			"name": "rim_right",
+			"from": [0, 1, 0],
+			"to": [1, 15, 16],
+			"faces": {
+				"north": {"uv": [15, 1, 16, 15], "texture": "#frame", "cullface": "north"},
+				"east": {"uv": [0, 1, 16, 15], "texture": "#side"},
+				"south": {"uv": [0, 1, 1, 15], "texture": "#frame", "cullface": "south"},
+				"west": {"uv": [0, 1, 16, 15], "texture": "#side", "cullface": "west"}
+			}
+		},
+		{
+			"name": "trim_right",
+			"from": [1, 2, 1],
+			"to": [2, 14, 2],
+			"faces": {
+				"north": {"uv": [14, 2, 15, 14], "texture": "#frame"},
+				"east": {"uv": [14, 2, 15, 14], "texture": "#frame"}
+			}
+		}
+	]
+}

@@ -4,7 +4,7 @@ import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.logic.Sim;
 import com.cem.create_circuit.world.CircuitHostEntity;
-import com.cem.create_circuit.world.DashboardGaugeBlock;
+import com.cem.create_circuit.world.GaugeHand;
 import com.cem.create_circuit.world.MeterBlock;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
@@ -45,6 +45,7 @@ public final class DisplayLinks {
             DisplaySource.BY_BLOCK.add(Reg.VOLTMETER.get(), METER.get());
             DisplaySource.BY_BLOCK.add(Reg.AMMETER.get(), METER.get());
             DisplaySource.BY_BLOCK.add(Reg.DASHBOARD_GAUGE.get(), METER.get());
+            DisplaySource.BY_BLOCK.add(Reg.GAUGE_PANEL.get(), METER.get());
             DisplayTarget.BY_BLOCK.register(Reg.SCREEN.get(), SCREEN.get());
         }));
     }
@@ -74,7 +75,8 @@ public final class DisplayLinks {
         public List<MutableComponent> provideText(DisplayLinkContext context, DisplayTargetStats stats) {
             return switch (context.getSourceBlockEntity()) {
                 case MeterBlock.Entity meter -> List.of(Component.literal(meter.text()));
-                case DashboardGaugeBlock.Entity gauge -> List.of(Component.literal(gauge.text()));
+                case GaugeHand.Holder gauge -> gauge.hands().stream().filter(h -> h.value() >= 0 || gauge.hands().size() == 1)
+                        .map(h -> Component.literal(h.text())).toList();
                 case null, default -> EMPTY;
             };
         }

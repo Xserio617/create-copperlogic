@@ -73,7 +73,7 @@ public final class CablePath {
             return other;
         }
         if (d != side || gap > 0) { // straight through the air
-            Direction flat = side.getAxis() == Direction.Axis.Z ? Direction.UP : Direction.NORTH;
+            Direction flat = side.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
             run(d, d == side ? 8 : -8 + THICK, end, flat, null, -8 + THICK / 2, plug);
         }
         return side;

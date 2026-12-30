@@ -1,0 +1,31 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "create_circuit:block/circuit_screen_side",
+		"side": "create_circuit:block/circuit_screen_side",
+		"frame": "create_circuit:block/circuit_screen_frame"
+	},
+	"elements": [
+		{
+			"name": "rim_left_goes_down",
+			"from": [15, 0, 0],
+			"to": [16, 1, 16],
+			"faces": {
+				"north": {"uv": [0, 15, 1, 16], "texture": "#frame", "cullface": "north"},
+				"east": {"uv": [0, 15, 16, 16], "texture": "#side", "cullface": "east"},
+				"south": {"uv": [15, 15, 16, 16], "texture": "#frame", "cullface": "south"},
+				"west": {"uv": [0, 15, 16, 16], "texture": "#side"}
+			}
+		},
+		{
+			"name": "trim_left_goes_down",
+			"from": [14, 0, 1],
+			"to": [15, 2, 2],
+			"faces": {
+				"north": {"uv": [1, 4, 2, 6], "texture": "#frame"},
+				"west": {"uv": [1, 4, 2, 6], "texture": "#frame"}
+			}
+		}
+	]
+}

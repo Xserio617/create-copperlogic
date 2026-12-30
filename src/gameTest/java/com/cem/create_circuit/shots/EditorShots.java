@@ -123,6 +123,29 @@ final class EditorShots {
     }
 
     /** Puts the mouse on a part a second later, when the drawing has its place. */
+    /** Clicks a part of a running board with the right button, and then the button for its program. */
+    private static void read(Minecraft mc, String example, String type, boolean code) {
+        CompletableFuture.runAsync(() -> {
+            var s = mc.screen;
+            Part p = Examples.get(example).parts.stream().filter(q -> q.type.equals(type)).findFirst().orElseThrow();
+            PartSpec spec = Parts.resolve(p, Examples.SOURCE);
+            double zoom = field(s, "zoom"), x = field(s, "viewX") + (p.x + spec.width(p.rot) / 2.0 - field(s, "camX")) * zoom;
+            double y = field(s, "viewY") + (p.y + spec.height(p.rot) / 2.0 - field(s, "camY")) * zoom;
+            s.mouseClicked(x, y, 1);
+            s.mouseReleased(x, y, 1);
+            if (code) {
+                drawn(mc, s);
+                s.mouseClicked(field(s, "propX") + 20, field(s, "propY") + field(s, "propH") - 12, 0);
+                s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE, 0, 0);
+                s.charTyped('x', 0);
+            }
+        }, CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS, mc)).whenComplete((v, e) -> {
+            if (e != null) {
+                CreateCircuit.LOGGER.error("SHOT FAILED reading {}", example, e);
+            }
+        });
+    }
+
     private static void point(Minecraft mc, String example, int part) {
         CompletableFuture.runAsync(() -> {
             var s = mc.screen;
@@ -132,6 +155,15 @@ final class EditorShots {
             double x = field(s, "viewX") + (p.x + spec.width(p.rot) / 2.0 - field(s, "camX")) * zoom;
             double y = field(s, "viewY") + (p.y + spec.height(p.rot) / 2.0 - field(s, "camY")) * zoom;
             org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
+            try { // a window in the background is not told where the mouse went
+                for (String axis : List.of("xpos", "ypos")) {
+                    var f = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                    f.setAccessible(true);
+                    f.setDouble(mc.mouseHandler, (axis.equals("xpos") ? x : y) * scale);
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
         }, CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS, mc)).whenComplete((v, e) -> {
             if (e != null) {
                 CreateCircuit.LOGGER.error("SHOT FAILED {}", example, e);
@@ -477,7 +509,7 @@ final class EditorShots {
     }
 
     /** Draws a frame at once, before the next tick. */
-    private static boolean drawn(Minecraft mc, CircuitScreen screen) {
+    static boolean drawn(Minecraft mc, net.minecraft.client.gui.screens.Screen screen) {
         var g = new net.minecraft.client.gui.GuiGraphics(mc, mc.renderBuffers().bufferSource());
         try {
             screen.render(g, 0, 0, 0);
@@ -527,6 +559,21 @@ final class EditorShots {
         for (int step : new int[]{44, 51, 53, 86, 94, 109, 111, 114, 117, 130}) {
             view(all, "simple_more_" + step, s -> call(s, "openStep", step), true);
         }
+        // the arrows go step by step through all lessons and back, over the borders of the chapters as well
+        view(all, "simple_steps", s -> {
+            Minecraft mc = Minecraft.getInstance();
+            call(s, "openStep", 1);
+            for (int n = 1; n < Course.STEPS.size(); n++) {
+                drawn(mc, s);
+                expect("step", n, object(s, "lessonStep"));
+                clickPlace(s, "lesson.next");
+            }
+            for (int n = Course.STEPS.size(); n > 7; n--) {
+                drawn(mc, s);
+                expect("step back", n, object(s, "lessonStep"));
+                clickPlace(s, "lesson.prev");
+            }
+        }, true);
         view(all, "simple_items", s -> {
             call(s, "openStep", 93);
             s.selectPartIndex(Course.first(model(s).design(), "link_in"));
@@ -770,6 +817,26 @@ final class EditorShots {
             }
         }, 15));
 
+        // reading a running board: a part, its program, and a wire
+        all.add(new Shots.Shot("editor_read_part", player -> {
+            var level = player.serverLevel();
+            level.setBlockAndUpdate(POS, Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
+            ((CircuitHostEntity) level.getBlockEntity(POS)).setCard(0, Reg.example("pong"));
+        }, mc -> {
+            Screens.openBoard(POS, 0, Reg.example("pong").get(Reg.CIRCUIT.get()));
+            read(mc, "pong", "mcu", false);
+        }, 60));
+        all.add(new Shots.Shot("editor_read_code", player -> {
+        }, mc -> {
+            Screens.openBoard(POS, 0, Reg.example("pong").get(Reg.CIRCUIT.get()));
+            read(mc, "pong", "mcu", true);
+        }, 60));
+        all.add(new Shots.Shot("editor_read_hover", player -> {
+        }, mc -> {
+            Screens.openBoard(POS, 0, Reg.example("pong").get(Reg.CIRCUIT.get()));
+            point(mc, "pong", 0);
+        }, 60));
+
         // 7b. Turning a dial there: 5 left clicks, 2 right clicks, wheel 3 up and 1 down make 5
         all.add(new Shots.Shot("editor_dial", player -> {
             var level = player.serverLevel();
@@ -832,8 +899,10 @@ final class EditorShots {
             all.add(new Shots.Shot("editor_panel_gauge_" + source, player -> {
                 player.serverLevel().setBlockAndUpdate(POS.above(3), Reg.DASHBOARD_GAUGE.get().defaultBlockState());
                 ((DashboardGaugeBlock.Entity) player.serverLevel().getBlockEntity(POS.above(3))).configure(source, 4, 100);
-            }, mc -> Screens.openGauge(POS.above(3)), 5));
+            }, mc -> Screens.openGauge(POS.above(3), 0), 5));
         }
+        all.add(new Shots.Shot("editor_panel_gauges", player -> player.serverLevel().setBlockAndUpdate(POS.above(3), Reg.GAUGE_PANEL.get().defaultBlockState()),
+                mc -> Screens.openGauge(POS.above(3), 2), 5));
         all.add(new Shots.Shot("editor_panel_speaker", player -> {
         }, mc -> Screens.openSpeaker(POS, 6, 4, 2), 5));
         all.add(new Shots.Shot("editor_panel_files", player -> {

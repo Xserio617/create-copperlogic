@@ -1,36 +1,489 @@
 {
 	"format_version": "1.9.0",
 	"parent": "block/block",
+	"credit": "Made with Blockbench",
 	"textures": {
-		"particle": "create_circuit:block/circuit_screen_front",
 		"front": "create_circuit:block/circuit_screen_front",
+		"particle": "create_circuit:block/circuit_screen_side",
 		"side": "create_circuit:block/circuit_screen_side",
-		"back": "create_circuit:block/circuit_screen_back"
+		"back": "create_circuit:block/circuit_screen_back",
+		"frame": "create_circuit:block/circuit_screen_frame"
 	},
 	"elements": [
 		{
-			"name": "bezel_body",
-			"from": [0, 0, 0],
-			"to": [16, 16, 12],
+			"name": "glass_and_rear_panel",
+			"from": [
+				0,
+				0,
+				2
+			],
+			"to": [
+				16,
+				16,
+				14
+			],
 			"faces": {
-				"north": {"uv": [0, 0, 16, 16], "texture": "#front", "cullface": "north"},
-				"east": {"uv": [0, 0, 12, 16], "texture": "#side", "cullface": "east"},
-				"south": {"uv": [0, 0, 16, 16], "texture": "#back"},
-				"west": {"uv": [4, 0, 16, 16], "texture": "#side", "cullface": "west"},
-				"up": {"uv": [0, 0, 16, 12], "texture": "#side", "cullface": "up"},
-				"down": {"uv": [0, 4, 16, 16], "texture": "#side", "cullface": "down"}
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#front"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#back"
+				}
 			}
 		},
 		{
-			"name": "crt_housing_rear",
-			"from": [1.5, 1.5, 12],
-			"to": [14.5, 14.5, 16],
+			"name": "rim_top",
+			"from": [
+				0,
+				15,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
 			"faces": {
-				"east": {"uv": [12, 1.5, 16, 14.5], "texture": "#side"},
-				"south": {"uv": [1.5, 1.5, 14.5, 14.5], "texture": "#back", "cullface": "south"},
-				"west": {"uv": [0, 1.5, 4, 14.5], "texture": "#side"},
-				"up": {"uv": [1.5, 12, 14.5, 16], "texture": "#side"},
-				"down": {"uv": [1.5, 0, 14.5, 4], "texture": "#side"}
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#frame",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#side",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#frame",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						1
+					],
+					"texture": "#side",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#side",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#side"
+				}
+			}
+		},
+		{
+			"name": "trim_top",
+			"from": [
+				0,
+				14,
+				1
+			],
+			"to": [
+				16,
+				15,
+				2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						1,
+						14,
+						2
+					],
+					"texture": "#frame"
+				},
+				"down": {
+					"uv": [
+						2,
+						1,
+						14,
+						2
+					],
+					"texture": "#frame"
+				}
+			}
+		},
+		{
+			"name": "rim_bottom",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				1,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						15,
+						16,
+						16
+					],
+					"texture": "#frame",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						0,
+						15,
+						16,
+						16
+					],
+					"texture": "#side",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						0,
+						15,
+						16,
+						16
+					],
+					"texture": "#frame",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						0,
+						15,
+						16,
+						16
+					],
+					"texture": "#side",
+					"cullface": "west"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#side"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#side",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "trim_bottom",
+			"from": [
+				0,
+				1,
+				1
+			],
+			"to": [
+				16,
+				2,
+				2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						14,
+						14,
+						15
+					],
+					"texture": "#frame"
+				},
+				"up": {
+					"uv": [
+						2,
+						14,
+						14,
+						15
+					],
+					"texture": "#frame"
+				}
+			}
+		},
+		{
+			"name": "rim_left",
+			"from": [
+				15,
+				1,
+				0
+			],
+			"to": [
+				16,
+				15,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						1,
+						1,
+						15
+					],
+					"texture": "#frame",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						0,
+						1,
+						16,
+						15
+					],
+					"texture": "#side",
+					"cullface": "east"
+				},
+				"south": {
+					"uv": [
+						15,
+						1,
+						16,
+						15
+					],
+					"texture": "#frame",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						16,
+						15
+					],
+					"texture": "#side"
+				}
+			}
+		},
+		{
+			"name": "trim_left",
+			"from": [
+				14,
+				2,
+				1
+			],
+			"to": [
+				15,
+				14,
+				2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						2,
+						2,
+						14
+					],
+					"texture": "#frame"
+				},
+				"west": {
+					"uv": [
+						1,
+						2,
+						2,
+						14
+					],
+					"texture": "#frame"
+				}
+			}
+		},
+		{
+			"name": "rim_right",
+			"from": [
+				0,
+				1,
+				0
+			],
+			"to": [
+				1,
+				15,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						15,
+						1,
+						16,
+						15
+					],
+					"texture": "#frame",
+					"cullface": "north"
+				},
+				"east": {
+					"uv": [
+						0,
+						1,
+						16,
+						15
+					],
+					"texture": "#side"
+				},
+				"south": {
+					"uv": [
+						0,
+						1,
+						1,
+						15
+					],
+					"texture": "#frame",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						16,
+						15
+					],
+					"texture": "#side",
+					"cullface": "west"
+				}
+			}
+		},
+		{
+			"name": "trim_right",
+			"from": [
+				1,
+				2,
+				1
+			],
+			"to": [
+				2,
+				14,
+				2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						14,
+						2,
+						15,
+						14
+					],
+					"texture": "#frame"
+				},
+				"east": {
+					"uv": [
+						14,
+						2,
+						15,
+						14
+					],
+					"texture": "#frame"
+				}
+			}
+		},
+		{
+			"name": "cable_socket",
+			"from": [
+				4,
+				0,
+				14
+			],
+			"to": [
+				12,
+				4,
+				16.05
+			],
+			"faces": {
+				"south": {
+					"uv": [
+						4,
+						4,
+						12,
+						8
+					],
+					"texture": "#frame"
+				},
+				"up": {
+					"uv": [
+						4,
+						8,
+						12,
+						10
+					],
+					"texture": "#frame"
+				},
+				"east": {
+					"uv": [
+						2,
+						4,
+						4,
+						8
+					],
+					"texture": "#frame"
+				},
+				"west": {
+					"uv": [
+						2,
+						4,
+						4,
+						8
+					],
+					"texture": "#frame"
+				}
 			}
 		}
 	]

@@ -8,6 +8,7 @@ import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.logic.Sim;
 import com.cem.create_circuit.world.DashboardGaugeBlock;
+import com.cem.create_circuit.world.GaugePanelBlock;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.simibubi.create.AllItems;
 import net.createmod.catnip.math.Pointing;
@@ -208,6 +209,35 @@ final class BoardScenes {
                 be -> be.show(DashboardGaugeBlock.Source.FLUID, 100, level));
     }
 
+    static void gaugePanel(SceneBuilder builder, SceneBuildingUtil util) {
+        Stage s = Stage.begin(builder, util, "gauge_panel", "Three dials on a panel");
+        BlockPos tank = at(4, 1, 2), near = at(4, 1, 1), module = at(4, 1, 3), far = at(0, 1, 3), board = at(2, 1, 2);
+        s.show(tank, near);
+        needle(s, near, GaugePanelBlock.RED, DashboardGaugeBlock.Source.FLUID, 80);
+        s.say("A Gauge Panel is flat and fits on a wall, the floor or a tank. The red needle shows how full the tank is", near);
+        s.hand(ItemStack.EMPTY, near);
+        s.say("Right-click a dial to choose what its needle shows", near);
+        s.show(module);
+        s.say("For a tank far away, put an Interface Module on the tank...", module);
+        s.show(at(3, 1, 3), at(2, 1, 3), at(1, 1, 3), far);
+        needle(s, far, GaugePanelBlock.RED, DashboardGaugeBlock.Source.CHANNEL, 80);
+        s.say("...and let a needle show the same channel of the Ribbon Cable", s.flat(far));
+        s.card(board, 0, filler(), 20, 0, 1, 1, 1, 20).show(board);
+        s.say("A board can move all four needles over one cable, each on a channel of its own", s.flat(board));
+        for (int i = 0; i < 4; i++) {
+            needle(s, far, GaugePanelBlock.LEFT, DashboardGaugeBlock.Source.CHANNEL, 30 + i * 20);
+            needle(s, far, GaugePanelBlock.BLACK, DashboardGaugeBlock.Source.CHANNEL, 20 + i * 10);
+            needle(s, far, GaugePanelBlock.RIGHT, DashboardGaugeBlock.Source.CHANNEL, 90 - i * 25);
+            s.wait(20);
+        }
+        s.say("The large dial has a red and a black needle, the small ones have one each", s.flat(far));
+        s.end();
+    }
+
+    private static void needle(Stage s, BlockPos pos, int hand, DashboardGaugeBlock.Source source, int value) {
+        s.scene.world().modifyBlockEntity(pos, GaugePanelBlock.Entity.class, be -> be.show(hand, source, 100, value));
+    }
+
     static void speaker(SceneBuilder builder, SceneBuildingUtil util) {
         Stage s = Stage.begin(builder, util, "speaker", "Music from a speaker");
         BlockPos board = at(1, 1, 2), speaker = at(3, 1, 2);
@@ -277,6 +307,13 @@ final class BoardScenes {
             t.putInt("Columns", 3);
             t.putInt("Rows", 2);
         });
+        for (int x = 1; x <= 3; x++) {
+            for (int y = 1; y <= 2; y++) {
+                boolean left = x < 3, right = x > 1, up = y < 2;
+                s.scene.world().modifyBlock(at(x, y, 3), b -> b.setValue(ScreenBlock.LEFT, left).setValue(ScreenBlock.RIGHT, right)
+                        .setValue(ScreenBlock.UP, up).setValue(ScreenBlock.DOWN, !up), false);
+            }
+        }
         s.scene.world().showSection(screens, Direction.DOWN);
         s.wait(12);
         s.say("Screens placed side by side join into one large screen", at(1, 2, 3));

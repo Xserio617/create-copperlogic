@@ -94,7 +94,7 @@ scene("generator",
       ("Batteries and motors want DC. So: generator, rectifier, battery.", "Batarya ve motor DC ister. Yani sıra şöyle: jeneratör, doğrultucu, batarya."),
       ("Most blocks stand 300 V. Above that they spark, smoke and burn.", "Çoğu blok 300 V'a dayanır. Üstünde önce kıvılcım ve duman çıkar, sonra yanar."))
 scene("motor",
-      ("Give an Electric Motor DC and it turns a shaft: 96 RPM on one battery.", "Elektrik Motoru'na DC ver, şaftı döndürsün: tek bataryayla 96 RPM."),
+      ("Give an Electric Motor DC and it turns a shaft. Set the speed on its panel, up to 128 RPM.", "Elektrik Motoru'na DC ver, şaftı döndürsün. Hızını panelinden ayarla, en fazla 128 RPM."),
       ("Swap plus and minus and it turns the other way.", "Artı ile eksiyi değiştirirsen ters döner."),
       ("A Contactor is a switch for redstone. A small signal starts a big machine.", "Kontaktör redstone ile çalışan bir şalterdir. Küçük sinyal koca makineyi çalıştırır."),
       ("A Fuse Box cuts the line at 16 A, before a wire melts. Click it to switch it on again.", "Sigorta Kutusu 16 A'de, tel erimeden hattı keser. Yeniden açmak için tıkla."))

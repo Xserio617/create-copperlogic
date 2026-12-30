@@ -62,7 +62,7 @@ A **rule card** is made by clicking words together. Behind it is a real circuit,
 
 ### Draw it
 
-91 parts are there to combine: gates, memory, timers, arithmetic, sensors, wireless links, displays, a keyboard and a processor. Any drawing with pins can become a chip of your own. 40 ready boards can be opened, changed and taken apart.
+91 parts are there to combine: gates, memory, timers, arithmetic, sensors, wireless links, displays, a keyboard and a processor. Any drawing with pins can become a chip of your own. 41 ready boards can be opened, changed and taken apart, and one of them plays Pong.
 
 ![Chips with legs, copper traces and lamps on a board](docs/images/chips.jpg)
 
@@ -102,7 +102,7 @@ Registers, an ALU and a program counter are enough for a computer of your own. O
 - **Batteries** grow together like Fluid Tanks.
 - **Electric machines** work without a shaft. The Electric Mixer, Saw and Grinder are 3 times as fast as Create's machines and the Hydraulic Press presses 10 items at once, for a lot of power. The **Electric Heater** heats a Basin without a blaze.
 - **Voltmeter**, **Ampermeter** and the hand-held **Multimeter** show what is going on.
-- **Gauge** shows speed, fluid, items or a value from far away with a needle, **Speaker** plays notes sent by a board, and the **One-Button Remote** sends one Redstone Link frequency.
+- **Gauge** shows speed, fluid, items or a value from far away with a needle, **Speaker** plays notes sent by a board, and the **One-Button Remote** sends one Redstone Link frequency. The flat **Gauge Panel** has four needles and fits on a wall or a tank.
 
 Bare wires hurt; Dried Kelp insulates them. Too much voltage melts wires and can blow up machines, unless the server turns that off.
 

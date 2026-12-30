@@ -170,6 +170,7 @@ TEXT = {
     "goggles.create_circuit.bat.endless": ("Charge: endless", "Doluluk: sınırsız"),
     "goggles.create_circuit.bat.size": ("One battery of %s × %s × %s blocks", "%s × %s × %s bloktan tek batarya"),
     "goggles.create_circuit.machine.drive": ("%s of %s RPM   %s W while working", "%s / %s RPM   çalışırken %s W"),
+    "goggles.create_circuit.machine.set": ("%s of %s RPM", "%s / %s RPM"),
     "goggles.create_circuit.machine.weak": ("Too little voltage: full speed needs %s V", "Voltaj düşük: tam hız için %s V gerekir"),
     "goggles.create_circuit.meter.volts": ("Connect it to both wires, next to what you measure", "Ölçeceğin şeyin iki ucuna, yanına paralel bağla"),
     "goggles.create_circuit.meter.amps": ("Goes into one of the wires, so the current runs through it", "Tellerden birinin arasına seri bağla, akım içinden geçsin"),

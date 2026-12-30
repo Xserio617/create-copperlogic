@@ -1,0 +1,33 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "create_circuit:block/circuit_screen_side",
+		"side": "create_circuit:block/circuit_screen_side",
+		"frame": "create_circuit:block/circuit_screen_frame"
+	},
+	"elements": [
+		{
+			"name": "rim_bottom",
+			"from": [0, 0, 0],
+			"to": [16, 1, 16],
+			"faces": {
+				"north": {"uv": [0, 15, 16, 16], "texture": "#frame", "cullface": "north"},
+				"east": {"uv": [0, 15, 16, 16], "texture": "#side", "cullface": "east"},
+				"south": {"uv": [0, 15, 16, 16], "texture": "#frame", "cullface": "south"},
+				"west": {"uv": [0, 15, 16, 16], "texture": "#side", "cullface": "west"},
+				"up": {"uv": [0, 0, 16, 16], "rotation": 90, "texture": "#side"},
+				"down": {"uv": [0, 0, 16, 16], "rotation": 90, "texture": "#side", "cullface": "down"}
+			}
+		},
+		{
+			"name": "trim_bottom",
+			"from": [0, 1, 1],
+			"to": [16, 2, 2],
+			"faces": {
+				"north": {"uv": [2, 14, 14, 15], "texture": "#frame"},
+				"up": {"uv": [2, 14, 14, 15], "texture": "#frame"}
+			}
+		}
+	]
+}

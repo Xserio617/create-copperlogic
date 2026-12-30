@@ -580,6 +580,84 @@ final class WrenchTest {
         }
     }
 
+    /** A game of Pong: a player who follows the ball gets it back, one who sleeps loses. */
+    @Test
+    void pongCanBePlayed() {
+        for (boolean awake : new boolean[]{false, true}) {
+            Sim s = new Sim(Compiler.compile(Examples.get("pong"), Examples.SOURCE));
+            Sim.Cell screen = s.cells().stream().filter(c -> c.type().equals("pixels")).findFirst().orElseThrow();
+            for (int i = 0; i < 20; i++) {
+                s.tick();
+            }
+            String field = picture(screen.memory());
+            assertEquals(64 + 20 + 20 + 12 * 2, field.chars().filter(c -> c == '#').count(), field);
+            s.type(' ');
+            int returned = 0, last = 0, before = 0, ticks = 0;
+            StringBuilder ball = new StringBuilder();
+            while (ticks++ < 4000 && score(screen.memory(), 41) < 5 && score(screen.memory(), 20) < 5) {
+                s.tick();
+                int at = ball(screen.memory()), paddle = paddle(screen.memory());
+                int x = at & 255, y = at >> 8;
+                if (at > 0) {
+                    if (x > last && last <= 6 && x - last < 5 && last > 0) {
+                        returned++;
+                    }
+                    last = x;
+                }
+                int want = !awake || at == 0 ? ' ' : y < paddle + 4 ? 'w' : y > paddle + 5 ? 's' : ' ';
+                if (want != before && ticks % 2 == 0) {
+                    s.type(want);
+                    before = want;
+                }
+            }
+            assertTrue(awake ? returned > 5 && score(screen.memory(), 20) > 0 : returned == 0 && score(screen.memory(), 41) == 5, picture(screen.memory()));
+            assertTrue(!s.overloaded(), "too much work for one tick");
+        }
+    }
+
+    private static boolean lit(byte[] m, int x, int y) {
+        int i = y * Sim.PIXELS + x;
+        return (m[i >> 3] >> (i & 7) & 1) != 0;
+    }
+
+    private static String picture(byte[] m) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < Sim.PIXELS * Sim.PIXELS; i++) {
+            b.append(lit(m, i % Sim.PIXELS, i / Sim.PIXELS) ? '#' : '.').append(i % Sim.PIXELS == Sim.PIXELS - 1 ? "\n" : "");
+        }
+        return b.toString();
+    }
+
+    /** Upper left corner of the ball between the paddles as x + 256 y, or 0. */
+    private static int ball(byte[] m) {
+        for (int i = 9 * Sim.PIXELS; i < Sim.PIXELS * Sim.PIXELS; i++) {
+            int x = i % Sim.PIXELS;
+            if (x > 3 && x < 60 && lit(m, x, i / Sim.PIXELS)) {
+                return x + 256 * (i / Sim.PIXELS);
+            }
+        }
+        return 0;
+    }
+
+    private static int paddle(byte[] m) {
+        int y = 9;
+        while (y < 54 && !(lit(m, 2, y) && lit(m, 2, y + 9))) {
+            y++;
+        }
+        return y;
+    }
+
+    /** The digit at this place, told apart by its rows; -1 while it is being drawn. */
+    private static int score(byte[] m, int x) {
+        int v = 0;
+        for (int y = 1; y < 6; y++) {
+            for (int i = 0; i < 3; i++) {
+                v = v * 2 + (lit(m, x + i, y) ? 1 : 0);
+            }
+        }
+        return List.of(0b111101101101111, 0b010010010010010, 0b111001111100111, 0b111001111001111, 0b101101111001001, 0b111100111001111).indexOf(v);
+    }
+
     /** Every error the compiler can name needs a sentence, or the player sees a raw key. */
     @Test
     void everyErrorHasASentence() throws IOException {

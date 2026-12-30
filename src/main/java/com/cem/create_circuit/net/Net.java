@@ -1,5 +1,7 @@
 package com.cem.create_circuit.net;
 
+import net.minecraft.world.InteractionHand;
+import com.cem.create_circuit.item.RemoteItem;
 import com.cem.create_circuit.Config;
 import com.cem.create_circuit.CreateCircuit;
 import com.cem.create_circuit.Reg;
@@ -20,7 +22,7 @@ import com.cem.create_circuit.world.CircuitRef;
 import com.cem.create_circuit.world.DesignLibrary;
 import com.cem.create_circuit.world.KeyboardBlock;
 import com.cem.create_circuit.world.FuseBoxBlock;
-import com.cem.create_circuit.world.DashboardGaugeBlock;
+import com.cem.create_circuit.world.GaugeHand;
 import com.cem.create_circuit.world.ModuleBlock;
 import com.cem.create_circuit.world.SpeakerBlock;
 import com.cem.create_circuit.world.Dial;
@@ -94,9 +96,11 @@ public final class Net {
 
         void moduleValue(BlockPos pos, int value);
 
-        void openGauge(BlockPos pos);
+        void openGauge(BlockPos pos, int hand);
 
         void openSpeaker(BlockPos pos, int instrument, int channel, int loudness);
+
+        void openRemote(InteractionHand hand);
 
         void openFuseBox(BlockPos pos, int volts, int amps);
 
@@ -124,10 +128,10 @@ public final class Net {
 
     private static final int S_UPLOAD = 0, S_LOAD = 1, S_DELETE = 2, S_DESIGN = 3, S_WATCH = 4, S_USE = 5, S_KEY = 6, S_MODULE = 7, S_FUSE_BOX = 8,
             S_RESISTOR = 9, S_TRANSFORMER = 10, S_READ_MODULE = 11, S_AIM = 12, S_DIAL = 13, S_DROP_CHIP = 14,
-            S_GAUGE = 15, S_SPEAKER = 16;
+            S_GAUGE = 15, S_SPEAKER = 16, S_REMOTE = 17;
     private static final int C_TABLE = 0, C_DRAFT = 1, C_DESIGN = 2, C_BOARD = 3, C_PANEL = 4, C_PORTS = 5, C_SCREEN = 6,
             C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11, C_CHIPS = 12,
-            C_GAUGE = 13, C_SPEAKER = 14;
+            C_GAUGE = 13, C_SPEAKER = 14, C_REMOTE = 15;
     private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2;
 
     private Net() {
@@ -274,8 +278,12 @@ public final class Net {
         up(S_MODULE, b -> b.writeBlockPos(pos).writeVarInt(mode).writeVarInt(channel));
     }
 
-    public static void configureGauge(BlockPos pos, int source, int channel, int max) {
-        up(S_GAUGE, b -> b.writeBlockPos(pos).writeVarInt(source).writeVarInt(channel).writeVarInt(max));
+    public static void configureGauge(BlockPos pos, int hand, int source, int channel, int max) {
+        up(S_GAUGE, b -> b.writeBlockPos(pos).writeVarInt(hand).writeVarInt(source).writeVarInt(channel).writeVarInt(max));
+    }
+
+    public static void configureRemote(InteractionHand hand, String frequency, boolean latch) {
+        up(S_REMOTE, b -> b.writeEnum(hand).writeUtf(frequency).writeBoolean(latch));
     }
 
     public static void configureSpeaker(BlockPos pos, int instrument, int channel, int loudness) {
@@ -420,9 +428,15 @@ public final class Net {
                 }
             }
             case S_GAUGE -> {
-                DashboardGaugeBlock.Entity gauge = changed(player, b.readBlockPos(), DashboardGaugeBlock.Entity.class);
+                GaugeHand.Holder gauge = changed(player, b.readBlockPos(), GaugeHand.Holder.class);
                 if (gauge != null) {
-                    gauge.configure(b.readVarInt(), b.readVarInt(), b.readVarInt());
+                    gauge.configure(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+                }
+            }
+            case S_REMOTE -> {
+                ItemStack remote = player.getItemInHand(b.readEnum(InteractionHand.class));
+                if (remote.is(Reg.REMOTE.get())) {
+                    RemoteItem.configure(player, remote, b.readUtf(), b.readBoolean());
                 }
             }
             case S_SPEAKER -> {
@@ -679,8 +693,12 @@ public final class Net {
         down(player, C_MODULE, b -> b.writeBlockPos(pos).writeVarInt(mode).writeVarInt(channel).writeVarInt(value));
     }
 
-    public static void openGauge(ServerPlayer player, BlockPos pos) {
-        down(player, C_GAUGE, b -> b.writeBlockPos(pos));
+    public static void openGauge(ServerPlayer player, BlockPos pos, int hand) {
+        down(player, C_GAUGE, b -> b.writeBlockPos(pos).writeVarInt(hand));
+    }
+
+    public static void openRemote(ServerPlayer player, InteractionHand hand) {
+        down(player, C_REMOTE, b -> b.writeEnum(hand));
     }
 
     public static void openSpeaker(ServerPlayer player, BlockPos pos, int instrument, int channel, int loudness) {
@@ -722,7 +740,8 @@ public final class Net {
             case C_SCREEN -> client.screen(b.readBlockPos(), b.readBoolean(), b.readByteArray());
             case C_KEYBOARD -> client.openKeyboard(b.readBlockPos());
             case C_MODULE -> client.openModule(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
-            case C_GAUGE -> client.openGauge(b.readBlockPos());
+            case C_GAUGE -> client.openGauge(b.readBlockPos(), b.readVarInt());
+            case C_REMOTE -> client.openRemote(b.readEnum(InteractionHand.class));
             case C_SPEAKER -> client.openSpeaker(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
             case C_MODULE_VALUE -> client.moduleValue(b.readBlockPos(), b.readVarInt());
             case C_RESULT -> client.result(b.readBoolean(), b.readUtf(), b.readUtf(), b.readUtf(), b.readInt());

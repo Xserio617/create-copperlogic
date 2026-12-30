@@ -4,33 +4,48 @@ import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.compat.CreateBridge;
 import com.cem.create_circuit.net.Net;
 import com.cem.create_circuit.world.BusNetwork;
-import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.DashboardGaugeBlock.Source;
+import com.cem.create_circuit.world.GaugeHand;
+import com.cem.create_circuit.world.GaugePanelBlock;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 import java.util.stream.Stream;
 
-/** What a gauge shows and where its scale ends. */
+/** What the needles of a gauge show and where their scales end. */
 final class GaugeScreen extends ValueScreen {
 
     private static final int ROW = 19;
     private static final int[] SCALES = {15, 50, 100, 255};
 
-    private final DashboardGaugeBlock.Entity gauge;
+    private final GaugeHand.Holder holder;
+    private final BlockEntity block;
+    /** Room for the names of the needles when there are several. */
+    private final int tabs;
+    private GaugeHand gauge;
+    private int hand;
     private final List<ItemStack> icons = Stream.<ItemLike>of(AllBlocks.SPEEDOMETER, AllBlocks.FLUID_TANK, Items.COMPASS, Reg.BATTERY_BANK,
             AllBlocks.STRESSOMETER, Items.CHEST, Reg.CABLE, AllBlocks.REDSTONE_LINK).map(ItemStack::new).toList();
     private Source source;
     private int channel, max;
 
-    GaugeScreen(DashboardGaugeBlock.Entity gauge) {
-        super(Component.translatable("editor.create_circuit.gauge.title"), Reg.DASHBOARD_GAUGE.get(), 304, 190);
-        this.gauge = gauge;
+    GaugeScreen(GaugeHand.Holder holder, int hand) {
+        super(((BlockEntity) holder).getBlockState().getBlock().getName(), ((BlockEntity) holder).getBlockState().getBlock(), 304, holder.hands().size() > 1 ? 211 : 190);
+        this.holder = holder;
+        block = (BlockEntity) holder;
+        tabs = holder.hands().size() > 1 ? 21 : 0;
+        choose(hand);
+    }
+
+    private void choose(int number) {
+        hand = Math.clamp(number, 0, holder.hands().size() - 1);
+        gauge = holder.hands().get(hand);
         source = gauge.source();
         channel = gauge.channel();
         max = gauge.max();
@@ -38,18 +53,25 @@ final class GaugeScreen extends ValueScreen {
 
     @Override
     void rows(GuiGraphics g) {
-        if (gauge.isRemoved()) {
+        if (block.isRemoved()) {
             onClose();
             return;
         }
         int left = px + MARGIN, wide = pw - 2 * MARGIN, w = (wide - 4) / 2;
+        if (tabs > 0) {
+            int n = holder.hands().size(), cell = (wide + 2) / n;
+            for (int i = 0; i < n; i++) {
+                int chosen = i;
+                button(g, left + i * cell, py + 20, cell - 2, 17, GaugePanelBlock.name(i).getString(), hand == i, () -> choose(chosen));
+            }
+        }
         for (Source s : Source.values()) {
-            int x = left + s.ordinal() % 2 * (w + 4), y = py + 21 + s.ordinal() / 2 * ROW;
+            int x = left + s.ordinal() % 2 * (w + 4), y = py + 21 + tabs + s.ordinal() / 2 * ROW;
             button(g, x, y, w, ROW - 1, "", source == s, () -> set(s, channel, s.max));
             g.renderItem(icons.get(s.ordinal()), x + 2, y + 1);
             g.drawString(font, font.plainSubstrByWidth(s.label().getString(), w - 24), x + 22, y + 5, UiTheme.buttonText(source == s, true), false);
         }
-        int y = py + 21 + 4 * ROW + 4;
+        int y = py + 21 + tabs + 4 * ROW + 4;
         switch (source) {
             case CHANNEL -> {
                 g.drawString(font, Component.translatable("editor.create_circuit.module.channel"), left, y, UiTheme.TEXT_MUTED, false);
@@ -89,7 +111,7 @@ final class GaugeScreen extends ValueScreen {
             source = newSource;
             channel = newChannel;
             max = newMax;
-            Net.configureGauge(gauge.getBlockPos(), source.ordinal(), channel, max);
+            Net.configureGauge(block.getBlockPos(), hand, source.ordinal(), channel, max);
         }
     }
 }

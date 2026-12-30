@@ -575,8 +575,9 @@ final class GuideChapters {
                 new Heading("guide.create_circuit.bus.h2"),
                 new Paragraph("guide.create_circuit.bus.module"),
                 new Heading("guide.create_circuit.bus.h3"),
-                new ItemStrip(List.of(item(Reg.DASHBOARD_GAUGE_ITEM), item(Reg.SPEAKER_ITEM), item(Reg.REMOTE))),
+                new ItemStrip(List.of(item(Reg.DASHBOARD_GAUGE_ITEM), item(Reg.GAUGE_PANEL_ITEM), item(Reg.SPEAKER_ITEM), item(Reg.REMOTE))),
                 new Paragraph("guide.create_circuit.bus.gauge"),
+                new Paragraph("guide.create_circuit.bus.gauge_panel"),
                 new Paragraph("guide.create_circuit.bus.speaker"),
                 new Paragraph("guide.create_circuit.bus.remote"),
                 new Callout("guide.create_circuit.bus.tip")

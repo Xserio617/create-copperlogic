@@ -14,8 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
+import org.joml.Matrix4f;
 
 /**
  * Renders the controller of a single or joined multi-block CRT screen in either 32x12 text mode or
@@ -25,11 +24,14 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
 
     private static final int AMBER = 0xFFC24A;
     private static final int AMBER_ARGB = 0xFFFFC24A;
-    private static final int CRT_BG = 0x0A0E0C;
-    private static final float FRONT_Z = 0.506f;
-    private static final float MARGIN = 1.5f / 16.0f;
+    private static final int CRT_BG = 0x120E08;
+    private static final float FRONT_Z = 0.379f;
+    private static final float MARGIN = 2 / 16.0f;
 
     private final Font font;
+    /** Every letter and its distance from the left of its column, made when first drawn. */
+    private final String[] letters = new String[256];
+    private final float[] indent = new float[256];
 
     public ScreenRenderer(BlockEntityRendererProvider.Context context) {
         this.font = context.getFont();
@@ -38,6 +40,11 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
     @Override
     public boolean shouldRenderOffScreen(ScreenBlock.Entity be) {
         return be.isController() && (be.columns() > 1 || be.rows() > 1);
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 96;
     }
 
     @Override
@@ -82,42 +89,31 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         float innerW = x1 - x0;
         float innerH = yTop - yBot;
 
-        // Dark CRT backdrop over the joined glass area so inner block seams disappear
-        VertexConsumer vc = bufferSource.getBuffer(RenderUtils.solidWhite());
-        PoseStack.Pose pose = poseStack.last();
-        RenderUtils.quadZ(vc, pose, x0, yBot, x1, yTop, 0.0f, 0, 0, 1, 1, CRT_BG, LightTexture.FULL_BRIGHT);
-
-        if (be.pixels()) {
-            renderPixels(vc, pose, content, x0, yBot, innerW, innerH);
-        } else {
-            renderTerminal(poseStack, bufferSource, content, x0, yTop, innerW, innerH);
+        // without a picture the dark glass of the block itself is seen
+        if (content.length > 0) {
+            VertexConsumer vc = bufferSource.getBuffer(RenderUtils.solidWhite());
+            PoseStack.Pose pose = poseStack.last();
+            RenderUtils.quadZ(vc, pose, x0, yBot, x1, yTop, 0.0f, 0, 0, 1, 1, CRT_BG, LightTexture.FULL_BRIGHT);
+            if (be.pixels()) {
+                renderPixels(vc, pose, be.lit(), x0, yBot, innerW, innerH);
+            } else {
+                renderTerminal(poseStack, bufferSource, content, x0, yTop, innerW, innerH);
+            }
         }
 
         poseStack.popPose();
     }
 
-    private static void renderPixels(VertexConsumer vc, PoseStack.Pose pose, byte[] content,
+    private static void renderPixels(VertexConsumer vc, PoseStack.Pose pose, int[] lit,
                                      float x0, float yBot, float innerW, float innerH) {
-        if (content.length < Sim.PIXELS * Sim.PIXELS / 8) {
-            return;
-        }
         float size = Math.min(innerW, innerH);
         float px = size / Sim.PIXELS;
         float ox = x0 + (innerW - size) * 0.5f;
-        float oy = yBot + (innerH - size) * 0.5f;
-
-        for (int y = 0; y < Sim.PIXELS; y++) {
-            float py1 = oy + (Sim.PIXELS - y) * px;
-            float py0 = py1 - px;
-            int rowBase = y * Sim.PIXELS;
-            for (int x = 0; x < Sim.PIXELS; x++) {
-                int i = rowBase + x;
-                if ((content[i >> 3] & (1 << (i & 7))) != 0) {
-                    float px0 = ox + x * px;
-                    RenderUtils.quadZ(vc, pose, px0, py0, px0 + px, py1, 0.002f,
-                            0, 0, 1, 1, AMBER, LightTexture.FULL_BRIGHT);
-                }
-            }
+        float top = yBot + (innerH + size) * 0.5f;
+        for (int r : lit) {
+            int x = r & 255, y = r >> 8 & 255, w = r >> 16 & 255, h = r >>> 24;
+            RenderUtils.quadZ(vc, pose, ox + x * px, top - (y + h) * px, ox + (x + w) * px, top - y * px, 0.002f,
+                    0, 0, 1, 1, AMBER, LightTexture.FULL_BRIGHT);
         }
     }
 
@@ -126,7 +122,6 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         if (content.length < Sim.COLS * Sim.ROWS) {
             return;
         }
-        List<String> lines = Sim.lines(content);
         float padX = innerW * 0.03f;
         float padY = innerH * 0.04f;
         float usableW = innerW - padX * 2.0f;
@@ -142,17 +137,17 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         // Font draws with +Y downward, while our local +Y is upward
         poseStack.scale(scale, -scale, scale);
 
-        for (int row = 0; row < lines.size(); row++) {
-            String line = lines.get(row);
-            // fixed columns: the game font is proportional, programs count in characters
-            for (int col = 0; col < line.length(); col++) {
-                char c = line.charAt(col);
-                if (c != ' ') {
-                    String letter = String.valueOf(c);
-                    font.drawInBatch(letter, col * 6.0f + (6 - font.width(letter)) / 2, row * 9.5f, AMBER_ARGB, false,
-                            poseStack.last().pose(), bufferSource, Font.DisplayMode.NORMAL,
-                            0, LightTexture.FULL_BRIGHT);
+        // fixed columns: the game font is proportional, programs count in characters
+        Matrix4f at = poseStack.last().pose();
+        for (int i = 0; i < Sim.COLS * Sim.ROWS; i++) {
+            int c = content[i] & 255;
+            if (c > 32) {
+                if (letters[c] == null) {
+                    letters[c] = String.valueOf((char) c);
+                    indent[c] = (6 - font.width(letters[c])) / 2f;
                 }
+                font.drawInBatch(letters[c], i % Sim.COLS * 6 + indent[c], i / Sim.COLS * 9.5f, AMBER_ARGB, false,
+                        at, bufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             }
         }
         poseStack.popPose();

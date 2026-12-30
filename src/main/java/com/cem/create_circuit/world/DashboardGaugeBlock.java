@@ -1,7 +1,6 @@
 package com.cem.create_circuit.world;
 
 import com.cem.create_circuit.Reg;
-import com.cem.create_circuit.compat.CreateBridge;
 import com.cem.create_circuit.compat.Sensors;
 import com.cem.create_circuit.net.Net;
 import com.mojang.serialization.MapCodec;
@@ -15,7 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -159,7 +157,7 @@ public final class DashboardGaugeBlock extends BaseEntityBlock implements BusNet
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof Entity) {
-            Net.openGauge(sp, pos);
+            Net.openGauge(sp, pos, 0);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -174,176 +172,102 @@ public final class DashboardGaugeBlock extends BaseEntityBlock implements BusNet
         return level.isClientSide ? (l, p, s, be) -> ((Entity) be).moveNeedle() : (l, p, s, be) -> ((Entity) be).serverTick();
     }
 
-    public static final class Entity extends BlockEntity implements IHaveGoggleInformation {
-        private Source source = Source.SPEED;
-        private int channel;
-        private int max = Source.SPEED.max;
-        private String frequency = "";
-        /** What it shows, or -1 when there is nothing to read. */
-        private int value = -1;
+    public static final class Entity extends BlockEntity implements IHaveGoggleInformation, GaugeHand.Holder {
+        private final GaugeHand hand = new GaugeHand(this, Source.SPEED);
+        private final List<GaugeHand> hands = List.of(hand);
         private int age;
-        private CreateBridge.Receiver receiver;
-        private float needle, before;
 
         public Entity(BlockPos pos, BlockState state) {
             super(Reg.DASHBOARD_GAUGE_ENTITY.get(), pos, state);
         }
 
+        @Override
+        public List<GaugeHand> hands() {
+            return hands;
+        }
+
+        @Override
+        public Direction front() {
+            return getBlockState().getValue(FACING);
+        }
+
         public Source source() {
-            return source;
+            return hand.source();
         }
 
         public int channel() {
-            return channel;
+            return hand.channel();
         }
 
         public int value() {
-            return value;
+            return hand.value();
         }
 
         public String frequency() {
-            return frequency;
+            return hand.frequency();
         }
 
-        /** The end of the scale, at least 1. */
         public int max() {
-            return max;
+            return hand.max();
         }
 
         public void configure(int newSource, int newChannel, int newMax) {
-            source = Source.of(newSource);
-            channel = newChannel & BusNetwork.CHANNELS - 1;
-            max = Math.clamp(newMax, 1, 255);
-            changed();
-        }
-
-        /** Listens to a frequency from now on, written as "item|item". */
-        public void listen(String text) {
-            frequency = text;
-            source = Source.FREQUENCY;
-            max = source.max;
-            silence();
-            changed();
+            configure(0, newSource, newChannel, newMax);
         }
 
         /** For the W scenes, where nothing is measured. */
         public void show(Source what, int newMax, int now) {
-            source = what;
-            max = newMax;
-            value = now;
-        }
-
-        private void changed() {
-            value = measure();
-            setChanged();
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            hand.show(what, newMax, now);
         }
 
         void serverTick() {
-            if (age++ % 4 != 0) {
-                return;
-            }
-            int now = measure();
-            if (now != value) {
-                value = now;
-                changed();
-            }
-        }
-
-        private int measure() {
-            if (source != Source.FREQUENCY) {
-                silence();
-            }
-            return switch (source) {
-                case CHANNEL -> BusNetwork.at(level, worldPosition).read(level, channel);
-                case FREQUENCY -> {
-                    if (frequency.isEmpty()) {
-                        yield -1;
-                    }
-                    if (receiver == null) {
-                        receiver = new CreateBridge.Receiver(this, frequency);
-                        receiver.connect();
-                    }
-                    yield receiver.received();
-                }
-                default -> {
-                    Direction facing = getBlockState().getValue(FACING);
-                    yield Sensors.read(level, worldPosition.relative(facing.getOpposite()), facing, source.sensor.ordinal());
-                }
-            };
-        }
-
-        private void silence() {
-            if (receiver != null) {
-                receiver.disconnect();
-                receiver = null;
+            if (age++ % 4 == 0) {
+                measure();
             }
         }
 
         @Override
         public void setRemoved() {
-            silence();
+            hand.silence();
             super.setRemoved();
         }
 
         @Override
         public void onChunkUnloaded() {
-            silence();
+            hand.silence();
             super.onChunkUnloaded();
         }
 
-        /** Where the needle stands, 0 to 1. */
-        public float share() {
-            return Mth.clamp(value / (float) max, 0, 1);
-        }
-
         int signal() {
-            return value <= 0 ? 0 : Math.max(1, Math.round(share() * 15));
+            return hand.signal();
         }
 
         private void moveNeedle() {
-            before = needle;
-            needle += (share() - needle) * 0.125f;
+            hand.move();
         }
 
         public float needle(float partialTick) {
-            return Mth.lerp(partialTick, before, needle);
-        }
-
-        /** "45 %" or "128 RPM" */
-        public String text() {
-            return value < 0 ? "-" : value + source.unit;
+            return hand.needle(partialTick);
         }
 
         @Override
         public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
             ElectricBlock.line(tooltip, getBlockState().getBlock().getName().withStyle(ChatFormatting.WHITE));
-            ElectricBlock.line(tooltip, source.label().copy().withStyle(ChatFormatting.GRAY));
-            ElectricBlock.line(tooltip, Component.literal(text()).withStyle(ChatFormatting.AQUA));
+            ElectricBlock.line(tooltip, source().label().copy().withStyle(ChatFormatting.GRAY));
+            ElectricBlock.line(tooltip, Component.literal(hand.text()).withStyle(ChatFormatting.AQUA));
             return true;
         }
 
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
-            tag.putInt("Source", source.ordinal());
-            tag.putInt("Channel", channel);
-            tag.putInt("Max", max);
-            tag.putInt("Value", value);
-            tag.putString("Frequency", frequency);
+            hand.save(tag);
         }
 
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
-            if (tag.contains("Source")) {
-                source = Source.of(tag.getInt("Source"));
-                channel = tag.getInt("Channel") & BusNetwork.CHANNELS - 1;
-                max = Math.clamp(tag.getInt("Max"), 1, 255);
-                value = tag.getInt("Value");
-                frequency = tag.getString("Frequency");
-            }
+            hand.load(tag);
         }
 
         @Override

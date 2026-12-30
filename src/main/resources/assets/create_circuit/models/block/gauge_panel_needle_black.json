@@ -1,0 +1,70 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "create_circuit:block/gauge_panel",
+		"particle": "create_circuit:block/gauge_panel"
+	},
+	"elements": [
+		{
+			"name": "needle",
+			"from": [
+				7.6,
+				0.05,
+				7
+			],
+			"to": [
+				8.4,
+				0.35,
+				11.9
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						2,
+						8.1,
+						2.9,
+						11
+					],
+					"texture": "#0"
+				},
+				"north": {
+					"uv": [
+						2,
+						8.1,
+						2.9,
+						11
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						2,
+						8.1,
+						2.9,
+						11
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						2,
+						8.1,
+						2.9,
+						11
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						2,
+						8.1,
+						2.9,
+						11
+					],
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

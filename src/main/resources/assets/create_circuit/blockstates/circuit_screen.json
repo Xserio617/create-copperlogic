@@ -1,8 +1,570 @@
 {
-  "variants": {
-    "facing=north": { "model": "create_circuit:block/circuit_screen" },
-    "facing=east":  { "model": "create_circuit:block/circuit_screen", "y": 90 },
-    "facing=south": { "model": "create_circuit:block/circuit_screen", "y": 180 },
-    "facing=west":  { "model": "create_circuit:block/circuit_screen", "y": 270 }
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_core"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_top"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_bottom"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_top"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_bottom"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_top"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_bottom"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_core",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_core",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_bottom",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_core",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_left_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_right_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable": "down"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable": "up"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable": "right"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable": "left"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cable": "middle"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_middle"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable": "down"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable": "up"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable": "right"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable": "left"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cable": "middle"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_middle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable": "down"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable": "up"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable": "right"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable": "left"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cable": "middle"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_middle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable": "down"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable": "up"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable": "right"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable": "left"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_side",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cable": "middle"
+      },
+      "apply": {
+        "model": "create_circuit:block/circuit_screen_port_middle",
+        "y": 270
+      }
+    }
+  ]
 }

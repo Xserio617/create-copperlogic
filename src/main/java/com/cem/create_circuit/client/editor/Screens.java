@@ -4,7 +4,7 @@ import com.cem.create_circuit.logic.ColorCode;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.world.BoardRunner;
 import com.cem.create_circuit.world.CircuitRef;
-import com.cem.create_circuit.world.DashboardGaugeBlock;
+import com.cem.create_circuit.world.GaugeHand;
 import com.cem.create_circuit.world.TableBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -83,9 +83,16 @@ public final class Screens {
     }
 
     /** The client knows a gauge, its settings are drawn on the needle. */
-    public static void openGauge(BlockPos pos) {
-        if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof DashboardGaugeBlock.Entity gauge) {
-            Minecraft.getInstance().setScreen(new GaugeScreen(gauge));
+    public static void openGauge(BlockPos pos, int hand) {
+        if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof GaugeHand.Holder gauge) {
+            Minecraft.getInstance().setScreen(new GaugeScreen(gauge, hand));
+        }
+    }
+
+    public static void openRemote(net.minecraft.world.InteractionHand hand) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getItemInHand(hand).is(com.cem.create_circuit.Reg.REMOTE.get())) {
+            mc.setScreen(new RemoteScreen(hand, mc.player.getItemInHand(hand)));
         }
     }
 

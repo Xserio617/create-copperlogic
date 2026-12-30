@@ -48,6 +48,8 @@ final class CodeModal {
     private Mode mode;
     private final BiConsumer<String, byte[]> onApply;
     private final Runnable onClose;
+    /** The program of a running board can be read, copied and tried, but not changed. */
+    private final boolean readOnly;
 
     private CodeText text;
     private int scrollLine;
@@ -89,7 +91,8 @@ final class CodeModal {
     private int convertX, convertW;
 
     CodeModal(boolean romMode, String initialSource, byte[] initialData,
-              BiConsumer<String, byte[]> onApply, Runnable onClose) {
+              BiConsumer<String, byte[]> onApply, Runnable onClose, boolean readOnly) {
+        this.readOnly = readOnly;
         this.onApply = onApply;
         this.onClose = onClose;
 
@@ -143,7 +146,7 @@ final class CodeModal {
     }
 
     void apply() {
-        if (error == null) {
+        if (error == null && !readOnly) {
             onApply.accept(stored(), code);
             onClose.run();
         }
@@ -186,7 +189,7 @@ final class CodeModal {
             confirmConvert = false;
             running = false;
             follow = true;
-        } else if (!show && mode == Mode.ASSEMBLY && text.text().isBlank()) {
+        } else if (!show && !readOnly && mode == Mode.ASSEMBLY && text.text().isBlank()) {
             // nothing to lose: an empty program may change its language
             mode = Mode.WRENCH;
             page = Page.TEXT;
@@ -239,7 +242,7 @@ final class CodeModal {
     }
 
     private boolean canConvert() {
-        return page == Page.ASSEMBLY && error == null && !text.text().isBlank();
+        return !readOnly && page == Page.ASSEMBLY && error == null && !text.text().isBlank();
     }
 
     void tick() {
@@ -271,7 +274,7 @@ final class CodeModal {
 
         cancelW = 54;
         cancelH = 16;
-        cancelX = applyX - cancelW - 4;
+        cancelX = readOnly ? mx + mw - cancelW - 6 : applyX - cancelW - 4;
         cancelY = applyY;
 
         convertW = 108;
@@ -413,11 +416,13 @@ final class CodeModal {
                     confirmConvert, inside(mouseX, mouseY, convertX, cancelY, convertW, cancelH), true);
         }
         UiTheme.drawButton(g, font, cancelX, cancelY, cancelW, cancelH,
-                Component.translatable("editor.create_circuit.cancel").getString(),
+                Component.translatable(readOnly ? "editor.create_circuit.close" : "editor.create_circuit.cancel").getString(),
                 false, inside(mouseX, mouseY, cancelX, cancelY, cancelW, cancelH), true);
-        UiTheme.drawButton(g, font, applyX, applyY, applyW, applyH,
-                Component.translatable("editor.create_circuit.apply").getString(),
-                canApply, inside(mouseX, mouseY, applyX, applyY, applyW, applyH), canApply);
+        if (!readOnly) {
+            UiTheme.drawButton(g, font, applyX, applyY, applyW, applyH,
+                    Component.translatable("editor.create_circuit.apply").getString(),
+                    canApply, inside(mouseX, mouseY, applyX, applyY, applyW, applyH), canApply);
+        }
     }
 
     private int textX() {
@@ -442,7 +447,7 @@ final class CodeModal {
         int current = page == Page.TRIAL ? trial.line() : editing ? text.line() + 1 : 0;
 
         g.enableScissor(edX + GUTTER + 1, edY + 1, edX + edW - 1, edY + edH - 1);
-        if (editing && mode == Mode.WRENCH && text.isEmpty()) {
+        if (editing && !readOnly && mode == Mode.WRENCH && text.isEmpty()) {
             for (int i = 0; i < STARTER.size() && i < visible; i++) {
                 g.drawString(font, STARTER.get(i), left + 4, edY + 3 + i * LINE_H, UiTheme.FRAME, false);
             }
@@ -597,7 +602,7 @@ final class CodeModal {
             }
             return true;
         }
-        if (inside(mouseX, mouseY, applyX, applyY, applyW, applyH)) {
+        if (!readOnly && inside(mouseX, mouseY, applyX, applyY, applyW, applyH)) {
             apply();
             return true;
         }
@@ -743,6 +748,9 @@ final class CodeModal {
     }
 
     private void change(Runnable edit) {
+        if (readOnly) {
+            return;
+        }
         edit.run();
         reassemble();
     }

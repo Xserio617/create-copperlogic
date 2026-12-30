@@ -2,6 +2,23 @@
 
 All notable changes to **Create: Copperlogic** are documented in this file.
 
+## [1.0.4] - 2026-12-30
+
+### Added
+- Pong: a ready board with a Wrench program. Play against the computer with a Keyboard and Screens.
+- Click a part of a running board to read what it is, how it is set and what is on its pins right now. The code of a processor can be read there too.
+- Gauge Panel: three dials with four needles on a flat panel for a wall, the floor or a tank. Every needle has its own source.
+- Electric Motor: set its speed and direction on the panels at its sides, up to 128 RPM. Hold right-click, like on Create's own motor.
+- One-Button Remote: sneak and right-click opens its settings. Choose the two items of the frequency by typing their names, and choose if the button is held or switches on and off.
+
+### Changed
+- Electric Motor: new model. It keeps the speed that is set from 40 V on instead of turning twice as fast as the voltage; swapped wires still turn it round.
+- Screen: new model. Joined screens share one frame and one back. The cable socket is where the Ribbon Cable comes in.
+- Screens show changes in the next tick, join at once, and pictures cost far less to draw.
+- The button of the One-Button Remote sits evenly on its pixels.
+- Lessons in the circuit editor: Previous and Next go one step at a time, « and » go to another chapter. The editor remembers the exact step.
+- Framed planks, Steel, Dark Machine and Brass Plating, the Concrete Panel and the Brass-Framed Vent grow together side by side and share one frame, like Create's casings.
+
 ## [1.0.3] - 2026-12-29
 
 ### Added

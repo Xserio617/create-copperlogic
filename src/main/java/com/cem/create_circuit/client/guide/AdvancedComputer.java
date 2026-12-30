@@ -1216,7 +1216,7 @@ final class AdvancedComputer {
                 .board("board", AdvancedComputer::diagonalBoard).text("board2")
                 .heading("h.wrench").text("wrench").code("for x = 10 to 50", "  output 0 = x", "  output 1 = 10", "  output 2 = 1", "  output 1 = 50", "  output 2 = 1", "end", "for y = 10 to 50", "  output 1 = y", "  output 0 = 10", "  output 2 = 1", "  output 0 = 50", "  output 2 = 1", "end")
                 .heading("h.world").text("world")
-                .heading("#boards").example("bouncing_dot")
+                .heading("#boards").example("bouncing_dot").example("pong")
                 .note("wrong");
     }
 

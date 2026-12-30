@@ -387,6 +387,48 @@ public final class WorldTests {
         });
     }
 
+    /** Frames only around the joined screen, right after building and right after one block is gone. */
+    @GameTest(template = ROOM)
+    public static void screenFramesFollowTheRectangle(GameTestHelper t) {
+        BlockState screen = Reg.SCREEN.get().defaultBlockState();
+        for (int x = 2; x < 5; x++) {
+            for (int y = 2; y < 4; y++) {
+                t.setBlock(new BlockPos(x, y, 4), screen);
+            }
+        }
+        t.runAtTickTime(3, () -> {
+            eq(t, screen.setValue(ScreenBlock.RIGHT, true).setValue(ScreenBlock.DOWN, true), t.getBlockState(new BlockPos(4, 3, 4)), "upper left");
+            eq(t, screen.setValue(ScreenBlock.LEFT, true).setValue(ScreenBlock.RIGHT, true).setValue(ScreenBlock.UP, true),
+                    t.getBlockState(new BlockPos(3, 2, 4)), "lower middle");
+            t.setBlock(new BlockPos(2, 2, 4), Blocks.AIR);
+        });
+        t.runAtTickTime(6, () -> {
+            eq(t, screen, t.getBlockState(new BlockPos(4, 3, 4)), "no rectangle any more");
+            t.setBlock(new BlockPos(2, 3, 4), Blocks.AIR);
+        });
+        t.runAtTickTime(9, () -> {
+            eq(t, 2, ((ScreenBlock.Entity) t.getBlockEntity(new BlockPos(4, 3, 4))).columns(), "the rest joins");
+            t.succeed();
+        });
+    }
+
+    /** What a board draws is on the screen one tick later. */
+    @GameTest(template = ROOM, timeoutTicks = 100)
+    public static void screenShowsChangesAtOnce(GameTestHelper t) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        t.setBlock(pos, Reg.SCREEN.get());
+        CircuitHostEntity be = hostAt(t, pos.east());
+        be.setCard(0, Reg.example("hello"));
+        be.energy().receiveEnergy(20_000, false);
+        t.runAtTickTime(5, () -> press(be));
+        for (int i = 0; i < 6; i++) {
+            byte letter = (byte) ('A' + i);
+            t.runAtTickTime(60 + 2 * i, () -> be.runner(0).screens().getFirst().memory()[300] = letter);
+            t.runAtTickTime(61 + 2 * i, () -> eq(t, letter, ((ScreenBlock.Entity) t.getBlockEntity(pos)).content()[300], "letter on the screen"));
+        }
+        t.runAtTickTime(75, t::succeed);
+    }
+
     /** A Wrench program reads a tank, drives redstone, and is still there after the world was saved. */
     @GameTest(template = ROOM, timeoutTicks = 200)
     public static void wrenchProgramRunsAndIsSaved(GameTestHelper t) {

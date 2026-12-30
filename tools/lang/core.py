@@ -9,6 +9,7 @@ TEXT = {
     "block.create_circuit.circuit_keyboard": ("Keyboard", "Klavye"),
     "block.create_circuit.interface_module": ("Interface Module", "Arayüz Modülü"),
     "block.create_circuit.dashboard_gauge": ("Gauge", "Gösterge"),
+    "block.create_circuit.gauge_panel": ("Gauge Panel", "Gösterge Paneli"),
     "block.create_circuit.speaker": ("Speaker", "Hoparlör"),
     "item.create_circuit.remote": ("One-Button Remote", "Tek Tuşlu Kumanda"),
     "block.create_circuit.circuit_dynamo": ("Workshop Dynamo", "Atölye Dinamosu"),

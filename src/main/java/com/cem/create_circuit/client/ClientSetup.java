@@ -29,6 +29,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import com.cem.create_circuit.client.render.CableModel;
+import com.cem.create_circuit.client.render.JoinedBlocks;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -64,6 +65,7 @@ public final class ClientSetup {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         Renderers.register(bus);
         bus.addListener(CableModel::replace);
+        JoinedBlocks.register();
         ResourceLocation folding = Reg.STEEL_FOLDING_DOOR.getId();
         AllPartialModels.FOLDING_DOORS.put(folding, Couple.create(PartialModel.of(folding.withPath(p -> "block/" + p + "/fold_left")),
                 PartialModel.of(folding.withPath(p -> "block/" + p + "/fold_right"))));

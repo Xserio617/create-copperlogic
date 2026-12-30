@@ -1,0 +1,20 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"front": "create_circuit:block/circuit_screen_front",
+		"particle": "create_circuit:block/circuit_screen_side",
+		"back": "create_circuit:block/circuit_screen_back"
+	},
+	"elements": [
+		{
+			"name": "glass_and_rear_panel",
+			"from": [0, 0, 2],
+			"to": [16, 16, 14],
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#front"},
+				"south": {"uv": [0, 0, 16, 16], "texture": "#back"}
+			}
+		}
+	]
+}

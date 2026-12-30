@@ -86,8 +86,13 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
-    public void openGauge(BlockPos pos) {
-        Screens.openGauge(pos);
+    public void openGauge(BlockPos pos, int hand) {
+        Screens.openGauge(pos, hand);
+    }
+
+    @Override
+    public void openRemote(net.minecraft.world.InteractionHand hand) {
+        Screens.openRemote(hand);
     }
 
     @Override

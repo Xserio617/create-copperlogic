@@ -56,9 +56,13 @@ public final class PowerMath {
         return Math.abs(rpm) * (0.25 + 0.1875 * field);
     }
 
-    /** Speed of a motor; the sign follows the polarity. */
-    public static double motorRpm(double volts) {
-        return Math.clamp(volts * 2, -256, 256);
+    /** The fastest a motor can be set to, and the voltage it needs to keep its speed. */
+    public static final int MOTOR_RPM = 128;
+    public static final double MOTOR_VOLTS = 40;
+
+    /** Speed of a motor that is set to {@code target}; swapped wires turn it round. */
+    public static double motorRpm(double volts, int target) {
+        return target * Math.clamp(volts / MOTOR_VOLTS, -1, 1);
     }
 
     /** Stress capacity of a motor for each RPM. */

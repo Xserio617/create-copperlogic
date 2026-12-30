@@ -411,6 +411,27 @@ public final class PowerTests {
         });
     }
 
+    /** The panel of the motor sets speed and direction, and the setting is kept. */
+    @GameTest(template = ROOM, timeoutTicks = 120)
+    public static void motorTurnsAsItIsSet(GameTestHelper t) {
+        BatteryBankBlock.Entity battery = battery(t, 1, 2, 1, 200_000);
+        ElectricMotorBlock.Entity motor = put(t, 3, 2, 5, Reg.MOTOR.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.NORTH));
+        cord(battery, motor);
+        float[] first = new float[1];
+        t.runAtTickTime(40, () -> {
+            first[0] = motor.getSpeed();
+            motor.setTarget(-128);
+        });
+        t.runAtTickTime(70, () -> {
+            check(t, first[0] != 0 && motor.getSpeed() == -Math.signum(first[0]) * 128, "Set to -128 it turns with " + motor.getSpeed() + ", before " + first[0]);
+            motor.setTarget(500);
+        });
+        t.runAtTickTime(100, () -> {
+            check(t, Math.abs(motor.getSpeed()) == 128, "It should stop at 128, got " + motor.getSpeed());
+            t.succeed();
+        });
+    }
+
     /** Redstone, for example from a circuit board, or a click closes the contactor. */
     @GameTest(template = ROOM, timeoutTicks = 100)
     public static void contactorObeysRedstone(GameTestHelper t) {

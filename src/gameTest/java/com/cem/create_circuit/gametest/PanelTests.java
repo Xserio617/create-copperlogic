@@ -5,7 +5,11 @@ import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.compat.CreateBridge;
 import com.cem.create_circuit.item.RemoteItem;
 import com.cem.create_circuit.world.BatteryBankBlock;
+import com.cem.create_circuit.world.CableBlock;
 import com.cem.create_circuit.world.DashboardGaugeBlock;
+import com.cem.create_circuit.world.GaugePanelBlock;
+import com.cem.create_circuit.world.ModuleBlock;
+import com.cem.create_circuit.world.ScreenBlock;
 import com.cem.create_circuit.world.PowerGrids;
 import com.cem.create_circuit.world.WireKind;
 import com.cem.create_circuit.world.DashboardGaugeBlock.Source;
@@ -19,14 +23,17 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -151,9 +158,141 @@ public final class PanelTests {
         });
     }
 
+    /** Set to on and off, a remote sends until the next click, and stops when it is put away. */
+    @GameTest(template = ROOM, timeoutTicks = 100)
+    public static void remoteSwitchesOnAndOff(GameTestHelper t) {
+        DashboardGaugeBlock.Entity gauge = gauge(t, Direction.UP);
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(t.absolutePos(new BlockPos(3, 2, 3)).getBottomCenter());
+        ItemStack remote = new ItemStack(Reg.REMOTE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, remote);
+        RemoteItem.configure(player, remote, "nonsense:thing|not an id", true);
+        eq(t, "", RemoteItem.frequency(remote), "items that do not exist");
+        RemoteItem.configure(player, remote, "minecraft:clock|", true);
+        eq(t, "minecraft:clock|", RemoteItem.frequency(remote).replace("minecraft:air", ""), "frequency");
+        gauge.listen(0, RemoteItem.frequency(remote));
+        t.onEachTick(() -> player.getInventory().tick());
+        t.runAtTickTime(5, () -> remote.use(t.getLevel(), player, InteractionHand.MAIN_HAND));
+        // longer than the 30 ticks after which Create forgets a signal
+        t.runAtTickTime(50, () -> {
+            eq(t, 15, gauge.value(), "switched on");
+            remote.use(t.getLevel(), player, InteractionHand.MAIN_HAND);
+        });
+        t.runAtTickTime(54, () -> {
+            eq(t, 0, gauge.value(), "switched off");
+            remote.use(t.getLevel(), player, InteractionHand.MAIN_HAND);
+        });
+        t.runAtTickTime(58, () -> {
+            eq(t, 15, gauge.value(), "on again");
+            player.getInventory().selected = 3;
+        });
+        t.runAtTickTime(62, () -> {
+            eq(t, 0, gauge.value(), "put away");
+            check(t, !RemoteItem.sending(remote), "it stays off");
+            t.succeed();
+        });
+    }
+
     private static void click(GameTestHelper t, Player player, ItemStack stack, BlockPos at) {
         BlockPos pos = t.absolutePos(at);
         stack.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false)));
+    }
+
+    private static GaugePanelBlock.Entity panel(GameTestHelper t, BlockPos on, Direction face) {
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos at = t.absolutePos(on);
+        ItemStack stack = new ItemStack(Reg.GAUGE_PANEL_ITEM.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        ((BlockItem) stack.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack,
+                new BlockHitResult(at.getCenter().relative(face, 0.5), face, at, false)));
+        return t.getBlockEntity(on.relative(face));
+    }
+
+    /** Put on a tank, on its top and on its side, the red needle shows the tank without any settings. */
+    @GameTest(template = ROOM)
+    public static void panelReadsTheTankItIsOn(GameTestHelper t) {
+        BlockPos tank = GAUGE;
+        t.setBlock(tank, AllBlocks.FLUID_TANK.get());
+        IFluidHandler h = t.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, t.absolutePos(tank), Direction.UP);
+        h.fill(new FluidStack(Fluids.WATER, h.getTankCapacity(0) / 2), IFluidHandler.FluidAction.EXECUTE);
+        GaugePanelBlock.Entity top = panel(t, tank, Direction.UP), side = panel(t, tank, Direction.WEST);
+        eq(t, AttachFace.FLOOR, top.getBlockState().getValue(GaugePanelBlock.FACE), "on top");
+        eq(t, AttachFace.WALL, side.getBlockState().getValue(GaugePanelBlock.FACE), "beside it");
+        t.runAtTickTime(10, () -> {
+            for (GaugePanelBlock.Entity e : java.util.List.of(top, side)) {
+                eq(t, Source.FLUID + " 50", e.hands().get(GaugePanelBlock.RED).source() + " " + e.hands().get(GaugePanelBlock.RED).value(), "red needle");
+                eq(t, 8, e.getBlockState().getAnalogOutputSignal(t.getLevel(), e.getBlockPos()), "comparator");
+                eq(t, -1, e.hands().get(GaugePanelBlock.BLACK).value(), "black needle");
+            }
+            t.succeed();
+        });
+    }
+
+    /** One cable moves several needles, and all settings survive saving. */
+    @GameTest(template = ROOM)
+    public static void panelShowsChannels(GameTestHelper t) {
+        for (int i = 0; i < 2; i++) {
+            BlockPos chest = new BlockPos(1, 2, 2 + 2 * i);
+            t.setBlock(chest, Blocks.CHEST);
+            ChestBlockEntity box = t.getBlockEntity(chest);
+            for (int k = 0; k < 27; k++) {
+                box.setItem(k, new ItemStack(Items.DIRT, 16 + 16 * i));
+            }
+            t.setBlock(chest.east(), Reg.MODULE.get().defaultBlockState().setValue(ModuleBlock.FACING, Direction.WEST));
+            ((ModuleBlock.Entity) t.getBlockEntity(chest.east())).configure(0, i == 0 ? 0 : 9);
+        }
+        for (int z = 2; z <= 4; z++) {
+            t.setBlock(new BlockPos(3, 2, z), Reg.CABLE.get());
+        }
+        t.setBlock(new BlockPos(4, 2, 3), Reg.GAUGE_PANEL.get().defaultBlockState().setValue(GaugePanelBlock.FACE, AttachFace.FLOOR));
+        GaugePanelBlock.Entity e = t.getBlockEntity(new BlockPos(4, 2, 3));
+        e.configure(GaugePanelBlock.BLACK, Source.CHANNEL.ordinal(), 9, 100);
+        e.configure(7, 0, 0, 1);
+        e.configure(-1, 0, 0, 1);
+        t.runAtTickTime(15, () -> {
+            eq(t, 25, e.hands().get(GaugePanelBlock.LEFT).value(), "left");
+            eq(t, 50, e.hands().get(GaugePanelBlock.BLACK).value(), "black");
+            eq(t, 0, e.hands().get(GaugePanelBlock.RIGHT).value(), "right, nothing sends there");
+            var registries = t.getLevel().registryAccess();
+            var copy = new GaugePanelBlock.Entity(e.getBlockPos(), e.getBlockState());
+            copy.loadWithComponents(e.saveWithFullMetadata(registries), registries);
+            eq(t, Source.CHANNEL + " 9 100 50", copy.hands().get(2).source() + " " + copy.hands().get(2).channel() + " "
+                    + copy.hands().get(2).max() + " " + copy.hands().get(2).value(), "after loading");
+            t.succeed();
+        });
+    }
+
+    /** A click finds the dial under the mouse, whichever way the panel is fixed. */
+    @GameTest(template = ROOM)
+    public static void panelFindsTheDial(GameTestHelper t) {
+        for (AttachFace face : AttachFace.values()) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState s = Reg.GAUGE_PANEL.get().defaultBlockState().setValue(GaugePanelBlock.FACE, face).setValue(GaugePanelBlock.FACING, facing);
+                Direction top = GaugePanelBlock.top(s), right = com.cem.create_circuit.world.Side.right(GaugePanelBlock.front(s), top);
+                Vec3 middle = new Vec3(0.5, 0.5, 0.5);
+                eq(t, GaugePanelBlock.RED, GaugePanelBlock.dial(s, middle.relative(top, 0.2)), s + " middle");
+                eq(t, GaugePanelBlock.LEFT, GaugePanelBlock.dial(s, middle.relative(top, -0.25).relative(right, -0.3)), s + " left");
+                eq(t, GaugePanelBlock.RIGHT, GaugePanelBlock.dial(s, middle.relative(top, -0.25).relative(right, 0.3)), s + " right");
+            }
+        }
+        t.succeed();
+    }
+
+    /** The socket of a screen is where the cable behind it lies, and only there. */
+    @GameTest(template = ROOM)
+    public static void screenSocketFollowsTheCable(GameTestHelper t) {
+        BlockPos at = GAUGE, behind = at.south();
+        BlockState cable = Reg.CABLE.get().defaultBlockState();
+        t.setBlock(at, Reg.SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, Direction.NORTH));
+        eq(t, ScreenBlock.Cable.NONE, t.getBlockState(at).getValue(ScreenBlock.CABLE), "alone");
+        for (var e : java.util.Map.of(Direction.DOWN, ScreenBlock.Cable.DOWN, Direction.UP, ScreenBlock.Cable.UP,
+                Direction.WEST, ScreenBlock.Cable.RIGHT, Direction.EAST, ScreenBlock.Cable.LEFT).entrySet()) {
+            t.setBlock(behind, cable.setValue(CableBlock.SIDE, e.getKey()));
+            eq(t, e.getValue(), t.getBlockState(at).getValue(ScreenBlock.CABLE), "cable on " + e.getKey());
+        }
+        t.setBlock(behind, Blocks.STONE);
+        eq(t, ScreenBlock.Cable.NONE, t.getBlockState(at).getValue(ScreenBlock.CABLE), "a stone");
+        t.succeed();
     }
 
     /** A gauge that goes away leaves nothing behind in the link network. */
@@ -161,11 +300,11 @@ public final class PanelTests {
     public static void gaugeLeavesTheLinkNetwork(GameTestHelper t) {
         DashboardGaugeBlock.Entity gauge = gauge(t, Direction.UP);
         String key = "minecraft:bedrock|minecraft:barrier";
-        gauge.listen(key);
+        gauge.listen(0, key);
         eq(t, 1, listeners(t, gauge, key), "listening");
         gauge.configure(0, 0, 100);
         eq(t, 0, listeners(t, gauge, key), "after choosing another source");
-        gauge.listen(key);
+        gauge.listen(0, key);
         t.setBlock(GAUGE, Blocks.AIR);
         eq(t, 0, listeners(t, gauge, key), "after breaking it");
         t.succeed();

@@ -58,6 +58,12 @@ public final class CreateBridge {
         return link == null ? null : id(link.getNetworkKey().getFirst()) + "|" + id(link.getNetworkKey().getSecond());
     }
 
+    /** The same frequency with only items that exist. */
+    public static String clean(String frequency) {
+        Couple<Frequency> key = frequency(frequency);
+        return id(key.getFirst()) + "|" + id(key.getSecond());
+    }
+
     private static String id(Frequency slot) {
         return slot.getStack().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(slot.getStack().getItem()).toString();
     }

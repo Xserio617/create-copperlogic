@@ -80,7 +80,7 @@ public final class NetTests {
 
     private static final int UPLOAD = 0, LOAD = 1, DELETE = 2, DESIGN = 3, WATCH = 4, USE = 5, KEY = 6, MODULE = 7, FUSE_BOX = 8,
             RESISTOR = 9, TRANSFORMER = 10, READ_MODULE = 11, AIM = 12, DIAL = 13, DROP_CHIP = 14,
-            GAUGE = 15, SPEAKER = 16, KINDS = 17;
+            GAUGE = 15, SPEAKER = 16, KINDS = 18;
     private static final int C_DRAFT = 1, C_DESIGN = 2, C_PORTS = 5, C_RESULT = 9;
     private static final BlockPos TABLE = new BlockPos(1, 2, 1), BOARD = new BlockPos(4, 3, 4);
 
@@ -252,7 +252,7 @@ public final class NetTests {
         out.add(new Act(RESISTOR, body(b -> b.writeBlockPos(t.absolutePos(resistor)).writeVarInt(new ColorCode(2, 2, 3).pack())), () -> tag(t, resistor)));
         out.add(new Act(TRANSFORMER, body(b -> b.writeBlockPos(t.absolutePos(transformer)).writeVarInt(9).writeVarInt(3)), () -> tag(t, transformer)));
         out.add(new Act(DIAL, body(b -> b.writeBlockPos(t.absolutePos(dial)).writeVarInt(3).writeVarInt(1)), () -> tag(t, dial)));
-        out.add(new Act(GAUGE, body(b -> b.writeBlockPos(t.absolutePos(gauge)).writeVarInt(1).writeVarInt(3).writeVarInt(80)), () -> tag(t, gauge)));
+        out.add(new Act(GAUGE, body(b -> b.writeBlockPos(t.absolutePos(gauge)).writeVarInt(0).writeVarInt(1).writeVarInt(3).writeVarInt(80)), () -> tag(t, gauge)));
         out.add(new Act(SPEAKER, body(b -> b.writeBlockPos(t.absolutePos(speaker)).writeVarInt(5).writeVarInt(3).writeVarInt(4)), () -> tag(t, speaker)));
         return out;
     }

@@ -1,0 +1,23 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_circuit:dashboard_gauge"
+    },
+    {
+      "item": "create_circuit:dashboard_gauge"
+    },
+    {
+      "item": "create_circuit:dashboard_gauge"
+    },
+    {
+      "item": "create:brass_sheet"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:gauge_panel",
+      "count": 1
+    }
+  ]
+}

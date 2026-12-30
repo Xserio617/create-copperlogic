@@ -95,6 +95,15 @@ TEXT.update({
         "Mount it on a Fluid Tank and take redstone from any side. Open the processor to change the two numbers.",
         "Bir Akışkan Tankı'na tak, redstone'u istediğin yüzden al. Sınırları değiştirmek için işlemciyi açıp iki sayıyı düzenle.",
     ),
+    "example.create_circuit.pong": ("Pong", "Pong"),
+    "example.create_circuit.pong.desc": (
+        "The classic game in Wrench: you against the computer, first to 5 points.",
+        "Wrench ile yazılmış klasik oyun: bilgisayara karşı oynarsın, 5 sayı yapan kazanır.",
+    ),
+    "catalog.create_circuit.ex.pong.setup": (
+        "Connect a Keyboard and Screen blocks (2x2 or larger) with Ribbon Cable and supply FE. Right-click the keyboard and press any key to begin: W moves up, S moves down, Space stops.",
+        "Bir Klavye ile Ekran bloklarını (en az 2x2) Şerit Kablo ile bağla ve FE ver. Klavyeye sağ tıkla, başlamak için bir tuşa bas: W yukarı, S aşağı, Boşluk durdurur.",
+    ),
     "example.create_circuit.reaction_game": ("Reaction Game", "Refleks Oyunu"),
     "example.create_circuit.reaction_game.desc": (
         "A small game in Wrench: press a key as soon as the screen says GO.",

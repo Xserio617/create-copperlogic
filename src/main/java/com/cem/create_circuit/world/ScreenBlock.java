@@ -17,6 +17,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -28,12 +32,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Shows the terminal or pixel part of a board on the same network. Screens that form a full
@@ -43,11 +52,26 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
 
     public static final MapCodec<ScreenBlock> CODEC = simpleCodec(ScreenBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** Sides, as seen from the front, where the joined screen goes on; the others have a frame. */
+    public static final BooleanProperty LEFT = BooleanProperty.create("left"), RIGHT = BooleanProperty.create("right"),
+            UP = BlockStateProperties.UP, DOWN = BlockStateProperties.DOWN;
+    /** Where a ribbon cable comes in from behind, as seen from the front; the socket is there. */
+    public enum Cable implements StringRepresentable {
+        NONE, DOWN, UP, LEFT, RIGHT, MIDDLE;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public static final EnumProperty<Cable> CABLE = EnumProperty.create("cable", Cable.class);
     private static final int MAX = 8;
 
     public ScreenBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
+                .setValue(LEFT, false).setValue(RIGHT, false).setValue(UP, false).setValue(DOWN, false).setValue(CABLE, Cable.NONE));
     }
 
     @Override
@@ -57,12 +81,31 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LEFT, RIGHT, UP, DOWN, CABLE);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, Aim.around(context, context.getHorizontalDirection().getOpposite()));
+        return plugged(context.getLevel(), context.getClickedPos(),
+                defaultBlockState().setValue(FACING, Aim.around(context, context.getHorizontalDirection().getOpposite())));
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction side, BlockState other, LevelAccessor level, BlockPos pos, BlockPos from) {
+        return side == state.getValue(FACING).getOpposite() ? plugged(level, pos, state) : state;
+    }
+
+    /** The same screen with its socket where the cable behind it lies. */
+    private static BlockState plugged(LevelReader level, BlockPos pos, BlockState state) {
+        Direction front = state.getValue(FACING);
+        BlockState behind = level.getBlockState(pos.relative(front.getOpposite()));
+        Cable at = Cable.NONE;
+        if (behind.getBlock() instanceof CableBlock) {
+            Direction lies = behind.getValue(CableBlock.SIDE);
+            at = lies == Direction.DOWN ? Cable.DOWN : lies == Direction.UP ? Cable.UP : lies == front ? Cable.NONE
+                    : lies == front.getOpposite() ? Cable.MIDDLE : lies == Side.right(front, Direction.UP) ? Cable.RIGHT : Cable.LEFT;
+        }
+        return state.setValue(CABLE, at);
     }
 
     @Override
@@ -72,7 +115,13 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+        BlockState turned = state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+        return mirror == Mirror.NONE ? turned : turned.setValue(LEFT, state.getValue(RIGHT)).setValue(RIGHT, state.getValue(LEFT))
+                .setValue(CABLE, switch (state.getValue(CABLE)) {
+                    case LEFT -> Cable.RIGHT;
+                    case RIGHT -> Cable.LEFT;
+                    default -> state.getValue(CABLE);
+                });
     }
 
     @Override
@@ -92,13 +141,43 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-        BusNetwork.changed(level, pos);
+        if (!alike(state, old)) {
+            BusNetwork.changed(level, pos);
+            touched(level, pos);
+        }
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         super.onRemove(state, level, pos, now, moved);
-        BusNetwork.changed(level, pos);
+        if (!alike(state, now)) {
+            BusNetwork.changed(level, pos);
+            touched(level, pos);
+        }
+    }
+
+    /** Screens that can join: only the frame may differ. */
+    private static boolean alike(BlockState a, BlockState b) {
+        return a.is(b.getBlock()) && a.getValue(FACING) == b.getValue(FACING);
+    }
+
+    /** All screens connected to this place look for their rectangle again in the next tick. */
+    private static void touched(Level level, BlockPos pos) {
+        if (level.isClientSide) {
+            return;
+        }
+        Set<BlockPos> seen = new HashSet<>(Set.of(pos));
+        ArrayDeque<BlockPos> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty() && seen.size() < 4 * MAX * MAX) {
+            BlockPos at = open.remove();
+            for (Direction d : Direction.values()) {
+                BlockPos p = at.relative(d);
+                if (level.isLoaded(p) && level.getBlockEntity(p) instanceof Entity e && seen.add(p)) {
+                    e.check = true;
+                    open.add(p);
+                }
+            }
+        }
     }
 
     /** An empty hand switches to the next screen part on the network. */
@@ -122,6 +201,12 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
         /** Text from a display link, in the layout of terminal memory; shown while no board supplies a picture. */
         private byte[] linked = new byte[0];
         private int age;
+        private boolean check = true;
+        /** Where the picture comes from; looked up again now and then, as the network may have changed. */
+        private BoardRunner runner;
+        private Sim.Cell cell;
+        private int[] lit = new int[0];
+        private byte[] litFrom;
 
         public Entity(BlockPos pos, BlockState state) {
             super(Reg.SCREEN_ENTITY.get(), pos, state);
@@ -153,7 +238,7 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
         }
 
         private boolean same(BlockPos p) {
-            return level.isLoaded(p) && level.getBlockState(p) == getBlockState();
+            return level.isLoaded(p) && alike(level.getBlockState(p), getBlockState());
         }
 
         /** Finds the rectangle of equal screens around this one; anything irregular stays single. */
@@ -177,6 +262,12 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
             BlockPos o = full ? corner : worldPosition;
             int c = full ? w : 1;
             int r = full ? h : 1;
+            int x = l, y = u;
+            BlockState framed = plugged(level, worldPosition, getBlockState()).setValue(LEFT, full && x > 0).setValue(RIGHT, full && x < w - 1)
+                    .setValue(UP, full && y > 0).setValue(DOWN, full && y < h - 1);
+            if (framed != getBlockState()) {
+                level.setBlock(worldPosition, framed, UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE);
+            }
             if (!o.equals(origin) || c != columns || r != rows) {
                 origin = o;
                 columns = c;
@@ -195,13 +286,18 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
         }
 
         void serverTick() {
-            if (age++ % 10 == 0) {
+            // changes are noticed at once; the slow check is for chunks that were loaded later
+            if (check || age % 40 == 0) {
+                check = false;
                 join();
             }
-            if (!isController() || age % 2 != 0) {
+            age++;
+            if (!isController()) {
                 return;
             }
-            Sim.Cell cell = cell();
+            if (age % 5 == 0 || cell != null && !(runner.running() && runner.screens().contains(cell))) {
+                find();
+            }
             byte[] now = cell == null ? linked : cell.memory();
             boolean px = cell != null && cell.type().equals("pixels");
             if (!Arrays.equals(now, sent) || px != pixels) {
@@ -222,9 +318,29 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
             return all;
         }
 
-        private Sim.Cell cell() {
+        private void find() {
             List<Sim.Cell> all = sources();
-            return all.isEmpty() ? null : all.get(Math.floorMod(source, all.size()));
+            cell = all.isEmpty() ? null : all.get(Math.floorMod(source, all.size()));
+            runner = null;
+            if (cell != null) {
+                for (BoardRunner r : BusNetwork.at(level, worldPosition).runners(level)) {
+                    if (r.screens().contains(cell)) {
+                        runner = r;
+                    }
+                }
+            }
+            if (runner == null) {
+                cell = null;
+            }
+        }
+
+        /** The lit pixels as few rectangles, each as x, y, width and height in one byte each. */
+        public int[] lit() {
+            if (litFrom != content) {
+                litFrom = content;
+                lit = content.length < Sim.PIXELS * Sim.PIXELS / 8 ? new int[0] : Sim.rectangles(content);
+            }
+            return lit;
         }
 
         void nextSource(Player player) {
@@ -234,6 +350,7 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
                 return;
             }
             source = Math.floorMod(source + 1, all.size());
+            find();
             setChanged();
             String label = all.get(source).part().label;
             player.displayClientMessage(Component.translatable("message.create_circuit.screen_source",

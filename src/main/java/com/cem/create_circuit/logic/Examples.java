@@ -40,6 +40,7 @@ public final class Examples {
         MAKERS.put("typewriter", Examples::typewriter);
         MAKERS.put("power_terminal", Examples::powerTerminal);
         MAKERS.put("bouncing_dot", Examples::bouncingDot);
+        MAKERS.put("pong", Examples::pong);
         MAKERS.put("first_led", Examples::firstLed);
         MAKERS.put("rc_blinker", Examples::rcBlinker);
         MAKERS.put("transistor_nand", Examples::transistorNand);
@@ -1075,6 +1076,224 @@ public final class Examples {
         Part px = d.add("pixels", 24, 6);
         d.wire(mcu, "OUT0", px, "X").wire(mcu, "OUT1", px, "Y").wire(mcu, "OUT2", split, "D")
                 .wire(split, "0", px, "ON").wire(mcu, "STB", px, "WR");
+        return d.design;
+    }
+
+    private static final String PONG_PROGRAM = """
+            # PONG against the computer, first to 5
+            # W up, S down, any other key stops
+            table digits = 7,5,5,5,7, 2,2,2,2,2, 7,1,7,4,7,
+              7,1,7,1,7, 5,5,7,1,1, 7,4,7,1,7
+
+            forever
+              mine = 0
+              theirs = 0
+              new_field
+              any_key
+              while mine < 5 and theirs < 5
+                serve
+                while playing == 1
+                  wait 1 tick
+                  steer
+                  think
+                  move_ball
+                  if hits > 5       # long rallies get faster
+                    move_ball
+                  end
+                end
+              end
+              game_over
+            end
+
+            define new_field
+              output 2 = 2          # clears the screen
+              output 2 = 0
+              box 0, 8, 64, 1, 1
+              me = 31
+              you = 31
+              box 2, me, 2, 10, 1
+              box 60, you, 2, 10, 1
+              scores
+            end
+
+            define any_key
+              while key == 0
+                wait 1 tick
+              end
+            end
+
+            define scores
+              digit 20, mine
+              digit 41, theirs
+            end
+
+            define serve
+              scores
+              bx = 31
+              by = 20 + random mod 30
+              up = random mod 2
+              slope = 1
+              hits = 0
+              going = 0
+              playing = 1
+              box bx, by, 2, 2, 1
+              wait 15 ticks
+            end
+
+            # the player's paddle keeps going until another key
+            define steer
+              k = key
+              if k > 0
+                going = 0
+                if k == 'w' or k == 'W'
+                  going = 1
+                end
+                if k == 's' or k == 'S'
+                  going = 2
+                end
+              end
+              repeat 2 times      # twice as fast as the computer
+                me = slide(2, me, going)
+              end
+            end
+
+            # the computer looks late and is sometimes lazy
+            define think
+              way = 0
+              if right == 1 and bx > 22 and random mod 5 > 0
+                if by < you + 3
+                  way = 1
+                end
+                if by > you + 6
+                  way = 2
+                end
+              end
+              you = slide(60, you, way)
+            end
+
+            define slide x, top, to_where
+              if to_where == 1 and top > 9
+                top = top - 1
+                box x, top, 2, 1, 1
+                box x, top + 10, 2, 1, 0
+              end
+              if to_where == 2 and top < 54
+                box x, top, 2, 1, 0
+                box x, top + 10, 2, 1, 1
+                top = top + 1
+              end
+              return top
+            end
+
+            define move_ball
+              if playing == 0
+                return
+              end
+              box bx, by, 2, 2, 0
+              if up == 1
+                if by < 9 + slope
+                  up = 0
+                else
+                  by = by - slope
+                end
+              else
+                if by + slope > 62
+                  up = 1
+                else
+                  by = by + slope
+                end
+              end
+              if right == 1
+                bx = bx + 1
+                if bx == 58
+                  bounce you
+                end
+                if bx == 62
+                  mine = mine + 1
+                  right = 0
+                  playing = 0
+                end
+              else
+                bx = bx - 1
+                if bx == 4
+                  bounce me
+                end
+                if bx == 0
+                  theirs = theirs + 1
+                  right = 1       # the next ball goes to the computer
+                  playing = 0
+                end
+              end
+              if playing == 1
+                box bx, by, 2, 2, 1
+              end
+            end
+
+            # the edge of a paddle sends the ball off steeply
+            define bounce top
+              if by + 1 >= top and by < top + 10
+                right = 1 - right
+                hits = hits + 1
+                spot = by + 1 - top
+                slope = 1
+                if spot < 3
+                  up = 1
+                  slope = 2
+                end
+                if spot > 7
+                  up = 0
+                  slope = 2
+                end
+                if spot == 5
+                  slope = 0
+                end
+              end
+            end
+
+            define game_over
+              repeat 6 times
+                box 20, 1, 24, 5, 0
+                wait 5 ticks
+                scores
+                wait 5 ticks
+              end
+              any_key
+            end
+
+            define digit x, n
+              for row = 0 to 4
+                v = digits[n * 5 + row]
+                dot x, row + 1, v / 4
+                dot x + 1, row + 1, v / 2 mod 2
+                dot x + 2, row + 1, v mod 2
+              end
+            end
+
+            define box x, y, w, h, lit
+              for j = y to y + h - 1
+                for i = x to x + w - 1
+                  dot i, j, lit
+                end
+              end
+            end
+
+            define dot x, y, lit
+              output 0 = x
+              output 1 = y
+              output 2 = lit
+            end
+            """;
+
+    private static Design pong() {
+        Draft d = draft("Pong", 1);
+        Part kb = d.add("keyboard", 2, 4);
+        Part strobe = d.add("merge8", 10, 12);
+        Part mcu = wrench(d.add("mcu", 20, 6), PONG_PROGRAM).param(Sim.MAX_INSTRUCTIONS);
+        Part split = d.add("split8", 32, 16);
+        Part px = d.add("pixels", 44, 6);
+        d.wire(kb, "K", mcu, "IN0").wire(kb, "STB", strobe, "0").wire(strobe, "D", mcu, "IN1")
+                .wire(mcu, "OUT0", px, "X").wire(mcu, "OUT1", px, "Y").wire(mcu, "OUT2", split, "D")
+                .wire(split, "0", px, "ON").wire(split, "1", px, "CLR").wire(mcu, "STB", px, "WR");
         return d.design;
     }
 
