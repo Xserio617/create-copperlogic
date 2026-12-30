@@ -37,8 +37,8 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
-    public void openBoard(BlockPos pos, int slot, CircuitRef ref) {
-        Screens.openBoard(pos, slot, ref);
+    public void openBoard(BlockPos pos, int slot, CircuitRef ref, int program) {
+        Screens.openBoard(pos, slot, ref, program);
     }
 
     @Override

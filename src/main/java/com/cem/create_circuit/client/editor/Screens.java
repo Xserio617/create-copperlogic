@@ -57,7 +57,12 @@ public final class Screens {
     }
 
     public static void openBoard(BlockPos pos, int slot, CircuitRef ref) {
-        Minecraft.getInstance().setScreen(new CircuitScreen(pos, slot, ref));
+        openBoard(pos, slot, ref, -1);
+    }
+
+    /** {@code program}: the part whose code opens at once, or -1. */
+    public static void openBoard(BlockPos pos, int slot, CircuitRef ref, int program) {
+        Minecraft.getInstance().setScreen(new CircuitScreen(pos, slot, ref, program));
     }
 
     public static void ports(BlockPos pos, int slot, BoardRunner.Status status, byte[] ports, Map<Integer, byte[]> screens) {

@@ -20,6 +20,7 @@ import com.cem.create_circuit.logic.Parts;
 import com.cem.create_circuit.logic.Router;
 import com.cem.create_circuit.logic.Rules;
 import com.cem.create_circuit.logic.Sim;
+import com.cem.create_circuit.logic.Tuning;
 import com.cem.create_circuit.logic.wrench.Wrench;
 import com.cem.create_circuit.net.Net;
 import com.cem.create_circuit.world.BoardRunner;
@@ -105,7 +106,14 @@ public final class CircuitScreen extends Screen {
     private final boolean liveMode;
     private final BlockPos pos;
     private final int boardSlot;
-    private final CircuitRef liveRef;
+    private CircuitRef liveRef;
+    /** The settings of the selected part on a running board are open. */
+    private boolean tuning;
+    /** The state that is on its way to the card, or -1; {@code tuneAgain} if there is a newer one. */
+    private int tuneSent = -1;
+    private boolean tuneAgain;
+    /** The part whose code opens as soon as the design is here, or -1. */
+    private int openProgram = -1;
 
     private final EditorModel model;
     private final List<String> drafts = new ArrayList<>();
@@ -235,12 +243,13 @@ public final class CircuitScreen extends Screen {
         this.hintVisible = !ClientConfig.LESSON_DONE.get();
     }
 
-    CircuitScreen(BlockPos boardPos, int slot, CircuitRef ref) {
+    CircuitScreen(BlockPos boardPos, int slot, CircuitRef ref, int program) {
         super(Component.literal(ref.name().isEmpty() ? "Circuit Board" : ref.name()));
         this.liveMode = true;
         this.pos = boardPos;
         this.boardSlot = slot;
         this.liveRef = ref;
+        this.openProgram = program;
         this.model = new EditorModel(new Design(0), ClientDesigns.INSTANCE);
         this.paletteOpen = false;
         this.hintVisible = false;
@@ -331,6 +340,15 @@ public final class CircuitScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (liveMode) {
+            if (unsentTuning() && !leaveAnyway) {
+                leaveAnyway = true;
+                showToast(false, Component.translatable("editor.create_circuit.tune.unsaved").getString());
+            } else {
+                super.onClose();
+            }
+            return;
+        }
         // work that finds no place on the table keeps the screen open once, so the player can still save it
         if (closing > 0 || leaveAnyway) {
             super.onClose();
@@ -441,7 +459,43 @@ public final class CircuitScreen extends Screen {
         this.liveScreens = screens == null ? Map.of() : screens;
     }
 
+    private boolean unsentTuning() {
+        return model.isDirty() && tuneSent != model.version();
+    }
+
+    /** Writes the programs and settings on the card in the board; the copper stays as it is. */
+    private void saveTuning() {
+        if (tuneSent >= 0) {
+            tuneAgain = true; // the next one has to name the design that this one makes
+            return;
+        }
+        tuneSent = model.version();
+        Net.tune(pos, boardSlot, liveRef.id(), model.design());
+    }
+
+    private void tuned(boolean ok, String key, String id) {
+        boolean again = ok && tuneAgain;
+        if (ok) {
+            liveRef = new CircuitRef(id, liveRef.name(), liveRef.parts(), liveRef.cost());
+            leaveAnyway = false;
+            if (tuneSent == model.version()) {
+                model.markSaved();
+            }
+        }
+        tuneSent = -1;
+        tuneAgain = false;
+        if (again) {
+            saveTuning();
+        } else {
+            showToast(ok, Component.translatable("result.create_circuit." + key).getString());
+        }
+    }
+
     void receiveResult(boolean ok, String key, String asked, String name) {
+        if (liveMode) {
+            tuned(ok, key, name);
+            return;
+        }
         if (key.startsWith("chip")) { // chips are not in the queue
             if (!ok) {
                 showToast(false, Component.translatable("result.create_circuit." + key).getString());
@@ -600,6 +654,13 @@ public final class CircuitScreen extends Screen {
             if (!liveLoaded || clientDesignsVersion != ClientDesigns.INSTANCE.version()) {
                 tryLoadLiveDesign();
             }
+            if (liveLoaded && openProgram >= 0) {
+                if (openProgram < model.design().parts.size()) {
+                    model.selectSingle(openProgram, false);
+                    openCodeModal(model.selectedPart());
+                }
+                openProgram = -1;
+            }
             return;
         }
 
@@ -619,6 +680,10 @@ public final class CircuitScreen extends Screen {
             return;
         }
         clientDesignsVersion = ClientDesigns.INSTANCE.version();
+        if (liveLoaded) { // a chip arrived; the design itself never changes, but its settings may just be edited
+            netlist = Compiler.compile(model.design(), ClientDesigns.INSTANCE);
+            return;
+        }
         Design d = ClientDesigns.INSTANCE.design(liveRef.id());
         if (d != null) {
             model.setDesign(d.copy());
@@ -1147,9 +1212,11 @@ public final class CircuitScreen extends Screen {
         int settings = settingsHeight(part);
         propW = 136;
         propH = 19 + (namesPart(part) ? 18 : 0) + (settings > 0 ? settings + 4 : 0);
-        if (liveMode) {
+        if (liveMode && tuning) {
+            propH += 20;
+        } else if (liveMode) {
             propW = Math.min(DETAIL_W, viewW - 6);
-            propH = Math.min(viewH - 6, 24 + 10 * details(part, model.selectedIndex()).size() + (hasCode(part) ? 19 : 0));
+            propH = Math.min(viewH - 6, 24 + 10 * details(part, model.selectedIndex()).size() + (hasCode(part) || tunes(part) ? 19 : 0));
         }
         propX = Math.clamp((x0 + x1 - propW) / 2, viewX + 3, Math.max(viewX + 3, right - propW - 3));
         if (y1 + 7 + propH <= bottom) {
@@ -1164,8 +1231,8 @@ public final class CircuitScreen extends Screen {
 
     /** A name matters for the parts that are told apart by it; the others can have one as well. */
     private boolean namesPart(Part part) {
-        return advanced || !part.label.isEmpty() || part.isChip() || part.type.startsWith("tag") || part.type.startsWith("pin_")
-                || labelBox != null && labelBox.isFocused();
+        return !liveMode && (advanced || !part.label.isEmpty() || part.isChip() || part.type.startsWith("tag") || part.type.startsWith("pin_")
+                || labelBox != null && labelBox.isFocused());
     }
 
     /** Height of what {@link #renderPropertyPanel} draws for a part under its name. */
@@ -1240,6 +1307,7 @@ public final class CircuitScreen extends Screen {
         if (idx != labelBoundPart) {
             labelBoundPart = idx;
             frequencySlot = -1;
+            tuning = false;
             detailScroll = 0;
             Part p = model.selectedPart();
             if (labelBox != null) {
@@ -1317,7 +1385,7 @@ public final class CircuitScreen extends Screen {
             renderIssueDrawer(g, mouseX, mouseY);
         }
 
-        if (propW > 0 && liveMode) {
+        if (propW > 0 && liveMode && !tuning) {
             renderDetails(g, mouseX, mouseY);
         } else if (propW > 0) {
             renderPropertyPanel(g, mouseX, mouseY);
@@ -1427,6 +1495,11 @@ public final class CircuitScreen extends Screen {
             addBtn(g, x, y, this.font.width(Component.translatable("editor.create_circuit.fit")) + 10, h, Component.translatable("editor.create_circuit.fit").getString(),
                     false, true, Component.translatable("editor.create_circuit.fit.tip").getString(),
                     mouseX, mouseY, this::fitView);
+            if (unsentTuning()) {
+                x += this.font.width(Component.translatable("editor.create_circuit.fit")) + 14;
+                String save = Component.translatable("editor.create_circuit.tune.save").getString();
+                addBtn(g, x, y, this.font.width(save) + 10, h, save, true, true, null, mouseX, mouseY, this::saveTuning);
+            }
 
             // Status badge on right
             String stKey = "status.create_circuit." + liveStatus.name().toLowerCase(Locale.ROOT);
@@ -1808,6 +1881,16 @@ public final class CircuitScreen extends Screen {
     private record Detail(FormattedCharSequence text, String value, int color) {
     }
 
+    /** Not in adventure mode, where the server would refuse it. */
+    private static boolean mayTune() {
+        var player = Minecraft.getInstance().player;
+        return player != null && player.mayBuild();
+    }
+
+    private static boolean tunes(Part part) {
+        return Tuning.can(part.type) && mayTune();
+    }
+
     private static boolean hasCode(Part part) {
         return part.type.equals("mcu") || part.type.equals("rom");
     }
@@ -1939,7 +2022,7 @@ public final class CircuitScreen extends Screen {
         g.drawString(this.font, cut(nameOf(part), w - 16), x, propY + 6, UiTheme.BRASS_LIGHT, false);
         addIcon(g, propX + propW - 19, propY + 3, 16, 14, "close", false, true, null, mouseX, mouseY, model::clearSelection);
         List<Detail> rows = details(part, model.selectedIndex());
-        int room = Math.max(1, (propH - 24 - (hasCode(part) ? 19 : 0)) / 10);
+        int room = Math.max(1, (propH - 24 - (hasCode(part) || tunes(part) ? 19 : 0)) / 10);
         detailScroll = Math.clamp(detailScroll, 0, Math.max(0, rows.size() - room));
         for (int i = 0; i < Math.min(room, rows.size()); i++) {
             Detail row = rows.get(detailScroll + i);
@@ -1947,9 +2030,17 @@ public final class CircuitScreen extends Screen {
             g.drawString(this.font, row.text, x, y, row.color, false);
             g.drawString(this.font, row.value, x + w - this.font.width(row.value), y, UiTheme.SIGNAL, false);
         }
-        if (hasCode(part)) {
-            addBtn(g, x, propY + propH - 20, w, 16, Component.translatable("editor.create_circuit.live.code").getString(),
-                    false, true, null, mouseX, mouseY, () -> openCodeModal(part));
+        if (hasCode(part) || tunes(part)) {
+            boolean code = hasCode(part), both = tunes(part) && part.type.equals("mcu");
+            int cw = both ? (w - 3) / 2 : w;
+            if (code) {
+                addBtn(g, x, propY + propH - 20, cw, 16, Component.translatable("editor.create_circuit.live.code").getString(),
+                        false, true, null, mouseX, mouseY, () -> openCodeModal(part));
+            }
+            if (!code || both) {
+                addBtn(g, x + w - cw, propY + propH - 20, cw, 16, Component.translatable("editor.create_circuit.tune.open").getString(),
+                        false, true, null, mouseX, mouseY, () -> tuning = true);
+            }
         }
     }
 
@@ -1972,12 +2063,21 @@ public final class CircuitScreen extends Screen {
                 : Component.translatable("part.create_circuit." + part.type).getString();
         g.drawString(this.font, this.font.plainSubstrByWidth(title, w - 36), x, y + 2, UiTheme.BRASS_LIGHT, false);
 
-        addIcon(g, propX + propW - 36, y - 1, 16, 14, "rotate", false, true,
-                Component.translatable("editor.create_circuit.prop.rotate").getString(),
-                mouseX, mouseY, model::rotateSelected);
-        addIcon(g, propX + propW - 19, y - 1, 16, 14, "trash", false, true,
-                Component.translatable("editor.create_circuit.prop.delete").getString(),
-                mouseX, mouseY, model::deleteSelected);
+        if (liveMode) {
+            addIcon(g, propX + propW - 19, y - 1, 16, 14, "close", false, true, null, mouseX, mouseY, () -> {
+                tuning = false;
+                frequencySlot = -1;
+            });
+            addBtn(g, x, propY + propH - 20, w, 16, Component.translatable("editor.create_circuit.tune.save").getString(),
+                    unsentTuning(), unsentTuning(), null, mouseX, mouseY, this::saveTuning);
+        } else {
+            addIcon(g, propX + propW - 36, y - 1, 16, 14, "rotate", false, true,
+                    Component.translatable("editor.create_circuit.prop.rotate").getString(),
+                    mouseX, mouseY, model::rotateSelected);
+            addIcon(g, propX + propW - 19, y - 1, 16, 14, "trash", false, true,
+                    Component.translatable("editor.create_circuit.prop.delete").getString(),
+                    mouseX, mouseY, model::deleteSelected);
+        }
         y = propY + (namesPart(part) ? 38 : 20);
 
         switch (part.type) {
@@ -2301,11 +2401,15 @@ public final class CircuitScreen extends Screen {
 
     private void openCodeModal(Part part) {
         boolean rom = part.type.equals("rom");
-        codeModal = new CodeModal(rom, part.text, part.data, (src, bytes) ->
-                model.mutateSelectedPart(p -> {
-                    p.text = src;
-                    p.data = bytes;
-                }), this::closeCode, liveMode);
+        codeModal = new CodeModal(rom, part.text, part.data, (src, bytes) -> {
+            model.mutateSelectedPart(p -> {
+                p.text = src;
+                p.data = bytes;
+            });
+            if (liveMode) {
+                saveTuning();
+            }
+        }, this::closeCode, liveMode && !mayTune());
         modal = ModalKind.CODE;
         WrenchTask task = hintVisible && lessonStep > 0 ? Course.step(lessonStep).task() : null;
         if (task != null && !rom && Wrench.source(part.text).isBlank()) {
@@ -2356,7 +2460,7 @@ public final class CircuitScreen extends Screen {
         int y = this.height - botH;
         UiTheme.drawFrame(g, 0, y, this.width, botH);
         Design d = model.design();
-        String left = (liveMode ? (liveRef != null ? liveRef.name() : "") : activeDraftName + (model.isDirty() ? "*" : ""))
+        String left = (liveMode ? (liveRef != null ? liveRef.name() : "") : activeDraftName) + (model.isDirty() ? "*" : "")
                 + (advanced || liveMode ? "  " + d.width + "x" + d.height : "");
         if (advanced && hoverGx >= 0 && d.inside(hoverGx, hoverGy)) {
             left += "  (" + hoverGx + "," + hoverGy + ")";
@@ -3130,7 +3234,7 @@ public final class CircuitScreen extends Screen {
             paletteScroll -= (int) Math.signum(scrollY) * 2;
             return true;
         }
-        if (liveMode && propW > 0 && new Rect(propX, propY, propW, propH).contains(mouseX, mouseY)) {
+        if (liveMode && !tuning && propW > 0 && new Rect(propX, propY, propW, propH).contains(mouseX, mouseY)) {
             detailScroll -= (int) Math.signum(scrollY);
             return true;
         }

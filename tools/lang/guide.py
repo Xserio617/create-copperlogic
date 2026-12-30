@@ -718,6 +718,11 @@ TEXT = {
         "Aynı ağda birkaç kart ekrana yazıyorsa, Ekran'a boş elle sağ tıklayarak hangisinin görüneceğini seçersin.",
     ),
 
+    "guide.create_circuit.scr.program": (
+        "Sneak and right-click a Screen with an empty hand to write the program of the board behind the picture. Code, frequencies and other settings can also be changed on the board itself or in a Rack: open the card and click a part. The board then starts again. The design on your table stays as it was.",
+        "Ekrana eğilip boş elle sağ tıklarsan görüntüyü çizen kartın programını yazarsın. Kodu, frekansı ve diğer ayarları kartın üstünde ya da Kasa'da da değiştirebilirsin: kartı aç, parçaya tıkla. Kaydedince kart baştan başlar. Masandaki tasarım değişmez.",
+    ),
+
     # 13. Processor & Assembly
     "guide.create_circuit.cpu.h1": ("The 8-Bit Processor (MCU)", "8 Bitlik İşlemci (MCU)"),
     "guide.create_circuit.cpu.arch": (

@@ -205,6 +205,107 @@ public final class NetTests {
         return link(part("switch"), "Y", part("led", color), "A");
     }
 
+    // settings of a card in a board
+
+    private static String tune(Guest from, GameTestHelper t, BlockPos board, int slot, String id, Design wanted) {
+        sendUpload(from, upload(t.absolutePos(board), 3, id, slot, wanted.toBytes(), List.of()));
+        return from.result();
+    }
+
+    @GameTest(template = ROOM)
+    public static void settingsOfACardChangeInPlace(GameTestHelper t) {
+        Guest p = guest(t);
+        Part link = part("link_out");
+        link.text = "minecraft:lever|";
+        CircuitHostEntity board = board(t, BOARD, Direction.NORTH, link(part("const1", 1), "Y", link, "A"));
+        CircuitRef old = board.circuit(0);
+        DesignLibrary lib = DesignLibrary.get(t.getLevel().getServer());
+        Design wanted = lib.design(old.id()).copy();
+        eq(t, "tuned", tune(p, t, BOARD, 0, old.id(), wanted), "the same again");
+        eq(t, old.id(), board.circuit(0).id(), "nothing changed");
+        wanted.parts.get(0).param = 0;
+        wanted.parts.get(1).text = "minecraft:clock|minecraft:lantern";
+        wanted.parts.get(1).label = "other";
+        eq(t, "tuned", tune(p, t, BOARD, 0, old.id(), wanted), "answer");
+        CircuitRef now = board.circuit(0);
+        check(t, !now.id().equals(old.id()) && now.name().equals(old.name()) && now.cost() == old.cost(), "the card keeps its name and price");
+        check(t, board.ready(0), "the card is still soldered");
+        Design d = lib.design(now.id());
+        eq(t, "minecraft:clock|minecraft:lantern", d.parts.get(1).text, "frequency");
+        eq(t, 0, d.parts.get(0).param, "constant");
+        eq(t, "", d.parts.get(1).label, "names are printed on the board");
+        eq(t, "minecraft:lever|", lib.design(old.id()).parts.get(1).text, "other cards of the old design");
+
+        eq(t, "tune_gone", tune(p, t, BOARD, 0, old.id(), wanted), "a design that is no longer there");
+        eq(t, "tune_gone", tune(p, t, BOARD, 7, now.id(), wanted), "no such slot");
+        eq(t, "tune_gone", tune(p, t, BOARD, 0, now.id(), lamp(1)), "another board");
+        p.setGameMode(GameType.ADVENTURE);
+        Design more = d.copy();
+        more.parts.get(0).param = 1;
+        eq(t, "tune_not_allowed", tune(p, t, BOARD, 0, now.id(), more), "adventure mode");
+        p.setGameMode(GameType.SURVIVAL);
+        p.setPos(t.absolutePos(BOARD).getCenter().add(40, 0, 0));
+        eq(t, "tune_gone", tune(p, t, BOARD, 0, now.id(), more), "far away");
+        eq(t, now.id(), board.circuit(0).id(), "refused changes");
+        t.succeed();
+    }
+
+    @GameTest(template = ROOM)
+    public static void aRackCardChangesAlone(GameTestHelper t) {
+        Guest p = guest(t);
+        t.setBlock(BOARD, Reg.RACK.get());
+        CircuitHostEntity rack = t.getBlockEntity(BOARD);
+        Design d = link(part("const1", 1), "Y", part("bus_out", 2), "A");
+        rack.setCard(1, item(t, d));
+        rack.setCard(5, item(t, d));
+        String id = rack.circuit(1).id();
+        Design wanted = d.copy();
+        wanted.parts.get(1).param = 9;
+        eq(t, "tuned", tune(p, t, BOARD, 5, id, wanted), "answer");
+        eq(t, id, rack.circuit(1).id(), "the other card");
+        eq(t, 9, DesignLibrary.get(t.getLevel().getServer()).design(rack.circuit(5).id()).parts.get(1).param, "channel");
+        t.succeed();
+    }
+
+    /** Sneaking at a Screen opens the program of the board, also when only the Screen can be reached. */
+    @GameTest(template = ROOM)
+    public static void aScreenOpensTheProgram(GameTestHelper t) {
+        Guest p = guest(t);
+        CircuitHostEntity board = board(t, BOARD, Direction.UP, Examples.get("pong"));
+        BlockPos screen = BOARD.west();
+        t.setBlock(screen, Reg.SCREEN.get());
+        board.energy().receiveEnergy(20_000, false);
+        t.runAfterDelay(10, () -> {
+            var center = t.absolutePos(screen).getCenter();
+            double away = 0;
+            while (p.canInteractWithBlock(t.absolutePos(BOARD), 10)) {
+                p.setPos(center.add(-(away += 0.1), 0, 0));
+            }
+            Design d = DesignLibrary.get(t.getLevel().getServer()).design(board.circuit(0).id());
+            Design wanted = d.copy();
+            int mcu = -1;
+            for (int i = 0; i < wanted.parts.size(); i++) {
+                mcu = wanted.parts.get(i).type.equals("mcu") ? i : mcu;
+            }
+            wanted.parts.get(mcu).param = 77;
+            eq(t, "tune_gone", tune(p, t, BOARD, 0, board.circuit(0).id(), wanted), "without the Screen");
+            p.setShiftKeyDown(true);
+            t.getBlockState(screen).useWithoutItem(t.getLevel(), p, new net.minecraft.world.phys.BlockHitResult(center, Direction.NORTH, t.absolutePos(screen), false));
+            Net.ToClient open = p.got.stream().filter(m -> m.kind() == 3).findFirst().orElse(null);
+            check(t, open != null, "no program opened");
+            FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.wrappedBuffer(open.body()));
+            eq(t, t.absolutePos(BOARD), b.readBlockPos(), "board");
+            b.readVarInt();
+            CircuitRef.STREAM_CODEC.decode(b);
+            eq(t, mcu, b.readVarInt() - 1, "processor");
+            eq(t, "tuned", tune(p, t, BOARD, 0, board.circuit(0).id(), wanted), "through the Screen");
+            t.setBlock(screen, Blocks.AIR);
+            wanted.parts.get(mcu).param = 78;
+            eq(t, "tune_gone", tune(p, t, BOARD, 0, board.circuit(0).id(), wanted), "the Screen is gone");
+            t.succeed();
+        });
+    }
+
     // reach
 
     /** A message and what shows whether it did something. */

@@ -1,7 +1,9 @@
 package com.cem.create_circuit.world;
 
 import com.cem.create_circuit.Reg;
+import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Sim;
+import com.cem.create_circuit.logic.Tuning;
 import com.cem.create_circuit.net.Net;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -14,6 +16,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -181,11 +184,15 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
         }
     }
 
-    /** An empty hand switches to the next screen part on the network. */
+    /** An empty hand switches to the next screen part on the network; while sneaking it opens the program behind the picture. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity e) {
-            e.controller().nextSource(player);
+            if (player.isShiftKeyDown() && player instanceof ServerPlayer sp) {
+                e.controller().openProgram(sp, pos);
+            } else {
+                e.controller().nextSource(player);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -349,6 +356,31 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
                 lit = content.length < Sim.PIXELS * Sim.PIXELS / 8 ? new int[0] : Sim.rectangles(content);
             }
             return lit;
+        }
+
+        /** Whether a board is on the network of this screen; call it on the controller. */
+        public boolean reaches(BlockPos board) {
+            return BusNetwork.at(level, worldPosition).runners(level).stream().anyMatch(r -> r.host().pos().equals(board));
+        }
+
+        /** Opens the processor that draws the picture, or else the first one on the network. */
+        void openProgram(ServerPlayer player, BlockPos clicked) {
+            find();
+            List<BoardRunner> all = new ArrayList<>(BusNetwork.at(level, worldPosition).runners(level));
+            if (runner != null) {
+                all.remove(runner);
+                all.addFirst(runner);
+            }
+            for (BoardRunner r : all) {
+                Design d = r.design();
+                int program = d == null ? -1 : Tuning.program(d, DesignLibrary.get(player.server).netlist(r.ref().id()),
+                        r == runner && r.sim().cell(cell.top()) == cell ? cell.top() : -1);
+                if (program >= 0 && level.getBlockEntity(r.host().pos()) instanceof CircuitHostEntity) {
+                    Net.openProgram(player, clicked, r, program);
+                    return;
+                }
+            }
+            player.displayClientMessage(Component.translatable("message.create_circuit.no_program"), true);
         }
 
         void nextSource(Player player) {

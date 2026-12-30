@@ -15,6 +15,7 @@ import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.PartSpec;
 import com.cem.create_circuit.logic.Parts;
 import com.cem.create_circuit.logic.Sim;
+import com.cem.create_circuit.logic.Tuning;
 import com.cem.create_circuit.world.Aim;
 import com.cem.create_circuit.world.BoardRunner;
 import com.cem.create_circuit.world.CircuitHostEntity;
@@ -78,7 +79,8 @@ public final class Net {
         /** Answer to {@link #requestDesign}; null when the server does not know the id. */
         void design(String id, byte[] design);
 
-        void openBoard(BlockPos pos, int slot, CircuitRef ref);
+        /** {@code program}: the part whose code opens at once, or -1. */
+        void openBoard(BlockPos pos, int slot, CircuitRef ref, int program);
 
         void panel(BlockPos pos, int slot, BoardRunner.Status status, byte[] values);
 
@@ -133,7 +135,7 @@ public final class Net {
     private static final int C_TABLE = 0, C_DRAFT = 1, C_DESIGN = 2, C_BOARD = 3, C_PANEL = 4, C_PORTS = 5, C_SCREEN = 6,
             C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11, C_CHIPS = 12,
             C_GAUGE = 13, C_SPEAKER = 14, C_REMOTE = 15;
-    private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2;
+    private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2, UP_TUNE = 3;
 
     private Net() {
     }
@@ -163,7 +165,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("12")
+        event.registrar("13")
                 .playToServer(ToServer.TYPE, ToServer.CODEC, Net::onServer)
                 .playToClient(ToClient.TYPE, ToClient.CODEC, Net::onClient);
     }
@@ -214,6 +216,11 @@ public final class Net {
     /** Prints the design on transfer paper. */
     public static void print(BlockPos table, Design design, DesignSource source) {
         upload(UP_PRINT, table, design.name, 0, design, source);
+    }
+
+    /** Writes the programs and settings of the design on the board there, which has the design {@code id} now. */
+    public static void tune(BlockPos board, int slot, String id, Design design) {
+        upload(UP_TUNE, board, id, slot, design, ref -> null);
     }
 
     private static void upload(int action, BlockPos table, String name, int seen, Design design, DesignSource source) {
@@ -334,12 +341,27 @@ public final class Net {
     /** Drops an unfinished upload. The quota stays, or logging in again would reset it. */
     public static void left(ServerPlayer player) {
         UPLOADS.remove(player.getUUID());
+        THROUGH.remove(player.getUUID());
         Aim.hold(player, false);
     }
 
     private static <T> T at(ServerPlayer player, BlockPos pos, Class<T> type) {
         return player.level().isLoaded(pos) && player.canInteractWithBlock(pos, REACH)
                 && type.isInstance(player.level().getBlockEntity(pos)) ? type.cast(player.level().getBlockEntity(pos)) : null;
+    }
+
+    /** Board and Screen of the players who opened a board from a Screen; it may be out of their reach. */
+    private static final Map<UUID, BlockPos[]> THROUGH = new HashMap<>();
+
+    /** The board or rack there, if the player reaches it or stands at a Screen of its network. */
+    private static CircuitHostEntity host(ServerPlayer player, BlockPos pos) {
+        CircuitHostEntity near = at(player, pos, CircuitHostEntity.class);
+        BlockPos[] way = THROUGH.get(player.getUUID());
+        if (near != null || way == null || !way[0].equals(pos)) {
+            return near;
+        }
+        ScreenBlock.Entity screen = at(player, way[1], ScreenBlock.Entity.class);
+        return screen != null && screen.controller().reaches(pos) && player.level().getBlockEntity(pos) instanceof CircuitHostEntity e ? e : null;
     }
 
     /** Whether this player may use what stands there, like a lever. The game asks the same before a click. */
@@ -402,7 +424,7 @@ public final class Net {
                 down(player, C_DESIGN, o -> o.writeUtf(id).writeByteArray(data == null ? new byte[0] : data));
             }
             case S_WATCH -> {
-                CircuitHostEntity host = at(player, b.readBlockPos(), CircuitHostEntity.class);
+                CircuitHostEntity host = host(player, b.readBlockPos());
                 if (host != null) {
                     host.watch(player, b.readVarInt(), b.readBoolean());
                 }
@@ -501,6 +523,10 @@ public final class Net {
         String name = b.readUtf(64).strip();
         int seen = b.readInt();
         Design design = Design.fromBytes(b.readByteArray(Design.MAX_BYTES));
+        if (action == UP_TUNE) {
+            tuned(player, pos, seen, name, design);
+            return;
+        }
         TableBlock.Entity table = at(player, pos, TableBlock.Entity.class);
         if (table == null) {
             result(player, false, "too_far", name, name, 0);
@@ -539,6 +565,30 @@ public final class Net {
             }
             default -> throw new IOException("unknown action");
         }
+    }
+
+    private static void tuned(ServerPlayer player, BlockPos pos, int slot, String id, Design wanted) {
+        CircuitHostEntity host = host(player, pos);
+        CircuitRef ref = host == null || slot < 0 || slot >= host.slots() ? null : host.circuit(slot);
+        DesignLibrary lib = DesignLibrary.get(player.server);
+        Design board = ref == null || !ref.id().equals(id) ? null : lib.design(id);
+        Design next = board == null ? null : Tuning.apply(board, wanted);
+        String wrong = next == null ? "tune_gone" : !mayChange(player, pos) ? "tune_not_allowed"
+                : Compiler.compile(next, lib).hasErrors() && !Compiler.compile(board, lib).hasErrors() ? "tune_errors"
+                : !lib.room(List.of(), next) ? "library_full" : null;
+        if (wrong != null) {
+            result(player, false, wrong, id, "", 0);
+            return;
+        }
+        String now = lib.add(next);
+        if (now.equals(id)) { // nothing is different, so the board keeps running
+            result(player, true, "tuned", id, now, 0);
+            return;
+        }
+        ItemStack card = host.card(slot).copy();
+        card.set(Reg.CIRCUIT.get(), new CircuitRef(now, ref.name(), ref.parts(), ref.cost()));
+        host.setCard(slot, card);
+        result(player, true, "tuned", id, now, 0);
     }
 
     /** The chips of an upload that the design really contains; anything else would lie in the library for ever. */
@@ -653,9 +703,21 @@ public final class Net {
     }
 
     public static void openBoard(ServerPlayer player, BlockPos pos, int slot, CircuitRef ref) {
+        openBoard(player, pos, slot, ref, -1);
+    }
+
+    /** Opens the program of a board for somebody at a Screen. */
+    public static void openProgram(ServerPlayer player, BlockPos screen, BoardRunner runner, int program) {
+        BlockPos board = runner.host().pos();
+        THROUGH.put(player.getUUID(), new BlockPos[]{board, screen});
+        openBoard(player, board, runner.slot(), runner.ref(), program);
+    }
+
+    private static void openBoard(ServerPlayer player, BlockPos pos, int slot, CircuitRef ref, int program) {
         down(player, C_BOARD, b -> {
             b.writeBlockPos(pos).writeVarInt(slot);
             CircuitRef.STREAM_CODEC.encode(b, ref);
+            b.writeVarInt(program + 1);
         });
     }
 
@@ -730,7 +792,7 @@ public final class Net {
                 byte[] data = b.readByteArray();
                 client.design(id, data.length == 0 ? null : data);
             }
-            case C_BOARD -> client.openBoard(b.readBlockPos(), b.readVarInt(), CircuitRef.STREAM_CODEC.decode(b));
+            case C_BOARD -> client.openBoard(b.readBlockPos(), b.readVarInt(), CircuitRef.STREAM_CODEC.decode(b), b.readVarInt() - 1);
             case C_PANEL -> client.panel(b.readBlockPos(), b.readVarInt(), b.readEnum(BoardRunner.Status.class), b.readByteArray());
             case C_WHY -> client.why(b.readBlockPos(), b.readVarInt(), b.readByteArray());
             case C_PORTS -> {

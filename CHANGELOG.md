@@ -2,12 +2,14 @@
 
 All notable changes to **Create: Copperlogic** are documented in this file.
 
-## [1.0.4] - 2026-12-30
+## [1.0.3] - 2026-12-30
 
 ### Added
 - Pong: a ready board with a Wrench program. Play against the computer with a Keyboard and Screens.
 - Right-click a Keyboard and the view goes in front of the Screen on its network. Esc brings it back.
 - Click a part of a running board to read what it is, how it is set and what is on its pins right now. The code of a processor can be read there too.
+- Change a card where it is: open a board or a card in the Rack, click a part and set its frequency, channel, time or code. No new print, no soldering.
+- Sneak and right-click a Screen with an empty hand to write the program of the board behind the picture.
 - Gauge Panel: three dials with four needles on a flat panel for a wall, the floor or a tank. Every needle has its own source.
 - Electric Motor: set its speed and direction on the panels at its sides, up to 128 RPM. Hold right-click, like on Create's own motor.
 - One-Button Remote: sneak and right-click opens its settings. Choose the two items of the frequency by typing their names, and choose if the button is held or switches on and off.
@@ -20,7 +22,10 @@ All notable changes to **Create: Copperlogic** are documented in this file.
 - Lessons in the circuit editor: Previous and Next go one step at a time, « and » go to another chapter. The editor remembers the exact step.
 - Framed planks, Steel, Dark Machine and Brass Plating, the Concrete Panel and the Brass-Framed Vent grow together side by side and share one frame, like Create's casings.
 
-## [1.0.3] - 2026-12-29
+### Fixed
+- CC: Tweaked: a program no longer stops with an error when a card is put in or changed while it talks to the board.
+
+## [1.0.3-B] - 2026-12-29 (beta)
 
 ### Added
 - The wireless parts find their items by typing: "a" shows all items that begin with a.

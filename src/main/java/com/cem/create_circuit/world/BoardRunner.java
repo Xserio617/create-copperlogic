@@ -106,6 +106,8 @@ public final class BoardRunner {
     private Sim sim;
     private Status status = Status.OK;
     private boolean running;
+    /** Whether it had its first turn; until then nobody knows if it can run. */
+    private boolean tried;
     private boolean waited;
     /** It has just got power and knows nothing of the world yet. */
     private boolean fresh;
@@ -218,7 +220,15 @@ public final class BoardRunner {
         external[channel & BusNetwork.CHANNELS - 1] = value & 255;
     }
 
+    /** Gives a board that was put in or changed a moment ago its first turn at once. */
+    public void start() {
+        if (!tried) {
+            tick();
+        }
+    }
+
     public void tick() {
+        tried = true;
         if (sim == null) {
             return;
         }

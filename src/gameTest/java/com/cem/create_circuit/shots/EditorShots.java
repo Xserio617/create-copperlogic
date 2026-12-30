@@ -837,6 +837,40 @@ final class EditorShots {
             point(mc, "pong", 0);
         }, 60));
 
+        // changing a card in place: the settings of a wireless part, the search for its item, and what is saved
+        for (int i = 0; i < 3; i++) {
+            int step = i;
+            all.add(new Shots.Shot("editor_tune_" + i, player -> {
+                var level = player.serverLevel();
+                level.setBlockAndUpdate(POS, Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
+                ((CircuitHostEntity) level.getBlockEntity(POS)).setCard(0, Reg.example("remote_toggle"));
+            }, mc -> {
+                Screens.openBoard(POS, 0, Reg.example("remote_toggle").get(Reg.CIRCUIT.get()));
+                read(mc, "remote_toggle", "link_in", false);
+                CompletableFuture.runAsync(() -> {
+                    var s = mc.screen;
+                    drawn(mc, s);
+                    s.mouseClicked(field(s, "propX") + 20, field(s, "propY") + field(s, "propH") - 12, 0);
+                    if (step > 0) {
+                        drawn(mc, s);
+                        s.mouseClicked(field(s, "propX") + 50, field(s, "propY") + 40, 0);
+                        drawn(mc, s);
+                        "clo".chars().forEach(c -> s.charTyped((char) c, 0));
+                    }
+                    if (step > 1) {
+                        drawn(mc, s);
+                        s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
+                        drawn(mc, s);
+                        s.mouseClicked(field(s, "propX") + 20, field(s, "propY") + field(s, "propH") - 12, 0);
+                    }
+                }, CompletableFuture.delayedExecutor(1500, TimeUnit.MILLISECONDS, mc)).whenComplete((v, e) -> {
+                    if (e != null) {
+                        CreateCircuit.LOGGER.error("SHOT FAILED tuning", e);
+                    }
+                });
+            }, 60));
+        }
+
         // 7b. Turning a dial there: 5 left clicks, 2 right clicks, wheel 3 up and 1 down make 5
         all.add(new Shots.Shot("editor_dial", player -> {
             var level = player.serverLevel();

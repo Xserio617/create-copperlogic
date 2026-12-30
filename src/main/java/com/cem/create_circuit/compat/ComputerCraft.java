@@ -131,6 +131,9 @@ final class ComputerCraft {
 
         private BoardRunner running(Optional<Integer> slot) throws LuaException {
             BoardRunner r = host().runner(slot(slot));
+            if (r != null) {
+                r.start(); // or a program would stop when somebody changes the card
+            }
             if (r == null || !r.running()) {
                 throw new LuaException("No running board in this slot");
             }

@@ -598,7 +598,8 @@ final class GuideChapters {
                         ),
                         true, true
                 ),
-                new Callout("guide.create_circuit.scr.switch")
+                new Callout("guide.create_circuit.scr.switch"),
+                new Callout("guide.create_circuit.scr.program")
         ));
     }
 
