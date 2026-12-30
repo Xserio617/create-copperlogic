@@ -199,6 +199,17 @@ public final class BusNetwork {
         return out;
     }
 
+    /** The joined Screens on this network. */
+    public List<ScreenBlock.Entity> screens(Level level) {
+        List<ScreenBlock.Entity> out = new ArrayList<>();
+        for (BlockPos p : members) {
+            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof ScreenBlock.Entity e && e.isController()) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
     public int size() {
         return members.size();
     }

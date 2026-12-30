@@ -3,5 +3,6 @@
   "package": "com.cem.create_circuit.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["BasinOperatingMixin", "BasinRecipeMixin"],
+  "client": ["CameraMixin"],
   "injectors": { "defaultRequire": 1 }
 }

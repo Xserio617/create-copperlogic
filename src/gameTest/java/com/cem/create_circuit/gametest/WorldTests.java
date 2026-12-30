@@ -31,6 +31,8 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -487,6 +489,33 @@ public final class WorldTests {
             }
         });
         t.succeedWhen(() -> check(t, String.join("|", be.text(0)).contains("HI"), "screen: " + be.text(0)));
+    }
+
+    /** The keyboard finds the joined screen in front of the player, but not from behind or through a wall. */
+    @GameTest(template = ROOM, timeoutTicks = 100)
+    public static void keyboardFindsScreen(GameTestHelper t) {
+        BlockPos keys = new BlockPos(3, 2, 4);
+        t.setBlock(keys, Reg.KEYBOARD.get());
+        for (int x = 3; x <= 4; x++) {
+            for (int y = 2; y <= 3; y++) {
+                t.setBlock(new BlockPos(x, y, 5), Reg.SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, Direction.NORTH));
+            }
+        }
+        var player = t.makeMockPlayer(GameType.SURVIVAL);
+        t.runAtTickTime(5, () -> {
+            player.setPos(t.absoluteVec(new Vec3(4, 2, 2)));
+            BlockPos found = KeyboardBlock.screenFor(player, t.absolutePos(keys));
+            check(t, found != null && t.getLevel().getBlockEntity(found) instanceof ScreenBlock.Entity e
+                    && e.isController() && e.columns() == 2 && e.rows() == 2
+                    && e.middle().distanceTo(t.absoluteVec(new Vec3(4, 3, 5))) < 0.01, "joined screen: " + found);
+            for (int x = 3; x <= 4; x++) {
+                t.setBlock(new BlockPos(x, 3, 3), Blocks.STONE);
+            }
+            check(t, KeyboardBlock.screenFor(player, t.absolutePos(keys)) == null, "a wall is in the way");
+            player.setPos(t.absoluteVec(new Vec3(4, 2, 7)));
+            check(t, KeyboardBlock.screenFor(player, t.absolutePos(keys)) == null, "seen from behind");
+            t.succeed();
+        });
     }
 
     /** The rack powers the wall block behind it, which opens the door next to that block. */

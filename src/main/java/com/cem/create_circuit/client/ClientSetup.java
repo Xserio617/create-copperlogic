@@ -58,6 +58,7 @@ public final class ClientSetup {
         });
         NeoForge.EVENT_BUS.addListener(ClientSetup::aim);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Aim.here = false);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ScreenFocus.clear());
         NeoForge.EVENT_BUS.addListener(WirePreview::tick);
         NeoForge.EVENT_BUS.addListener(AeronauticsNote::tick);
         NeoForge.EVENT_BUS.addListener(MachineSounds::tick);

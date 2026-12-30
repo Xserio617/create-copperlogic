@@ -6,6 +6,7 @@ All notable changes to **Create: Copperlogic** are documented in this file.
 
 ### Added
 - Pong: a ready board with a Wrench program. Play against the computer with a Keyboard and Screens.
+- Right-click a Keyboard and the view goes in front of the Screen on its network. Esc brings it back.
 - Click a part of a running board to read what it is, how it is set and what is on its pins right now. The code of a processor can be read there too.
 - Gauge Panel: three dials with four needles on a flat panel for a wall, the floor or a tank. Every needle has its own source.
 - Electric Motor: set its speed and direction on the panels at its sides, up to 128 RPM. Hold right-click, like on Create's own motor.

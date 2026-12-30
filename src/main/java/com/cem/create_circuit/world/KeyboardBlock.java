@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -26,6 +29,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class KeyboardBlock extends HorizontalDirectionalBlock implements BusNetwork.Conductor, Turnable.Lying {
 
     public static final MapCodec<KeyboardBlock> CODEC = simpleCodec(KeyboardBlock::new);
+    /** Screens farther away are not looked at. */
+    private static final double SIGHT = 24;
     private static final VoxelShape[][] SHAPES = Pose.shapes(0, 0, 1, 16, 9, 15);
 
     public KeyboardBlock(Properties properties) {
@@ -91,6 +96,27 @@ public final class KeyboardBlock extends HorizontalDirectionalBlock implements B
             Net.openKeyboard(sp, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** The nearest Screen on the network whose picture the player can see from here, or null. */
+    public static BlockPos screenFor(Player player, BlockPos pos) {
+        Level level = player.level();
+        Vec3 eye = player.getEyePosition();
+        BlockPos best = null;
+        double nearest = SIGHT * SIGHT;
+        for (ScreenBlock.Entity e : BusNetwork.at(level, pos).screens(level)) {
+            Vec3 middle = e.middle();
+            Vec3 front = Vec3.atLowerCornerOf(e.getBlockState().getValue(ScreenBlock.FACING).getNormal());
+            double far = eye.distanceToSqr(middle);
+            // seen from the side there is no picture to read
+            if (far < nearest && eye.subtract(middle).normalize().dot(front) > 0.2
+                    && level.clip(new ClipContext(eye, middle.add(front.scale(0.05)), ClipContext.Block.VISUAL,
+                            ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
+                nearest = far;
+                best = e.getBlockPos();
+            }
+        }
+        return best;
     }
 
     public static void type(Level level, BlockPos pos, int key) {

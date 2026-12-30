@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -227,6 +228,13 @@ public final class ScreenBlock extends BaseEntityBlock implements BusNetwork.Con
 
         public int rows() {
             return rows;
+        }
+
+        /** The middle of the glass of the joined screen; call it on the controller. */
+        public Vec3 middle() {
+            Direction front = getBlockState().getValue(FACING);
+            Direction right = Side.right(front, Direction.UP);
+            return Vec3.atCenterOf(worldPosition).relative(front, 0.5).relative(right, (columns - 1) / 2.0).add(0, (1 - rows) / 2.0, 0);
         }
 
         public boolean pixels() {

@@ -1,5 +1,6 @@
 package com.cem.create_circuit.client.editor;
 
+import com.cem.create_circuit.client.ScreenFocus;
 import com.cem.create_circuit.net.Net;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,6 +23,11 @@ final class KeyboardScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public void removed() {
+        ScreenFocus.stop();
     }
 
     @Override

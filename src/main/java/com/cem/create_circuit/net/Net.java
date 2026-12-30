@@ -90,7 +90,8 @@ public final class Net {
 
         void screen(BlockPos pos, boolean pixels, byte[] content);
 
-        void openKeyboard(BlockPos pos);
+        /** {@code screen} is the Screen to look at while typing, or null. */
+        void openKeyboard(BlockPos pos, BlockPos screen);
 
         void openModule(BlockPos pos, int mode, int channel, int value);
 
@@ -162,7 +163,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("11")
+        event.registrar("12")
                 .playToServer(ToServer.TYPE, ToServer.CODEC, Net::onServer)
                 .playToClient(ToClient.TYPE, ToClient.CODEC, Net::onClient);
     }
@@ -686,7 +687,13 @@ public final class Net {
     }
 
     public static void openKeyboard(ServerPlayer player, BlockPos pos) {
-        down(player, C_KEYBOARD, b -> b.writeBlockPos(pos));
+        BlockPos screen = KeyboardBlock.screenFor(player, pos);
+        down(player, C_KEYBOARD, b -> {
+            b.writeBlockPos(pos).writeBoolean(screen != null);
+            if (screen != null) {
+                b.writeBlockPos(screen);
+            }
+        });
     }
 
     public static void openModule(ServerPlayer player, BlockPos pos, int mode, int channel, int value) {
@@ -738,7 +745,7 @@ public final class Net {
                 client.ports(pos, slot, status, ports, screens);
             }
             case C_SCREEN -> client.screen(b.readBlockPos(), b.readBoolean(), b.readByteArray());
-            case C_KEYBOARD -> client.openKeyboard(b.readBlockPos());
+            case C_KEYBOARD -> client.openKeyboard(b.readBlockPos(), b.readBoolean() ? b.readBlockPos() : null);
             case C_MODULE -> client.openModule(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
             case C_GAUGE -> client.openGauge(b.readBlockPos(), b.readVarInt());
             case C_REMOTE -> client.openRemote(b.readEnum(InteractionHand.class));

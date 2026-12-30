@@ -71,8 +71,11 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
-    public void openKeyboard(BlockPos pos) {
+    public void openKeyboard(BlockPos pos, BlockPos screen) {
         Screens.openKeyboard(pos);
+        if (screen != null) {
+            ScreenFocus.start(screen);
+        }
     }
 
     @Override
