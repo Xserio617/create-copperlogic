@@ -2,7 +2,7 @@
 
 All notable changes to **Create: Copperlogic** are documented in this file.
 
-## [1.0.4-B] - 2027-01-01 (beta)
+## [1.0.4-A] - 2027-01-01 (alpha)
 
 ### Added
 - Wrench: numbers up to 65535. Write `big score` at the top of the program; `+ - * / mod`, comparisons, loops, `print` and your own commands work with them. Pins, lists and `send` still carry 0 to 255.
