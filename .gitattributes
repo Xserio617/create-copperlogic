@@ -1,1 +1,2 @@
 *.sh text eol=lf
+bolts/** text eol=lf

@@ -628,6 +628,8 @@ final class GuideChapters {
                                 List.of("define beep ... end", "guide.create_circuit.wrench.define"),
                                 List.of("define add x, y", "guide.create_circuit.wrench.takes"),
                                 List.of("return x + y", "guide.create_circuit.wrench.return"),
+                                List.of("import \"screen\"", "guide.create_circuit.wrench.import"),
+                                List.of("big score", "guide.create_circuit.wrench.big"),
                                 List.of("list a 8", "guide.create_circuit.wrench.list"),
                                 List.of("table t = 5, 7, \"HI\"", "guide.create_circuit.wrench.table"),
                                 List.of("power on, power off", "guide.create_circuit.wrench.power"),

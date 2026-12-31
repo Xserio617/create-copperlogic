@@ -11,46 +11,47 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /** Ctrl while placing: the front of the block points where the player looks, and with Shift as well the other way. */
 public final class Aim {
 
-    /** Players on this server who hold Ctrl; their clients tell. */
-    private static final Set<UUID> HOLDING = ConcurrentHashMap.newKeySet();
+    /** What the keys say: nothing, where the player looks (Ctrl), or the other way (Ctrl and Shift). */
+    public static final int OFF = 0, LOOK = 1, BACK = 2;
+
+    /** Players on this server who hold Ctrl; their clients tell. Sneaking cannot tell, it may be on Ctrl itself. */
+    private static final Map<UUID, Integer> HOLDING = new ConcurrentHashMap<>();
     /** The same for the player at this computer, so that the client expects what the server does. */
-    public static boolean here;
+    public static int here;
 
     private Aim() {
     }
 
-    public static void hold(Player player, boolean held) {
-        if (held) {
-            HOLDING.add(player.getUUID());
+    public static void hold(Player player, int aim) {
+        if (aim == LOOK || aim == BACK) {
+            HOLDING.put(player.getUUID(), aim);
         } else {
             HOLDING.remove(player.getUUID());
         }
     }
 
-    private static boolean held(BlockPlaceContext context) {
+    private static Direction aimed(BlockPlaceContext context, Supplier<Direction> look, Direction usual) {
         Player player = context.getPlayer();
-        return player != null && (context.getLevel().isClientSide ? here : HOLDING.contains(player.getUUID()));
-    }
-
-    private static Direction maybeBack(BlockPlaceContext context, Direction look) {
-        return context.isSecondaryUseActive() ? look.getOpposite() : look;
+        int aim = player == null ? OFF : context.getLevel().isClientSide ? here : HOLDING.getOrDefault(player.getUUID(), OFF);
+        return aim == OFF ? usual : aim == BACK ? look.get().getOpposite() : look.get();
     }
 
     /** For blocks that look in all six directions. */
     static Direction or(BlockPlaceContext context, Direction usual) {
-        return held(context) ? maybeBack(context, context.getNearestLookingDirection()) : usual;
+        return aimed(context, context::getNearestLookingDirection, usual);
     }
 
     /** For blocks that only look around. */
     static Direction around(BlockPlaceContext context, Direction usual) {
-        return held(context) ? maybeBack(context, context.getHorizontalDirection()) : usual;
+        return aimed(context, context::getHorizontalDirection, usual);
     }
 
     static Direction top(BlockPlaceContext context) {

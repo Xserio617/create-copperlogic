@@ -1,6 +1,6 @@
 # Create: Copperlogic — Neler Yaptık?
 
-Sürüm **1.0.3** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
+Sürüm **1.0.4** · Minecraft 1.21.1 · NeoForge 21.1 · Create 6
 
 Bu dosya modda bugün ne olduğunu, hangi sürümde neyin geldiğini ve **ekrana nasıl yazı (ASCII) yazdırılacağını** anlatır.
 Üretimin ayrıntısı [PRODUCTION_CHAIN.md](PRODUCTION_CHAIN.md), sürümlerin tam listesi [CHANGELOG.md](../CHANGELOG.md) dosyasında.
@@ -153,6 +153,7 @@ FE kullanan modlarla (TFMG, Power Grid, New Age, Crafts & Additions, Mekanism...
 | **1.0.2** | Şerit kabloyla konuşan kartlar, Wrench'te `go x, y, z`; kartlar tren ve zeplinlerde çalışıyor. 11 ham madde, Elektrikli Isıtıcı ve Öğütücü, iki yeni ampul, her ağaç için atölye ahşabı, yeni kaplamalar ve iki kapı. |
 | **1.0.3-B** | Devre editöründe 130 canlı ders, sonunda Wrench dili; kablosuz parçalarda yazarak eşya arama; Gösterge, Hoparlör ve Tek Tuşlu Kumanda; Aeronautics için Araçlar sayfası ve algılayıcılar; yapı blokları ve kapı tarifleri; tasarımı dosyaya kaydetme; kitap resimleri düzeldi. |
 | **1.0.3** | Yaratıcı Mühendis Masası; kartın kodunu ve ayarlarını yerinde değiştirme, Ekran'dan kod yazma; Hazır kartlarda Pong; klavyeye tıklayınca görüş ekranın karşısına geçer; çalışan kartın parçalarını ve kodunu tıklayarak okuma; Gösterge Paneli; Elektrik Motorunda hız ve yön ayarı; Tek Tuşlu Kumandada ayar menüsü; yeni ekran ve motor modelleri; derslerde adım adım ileri ve geri; yan yana birleşen kaplamalar. |
+| **1.0.4** | Wrench'te `big` ile 65535'e kadar sayılar; `import` ve kendi kütüphanelerin; `rpm` ile GitHub'dan kütüphane indirme; kitapta kütüphane sayfası; Ctrl ile yönlü yerleştirme düzeldi. |
 
 2.1.0 ile 2.2.0'ın bir bölümünü Gemini yazdı; sonra gözden geçirildi, 2.2.1 ve 2.3.0'da düzeltildi.
 

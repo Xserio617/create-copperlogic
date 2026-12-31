@@ -25,7 +25,7 @@ public final class Lexer {
      * Words that came later than the others. They only count where they make sense, so programs that
      * already use them as names go on working.
      */
-    static final Set<String> STARTERS = Set.of("list", "table", "for", "break", "return");
+    static final Set<String> STARTERS = Set.of("list", "table", "for", "break", "return", "big", "import");
     private static final Set<String> VALUES = Set.of("key", "random", "volts", "battery", "watts");
 
     private Lexer() {
@@ -56,6 +56,12 @@ public final class Lexer {
                 while (i < line.length() && (letter(line.charAt(i)) || digit(line.charAt(i)))) {
                     i++;
                 }
+                if (letter(c) && i + 1 < line.length() && line.charAt(i) == '.' && letter(line.charAt(i + 1))) {
+                    // a command of a library: screen.clear
+                    for (i++; i < line.length() && (letter(line.charAt(i)) || digit(line.charAt(i))); ) {
+                        i++;
+                    }
+                }
                 String word = line.substring(from, i).toLowerCase(Locale.ROOT);
                 out.add(new Token(digit(c) ? Kind.NUMBER : KEYWORDS.contains(word) ? Kind.KEYWORD : Kind.NAME, word, from, i));
             } else {
@@ -70,10 +76,25 @@ public final class Lexer {
     }
 
     private static void lateWords(List<Token> line) {
+        if (!line.isEmpty() && line.get(0).is("define")) {
+            for (int i = 2; i + 1 < line.size(); i++) {
+                if (line.get(i).kind() == Kind.NAME && line.get(i).text().equals("big") && line.get(i + 1).kind() == Kind.NAME) {
+                    keyword(line, i);
+                }
+            }
+        }
         if (line.isEmpty() || !STARTERS.contains(line.get(0).text()) || line.get(0).kind() != Kind.NAME) {
             return;
         }
         if (line.size() > 1 && (line.get(1).is("=") || line.get(1).is("["))) {
+            return;
+        }
+        if (line.get(0).text().equals("import")) {
+            // only with a text behind it, so the word stays free
+            if (line.size() > 1 && (line.get(1).kind() == Kind.TEXT || line.get(1).kind() == Kind.BAD)) {
+                keyword(line, 0);
+                imported(line);
+            }
             return;
         }
         keyword(line, 0);
@@ -87,6 +108,20 @@ public final class Lexer {
             String word = line.get(i).text();
             if (line.get(i).kind() == Kind.NAME && (afterValue && Set.of("to", "down", "step").contains(word)
                     || before.is("down") && word.equals("to"))) {
+                keyword(line, i);
+            }
+        }
+    }
+
+    /** Puts a version such as 1.2 together again. */
+    private static void imported(List<Token> line) {
+        for (int i = 2; i < line.size(); i++) {
+            Token t = line.get(i);
+            Token before = line.get(i - 1);
+            if (before.kind() == Kind.NUMBER && before.end() == t.start() && (t.kind() == Kind.NUMBER || t.text().equals("."))) {
+                line.set(i - 1, new Token(Kind.NUMBER, before.text() + t.text(), before.start(), t.end()));
+                line.remove(i--);
+            } else if (t.kind() == Kind.NAME && t.text().equals("as")) {
                 keyword(line, i);
             }
         }

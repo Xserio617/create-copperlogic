@@ -11,6 +11,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue LESSON_DONE;
     public static final ModConfigSpec.IntValue LESSON_STEP;
     public static final ModConfigSpec.BooleanValue AERONAUTICS_NOTE;
+    public static final ModConfigSpec.BooleanValue LIBRARY_DOWNLOADS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -24,6 +25,8 @@ public final class ClientConfig {
                 .defineInRange("lessonStep", 1, 1, 999);
         AERONAUTICS_NOTE = b.comment("The note about the handbook page for Create: Aeronautics was shown and does not come again.")
                 .define("aeronauticsNoteShown", false);
+        LIBRARY_DOWNLOADS = b.comment("The commands rpm search, bolt and update in the program window may read libraries from GitHub.")
+                .define("libraryDownloads", true);
         SPEC = b.build();
     }
 

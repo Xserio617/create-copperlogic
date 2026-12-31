@@ -7,9 +7,13 @@ import com.cem.create_circuit.logic.Draft;
 import com.cem.create_circuit.logic.Examples;
 import com.cem.create_circuit.logic.Part;
 import com.cem.create_circuit.logic.Sim;
+import com.cem.create_circuit.logic.wrench.Library;
 import com.cem.create_circuit.logic.wrench.Wrench;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -131,7 +135,7 @@ final class AdvancedProgramsTest {
     private static final Set<String> NO_PROGRAM = Set.of("rom", "control_unit", "cu_cpu", "data_in");
 
     @Test
-    void everyListingIsAProgram() {
+    void everyListingIsAProgram() throws IOException {
         Set<String> bad = new TreeSet<>();
         int seen = 0;
         for (Topic t : all()) {
@@ -139,7 +143,7 @@ final class AdvancedProgramsTest {
                 if (e instanceof GuidePage.CodeBlock c && !NO_PROGRAM.contains(t.id)) {
                     String source = String.join("\n", c.lines());
                     seen++;
-                    boolean wrench = Wrench.compile(source).ok(), assembly = Assembler.assemble(source).ok();
+                    boolean wrench = Wrench.compile(t.id.equals("wr_libraries") ? complete(source) : source).ok(), assembly = Assembler.assemble(source).ok();
                     if (t.id.startsWith("wr_") ? !wrench : t.id.startsWith("asm_") ? !assembly : !wrench && !assembly) {
                         bad.add(t.id + ":\n" + source);
                     }
@@ -261,6 +265,20 @@ final class AdvancedProgramsTest {
         assertEquals(Set.of(1, 2, 3, 4, 5, 6), seen);
     }
 
+    /** The program with the libraries that stand beside it in the book or in the folder with our bolts. */
+    private static String complete(String program) throws IOException {
+        return Library.join(program, List.of(new Library("counter", "", AdvancedComputer.LIBRARY),
+                new Library("xserio/math", "1.0", Files.readString(Path.of("bolts/xserio/math/1.0.wrench")).replace("\r", ""))));
+    }
+
+    @Test
+    void librariesWork() throws IOException {
+        assertTrue(Library.check(AdvancedComputer.LIBRARY).ok());
+        assertEquals(100, wrench(complete(code("wr_libraries", "import \"counter\""))).tick(1).out(0));
+        assertEquals(100, wrench(complete(code("wr_libraries", "import \"counter\""))).tick(90).out(0));
+        assertEquals(14, wrench(complete(code("wr_libraries", "m.root"))).tick(20).out(0));
+    }
+
     @Test
     void mistakesAreFound() {
         Map<String, String> reasons = Map.of("x = 300", "300", "x = y", "y");
@@ -280,7 +298,7 @@ final class AdvancedProgramsTest {
         for (String word : words.trim().split("\\s+")) {
             assertFalse(Wrench.compile(word + " = 1").ok(), word + " is no name");
         }
-        for (String word : List.of("list", "table", "for", "break", "return")) {
+        for (String word : List.of("big", "import", "list", "table", "for", "break", "return")) {
             assertTrue(Wrench.compile(word + " = 1\noutput 0 = " + word).ok(), word + " may be a name");
         }
     }

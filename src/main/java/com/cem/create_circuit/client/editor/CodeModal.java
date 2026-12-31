@@ -4,6 +4,7 @@ import com.cem.create_circuit.logic.Assembler;
 import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Tracer;
 import com.cem.create_circuit.logic.wrench.Lexer;
+import com.cem.create_circuit.logic.wrench.Library;
 import com.cem.create_circuit.logic.wrench.Wrench;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -31,7 +32,7 @@ final class CodeModal {
     private enum Mode { WRENCH, ASSEMBLY, HEX }
 
     /** What a Wrench program is shown as; the other modes only have their text. */
-    private enum Page { TEXT, ASSEMBLY, TRIAL }
+    private enum Page { TEXT, ASSEMBLY, TRIAL, LIBRARIES }
 
     private record Area(int x, int y, int w, int h, IntConsumer click) {
     }
@@ -40,6 +41,7 @@ final class CodeModal {
     private static final int TEXT_COLOR = 0xFF8CC97A;
     private static final int LINE_H = 10;
     private static final int GUTTER = 24;
+    private static final int LIBRARY_TAB = 72;
     /** Instructions per tick of a running trial, as many as a new processor has. */
     private static final int TRIAL_SPEED = 100;
     /** Shown in grey while a program is empty. */
@@ -74,6 +76,9 @@ final class CodeModal {
     private boolean running;
     private final List<Area> areas = new ArrayList<>();
     private boolean confirmConvert;
+    /** The libraries the program uses or used while this window was open; it keeps its copies. */
+    private final List<Library> libraries = new ArrayList<>();
+    private LibraryPage shelf;
     private int blink;
 
     /** Lines that were run one by one on the page that tries the program. */
@@ -99,6 +104,10 @@ final class CodeModal {
         String source = initialSource != null ? initialSource : "";
         mode = romMode ? Mode.HEX : source.isBlank() || Wrench.isWrench(source) ? Mode.WRENCH : Mode.ASSEMBLY;
         source = Wrench.source(source);
+        if (mode == Mode.WRENCH) {
+            libraries.addAll(Library.in(source));
+            source = Library.main(source);
+        }
         if (romMode && source.isEmpty() && initialData != null && initialData.length > 0) {
             source = formatHex(initialData);
         }
@@ -122,7 +131,8 @@ final class CodeModal {
         running = false;
         confirmConvert = false;
         if (mode == Mode.WRENCH) {
-            Wrench.Result r = Wrench.compile(src);
+            takeLibraries(src);
+            Wrench.Result r = Wrench.compile(Library.join(src, libraries));
             program = r;
             code = r.code();
             steps = r.steps();
@@ -142,7 +152,69 @@ final class CodeModal {
 
     /** The text as it is kept in the part. */
     private String stored() {
-        return mode == Mode.WRENCH ? Wrench.HEADER + text.text() : text.text();
+        return mode == Mode.WRENCH ? Wrench.HEADER + complete() : text.text();
+    }
+
+    /** The program with the libraries it asks for. */
+    private String complete() {
+        String src = text.text();
+        List<Library> used = new ArrayList<>();
+        for (Library.Import wanted : Library.imports(src)) {
+            libraries.stream().filter(l -> l.fits(wanted)).findFirst().filter(l -> !used.contains(l)).ifPresent(used::add);
+        }
+        return Library.join(src, used);
+    }
+
+    /** Takes from the shelf what the program does not have yet. */
+    private void takeLibraries(String src) {
+        for (Library.Import wanted : Library.imports(src)) {
+            if (!readOnly && libraries.stream().noneMatch(l -> l.fits(wanted))) {
+                Library found = LibraryPage.SHELF.find(wanted);
+                if (found != null) {
+                    libraries.add(found);
+                }
+            }
+        }
+    }
+
+    /** Gives the program the newest versions on the shelf, but for those with a version behind the name. */
+    int renewLibraries() {
+        int changed = 0;
+        for (Library.Import wanted : Library.imports(text.text())) {
+            Library found = LibraryPage.SHELF.find(wanted);
+            if (found != null && !libraries.contains(found)) {
+                libraries.removeIf(l -> l.fits(wanted));
+                libraries.add(found);
+                changed++;
+            }
+        }
+        reassemble();
+        return changed;
+    }
+
+    boolean imports(Library library) {
+        return Library.imports(text.text()).stream().anyMatch(library::fits);
+    }
+
+    /** Writes the import in front of the program. */
+    void addImport(Library library) {
+        int line = text.line();
+        int col = text.col();
+        text.moveTo(0, 0, false);
+        change(() -> text.insert("import \"" + library.name() + "\"\n"));
+        text.moveTo(line + 1, col, false);
+        follow = true;
+    }
+
+    /** A library that was missing may be there now. */
+    void shelfChanged() {
+        if (error != null) {
+            reassemble();
+        }
+    }
+
+    boolean canImport() {
+        return !readOnly && mode == Mode.WRENCH;
     }
 
     void apply() {
@@ -207,6 +279,14 @@ final class CodeModal {
         }
     }
 
+    void showLibraries() {
+        page = Page.LIBRARIES;
+        confirmConvert = false;
+        running = false;
+        shelf = shelf == null ? new LibraryPage(this) : shelf;
+        shelf.open();
+    }
+
     private boolean canTry() {
         return mode == Mode.WRENCH && error == null && !text.text().isBlank();
     }
@@ -260,7 +340,7 @@ final class CodeModal {
         mx = (screenW - mw) / 2;
         my = lessonH + (screenH - lessonH - mh) / 2;
 
-        boolean refVisible = page == Page.TRIAL || showRef && mw >= 340;
+        boolean refVisible = page == Page.TRIAL || showRef && mw >= 340 && page != Page.LIBRARIES;
         int refW = !refVisible ? 0 : page == Page.TRIAL ? Math.min(170, mw / 2) : 132;
         edX = mx + 6;
         edY = my + 36;
@@ -307,16 +387,25 @@ final class CodeModal {
                 UiTheme.drawButton(g, font, tabX + 2 * (tabW + 2), tabY, tabW, tabH,
                         Component.translatable("editor.create_circuit.code.trial").getString(), page == Page.TRIAL,
                         inside(mouseX, mouseY, tabX + 2 * (tabW + 2), tabY, tabW, tabH), canTry());
+                if (canImport()) {
+                    UiTheme.drawButton(g, font, tabX + 3 * (tabW + 2), tabY, LIBRARY_TAB, tabH,
+                            Component.translatable("editor.create_circuit.code.libraries").getString(), page == Page.LIBRARIES,
+                            inside(mouseX, mouseY, tabX + 3 * (tabW + 2), tabY, LIBRARY_TAB, tabH), true);
+                }
             }
         }
 
-        if (mw >= 340 && page != Page.TRIAL) {
+        if (mw >= 340 && page != Page.TRIAL && page != Page.LIBRARIES) {
             UiTheme.drawButton(g, font, refBtnX, refBtnY, refBtnW, refBtnH,
                     Component.translatable("editor.create_circuit.code.ref").getString(),
                     showRef, inside(mouseX, mouseY, refBtnX, refBtnY, refBtnW, refBtnH), true);
         }
 
-        drawCode(g, font);
+        if (page == Page.LIBRARIES) {
+            shelf.render(g, font, edX, edY, edW, edH, mouseX, mouseY, (blink / 10) % 2 == 0);
+        } else {
+            drawCode(g, font);
+        }
         areas.clear();
         if (page == Page.TRIAL) {
             drawTrial(g, font, mouseX, mouseY);
@@ -324,7 +413,7 @@ final class CodeModal {
         }
 
         // Instruction reference sidebar
-        if (showRef && mw >= 340) {
+        if (showRef && mw >= 340 && page != Page.LIBRARIES) {
             int rx = edX + edW + 4;
             int ry = edY;
             int rw = mx + mw - rx - 6;
@@ -347,6 +436,7 @@ final class CodeModal {
                     "list a 8    a[0] = 5",
                     "table t = 1, 2, 3",
                     "define add x, y",
+                    "import \"name\"  name.add",
                     "return x + y",
                     "power on / power off",
                     "stop",
@@ -360,7 +450,7 @@ final class CodeModal {
                     "above below heading",
                     "speed nose_up nose_down",
                     "lean_left lean_right",
-                    "Numbers: 0 to 255"
+                    "big n: up to 65535"
             } : mode == Mode.HEX ? new String[]{
                     "ROM HEX FORMAT",
                     "00 FF 1A 2B",
@@ -578,17 +668,27 @@ final class CodeModal {
     }
 
     /** {@code raw} is {@code key:detail}, several details are separated by |. */
-    private static String message(String prefix, int line, String raw) {
+    static String message(String prefix, int line, String raw) {
+        return Component.translatable("editor.create_circuit.code.line", line, sentence(prefix, raw)).getString();
+    }
+
+    static Component sentence(String prefix, String raw) {
         int sep = raw.indexOf(':');
         String detail = raw.substring(sep + 1);
         Object[] args = detail.length() > 1 ? detail.split("\\|", -1) : new Object[]{detail};
-        return Component.translatable("editor.create_circuit.code.line", line,
-                Component.translatable(prefix + raw.substring(0, sep), args)).getString();
+        return Component.translatable(prefix + raw.substring(0, sep), args);
     }
 
     boolean mouseClicked(double mouseX, double mouseY, int button, Font font) {
         if (mode == Mode.WRENCH && inside(mouseX, mouseY, tabX + 2 * (tabW + 2), tabY, tabW, tabH)) {
             showTrial();
+            return true;
+        }
+        if (canImport() && inside(mouseX, mouseY, tabX + 3 * (tabW + 2), tabY, LIBRARY_TAB, tabH)) {
+            showLibraries();
+            return true;
+        }
+        if (page == Page.LIBRARIES && shelf.mouseClicked(mouseX, mouseY)) {
             return true;
         }
         if (page == Page.TRIAL) {
@@ -622,7 +722,7 @@ final class CodeModal {
             convert();
             return true;
         }
-        if (mw >= 340 && inside(mouseX, mouseY, refBtnX, refBtnY, refBtnW, refBtnH)) {
+        if (mw >= 340 && page != Page.LIBRARIES && inside(mouseX, mouseY, refBtnX, refBtnY, refBtnW, refBtnH)) {
             showRef = !showRef;
             return true;
         }
@@ -664,7 +764,9 @@ final class CodeModal {
 
     boolean mouseScrolled(double deltaY) {
         int by = -(int) Math.signum(deltaY) * 2;
-        if (page == Page.ASSEMBLY) {
+        if (page == Page.LIBRARIES) {
+            shelf.scroll(by);
+        } else if (page == Page.ASSEMBLY) {
             assemblyScroll = Math.clamp(assemblyScroll + by, 0, Math.max(0, assembly.size() - 1));
         } else {
             scrollLine = Math.clamp(scrollLine + by, 0, Math.max(0, text.lines().size() - 1));
@@ -679,6 +781,14 @@ final class CodeModal {
         blink = 0;
         if (page == Page.TRIAL) {
             trialKey(keyCode);
+            return true;
+        }
+        if (page == Page.LIBRARIES && !(ctrl && keyCode == GLFW.GLFW_KEY_S)) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                showAssembly(false);
+            } else {
+                shelf.keyPressed(keyCode, ctrl);
+            }
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -731,7 +841,12 @@ final class CodeModal {
             case GLFW.GLFW_KEY_V -> {
                 String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
                 if (!clip.isEmpty()) {
-                    change(() -> text.insert(clip));
+                    // a whole program that was copied has its libraries behind it
+                    if (mode == Mode.WRENCH && !readOnly) {
+                        Library.in(clip).stream().filter(l -> libraries.stream().noneMatch(o -> o.name().equals(l.name())
+                                && o.version().equals(l.version()))).forEach(libraries::add);
+                    }
+                    change(() -> text.insert(mode == Mode.WRENCH ? Library.main(clip) : clip));
                 }
             }
             case GLFW.GLFW_KEY_Z -> change(shift ? text::redo : text::undo);
@@ -744,7 +859,7 @@ final class CodeModal {
     /** The selection, or everything when nothing is selected. */
     private void copy() {
         Minecraft.getInstance().keyboardHandler.setClipboard(page == Page.ASSEMBLY ? String.join("\n", assembly)
-                : text.selecting() ? text.selected() : text.text());
+                : text.selecting() ? text.selected() : mode == Mode.WRENCH ? complete() : text.text());
     }
 
     private void change(Runnable edit) {
@@ -772,6 +887,8 @@ final class CodeModal {
         }
         if (page == Page.TRIAL) {
             trial.press(ch);
+        } else if (page == Page.LIBRARIES) {
+            shelf.type(ch);
         } else if (page == Page.TEXT) {
             follow = true;
             change(() -> text.type(ch, mode == Mode.WRENCH));

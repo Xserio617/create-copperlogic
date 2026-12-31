@@ -21,12 +21,14 @@ final class AdvancedComputer {
     }
 
     static List<Topic> topics() {
-        Topic mcu = mcu(), window = window(), values = values(), flow = flow(), io = io(), own = own(), errors = errors(),
+        Topic mcu = mcu(), window = window(), values = values(), flow = flow(), io = io(), own = own(), libraries = libraries(), errors = errors(),
                 base = base(), ops = ops(), jumps = jumps(), hex = hex(), speed = speed(), power = power(),
                 tank = tank(), counter = counter(), dot = dot(),
                 terminal = terminal(), pixels = pixels(), keyboard = keyboard(), unit = controlUnit(), cpu = cpuBoard();
         mcu.heading("#see").see(window).see(values).see(base).see(speed).see(tank).see(counter).see(dot);
-        window.heading("#see").see(values).see(errors);
+        window.heading("#see").see(values).see(libraries).see(errors);
+        own.heading("#see").see(libraries);
+        libraries.heading("#see").see(window);
         values.heading("#see").see(flow);
         flow.heading("#see").see(io);
         io.heading("#see").see(own).see(terminal).see(keyboard);
@@ -35,7 +37,7 @@ final class AdvancedComputer {
         pixels.heading("#see").see(dot);
         keyboard.heading("#see").see(io);
         unit.heading("#see").see(cpu).see(hex);
-        return List.of(mcu, window, values, flow, io, own, errors, base, ops, jumps, hex, speed, power, tank, counter, dot,
+        return List.of(mcu, window, values, flow, io, own, libraries, errors, base, ops, jumps, hex, speed, power, tank, counter, dot,
                 terminal, pixels, keyboard, unit, cpu);
     }
 
@@ -558,6 +560,57 @@ final class AdvancedComputer {
                 .heading("h.table").text("table")
                 .heading("h.dice").text("dice").code(rows(DICE)).board("board", AdvancedComputer::dice)
                 .example("password_door")
+                .note("wrong");
+    }
+
+    /** A library, and a program that uses it. */
+    static final String LIBRARY = """
+            # Counts and limits
+            top = 100
+            define more x
+              if x < top
+                return x + 1
+              end
+              return top
+            end""";
+    static final String IMPORTING = """
+            import "counter"
+            n = 99
+            forever
+              n = counter.more(n)
+              output 0 = n
+              wait 1 second
+            end""";
+
+    private static Topic libraries() {
+        return Topic.of("wr_libraries", "chip")
+                .scene("scene",
+                        s -> {
+                            double f = s.go(0.8, 0.8);
+                            block(s, "counter", 38, 40, 56, f == 1);
+                            s.text("define more x", 76, 12, TEXT, 0.9);
+                            s.pic("arrow", 76, 40, 1, 0);
+                            s.text("counter.more", 114, 40, f == 1 ? GREEN : LIVE, 0.8);
+                        },
+                        s -> {
+                            double f = s.go(0.6, 0.9);
+                            block(s, "GitHub", 34, 40, 48, true);
+                            block(s, "RPM", 118, 40, 48, f == 1);
+                            s.text("rpm bolt xserio/math", 76, 12, TEXT, 0.9);
+                            if (f < 1) {
+                                s.pic("chip", mix(34, 118, f), 64, 1, 0);
+                            } else {
+                                s.pic("check", 118, 66, 1, 0);
+                            }
+                        })
+                .text("what")
+                .heading("h.make").text("make").code(rows(LIBRARY))
+                .heading("h.use").text("use").code(rows(IMPORTING))
+                .text("rules")
+                .heading("h.rpm").text("rpm")
+                .table("@code | #meaning", "rpm search math | @c.search", "rpm bolt xserio/math | @c.bolt", "rpm bolt xserio/math 1.0 | @c.fixed",
+                        "rpm unbolt xserio/math | @c.unbolt", "rpm update | @c.update", "rpm list | @c.list", "rpm save counter | @c.save")
+                .heading("h.version").text("version").code("import \"xserio/math\" 1.0 as m", "x = m.root(200)", "output 0 = x")
                 .note("wrong");
     }
 

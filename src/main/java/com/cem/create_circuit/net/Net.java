@@ -268,9 +268,9 @@ public final class Net {
         up(S_WATCH, b -> b.writeBlockPos(pos).writeVarInt(slot).writeBoolean(on));
     }
 
-    /** Ctrl was pressed or let go; it counts when a block is placed. */
-    public static void aim(boolean held) {
-        up(S_AIM, b -> b.writeBoolean(held));
+    /** Ctrl, or Shift with it, was pressed or let go; it counts when a block is placed. */
+    public static void aim(int aim) {
+        up(S_AIM, b -> b.writeByte(aim));
     }
 
     public static void usePart(BlockPos pos, int slot, int part, int amount) {
@@ -342,7 +342,7 @@ public final class Net {
     public static void left(ServerPlayer player) {
         UPLOADS.remove(player.getUUID());
         THROUGH.remove(player.getUUID());
-        Aim.hold(player, false);
+        Aim.hold(player, Aim.OFF);
     }
 
     private static <T> T at(ServerPlayer player, BlockPos pos, Class<T> type) {
@@ -429,7 +429,7 @@ public final class Net {
                     host.watch(player, b.readVarInt(), b.readBoolean());
                 }
             }
-            case S_AIM -> Aim.hold(player, b.readBoolean());
+            case S_AIM -> Aim.hold(player, b.readByte());
             case S_USE -> {
                 CircuitHostEntity host = used(player, b.readBlockPos(), CircuitHostEntity.class);
                 BoardRunner r = host == null ? null : host.runner(b.readVarInt());

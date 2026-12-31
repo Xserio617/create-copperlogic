@@ -1,0 +1,48 @@
+# Smaller, larger, limits, distance and square root
+define min big a, big b
+  if a < b
+    return a
+  end
+  return b
+end
+
+define max big a, big b
+  if a > b
+    return a
+  end
+  return b
+end
+
+# x, but never below low or above high
+define limit big x, big low, big high
+  if x < low
+    return low
+  end
+  if x > high
+    return high
+  end
+  return x
+end
+
+# how far two numbers are apart
+define apart big a, big b
+  if a > b
+    return a - b
+  end
+  return b - a
+end
+
+# the whole part of the square root, found bit by bit
+big guess
+define root big x
+  found = 0
+  bit = 128
+  while bit
+    guess = found + bit
+    if guess * guess <= x
+      found = found + bit
+    end
+    bit = bit / 2
+  end
+  return found
+end

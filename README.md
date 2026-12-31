@@ -74,6 +74,8 @@ Batteries, resistors, capacitors, diodes, LEDs and transistors share the copper 
 
 The processor part runs **Wrench**, a small language made for this mod. You can step through a program line by line and see the assembly it turns into.
 
+Commands you use often can go into a library of your own and come back with `import`. `rpm bolt author/name` fetches libraries of other players from [copperlogic-bolts](https://github.com/Xserio617/copperlogic-bolts) on GitHub. That happens only when you write the command, and `libraryDownloads` in the client settings turns it off.
+
 ```text
 forever
   level = input 0

@@ -254,7 +254,7 @@ final class WorldShots {
         }, mc -> {
             BlockPos on = new BlockPos(4280, -61, 0);
             for (int i = 0; i < 2; i++) {
-                Aim.here = i == 0;
+                Aim.here = i == 0 ? Aim.LOOK : Aim.OFF;
                 Net.aim(Aim.here);
                 mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
                         on.getCenter().add(i, 0.5, 0), Direction.UP, on.offset(i, 0, 0), false));

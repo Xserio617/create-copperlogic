@@ -595,6 +595,12 @@ public final class CircuitScreen extends Screen {
     }
 
     /** For screenshots: turns the open Wrench program to its assembly page. */
+    public void showLibraries() {
+        if (codeModal != null) {
+            codeModal.showLibraries();
+        }
+    }
+
     public void showAssembly() {
         if (codeModal != null) {
             codeModal.showAssembly(true);

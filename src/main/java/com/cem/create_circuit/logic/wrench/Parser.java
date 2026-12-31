@@ -8,6 +8,7 @@ import com.cem.create_circuit.logic.wrench.Node.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -17,7 +18,7 @@ final class Parser {
     private static final Token EOL = new Token(Kind.SYMBOL, "", 0, 0);
     private static final Set<String> SOURCES = Set.of("key", "random", "volts", "battery", "watts");
     static final Set<String> COMMANDS = new TreeSet<>(Set.of("output", "print", "wait", "stop", "power", "if", "else",
-            "end", "while", "forever", "repeat", "define", "for", "list", "table", "break", "return", "send", "go"));
+            "end", "while", "forever", "repeat", "define", "for", "list", "table", "big", "import", "break", "return", "send", "go"));
     private static final int MAX_NESTING = 32;
     /** Signs in one value and "else if" in one chain; far more than fits on a line or in a processor. */
     private static final int MAX_SIGNS = 200, MAX_CHAIN = 500;
@@ -26,6 +27,8 @@ final class Parser {
     private final List<Define> defines = new ArrayList<>();
     private final List<Room> lists = new ArrayList<>();
     private final List<Table> tables = new ArrayList<>();
+    private final List<Big> bigs = new ArrayList<>();
+    private final List<Library.Import> imports = new ArrayList<>();
     /** Names of all defined commands, also of those further down. */
     private final Set<String> own = new HashSet<>();
     private List<Token> now = List.of();
@@ -49,7 +52,7 @@ final class Parser {
             }
         }
         for (List<Token> line : lines) {
-            Token first = line.size() == 1 ? line.get(0) : EOL;
+            Token first = line.size() == 1 || !line.isEmpty() && line.get(0).is("big") ? line.get(0) : EOL;
             if (Lexer.STARTERS.contains(first.text()) && own.contains(first.text())) {
                 line.set(0, new Token(Kind.NAME, first.text(), first.start(), first.end()));
             }
@@ -59,7 +62,36 @@ final class Parser {
     static Program parse(String source) {
         Parser p = new Parser(source);
         List<Stmt> main = p.block(0, null);
-        return new Program(main, p.defines, p.lists, p.tables);
+        return new Program(main, p.defines, p.lists, p.tables, p.bigs, p.imports);
+    }
+
+    /** What one line asks for, or null when it is something else. */
+    static Library.Import imported(String text, int line) {
+        Parser p = new Parser(text);
+        p.nextLine();
+        p.row = line - 1;
+        return p.accept("import") ? p.imported() : null;
+    }
+
+    /** {@code import "author/screen" 1.2 as s}, from behind the first word. */
+    private Library.Import imported() {
+        if (peek().kind() != Kind.TEXT) {
+            throw unexpected();
+        }
+        String name = now.get(col++).text().toLowerCase(Locale.ROOT);
+        if (!Library.validName(name)) {
+            throw problem("library_word:" + name);
+        }
+        String version = "";
+        if (peek().kind() == Kind.NUMBER) {
+            version = now.get(col++).text();
+            if (!Library.validVersion(version)) {
+                throw problem("version:" + version);
+            }
+        }
+        String as = accept("as") ? name() : Library.shortName(name);
+        endOfLine();
+        return new Library.Import(name, version, as, row + 1);
     }
 
     // lines
@@ -142,11 +174,15 @@ final class Parser {
                     throw problem("define_inside:");
                 }
                 define();
-            } else if (peek().is("list") || peek().is("table")) {
+            } else if (peek().is("list") || peek().is("table") || peek().is("big") || peek().is("import")) {
                 if (opener != null) {
                     throw problem("outside:" + peek().text());
                 }
-                if (peek().is("list")) {
+                if (accept("import")) {
+                    imports.add(imported());
+                } else if (accept("big")) {
+                    big(out);
+                } else if (peek().is("list")) {
                     list();
                 } else {
                     table();
@@ -166,10 +202,15 @@ final class Parser {
         int line = row + 1;
         String name = name();
         List<String> takes = new ArrayList<>();
+        Set<String> big = new HashSet<>();
         boolean brackets = accept("(");
         if (peek() != EOL && !peek().is(")")) {
             do {
+                boolean wide = accept("big");
                 String value = name();
+                if (wide) {
+                    big.add(value);
+                }
                 if (takes.contains(value)) {
                     throw problem("twice:" + value);
                 }
@@ -181,14 +222,35 @@ final class Parser {
         }
         endOfLine();
         inDefine = true;
-        defines.add(new Define(name, takes, line, block(line, "define")));
+        defines.add(new Define(name, takes, big, line, block(line, "define")));
         inDefine = false;
+    }
+
+    /** {@code big a, b = 1000}; a first value is stored where the line stands. */
+    private void big(List<Stmt> out) {
+        do {
+            String name = name();
+            bigs.add(new Big(name, row + 1));
+            if (accept("=")) {
+                out.add(new Stmt(row + 1, new Assign(name, expr())));
+            }
+        } while (accept(","));
+        endOfLine();
+    }
+
+    /** A value that is known already and has to fit one place of RAM; null when it is not known. */
+    private Integer small() {
+        Integer value = CodeGen.constant(expr());
+        if (value != null && value > 255) {
+            throw problem("range:" + value);
+        }
+        return value;
     }
 
     private void list() {
         col++;
         String name = name();
-        Integer size = CodeGen.constant(expr());
+        Integer size = small();
         endOfLine();
         if (size == null || size == 0) {
             throw problem("list_size:" + name);
@@ -211,7 +273,7 @@ final class Parser {
                 peek().text().chars().forEach(c -> values.add(c & 255));
                 col++;
             } else {
-                Integer value = CodeGen.constant(expr());
+                Integer value = small();
                 if (value == null) {
                     throw problem("constant:");
                 }
@@ -240,6 +302,9 @@ final class Parser {
         if (t.kind() != Kind.NAME) {
             throw unexpected();
         }
+        if (t.text().indexOf('.') >= 0) {
+            throw problem("dot:" + t.text());
+        }
         col++;
         return t.text();
     }
@@ -267,7 +332,7 @@ final class Parser {
                 endOfLine();
                 return new Stmt(line, body);
             }
-            if (peek() != EOL && !own.contains(t.text())) {
+            if (peek() != EOL && !own.contains(t.text()) && t.text().indexOf('.') < 0) {
                 // "prnt x" is a misspelled command, not a call
                 Set<String> known = new TreeSet<>(COMMANDS);
                 known.addAll(own);
@@ -645,7 +710,7 @@ final class Parser {
             boolean big = s.chars().allMatch(c -> c >= '0' && c <= '9');
             throw problem((big ? "range:" : "number:") + s);
         }
-        if (v > 255) {
+        if (v > 65535) {
             throw problem("range:" + s);
         }
         return v;

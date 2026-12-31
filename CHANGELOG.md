@@ -2,6 +2,17 @@
 
 All notable changes to **Create: Copperlogic** are documented in this file.
 
+## [1.0.4] - 2027-01-01
+
+### Added
+- Wrench: numbers up to 65535. Write `big score` at the top of the program; `+ - * / mod`, comparisons, loops, `print` and your own commands work with them. Pins, lists and `send` still carry 0 to 255.
+- Wrench: libraries. Keep your own commands with `rpm save name`, then use them in any program with `import "name"`. Only the commands you use take room in the processor.
+- Copperlogic RPM, on the new page Libraries of the program window: `rpm search`, `rpm bolt author/name`, `rpm unbolt`, `rpm update`, `rpm list`. A board keeps its own copy of a library and never changes by itself. Libraries come from GitHub, only on your command, and `libraryDownloads` in the client settings switches that off.
+- Handbook: a page about libraries.
+
+### Fixed
+- Ctrl while placing an Electric Motor and other blocks with a direction works again when Ctrl is also the sneak key: Ctrl points the front where you look, Ctrl and Shift the other way.
+
 ## [1.0.3] - 2026-12-30
 
 ### Added

@@ -22,6 +22,14 @@ public final class Tracer {
 
     public Tracer(Wrench.Result program) {
         this.program = program;
+        toLine();
+    }
+
+    /** Runs the first values of the libraries, so that the first line of the program is next. */
+    private void toLine() {
+        while (line() == 0 && !halted() && mcu.s[Mcu.PC] < program.lines().length) {
+            step();
+        }
     }
 
     public void reset() {
@@ -31,6 +39,7 @@ public final class Tracer {
         cursor = 0;
         key = 0;
         ticks = 0;
+        toLine();
     }
 
     public void input(int port, int value) {
@@ -109,7 +118,8 @@ public final class Tracer {
 
     /** Value of a name, or of one place in a list. */
     public int value(Wrench.Slot slot, int place) {
-        return mcu.ram[slot.address() + place] & 255;
+        int low = mcu.ram[slot.address() + place] & 255;
+        return slot.big() ? (mcu.ram[slot.address() + 1] & 255) << 8 | low : low;
     }
 
     public List<String> text() {

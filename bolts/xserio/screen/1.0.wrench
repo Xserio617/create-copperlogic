@@ -1,0 +1,32 @@
+# Clears the Screen, draws bars and spaces, writes times
+define clear
+  print letter 12
+end
+
+define spaces n
+  repeat n times
+    print " "
+  end
+end
+
+# value of most as a bar that is wide letters long
+define bar big value, big most, wide
+  full = value * wide / most
+  for i = 1 to wide
+    if i <= full
+      print "#"
+    else
+      print "-"
+    end
+  end
+end
+
+# 75 becomes 1:15
+define clock big amount
+  print amount / 60, ":"
+  rest = amount mod 60
+  if rest < 10
+    print "0"
+  end
+  print rest
+end

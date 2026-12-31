@@ -1,6 +1,7 @@
 package com.cem.create_circuit.logic.wrench;
 
 import java.util.List;
+import java.util.Set;
 
 /** The tree the parser builds and the code generator walks. */
 final class Node {
@@ -105,18 +106,24 @@ final class Node {
     record Return(Expr value) implements Body {
     }
 
-    record Define(String name, List<String> takes, int line, List<Stmt> body) {
+    /** {@code big} names those of {@code takes} that are big numbers. */
+    record Define(String name, List<String> takes, Set<String> big, int line, List<Stmt> body) {
     }
 
     /** Room for {@code size} values that can change. */
     record Room(String name, int size, int line) {
     }
 
+    /** A name for numbers up to 65535. */
+    record Big(String name, int line) {
+    }
+
     /** Fixed values, kept beside the program instead of in RAM. */
     record Table(String name, List<Integer> values, int line) {
     }
 
-    record Program(List<Stmt> main, List<Define> defines, List<Room> lists, List<Table> tables) {
+    record Program(List<Stmt> main, List<Define> defines, List<Room> lists, List<Table> tables, List<Big> bigs,
+                   List<Library.Import> imports) {
     }
 
     /** {@code message} is {@code key:detail}; the key is a translation suffix. */

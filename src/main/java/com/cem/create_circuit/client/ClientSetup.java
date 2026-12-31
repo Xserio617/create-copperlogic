@@ -57,7 +57,7 @@ public final class ClientSetup {
             Screens.chips(Map.of());
         });
         NeoForge.EVENT_BUS.addListener(ClientSetup::aim);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Aim.here = false);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Aim.here = Aim.OFF);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ScreenFocus.clear());
         NeoForge.EVENT_BUS.addListener(WirePreview::tick);
         NeoForge.EVENT_BUS.addListener(AeronauticsNote::tick);
@@ -94,10 +94,10 @@ public final class ClientSetup {
     /** Before the game handles its keys, so that a block placed in the same tick already knows. */
     private static void aim(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        boolean held = mc.player != null && mc.screen == null && AllKeys.ctrlDown();
-        if (held != Aim.here && mc.player != null) {
-            Aim.here = held;
-            Net.aim(held);
+        int aim = mc.player == null || mc.screen != null || !AllKeys.ctrlDown() ? Aim.OFF : AllKeys.shiftDown() ? Aim.BACK : Aim.LOOK;
+        if (aim != Aim.here && mc.player != null) {
+            Aim.here = aim;
+            Net.aim(aim);
         }
     }
 

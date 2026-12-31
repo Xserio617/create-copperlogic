@@ -23,8 +23,8 @@ public final class Wrench {
         }
     }
 
-    /** A name of the program and where its value is in RAM; {@code size} is 0 unless it is a list. */
-    public record Slot(String name, int address, int size) {
+    /** A name of the program and where its value is in RAM; {@code size} is 0 unless it is a list. A big one has its high half in the next byte. */
+    public record Slot(String name, int address, int size, boolean big) {
     }
 
     private Wrench() {
@@ -39,12 +39,16 @@ public final class Wrench {
         return isWrench(text) ? text.substring(HEADER.length()) : text;
     }
 
+    /** {@code source} may have its libraries behind it, see {@link Library#join}. */
     public static Result compile(String source) {
         CodeGen.Output out;
+        String main = Library.main(source);
         try {
-            out = CodeGen.generate(Parser.parse(source), source);
+            out = CodeGen.generate(Linker.link(Parser.parse(main), Library.in(source)), main);
         } catch (Node.Problem e) {
-            return new Result("", Part.NO_DATA, 0, new int[0], List.of(), e.line, e.getMessage());
+            // what does not fit because of a library is told where the library is asked for
+            int line = e.line > 0 ? e.line : Library.imports(main).stream().mapToInt(Library.Import::line).findFirst().orElse(1);
+            return new Result("", Part.NO_DATA, 0, new int[0], List.of(), line, e.getMessage());
         }
         Assembler.Result r = Assembler.assemble(out.asm());
         if (!r.ok()) {

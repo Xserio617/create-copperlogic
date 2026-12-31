@@ -195,17 +195,24 @@ public final class TurnTests {
         check(t, place(t, rack, player, Direction.UP, 90, 10).getValue(around) == Direction.EAST, "Without Ctrl the front looks at the player");
         BlockState wall = place(t, resistor, player, Direction.EAST, 90, 10);
         check(t, wall.getValue(BlockStateProperties.ATTACH_FACE) == AttachFace.WALL && wall.getValue(around) == Direction.EAST, "Resistor on a wall: " + wall);
-        Aim.hold(player, true);
+        Aim.hold(player, Aim.LOOK);
         check(t, place(t, bulb, player, Direction.UP, 90, 10).getValue(facing) == Direction.WEST, "Bulb with Ctrl");
         check(t, place(t, bulb, player, Direction.EAST, 90, 80).getValue(facing) == Direction.DOWN, "Bulb with Ctrl, looking down");
         check(t, place(t, rack, player, Direction.UP, 90, 80).getValue(around) == Direction.WEST, "Rack with Ctrl");
         check(t, place(t, motor, player, Direction.UP, 0, 10).getValue(DirectionalKineticBlock.FACING) == Direction.SOUTH, "Motor with Ctrl");
         BlockState ahead = place(t, press, player, Direction.UP, 0, 10);
+        // sneaking may be on Ctrl itself: that must not turn it back again
         player.setShiftKeyDown(true);
+        check(t, place(t, motor, player, Direction.UP, 0, 10).getValue(DirectionalKineticBlock.FACING) == Direction.SOUTH, "Motor with sneaking on Ctrl");
+        check(t, place(t, bulb, player, Direction.UP, 90, 10).getValue(facing) == Direction.WEST, "Bulb with sneaking on Ctrl");
+        Aim.hold(player, Aim.BACK);
         check(t, place(t, bulb, player, Direction.UP, 90, 10).getValue(facing) == Direction.EAST, "Bulb with Ctrl and Shift");
         check(t, place(t, press, player, Direction.UP, 0, 10).getValue(HorizontalKineticBlock.HORIZONTAL_FACING)
                 == ahead.getValue(HorizontalKineticBlock.HORIZONTAL_FACING).getOpposite(), "Press with Ctrl and Shift");
-        Aim.hold(player, false);
+        Aim.hold(player, Aim.OFF);
+        check(t, place(t, motor, player, Direction.UP, 0, 10).getValue(DirectionalKineticBlock.FACING) == Direction.SOUTH, "Motor while sneaking, as in Create");
+        player.setShiftKeyDown(false);
+        check(t, place(t, motor, player, Direction.UP, 0, 10).getValue(DirectionalKineticBlock.FACING) == Direction.NORTH, "Motor looks at the player, as in Create");
         check(t, place(t, bulb, player, Direction.UP, 90, 10).getValue(facing) == Direction.UP, "Ctrl let go");
         t.succeed();
     }

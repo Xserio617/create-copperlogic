@@ -795,6 +795,29 @@ final class EditorShots {
             }
         }, 5));
 
+        // a program becomes a library, and another one uses it
+        for (String shot : new String[]{"libraries", "import"}) {
+            all.add(new Shots.Shot("editor_code_" + shot, player -> {
+            }, mc -> {
+                Screens.openEditor(POS, List.of());
+                if (mc.screen instanceof CircuitScreen screen) {
+                    screen.loadExample("hello");
+                    screen.selectPartIndex(0);
+                    screen.openCodeModalForSelected();
+                    screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_A, 0, org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL);
+                    write(screen, "# Counts what comes in\nbig total\ndefine add big x\ntotal = total + x\nreturn total\nend\n");
+                    screen.showLibraries();
+                    write(screen, "rpm save counter\nrpm list\nrpm dance\n");
+                    if (shot.equals("import")) {
+                        screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
+                        screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_A, 0, org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL);
+                        write(screen, "import \"counter\"\nbig sum\nsum = counter.add(1000)\nprint sum");
+                        screen.tryProgram(3);
+                    }
+                }
+            }, 5));
+        }
+
         // the page that runs a program line by line, a selection, and the search for an example
         for (String shot : new String[]{"trial", "select"}) {
             all.add(new Shots.Shot("editor_code_" + shot, player -> {
@@ -989,5 +1012,15 @@ final class EditorShots {
         // keyboard typing overlay
         all.add(new Shots.Shot("editor_keyboard", player -> {
         }, mc -> Screens.openKeyboard(POS), 5));
+    }
+
+    private static void write(CircuitScreen screen, String text) {
+        for (char c : text.toCharArray()) {
+            if (c == '\n') {
+                screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
+            } else {
+                screen.charTyped(c, 0);
+            }
+        }
     }
 }

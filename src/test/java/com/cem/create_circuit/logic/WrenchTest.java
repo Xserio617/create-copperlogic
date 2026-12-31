@@ -1,5 +1,6 @@
 package com.cem.create_circuit.logic;
 
+import com.cem.create_circuit.logic.wrench.Library;
 import com.cem.create_circuit.logic.wrench.Wrench;
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +16,8 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Compiles Wrench programs and runs them on the real processor with a terminal and a keyboard. */
@@ -392,6 +395,309 @@ final class WrenchTest {
         assertEquals(1, new Machine("go\noutput 0 = n\ndefine go\nn = 1\nreturn\nn = 2\nend").ticks(2).out(0));
     }
 
+    /** Runs the program and puts {@code r}, a big number, together again. */
+    private static int big(String program) {
+        Machine m = new Machine(program + "\noutput 0 = r / 256\noutput 1 = r").ticks(20);
+        return m.out(0) << 8 | m.out(1);
+    }
+
+    private static int bigValue(String expression) {
+        return big("big r, w, m, o\na = 7\nz = 0\nw = 1000\nm = 65535\no = 256\nr = " + expression);
+    }
+
+    @Test
+    void bigNumbersFollowTheUsualRules() {
+        assertEquals(1007, bigValue("w + a"));
+        assertEquals(993, bigValue("w - a"));
+        assertEquals(7000, bigValue("a * w"));
+        assertEquals(142, bigValue("w / a"));
+        assertEquals(6, bigValue("w mod a"));
+        assertEquals(9, bigValue("m + 10"));
+        assertEquals(65535, bigValue("z - 1"));
+        assertEquals(65535, bigValue("w / z"));
+        assertEquals(1000, bigValue("w mod z"));
+        assertEquals(1, bigValue("m / 40000"));
+        assertEquals(25535, bigValue("m mod 40000"));
+        assertEquals(40000, bigValue("40000"));
+        assertEquals(0x1234, bigValue("0x1234"));
+        assertEquals(1750, bigValue("a * 250"), "small numbers do not overflow on the way to a big one");
+        assertEquals(1, bigValue("w > a and not (w < 256)"));
+        assertEquals(65535, big("big r\nr = 65535"));
+        assertEquals(500, big("big r = 499\nr = r + 1"));
+    }
+
+    @Test
+    void randomBigExpressionsMatchJava() {
+        Random random = new Random(16);
+        for (int i = 0; i < 600; i++) {
+            int[] want = new int[1];
+            String e = bigExpression(random, 4, want);
+            assertEquals(want[0], bigValue(e), e);
+        }
+    }
+
+    private static String bigExpression(Random random, int depth, int[] value) {
+        if (depth == 0 || random.nextInt(6) == 0) {
+            String[] names = {"a", "z", "w", "m", "o"};
+            int[] values = {7, 0, 1000, 65535, 256};
+            int n = random.nextInt(7);
+            value[0] = n < 5 ? values[n] : random.nextInt(n == 5 ? 256 : 65536);
+            return n < 5 ? names[n] : Integer.toString(value[0]);
+        }
+        String left = bigExpression(random, depth - 1, value);
+        int a = value[0];
+        String right = bigExpression(random, depth - 1, value);
+        int b = value[0];
+        String[] ops = {"+", "-", "*", "/", "mod"};
+        String op = ops[random.nextInt(ops.length)];
+        value[0] = switch (op) {
+            case "+" -> a + b & 65535;
+            case "-" -> a - b & 65535;
+            case "*" -> a * b & 65535;
+            case "/" -> b == 0 ? 65535 : a / b;
+            default -> b == 0 ? a : a % b;
+        };
+        return "(" + left + " " + op + " " + right + ")";
+    }
+
+    @Test
+    void bigComparisonsAgreeWithJava() {
+        int[] samples = {0, 1, 255, 256, 257, 511, 512, 65280, 65535};
+        for (int a : samples) {
+            for (int b : samples) {
+                for (String op : List.of("<", ">", "<=", ">=", "==", "!=")) {
+                    boolean want = switch (op) {
+                        case "<" -> a < b;
+                        case ">" -> a > b;
+                        case "<=" -> a <= b;
+                        case ">=" -> a >= b;
+                        case "==" -> a == b;
+                        default -> a != b;
+                    };
+                    for (String c : List.of("x " + op + " y", "x " + op + " " + b, a + " " + op + " y")) {
+                        Machine m = new Machine("big x, y\nx = " + a + "\ny = " + b + "\noutput 0 = " + c
+                                + "\nif not " + c + "\noutput 1 = 1\nelse\noutput 1 = 2\nend").ticks(2);
+                        assertEquals(want ? 1 : 0, m.out(0), a + ": " + c + " " + b);
+                        assertEquals(want ? 2 : 1, m.out(1), a + ": not " + c + " " + b);
+                    }
+                }
+            }
+        }
+        assertEquals(1, new Machine("big x\nx = 256\nif x\noutput 0 = 1\nend").ticks(2).out(0));
+        assertEquals(0, new Machine("big x\nif x\noutput 0 = 1\nend").ticks(2).out(0));
+    }
+
+    @Test
+    void bigNumbersArePrinted() {
+        for (int n : new int[]{0, 7, 10, 99, 100, 255, 256, 1000, 1005, 9999, 10000, 40302, 65535}) {
+            assertEquals(n + "!", new Machine("big n\nn = " + n + "\nprint n, \"!\"").ticks(20).text().getFirst());
+        }
+        assertEquals("300 5", new Machine("a = 5\nprint 300, \" \", a").ticks(20).text().getFirst());
+    }
+
+    @Test
+    void bigNumbersCount() {
+        assertEquals(300, big("big r\nrepeat 300 times\nr = r + 1\nend"));
+        assertEquals(700, big("big r, n = 700\nrepeat n times\nr = r + 1\nend"));
+        assertEquals(45150, big("big r, i\nfor i = 1 to 300\nr = r + i\nend"));
+        assertEquals(1500, big("big r, i\nfor i = 500 down to 0 step 100\nr = r + i\nend"));
+        assertEquals(65535, big("big r, i\nfor i = 65533 to 65535\nr = i\nend"), "stops at the end instead of starting over");
+        assertEquals(256, big("big r, n = 300\nfor i = 0 to n\nr = r + 1\nend"), "a small name ends at 255");
+        Machine m = new Machine("output 0 = 1\nwait 300 ticks\noutput 0 = 2");
+        assertEquals(1, m.ticks(290).out(0));
+        assertEquals(2, m.ticks(20).out(0));
+    }
+
+    @Test
+    void commandsTakeAndReturnBigNumbers() {
+        assertEquals(1300, big("big r\nr = add(1000, 300)\ndefine add big a, big b\nreturn a + b\nend"));
+        assertEquals(1006, big("big r\nr = add(1000, 6)\ndefine add big a, b\nreturn a + b\nend"));
+        assertEquals(1111, big("big r\nr = 1 + twice(5) + 100 + twice(500)\ndefine twice big a\nreturn a * 2\nend"));
+        assertEquals(6000, big("big r\nr = six(1000, 1000, 1000, 1000, 1000, 500 * 2)\n"
+                + "define six big a, big b, big c, big d, big e, big f\nreturn a + b + c + d + e + f\nend"));
+        assertEquals(4000, big("big r\nr = twice(twice(1000))\ndefine twice big a\nreturn a * 2\nend"));
+        assertEquals(0, big("big r\nr = f(0)\ndefine f a\nif a\nreturn 1000\nend\nend"));
+        assertEquals(7, new Machine("big n = 1000\noutput 0 = 2 + f(3)\ndefine f a\nreturn n / 200\nend").ticks(9).out(0));
+    }
+
+    @Test
+    void bigAndSmallMixInOneLine() {
+        String start = "big w = 1000\na = 7\nlist t 9\nt[3] = 40\noutput 0 = ";
+        assertEquals(8, new Machine(start + "a + (w * a > 6999)").ticks(9).out(0));
+        assertEquals(47, new Machine(start + "a + t[w * 3 / 1000]").ticks(9).out(0));
+        assertEquals(54, new Machine(start + "a + (a + t[w / (300 + 33)])").ticks(9).out(0));
+        assertEquals(11, new Machine(start + "a + (a - (a - (a - (a - (w mod 996)))))").ticks(9).out(0));
+        assertEquals(12, new Machine(start + "a + f(w * 5)\ndefine f big x\nreturn x / w\nend").ticks(9).out(0));
+        // the last command changes nothing the first ones hold
+        assertEquals(7 * 256 + 232 & 255, new Machine(start + "a * 256 + f(w)\ndefine f big x\nx = x * x / x\nreturn w\nend").ticks(9).out(0));
+    }
+
+    @Test
+    void smallPlacesTakeTheLowHalf() {
+        assertEquals(1000 % 256, new Machine("big n = 1000\nx = n\noutput 0 = x").ticks(2).out(0));
+        assertEquals(100, new Machine("big n = 1000\nx = n / 10\noutput 0 = x").ticks(2).out(0));
+        assertEquals(9, new Machine("big n = 2\nlist a 4\na[n] = 9\noutput 0 = a[n]").ticks(2).out(0));
+        assertEquals(0, new Machine("big n = 258\nlist a 4\na[2] = 9\na[n] = 5\noutput 0 = a[n]\noutput 1 = a[2]").ticks(2).out(0));
+        assertEquals(9, new Machine("big n = 258\nlist a 4\na[2] = 9\na[n] = 5\noutput 1 = a[2]").ticks(2).out(1));
+    }
+
+    private static final Library BOX = new Library("box", "", """
+            # Counts and draws
+            list seen 4
+            table sign = "<>"
+            table never = "0123456789"
+            big total = 1000
+            speed = 3
+            n = 5
+            seen[1] = 7
+            define add x
+              total = total + x * speed
+              return total
+            end
+            define open
+              print letter sign[0]
+            end
+            define both x
+              n = n + 1
+              open
+              return add(x) + n
+            end
+            define unused
+              list_of = 9
+              print "THIS TEXT IS NOT THERE"
+            end
+            define get
+              return seen[1]
+            end""");
+
+    private static String with(String program, Library... libraries) {
+        return Library.join(program, List.of(libraries));
+    }
+
+    @Test
+    void importedCommandsWork() {
+        String p = "import \"box\"\nn = 1\nbig r = box.add(100)\noutput 0 = r / 256\noutput 1 = r";
+        Machine m = new Machine(with(p, BOX)).ticks(9);
+        assertEquals(1300, m.out(0) << 8 | m.out(1), "1000 + 100 * 3");
+        assertEquals(7, new Machine(with("import \"box\"\noutput 0 = box.get()", BOX)).ticks(9).out(0));
+        m = new Machine(with("import \"box\" as b\nn = 1\nbig r\nr = b.both(1)\nb.open\noutput 0 = n\noutput 1 = r mod 256", BOX)).ticks(9);
+        assertEquals(1, m.out(0), "the n of the library is another one");
+        assertEquals((1003 + 6) % 256, m.out(1));
+        assertEquals("<<", m.text().getFirst());
+    }
+
+    @Test
+    void onlyWhatIsUsedIsAdded() {
+        Wrench.Result r = Wrench.compile(with("import \"box\"\nbox.open", BOX));
+        assertTrue(r.ok(), r.error());
+        assertFalse(r.asm().contains("THIS TEXT"));
+        assertEquals("[]", r.memory().toString());
+        Wrench.Result none = Wrench.compile(with("import \"box\"\noutput 0 = 1", BOX));
+        assertArrayEquals(Wrench.compile("output 0 = 1").code(), none.code());
+        r = Wrench.compile(with("import \"box\"\nx = box.get()", BOX));
+        assertEquals(List.of("x", "box.seen"), r.memory().stream().map(Wrench.Slot::name).sorted(java.util.Comparator.reverseOrder()).toList());
+    }
+
+    @Test
+    void namesOfLibrariesNeverMeet() {
+        Library a = new Library("a_b", "", "c = 1\ndefine get\nreturn c\nend");
+        Library b = new Library("a", "", "b_c = 2\ndefine get\nreturn b_c\nend\ndefine b_get\nreturn 9\nend");
+        Library c = new Library("xserio/a", "1.2", "b_c = 3\ndefine get\nreturn b_c\nend");
+        Machine m = new Machine(with("import \"a_b\"\nimport \"a\"\nimport \"xserio/a\" 1.2 as other\na_b_c = 7\na_b = 8\n"
+                + "output 0 = a_b.get() + a.get() * 10 + other.get() * 40\noutput 1 = a_b_c * 10 + a_b", a, b, c)).ticks(9);
+        assertEquals(1 + 20 + 120, m.out(0));
+        assertEquals(78, m.out(1));
+    }
+
+    @Test
+    void librariesAreKeptBehindTheProgram() {
+        Library two = new Library("xserio/two", "1.2", "define f\nend\n");
+        Library empty = new Library("empty", "", "");
+        String text = with("a = 1\n", BOX, empty, two);
+        assertEquals("a = 1\n", Library.main(text));
+        assertEquals(List.of(BOX, empty, two), Library.in(text));
+        assertEquals(List.of(), Library.in("a = 1"));
+        assertEquals("Counts and draws", BOX.about());
+        assertTrue(Library.compare("1.9", "1.10") < 0);
+        assertEquals(0, Library.compare("1", "1.0.0"));
+        assertEquals("[Import[name=xserio/two, version=1.2, as=two, line=2], Import[name=box, version=, as=b, line=4]]",
+                Library.imports("a = 1\nimport \"Xserio/two\" 1.2 # new\nimport \"\nimport \"box\" as b").toString());
+    }
+
+    @Test
+    void mistakesWithLibraries() {
+        fails(2, "library:box", "a = 1\nimport \"box\"");
+        fails(1, "library:box 1.2", with("import \"box\" 1.2", BOX));
+        fails(1, "library_word:Bad name".toLowerCase(java.util.Locale.ROOT), "import \"Bad name\"");
+        fails(1, "library_word:../../x", "import \"../../x\"");
+        fails(1, "version:1.2.3.4", "import \"box\" 1.2.3.4");
+        fails(1, "quote:", "import \"box");
+        fails(2, "used:box", with("import \"box\"\nimport \"box\"", BOX));
+        fails(2, "outside:import", with("forever\nimport \"box\"\nend", BOX));
+        fails(2, "word_hint:box.opn|box.open", with("import \"box\"\nbox.opn", BOX));
+        fails(2, "library_name:box.speed", with("import \"box\"\nbox.speed = 4", BOX));
+        fails(1, "no_import:box", "box.open");
+        fails(1, "dot:a.b", "define a.b\nend");
+        fails(2, "args:box.add|1|0", with("import \"box\"\nbox.add", BOX));
+        fails(2, "library_bad:l|3", with("a = 1\nimport \"l\"", new Library("l", "", "define f\nend\nx = = 1")));
+        fails(2, "library_bad:l|1", with("a = 1\nimport \"l\"", new Library("l", "", "print 5")));
+        String much = "define f\n" + "print 1, 2, 3, 4, 5, 6, 7, 8, 9\n".repeat(200) + "end";
+        assertEquals(2, Wrench.compile(with("a = 1\nimport \"l\"\nl.f", new Library("l", "", "list a 200\nlist b 200\ndefine f\na[0] = b[0]\nend"))).errorLine());
+        assertTrue(Wrench.compile(with("a = 1\nimport \"l\"\nl.f", new Library("l", "", much))).error().startsWith("big:"));
+        assertNull(Library.check(BOX.source()).error());
+        assertEquals("library_line:", Library.check("define f\nend\nforever\nend").error());
+        assertEquals(3, Library.check("define f\nend\nforever\nend").errorLine());
+        assertEquals("library_empty:", Library.check("").error());
+        assertEquals("library_import:", Library.check("import \"box\"\ndefine f\nend").error());
+        assertEquals("library_import:", Library.check(with("define f\nend", BOX)).error());
+    }
+
+    @Test
+    void importIsStillFreeAsAName() {
+        assertEquals(6, new Machine("import = 5\noutput 0 = import + 1").ticks(2).out(0));
+        assertEquals(5, new Machine("import\noutput 0 = n\ndefine import\nn = 5\nend").ticks(2).out(0));
+    }
+
+    @Test
+    void theTracerStepsOverLibraries() {
+        Tracer t = new Tracer(Wrench.compile(with("import \"box\"\nx = box.get()\ny = 1", BOX)));
+        assertEquals(2, t.line());
+        t.next();
+        assertEquals(3, t.line());
+    }
+
+    @Test
+    void bigIsStillFreeAsAName() {
+        assertEquals(6, new Machine("big = 5\noutput 0 = big + 1").ticks(2).out(0));
+        assertEquals(3, new Machine("big 3\noutput 0 = n\ndefine big a\nn = n + a\nend").ticks(2).out(0));
+        assertEquals(5, new Machine("output 0 = f(5)\ndefine f big\nreturn big\nend").ticks(2).out(0));
+    }
+
+    @Test
+    void mistakesWithBigNumbers() {
+        fails(1, "range:65536", "big a = 65536");
+        fails(2, "range:300", "big a\nb = 300");
+        fails(1, "range:300", "list a 300");
+        fails(1, "range:300", "table t = 300");
+        fails(1, "range:300", "for i = 1 to 300\nend");
+        fails(2, "outside:big", "forever\nbig a\nend");
+        fails(2, "used:a", "big a\nbig a");
+        fails(2, "used:a", "list a 4\nbig a");
+        fails(1, "both:a", "big a\ndefine a\nend");
+        fails(1, "unexpected:3", "big a 3");
+    }
+
+    @Test
+    void bigNamesAreShownWhole() {
+        List<Wrench.Slot> memory = Wrench.compile("big a, b\nc = 1").memory();
+        assertEquals(List.of("a", "b", "c"), memory.stream().map(Wrench.Slot::name).toList());
+        Tracer t = new Tracer(Wrench.compile("big a = 1000\nb = 7"));
+        t.next();
+        t.next();
+        assertEquals(1000, t.value(Wrench.compile("big a = 1000\nb = 7").memory().get(0), 0));
+        assertEquals(List.of(true, true, false), memory.stream().map(Wrench.Slot::big).toList());
+    }
+
     @Test
     void newWordsAreStillFreeAsNames() {
         assertEquals(15, new Machine("list = 1\ntable = 2\nfor = 3\nbreak = 4\nreturn = 5\noutput 0 = list+table+for+break+return")
@@ -455,7 +761,7 @@ final class WrenchTest {
         assertEquals(40, t.ticks());
         assertEquals("DONE 65", t.text().get(0));
         Wrench.Slot a = Wrench.compile("n = 1\nlist a 3").memory().get(1);
-        assertEquals("Slot[name=a, address=1, size=3]", a.toString());
+        assertEquals("Slot[name=a, address=1, size=3, big=false]", a.toString());
         t.reset();
         for (int i = 0; i < 45; i++) {
             t.tick(100);
@@ -517,7 +823,7 @@ final class WrenchTest {
     void anyTextGivesAResult() {
         String[] words = {"if", "else", "end", "forever", "repeat", "define", "a", "b", "=", "3", "+", "(", ")", "\n", "\n", "\"",
                 "print", "output", "0", "wait", "ticks", ",", "key", "not", "<", "'", "$", "line", "and", "power", "on", "#",
-                "list", "table", "for", "to", "down", "step", "break", "return", "[", "]", "a", "b"};
+                "big", "300", "import", "\"lib\"", "lib.x", "list", "table", "for", "to", "down", "step", "break", "return", "[", "]", "a", "b"};
         Random random = new Random(7);
         for (int i = 0; i < 20_000; i++) {
             StringBuilder s = new StringBuilder();
@@ -663,7 +969,7 @@ final class WrenchTest {
     void everyErrorHasASentence() throws IOException {
         String en = Files.readString(Path.of("src/main/resources/assets/create_circuit/lang/en_us.json"));
         Set<String> keys = new TreeSet<>();
-        for (String f : List.of("Parser", "CodeGen")) {
+        for (String f : List.of("Parser", "CodeGen", "Linker", "Library")) {
             String src = Files.readString(Path.of("src/main/java/com/cem/create_circuit/logic/wrench/" + f + ".java"));
             Matcher m = Pattern.compile("\"([a-z][a-z_]*):\"").matcher(src);
             while (m.find()) {
