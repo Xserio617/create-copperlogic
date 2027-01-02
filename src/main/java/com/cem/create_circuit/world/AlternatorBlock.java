@@ -19,13 +19,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * The Workshop Generator (id {@code alternator}). Turning it gives a voltage; {@link ElectromagnetBlock magnets}
- * around it give more. It needs as much stress as the circuit takes power from it.
- */
 public final class AlternatorBlock extends HorizontalKineticBlock implements IBE<AlternatorBlock.Entity> {
 
-    /** Stress for each RPM without any load. */
     public static final double IMPACT = 6;
 
     public AlternatorBlock(Properties properties) {

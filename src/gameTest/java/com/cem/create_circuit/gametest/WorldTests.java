@@ -463,7 +463,7 @@ public final class WorldTests {
         });
     }
 
-    private static CircuitHostEntity hostAt(GameTestHelper t, BlockPos pos) {
+    static CircuitHostEntity hostAt(GameTestHelper t, BlockPos pos) {
         t.setBlock(pos, Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
         return t.getBlockEntity(pos);
     }

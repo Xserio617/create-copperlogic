@@ -1,6 +1,5 @@
 package com.cem.create_circuit.logic;
 
-/** Small helper for drawing designs from code; every connection is routed like a player's would be. */
 public final class Draft {
 
     public final Design design;
@@ -40,7 +39,6 @@ public final class Draft {
         return this;
     }
 
-    /** Hangs a named net tag on a port; equal names are connected. */
     public Draft tag(Part p, String port, String name) {
         PartSpec spec = Parts.resolve(p, source);
         Port q = spec.ports().stream().filter(o -> o.name().equals(port)).findFirst().orElseThrow();

@@ -126,7 +126,7 @@ Platings, panels, tiles, two doors and workshop wood for every kind of tree. Saw
 | ![The topics of the handbook](docs/images/handbook.jpg) | ![A page of the handbook with a moving picture](docs/images/handbook_page.jpg) |
 |---|---|
 
-The circuit editor teaches itself: 130 small live lessons go from the first lamp through every part to the language Wrench. The ? button opens them.
+The circuit editor teaches itself: 146 small live lessons go from the first lamp through every part to the language Wrench. The ? button opens them.
 
 The handbook has 22 chapters with circuits you can click, in English and Turkish. Every part has a small practice circuit of its own. Engineer's Goggles tell you why a rule is on or off.
 

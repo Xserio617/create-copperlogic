@@ -45,7 +45,6 @@ import java.util.List;
 
 import java.util.Map;
 
-/** Client entry point. */
 @Mod(value = CreateCircuit.MOD_ID, dist = Dist.CLIENT)
 public final class ClientSetup {
 
@@ -91,7 +90,6 @@ public final class ClientSetup {
         }));
     }
 
-    /** Before the game handles its keys, so that a block placed in the same tick already knows. */
     private static void aim(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         int aim = mc.player == null || mc.screen != null || !AllKeys.ctrlDown() ? Aim.OFF : AllKeys.shiftDown() ? Aim.BACK : Aim.LOOK;

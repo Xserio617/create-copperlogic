@@ -12,10 +12,6 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * A block that stands on floors, walls and ceilings. Create's Wrench turns it around the axis of the side that was
- * clicked, contraptions and schematics turn it with everything else; see {@link Pose}.
- */
 public interface Turnable extends IWrenchable, TransformableBlock {
 
     Direction top(BlockState state);
@@ -24,10 +20,6 @@ public interface Turnable extends IWrenchable, TransformableBlock {
 
     BlockState stand(BlockState state, Direction top, Direction front);
 
-    /**
-     * Stands on the clicked side, or points where the player looks while Ctrl is held. On floors and at ceilings the
-     * front looks at the player, or away from them.
-     */
     default BlockState placed(BlockState state, BlockPlaceContext context, boolean away) {
         return placed(state, context, Aim.top(context), away);
     }
@@ -60,7 +52,6 @@ public interface Turnable extends IWrenchable, TransformableBlock {
         return stand(state, top, transform.rotateFacing(transform.mirrorFacing(front(state))));
     }
 
-    /** {@code facing} is where the top points. */
     interface Standing extends Turnable {
         @Override
         default Direction top(BlockState state) {
@@ -78,7 +69,6 @@ public interface Turnable extends IWrenchable, TransformableBlock {
         }
     }
 
-    /** {@code facing} is where the front looks, or on a wall the top; only there {@code turn} counts. */
     interface Lying extends Turnable {
         @Override
         default Direction top(BlockState state) {

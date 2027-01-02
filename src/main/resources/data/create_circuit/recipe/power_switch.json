@@ -1,32 +1,25 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "create_circuit:copper_wire"
+    },
+    "A": {
       "item": "create:andesite_alloy"
     },
-    {
-      "item": "create:andesite_alloy"
-    },
-    {
+    "B": {
       "item": "create_circuit:bakelite"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
     }
+  },
+  "pattern": [
+    "W W",
+    "ABA",
+    "W W"
   ],
-  "results": [
-    {
-      "id": "create_circuit:power_switch",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:power_switch",
+    "count": 1
+  },
+  "show_notification": false
 }

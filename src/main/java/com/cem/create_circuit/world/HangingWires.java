@@ -21,29 +21,25 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Where wires hang in the world: which one a player points at, and who touches a bare one. */
 public final class HangingWires {
 
     public static final ResourceKey<DamageType> SHOCK = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "shock"));
 
-    /** Ticks between two shocks, as long as an entity cannot be hurt again. */
     static final int SHOCK_INTERVAL = 10;
-    /** How far beside a wire a player may point. */
+
     private static final double AIM = 0.12;
-    /** Half as thick as a bare wire looks, with a little air for the spark. */
+
     private static final double TOUCH = 0.06;
-    /** The longest line, in chunks. */
+
     private static final int CHUNKS = 5;
 
-    /** A wire, seen from the end that owns it. */
     public record Hit(BlockEntity be, Ports.Link link, Vec3 at) {
     }
 
     private HangingWires() {
     }
 
-    /** Points along a hanging wire. */
     public static Vec3[] path(Vec3 a, Vec3 b) {
         double length = a.distanceTo(b), sag = Ports.sag(length);
         Vec3[] path = new Vec3[Mth.clamp((int) (length * 2), 4, 48) + 1];
@@ -54,17 +50,15 @@ public final class HangingWires {
         return path;
     }
 
-    /** Points along a wire in the world, or null while its other end is not loaded. */
     public static Vec3[] path(BlockEntity be, Ports.Link link) {
         BlockEntity far = be.getLevel().getBlockEntity(be.getBlockPos().offset(link.offset));
         return far instanceof Electric ? path(Ports.end(be, link.from), Ports.end(far, link.to)) : null;
     }
 
-    /** The wire a player points at, or null. A block in front of it hides it. */
     public static Hit aimed(Player player) {
         double reach = player.blockInteractionRange();
         Vec3 eye = player.getEyePosition();
-        // wires end inside the terminal, so look a little into the block
+
         Vec3 end = eye.add(player.getViewVector(1).scale(Math.min(reach, player.pick(reach, 1, false).getLocation().distanceTo(eye) + 0.15)));
         Level level = player.level();
         int cx = SectionPos.blockToSectionCoord(eye.x), cz = SectionPos.blockToSectionCoord(eye.z);
@@ -109,7 +103,6 @@ public final class HangingWires {
         return best;
     }
 
-    /** The two points where the lines a-b and c-d come closest to each other. */
     static Vec3[] closest(Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
         Vec3 u = b.subtract(a), v = d.subtract(c), w = a.subtract(c);
         double uu = u.lengthSqr(), uv = u.dot(v), vv = v.lengthSqr(), uw = u.dot(w), vw = v.dot(w);
@@ -120,7 +113,6 @@ public final class HangingWires {
         return new Vec3[]{a.add(u.scale(s)), c.add(v.scale(t))};
     }
 
-    /** Hurts everyone who touches this bare wire. */
     static void shock(ServerLevel level, BlockEntity be, Ports.Link link, double volts) {
         float damage = (float) PowerMath.shock(volts);
         Vec3[] path = damage > 0 ? path(be, link) : null;

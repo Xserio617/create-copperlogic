@@ -1,20 +1,25 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
       "tag": "c:plates/copper"
     },
-    {
+    "I": {
       "tag": "c:plates/iron"
     },
-    {
+    "S": {
       "item": "minecraft:stick"
     }
+  },
+  "pattern": [
+    "C",
+    "I",
+    "S"
   ],
-  "results": [
-    {
-      "id": "create_circuit:soldering_iron",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:soldering_iron",
+    "count": 1
+  },
+  "show_notification": false
 }

@@ -28,7 +28,6 @@ import java.util.function.Supplier;
 
 import static com.cem.create_circuit.client.ponder.Stage.at;
 
-/** Drawing a circuit and what a board, module, rack, screen and dynamo do. */
 final class BoardScenes {
 
     private BoardScenes() {
@@ -38,7 +37,6 @@ final class BoardScenes {
         return () -> Examples.get(id);
     }
 
-    /** The first drawing of a new player, step by step. */
     private static Supplier<Design> drawing(int step) {
         return () -> {
             Draft d = new Draft("Lamp", 0, Examples.SOURCE);
@@ -301,7 +299,7 @@ final class BoardScenes {
         BlockPos keys = at(2, 1, 2);
         BlockPos rack = at(0, 1, 3);
         Selection screens = util.select().fromTo(1, 1, 3, 3, 2, 3);
-        // the blocks only find each other on the server
+
         s.scene.world().modifyBlockEntityNBT(screens, ScreenBlock.Entity.class, t -> {
             t.putLong("Origin", at(3, 2, 3).asLong());
             t.putInt("Columns", 3);
@@ -337,7 +335,7 @@ final class BoardScenes {
             Arrays.fill(page, (byte) ' ');
             byte[] t = line.getBytes(StandardCharsets.US_ASCII);
             System.arraycopy(t, 0, page, 0, t.length);
-            be.accept(false, page);
+            be.accept(ScreenBlock.Kind.TEXT, page);
         });
     }
 

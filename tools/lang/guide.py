@@ -205,20 +205,28 @@ TEXT = {
         "Mekanik İmalatçı",
     ),
     "guide.create_circuit.fab.m1.d": (
-        "Engineer's Table, Dynamo, Interface Module, Ribbon Cable, copper plates, tools, drill bits, solder",
-        "Mühendis Masası, Dinamo, Arayüz Modülü, Şerit Kablo, bakır plaka, aletler, matkap ucu, lehim",
+        "Copper Clad Plate, Hand Drill, drill bits, solder, batteries, cores, windings, brushes, Gauge Panel",
+        "Bakır Kaplı Plaka, El Matkabı, matkap ucu, lehim, bataryalar, çekirdek, bobin sargısı, fırça, Gösterge Paneli",
     ),
     "guide.create_circuit.fab.m2.d": (
-        "Basic and Logic Component Kits, etching, acid recycling",
-        "Temel ve Mantık Parça Seti, aşındırma, asidi geri dönüştürme",
+        "Etching, acid recycling",
+        "Aşındırma, asidi geri dönüştürme",
     ),
     "guide.create_circuit.fab.m3.d": (
-        "Etching Acid (salt, gunpowder, 1 bucket of water), Advanced Component Kit, more solder at once",
-        "Aşındırma Asidi (tuz, barut, 1 kova su), Gelişmiş Parça Seti, tek seferde daha çok lehim",
+        "Etching Acid (salt, gunpowder, 1 bucket of water), silicon, bakelite, steel, more solder at once",
+        "Aşındırma Asidi (tuz, barut, 1 kova su), silisyum, bakalit, çelik, tek seferde daha çok lehim",
     ),
     "guide.create_circuit.fab.m4.d": (
-        "Circuit Rack, Screen, Keyboard",
-        "Kart Kasası, Ekran, Klavye",
+        "Logic and Advanced Component Kits, Circuit Rack, Screen, Tone Screen, Keyboard, Printer, Multimeter, generators, electric machines",
+        "Mantık ve Gelişmiş Parça Seti, Kart Kasası, Ekran, Tonlu Ekran, Klavye, Yazıcı, Multimetre, jeneratörler, elektrikli makineler",
+    ),
+    "guide.create_circuit.fab.m0": (
+        "Crafting Table",
+        "Çalışma Masası",
+    ),
+    "guide.create_circuit.fab.m0.d": (
+        "Engineer's Table, Basic Component Kit, Ribbon Cable, Interface Module, Dynamo, Gauge, Speaker, motor, switches, sockets, resistors, diodes, capacitors, meters, Flat Iron, Soldering Iron",
+        "Mühendis Masası, Temel Parça Seti, Şerit Kablo, Arayüz Modülü, Dinamo, Gösterge, Hoparlör, motor, anahtar, priz, direnç, diyot, kapasitör, ölçü aletleri, Ütü, Havya",
     ),
     "guide.create_circuit.auto.t1": (
         "Basin + Press",
@@ -439,6 +447,9 @@ TEXT = {
     "guide.create_circuit.machines.raw.core": ("Press: 4 iron sheets, 1 bakelite", "Pres: 4 demir levha, 1 bakalit"),
     "guide.create_circuit.machines.raw.winding": ("Press: 1 laminated core, 4 enameled wires", "Pres: 1 sac paket çekirdek, 4 emaye tel"),
     "guide.create_circuit.machines.raw.brush": ("Press: 2 coal, 2 copper nuggets", "Pres: 2 kömür, 2 bakır parçacığı"),
+    "guide.create_circuit.machines.raw.phosphor": ("Heated Mixer: zinc ingot, gunpowder, 2 silica powder, glowstone dust. Makes 4", "Isıtılmış Mikser: çinko külçe, barut, 2 silika tozu, ışıktaşı tozu. 4 tane çıkar"),
+    "guide.create_circuit.machines.raw.tube": ("On a glass block: phosphor powder, electron tube, enameled wire, press", "Cam bloğa: fosfor tozu, elektron tüpü, emaye tel, pres"),
+    "guide.create_circuit.machines.raw.tone": ("Mechanical Crafters, 3 by 3: picture tube, microchip, 2 logic component kits, 4 iron sheets, glass pane. Makes 2", "Mekanik İmalatçı, 3'e 3: resim tüpü, mikroçip, 2 mantık parça seti, 4 demir levha, cam panel. 2 tane çıkar"),
     "guide.create_circuit.machines.rosin": (
         "The Hydraulic Press runs on oil, and here that is Molten Rosin: stir 4 Rosin Flux in a heated Basin for one bucket.",
         "Hidrolik Pres yağ ile çalışır, burada yağın yerini Sıvı Reçine tutar: ısıtılan bir Hazne'de 4 Reçine karıştırınca bir kova çıkar.",

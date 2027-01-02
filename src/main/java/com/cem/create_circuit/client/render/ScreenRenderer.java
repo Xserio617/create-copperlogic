@@ -1,5 +1,6 @@
 package com.cem.create_circuit.client.render;
 
+import com.cem.create_circuit.logic.PictureChip;
 import com.cem.create_circuit.logic.Sim;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.cem.create_circuit.world.Side;
@@ -8,18 +9,16 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 
-/**
- * Renders the controller of a single or joined multi-block CRT screen in either 32x12 text mode or
- * 64x64 pixel mode, in warm amber on dark phosphor glass.
- */
 public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Entity> {
 
     private static final int AMBER = 0xFFC24A;
@@ -29,7 +28,7 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
     private static final float MARGIN = 2 / 16.0f;
 
     private final Font font;
-    /** Every letter and its distance from the left of its column, made when first drawn. */
+
     private final String[] letters = new String[256];
     private final float[] indent = new float[256];
 
@@ -74,7 +73,6 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         int cols = Math.max(1, be.columns());
         int rows = Math.max(1, be.rows());
 
-        // Top-left outer corner of the controller block's front face
         poseStack.pushPose();
         poseStack.translate(
                 0.5 + fn.getX() * FRONT_Z - rn.getX() * 0.5,
@@ -89,15 +87,14 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         float innerW = x1 - x0;
         float innerH = yTop - yBot;
 
-        // without a picture the dark glass of the block itself is seen
         if (content.length > 0) {
             VertexConsumer vc = bufferSource.getBuffer(RenderUtils.solidWhite());
             PoseStack.Pose pose = poseStack.last();
             RenderUtils.quadZ(vc, pose, x0, yBot, x1, yTop, 0.0f, 0, 0, 1, 1, CRT_BG, LightTexture.FULL_BRIGHT);
-            if (be.pixels()) {
-                renderPixels(vc, pose, be.lit(), x0, yBot, innerW, innerH);
-            } else {
-                renderTerminal(poseStack, bufferSource, content, x0, yTop, innerW, innerH);
+            switch (be.kind()) {
+                case DOTS -> renderPixels(vc, pose, be.lit(), x0, yBot, innerW, innerH);
+                case TONES -> renderTones(bufferSource, pose, be, x0, yBot, innerW, innerH);
+                case TEXT -> renderTerminal(poseStack, bufferSource, content, x0, yTop, innerW, innerH);
             }
         }
 
@@ -117,6 +114,23 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         }
     }
 
+    private static void renderTones(MultiBufferSource buffers, PoseStack.Pose pose, ScreenBlock.Entity be,
+                                    float x0, float yBot, float innerW, float innerH) {
+        if (be.content().length != PictureChip.FRAME) {
+            return;
+        }
+        float dot = Math.min(innerW / PictureChip.WIDTH, innerH / PictureChip.HEIGHT);
+        float w = dot * PictureChip.WIDTH, h = dot * PictureChip.HEIGHT;
+        float left = x0 + (innerW - w) * 0.5f, low = yBot + (innerH - h) * 0.5f;
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TonePictures.of(be, be.content())));
+
+        float[][] corners = {{left, low, 0, 1}, {left + w, low, 1, 1}, {left + w, low + h, 1, 0}, {left, low + h, 0, 0}};
+        for (float[] c : corners) {
+            vc.addVertex(pose, c[0], c[1], 0.002f).setColor(0xFFFFFFFF).setUv(c[2], c[3]).setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        }
+    }
+
     private void renderTerminal(PoseStack poseStack, MultiBufferSource bufferSource, byte[] content,
                                 float x0, float yTop, float innerW, float innerH) {
         if (content.length < Sim.COLS * Sim.ROWS) {
@@ -127,17 +141,15 @@ public final class ScreenRenderer implements BlockEntityRenderer<ScreenBlock.Ent
         float usableW = innerW - padX * 2.0f;
         float usableH = innerH - padY * 2.0f;
 
-        // Typical monospace-ish width ~6px per char, 9px per line in MC font
         float scaleX = usableW / (Sim.COLS * 6.0f);
         float scaleY = usableH / (Sim.ROWS * 9.5f);
         float scale = Math.min(scaleX, scaleY);
 
         poseStack.pushPose();
         poseStack.translate(x0 + padX, yTop - padY, 0.003f);
-        // Font draws with +Y downward, while our local +Y is upward
+
         poseStack.scale(scale, -scale, scale);
 
-        // fixed columns: the game font is proportional, programs count in characters
         Matrix4f at = poseStack.last().pose();
         for (int i = 0; i < Sim.COLS * Sim.ROWS; i++) {
             int c = content[i] & 255;

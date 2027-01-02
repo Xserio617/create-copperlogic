@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 import java.util.Optional;
 
-/** Create has no event for basin recipes, and a data pack recipe cannot copy the design to its result. */
 @Mixin(value = BasinOperatingBlockEntity.class, remap = false)
 abstract class BasinOperatingMixin {
 

@@ -13,10 +13,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Designs known to this client. Unknown ones are requested from the server once and are null until
- * they arrive; {@link #version()} changes when something arrives.
- */
 public final class ClientDesigns implements DesignSource {
 
     public static final ClientDesigns INSTANCE = new ClientDesigns();
@@ -41,7 +37,6 @@ public final class ClientDesigns implements DesignSource {
         return d;
     }
 
-    /** Compiled form for the live view; null until the design is here. */
     public Netlist netlist(String ref) {
         Netlist n = netlists.get(ref);
         if (n == null) {
@@ -55,7 +50,6 @@ public final class ClientDesigns implements DesignSource {
         return n;
     }
 
-    /** Makes a design usable as a chip before it has been saved; returns its id. */
     public String add(Design design) {
         String id = design.hash();
         known.put(id, design.copy());
@@ -69,7 +63,7 @@ public final class ClientDesigns implements DesignSource {
                 known.put(id, Design.fromBytes(data));
                 changed();
             } catch (IOException ignored) {
-                // stays unknown
+                // ##stays-unknown
             }
         }
     }
@@ -83,7 +77,6 @@ public final class ClientDesigns implements DesignSource {
         return version;
     }
 
-    /** Called when leaving a world. */
     void clear() {
         known.clear();
         asked.clear();

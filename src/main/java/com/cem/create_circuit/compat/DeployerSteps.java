@@ -12,13 +12,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.Optional;
 
-/**
- * Lets deployers drill, fit and solder boards. The recipes are built on demand because the result carries
- * the design of the workpiece, which a data pack recipe cannot do.
- */
 final class DeployerSteps {
 
-    /** Above ordinary deploying recipes (50), below a running sequenced assembly (100). */
     private static final int PRIORITY = 75;
 
     private DeployerSteps() {
@@ -33,7 +28,6 @@ final class DeployerSteps {
         }
     }
 
-    /** The deployer damages tools that have durability and uses up everything else by itself. */
     private static RecipeHolder<DeployerApplicationRecipe> recipe(Fabrication.Step step, ItemStack piece, ItemStack tool) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "deploying/" + step.id());
         var builder = new ItemApplicationRecipe.Builder<>(DeployerApplicationRecipe::new, id)

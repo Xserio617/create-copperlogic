@@ -345,18 +345,24 @@ public final class CompatTests {
                 && t.getBlockState(acid.south()).is(Blocks.COBBLESTONE_STAIRS);
     }
 
-    /** Nothing that needs Create materials may be made in a crafting table. */
+    /** Small things come from a crafting table, large ones only from Mechanical Crafters. */
     @GameTest(template = ROOM)
-    public static void noHandCraftingWithCreateMaterials(GameTestHelper t) {
-        for (var holder : t.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
-            if (holder.id().getNamespace().equals(CreateCircuit.MOD_ID)) {
-                for (Ingredient i : holder.value().getIngredients()) {
-                    for (ItemStack s : i.getItems()) {
-                        WorldTests.check(t, !BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("create"),
-                                holder.id() + " uses " + s);
-                    }
-                }
-            }
+    public static void recipesBelongToTheirTable(GameTestHelper t) {
+        RecipeManager recipes = t.getLevel().getRecipeManager();
+        List<String> table = List.of("engineers_table", "ribbon_cable", "interface_module", "dashboard_gauge", "speaker", "remote", "circuit_dynamo",
+                "generator_housing", "voltage_converter", "transformer", "electric_motor", "copper_coil", "high_voltage_insulator", "wire_connector",
+                "power_socket", "power_switch", "contactor", "fuse_box", "resistor", "rheostat", "diode", "zener_diode", "capacitor", "voltmeter",
+                "ammeter", "iron_tool", "soldering_iron", "parts_basic");
+        List<String> crafters = List.of("printer", "alternator", "industrial_generator", "utility_generator", "multimeter", "parts_logic",
+                "parts_advanced", "circuit_screen", "tone_screen", "circuit_rack", "circuit_keyboard");
+        for (String name : table) {
+            var recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, name));
+            WorldTests.check(t, recipe.isPresent() && recipe.get().value().getType() == RecipeType.CRAFTING, name + " is not made in a crafting table");
+        }
+        for (String name : crafters) {
+            var recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, name));
+            WorldTests.check(t, recipe.isPresent() && recipe.get().value().getType() == com.simibubi.create.AllRecipeTypes.MECHANICAL_CRAFTING.getType(),
+                    name + " is not made in Mechanical Crafters");
         }
         t.succeed();
     }
@@ -446,9 +452,9 @@ public final class CompatTests {
                 "interface_module",
                 "circuit_dynamo",
                 "guide_book",
-                "parts_basic_mixing",
-                "parts_logic_mixing",
-                "parts_advanced_mixing",
+                "parts_basic",
+                "parts_logic",
+                "parts_advanced",
                 "silica_powder", "silicon", "silicon_wafer", "microchip", "bakelite", "steel_ingot", "steel_plate", "enameled_wire", "laminated_core",
                 "winding", "carbon_brush", "electric_grinder", "electric_heater", "electric_mixer", "electric_saw", "electric_deployer", "hydraulic_press",
                 "round_bulb", "electric_bulb", "twister_bulb"

@@ -26,10 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Touch two terminals to measure between them. Sneaking and clicking turns the dial: volts, amps, ohms, or the
- * one that fits. Resistance is measured without voltage, and two points that are joined make it beep.
- */
 public final class MultimeterItem extends Item {
 
     public enum Mode implements StringRepresentable {
@@ -51,21 +47,13 @@ public final class MultimeterItem extends Item {
         }
     }
 
-    /**
-     * One measurement.
-     *
-     * @param text   the exact value, for the player
-     * @param range  what the full scale stands for, e.g. "100 V", or what an ohm on the scale has to be multiplied with
-     * @param needle 0 at the left end of the scale, 1 at the right one; a little beyond them where it hits the stop
-     */
     public record Result(Component text, String range, float needle, boolean beeps) {
     }
 
     private static final float LEFT_STOP = -0.05f, RIGHT_STOP = 1.05f;
 
-    /** Below this there is no voltage worth showing. */
     private static final double DEAD = 0.05;
-    /** Up to this it counts as joined and beeps. */
+
     private static final double BEEPS = 5;
 
     public MultimeterItem(Properties properties) {
@@ -121,7 +109,6 @@ public final class MultimeterItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    /** @param block what one block says about itself if both ends belong to one pair of its terminals, or null */
     public static Result read(Mode mode, PowerGrids.Reading r, Ports block) {
         if (!r.joined()) {
             return result("open", ChatFormatting.RED, "∞", 0);
@@ -131,7 +118,7 @@ public final class MultimeterItem extends Item {
             case AMPS -> amps(r, block);
             case OHMS -> ohms(r);
             case AUTO -> {
-                if (r.amps() > 0.001) { // not for NaN
+                if (r.amps() > 0.001) {
                     yield result("wire", ChatFormatting.GOLD, range(r.amps()) + " A", part(r.amps()), number(r.amps()), number(Math.abs(r.volts())));
                 }
                 if (Math.abs(r.volts()) < DEAD) {
@@ -171,12 +158,11 @@ public final class MultimeterItem extends Item {
             times *= 10;
         }
         String range = "×" + (times < 1000 ? times : times / 1000 + "k") + " Ω";
-        float needle = (float) (10 / (10 + r.ohms() / times)); // the scale is 10 in the middle
+        float needle = (float) (10 / (10 + r.ohms() / times));
         return r.ohms() <= BEEPS ? new Result(Component.translatable("meter.create_circuit.joined", ohms).withStyle(ChatFormatting.GREEN), range, needle, true)
                 : result("ohms", ChatFormatting.AQUA, range, needle, ohms);
     }
 
-    /** The smallest of 0.1, 0.3, 1, 3, 10, 30 ... that the value fits into. */
     private static double fullScale(double value) {
         double ten = 0.1;
         while (value > ten * 3) {
@@ -226,7 +212,6 @@ public final class MultimeterItem extends Item {
         stack.remove(Reg.METER_NEEDLE.get());
     }
 
-    /** The first probe stays where it is. */
     private static void turnDial(ItemStack stack, Player player) {
         if (player.level().isClientSide) {
             return;
@@ -240,7 +225,6 @@ public final class MultimeterItem extends Item {
         player.displayClientMessage(Component.translatable("meter.create_circuit.mode", next.title()).withStyle(ChatFormatting.AQUA), true);
     }
 
-    /** The hand stays still while the needle moves. */
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack old, ItemStack now, boolean slotChanged) {
         return slotChanged || !old.is(now.getItem());

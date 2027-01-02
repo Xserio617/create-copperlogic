@@ -14,12 +14,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Opens the screens of this package and forwards server answers to the one that is open. */
 public final class Screens {
 
-    /** Marks of the drawings as this player last saw them on the open table, by name. */
     private static final Map<String, Integer> SEEN = new HashMap<>();
-    /** The player's own chips, name to id. The server keeps them. */
+
     static final Map<String, String> CHIPS = new LinkedHashMap<>();
 
     private Screens() {
@@ -60,7 +58,6 @@ public final class Screens {
         openBoard(pos, slot, ref, -1);
     }
 
-    /** {@code program}: the part whose code opens at once, or -1. */
     public static void openBoard(BlockPos pos, int slot, CircuitRef ref, int program) {
         Minecraft.getInstance().setScreen(new CircuitScreen(pos, slot, ref, program));
     }
@@ -80,14 +77,12 @@ public final class Screens {
         Minecraft.getInstance().setScreen(new ModuleScreen(pos, mode, channel, value));
     }
 
-    /** The value under an open Interface Module window changes with the world. */
     public static void moduleValue(BlockPos pos, int value) {
         if (Minecraft.getInstance().screen instanceof ModuleScreen screen && pos.equals(screen.pos())) {
             screen.receive(value);
         }
     }
 
-    /** The client knows a gauge, its settings are drawn on the needle. */
     public static void openGauge(BlockPos pos, int hand) {
         if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof GaugeHand.Holder gauge) {
             Minecraft.getInstance().setScreen(new GaugeScreen(gauge, hand));
@@ -99,6 +94,10 @@ public final class Screens {
         if (mc.player != null && mc.player.getItemInHand(hand).is(com.cem.create_circuit.Reg.REMOTE.get())) {
             mc.setScreen(new RemoteScreen(hand, mc.player.getItemInHand(hand)));
         }
+    }
+
+    public static void openPrinter(BlockPos pos, int paper) {
+        Minecraft.getInstance().setScreen(new PrinterScreen(pos, paper));
     }
 
     public static void openSpeaker(BlockPos pos, int instrument, int channel, int loudness) {

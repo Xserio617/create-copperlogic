@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
-/** The game's text field in the look of the other screens. */
 public final class TextField extends EditBox {
 
     public TextField(Font font, int x, int y, int width, int height, Component message) {
@@ -22,7 +21,7 @@ public final class TextField extends EditBox {
         if (isFocused()) {
             UiTheme.drawOutline(g, x, y, w, height, UiTheme.BRASS);
         }
-        // the frame of the game goes away, its margins have to stay
+
         setBordered(false);
         setX(x + 4);
         setY(y + (height - 7) / 2);

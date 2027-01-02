@@ -11,17 +11,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Turns drawings into netlists: follows copper, joins net tags, expands chips, checks the rules. */
 public final class Compiler {
 
     public static final int MAX_DEPTH = 12;
     public static final int MAX_NODES = 24_000;
     private static final int MAX_NETS = 1_000_000;
-    /** Inputs that are fine to leave open: they read 0, or 1 for enable inputs. */
+
+    public static final int MAX_LARGE = 16;
+    private static final java.util.Set<String> LARGE = java.util.Set.of("ram16", "mcu16", "picture16");
+
     private static final Set<String> OPTIONAL = Set.of(
             "EN", "RUN", "ON", "RST", "R", "LD", "CI", "PG", "CLR", "REV", "IN0", "IN1");
 
-    /** Nets of one drawing on its own; shared by all instances of the same chip. */
     private record Local(Design design, PartSpec[] specs, int[][] portNet, int nets, int[][] cellNet) {
     }
 
@@ -49,7 +50,7 @@ public final class Compiler {
             issues.add(new Issue(Level.ERROR, "too_big", 0, 0, ""));
             nodes.clear();
         }
-        // compress union-find roots into consecutive net numbers
+
         int[] number = new int[count];
         int[] byRoot = new int[count];
         Arrays.fill(byRoot, -1);
@@ -61,7 +62,9 @@ public final class Compiler {
             }
             number[i] = byRoot[r];
         }
-        int[] width = new int[nets];
+        int[] width = new int[nets], least = new int[nets];
+        boolean[] wide = new boolean[nets];
+        Arrays.fill(least, 16);
         for (Node n : nodes) {
             remap(n.in(), number);
             remap(n.out(), number);
@@ -70,6 +73,8 @@ public final class Compiler {
             for (Port p : n.spec().ports()) {
                 int net = p.output() ? n.out()[out++] : n.in()[in++];
                 width[net] = Math.max(width[net], p.width());
+                least[net] = Math.min(least[net], p.width());
+                wide[net] |= p.output() && p.width() == 16;
             }
         }
         int[][] portNet = new int[design.parts.size()][];
@@ -78,8 +83,19 @@ public final class Compiler {
             portNet[i] = new int[src.length];
             for (int k = 0; k < src.length; k++) {
                 portNet[i][k] = number[base + src[k]];
-                width[portNet[i][k]] = Math.max(width[portNet[i][k]], top.specs[i].ports().get(k).width());
+                int w = top.specs[i].ports().get(k).width();
+                width[portNet[i][k]] = Math.max(width[portNet[i][k]], w);
+                least[portNet[i][k]] = Math.min(least[portNet[i][k]], w);
             }
+        }
+        for (int i = 0; i < nets; i++) {
+            if (width[i] == 16 && least[i] == 8 && !wide[i]) {
+                width[i] = 8;
+            }
+        }
+        if (nodes.stream().filter(n -> LARGE.contains(n.part().type)).count() > MAX_LARGE) {
+            issues.add(new Issue(Level.ERROR, "memory_big", 0, 0, String.valueOf(MAX_LARGE)));
+            nodes.clear();
         }
         int[][] cells = new int[2][design.width * design.height];
         for (int layer = 0; layer < 2; layer++) {
@@ -102,7 +118,7 @@ public final class Compiler {
         }
     }
 
-    // one drawing
+    // ##one-drawing
 
     private Local local(Design d) {
         int cells = d.width * d.height;
@@ -139,7 +155,7 @@ public final class Compiler {
             raw[i] = new int[spec.ports().size()];
             for (int k = 0; k < raw[i].length; k++) {
                 Port port = spec.ports().get(k);
-                // clamping only matters for hostile data; the editor never lets a part leave the board
+
                 int x = Math.min(d.width - 1, p.x + spec.portX(port, p.rot));
                 int y = Math.min(d.height - 1, p.y + spec.portY(port, p.rot));
                 int c = d.index(x, y);
@@ -197,9 +213,8 @@ public final class Compiler {
         uf[root(uf, a)] = root(uf, b);
     }
 
-    // hierarchy
+    // ##hierarchy
 
-    /** Creates one instance; {@code outer} holds the global nets of the chip's ports. */
     private int instantiate(Local local, int depth, int[] outer) {
         int base = count;
         count += local.nets;
@@ -220,7 +235,7 @@ public final class Compiler {
         for (int i = 0; i < local.specs.length && !overflow; i++) {
             Part part = local.design.parts.get(i);
             PartSpec spec = local.specs[i];
-            // counted even if it is missing, because chips in chips multiply
+
             if (++instances > MAX_NODES || depth >= MAX_DEPTH || count > MAX_NETS) {
                 overflow = true;
                 break;
@@ -254,7 +269,7 @@ public final class Compiler {
         return base;
     }
 
-    // rule check
+    // ##rule-check
 
     static boolean canFloat(String type) {
         return type.equals("tri") || type.equals("tri8");
@@ -300,8 +315,8 @@ public final class Compiler {
                     issues.add(new Issue(Level.ERROR, "short", x, y, port.name()));
                 }
                 boolean pin = p.type.startsWith("pin_") || p.type.startsWith("tag") || p.type.startsWith("merge");
-                if (p.type.equals("counter8") && k == 0 && drivers[portNet[i][3]] == 0) {
-                    continue; // the preset value is only needed when something can load it
+                if (p.type.startsWith("counter") && k == 0 && drivers[portNet[i][3]] == 0) {
+                    continue;
                 }
                 if (Analog.terminal(spec, port)) {
                     if (pins[net] == 1) {
@@ -310,7 +325,7 @@ public final class Compiler {
                     continue;
                 }
                 if (analog[net]) {
-                    continue; // a voltage is never open
+                    continue;
                 }
                 if (!port.output() && !pin && !OPTIONAL.contains(port.name())
                         && drivers[net] + floating[net] == 0 && !reported[net]) {

@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 
 import java.util.Map;
 
-/** Hands messages from the server to block entities and screens. */
 final class ClientNet implements Net.Client {
 
     @Override
@@ -63,10 +62,10 @@ final class ClientNet implements Net.Client {
     }
 
     @Override
-    public void screen(BlockPos pos, boolean pixels, byte[] content) {
+    public void screen(BlockPos pos, ScreenBlock.Kind kind, byte[] content) {
         if (Minecraft.getInstance().level != null
                 && Minecraft.getInstance().level.getBlockEntity(pos) instanceof ScreenBlock.Entity screen) {
-            screen.accept(pixels, content);
+            screen.accept(kind, content);
         }
     }
 
@@ -96,6 +95,16 @@ final class ClientNet implements Net.Client {
     @Override
     public void openRemote(net.minecraft.world.InteractionHand hand) {
         Screens.openRemote(hand);
+    }
+
+    @Override
+    public void openPrinter(BlockPos pos, int paper) {
+        Screens.openPrinter(pos, paper);
+    }
+
+    @Override
+    public void picture(String id, byte[] jpeg) {
+        com.cem.create_circuit.client.render.PrintRenderer.accept(id, jpeg);
     }
 
     @Override

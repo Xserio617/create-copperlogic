@@ -9,10 +9,6 @@ import java.lang.invoke.MethodType;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * The sensors that Create: Aeronautics brings along. As redstone they only know 16 steps; a board gets the number itself.
- * The mod is not needed to build or run this one, so its blocks are reached by name.
- */
 final class VehicleSensors {
     private static final String HOME = "dev.simulated_team.simulated.content.blocks.";
     private static final Map<String, MethodHandle> GETTERS = new ConcurrentHashMap<>();
@@ -21,7 +17,6 @@ final class VehicleSensors {
     private VehicleSensors() {
     }
 
-    /** Blocks, blocks per second or degrees, 0-255, or -1 when it is none of these sensors. */
     static int read(BlockEntity be) {
         if (be == null || !be.getClass().getName().startsWith(HOME)) {
             return -1;
@@ -33,7 +28,7 @@ final class VehicleSensors {
                 case "GimbalSensorBlockEntity" -> clip(Math.toDegrees(Math.max(Math.abs(get(be, "getXAngle")), Math.abs(get(be, "getZAngle")))));
                 case "OpticalSensorBlockEntity" -> {
                     double blocks = get(be, "getHitBlockDistance");
-                    yield blocks >= get(be, "getRaycastLength") ? 255 : clip(blocks); // it says its reach when there is nothing
+                    yield blocks >= get(be, "getRaycastLength") ? 255 : clip(blocks);
                 }
                 case "LaserSensorBlockEntity" -> clip(get(be, "closestHitDistance"));
                 case "NavTableBlockEntity" -> clip(get(be, "distanceToTarget"));

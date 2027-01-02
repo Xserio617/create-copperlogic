@@ -16,7 +16,7 @@ import static com.cem.create_circuit.client.guide.Stage.*;
 final class AdvancedMemory {
 
     private static final int DARK = 0xFF121412, FACE = 0xFF3C423E, WARM = 0xFF5A4520;
-    /** Eight patterns of light, in the picture and on the board. */
+
     private static final int[] LIGHTS = {129, 66, 36, 24, 24, 36, 66, 129};
 
     private AdvancedMemory() {
@@ -35,9 +35,8 @@ final class AdvancedMemory {
         return List.of(edge, latch, dff, toggle, reg, counter, rom, ram, flags, file, stack);
     }
 
-    // ---- pictures
+    // ##pictures
 
-    /** The time inside a story that repeats, also for moments before it began. */
     private static double within(double t, double seconds) {
         return t - Math.floor(t / seconds) * seconds;
     }
@@ -49,17 +48,14 @@ final class AdvancedMemory {
         };
     }
 
-    /** A clock that rises at 0, {@code period}, and so on. */
     private static DoubleUnaryOperator clock(double period) {
         return during(period, 0, period / 2);
     }
 
-    /** What a flip-flop on that clock makes of a signal. */
     private static DoubleUnaryOperator kept(DoubleUnaryOperator signal, double period) {
         return t -> signal.applyAsDouble(Math.floor(t / period) * period - 0.01);
     }
 
-    /** A line with an arrow at every moment at which the clock rises; as wide as {@link Draw#wave}. */
     private static void edges(Stage s, double period, double top, double bottom) {
         for (double e = Math.floor(s.t / period) * period; s.t - e < 3.9; e -= period) {
             double x = 146 - (s.t - e) * 28;
@@ -70,7 +66,6 @@ final class AdvancedMemory {
         }
     }
 
-    /** The same as {@link Draw#wave} for a number. */
     private static void lane(Stage s, String name, double y, DoubleToIntFunction value) {
         s.line(name, 4, y, TEXT, 0.7);
         double from = 34;
@@ -94,7 +89,6 @@ final class AdvancedMemory {
         }
     }
 
-    /** A row of memory cells with their addresses above; {@code hot} is the chosen one. */
     private static void cells(Stage s, double x, double y, int first, int hot, int... values) {
         for (int i = 0; i < values.length; i++) {
             double left = x + i * 16;
@@ -107,7 +101,6 @@ final class AdvancedMemory {
         }
     }
 
-    /** A part of this chapter in the middle; the things that work it stand on its left. */
     private static void unit(Stage s, String name, double h, String in, String out, int... values) {
         Draw.block(s, name, null, 80, 42, 40, h, in, out, values);
     }
@@ -131,7 +124,6 @@ final class AdvancedMemory {
         s.pic(on ? "lamp_on" : "lamp", 137, y, 0.75, 0);
     }
 
-    /** An outage: the battery is crossed out. */
     private static void battery(Stage s, boolean empty, double x, double y) {
         s.pic("battery", x, y, 0.75, 0);
         if (empty) {
@@ -139,7 +131,7 @@ final class AdvancedMemory {
         }
     }
 
-    // ---- the moment that counts
+    // ##the-moment-that-counts
 
     private static Topic clockEdge() {
         DoubleUnaryOperator wild = t -> {
@@ -183,7 +175,6 @@ final class AdvancedMemory {
                 .note("wrong");
     }
 
-    /** Numbers that move on by one register at every edge. */
     private static Consumer<Stage> march(boolean all) {
         return s -> {
             int k = (int) (s.t / 1.4);
@@ -219,7 +210,7 @@ final class AdvancedMemory {
         return d.design;
     }
 
-    // ---- one bit
+    // ##one-bit
 
     private static Topic latch() {
         DoubleUnaryOperator set = t -> Math.max(during(6, 0.6, 1).applyAsDouble(t), during(6, 1.8, 2.2).applyAsDouble(t));
@@ -397,7 +388,7 @@ final class AdvancedMemory {
         return d.design;
     }
 
-    // ---- one byte
+    // ##one-byte
 
     private static Topic reg8() {
         DoubleToIntFunction data = t -> {
@@ -567,7 +558,7 @@ final class AdvancedMemory {
         return d.design;
     }
 
-    // ---- many bytes
+    // ##many-bytes
 
     private static Topic rom() {
         int[] squares = {0, 1, 4, 9, 16, 25, 36, 49};
@@ -649,7 +640,6 @@ final class AdvancedMemory {
                 .note("wrong");
     }
 
-    /** The dial picks a cell and its number falls down to Q. */
     private static void look(Stage s, int a, double at, int... values) {
         double x = 20 + a * 16;
         cells(s, 12, 26, 0, a, values);
@@ -661,7 +651,6 @@ final class AdvancedMemory {
         s.text(Integer.toString(values[a]), mix(x, 126, v), mix(26, 64, v), LIVE, 0.65 + 0.55 * v);
     }
 
-    /** Text appears letter by letter; a cell is filled when so many letters are there. */
     private static void typed(Stage s, String text, int[] when, int... values) {
         int n = (int) Math.min(text.length(), Math.max(0, (s.loop(text.length() * 0.3 + 3) - 0.4) / 0.3));
         s.box(8, 6, 136, 30, 0xFF56605A);
@@ -784,7 +773,6 @@ final class AdvancedMemory {
         s.text("CLK", 126, 71, clk ? LIVE : MUTED, 0.7);
     }
 
-    /** A counter leads through the cells, one step with every clock. */
     private static void tape(Stage s, int at, int we, int[] values, String number) {
         cells(s, 12, 24, 0, at, values);
         double x = 20 + at * 16;
@@ -804,7 +792,7 @@ final class AdvancedMemory {
         return d.design;
     }
 
-    // ---- inside a processor
+    // ##inside-a-processor
 
     private static Topic flagReg() {
         return Topic.part("flag_reg", "ram")
@@ -904,7 +892,6 @@ final class AdvancedMemory {
                 .note("wrong");
     }
 
-    /** Four drawers: D goes in on the left, A and B come out on the right. */
     private static void drawers(Stage s, int d, int rd, int rs1, int rs2, boolean clk, int... values) {
         if (rd >= 0) {
             double y = 14 + rd * 18;

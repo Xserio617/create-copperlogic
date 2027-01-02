@@ -3,7 +3,6 @@ package com.cem.create_circuit;
 import com.cem.create_circuit.world.Overvoltage;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Server side balance and performance settings. */
 public final class Config {
 
     public static final ModConfigSpec SPEC;

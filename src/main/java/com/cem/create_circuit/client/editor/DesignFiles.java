@@ -15,11 +15,10 @@ import java.nio.file.Path;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Drawings as text files, with the same text that Export copies. The windows to choose a file are those of the system. */
 final class DesignFiles {
 
     private static final String END = ".txt";
-    /** Far more than the largest drawing; anything above is some other file. */
+
     private static final long LARGEST = 4 << 20;
 
     private DesignFiles() {
@@ -29,9 +28,8 @@ final class DesignFiles {
         return Minecraft.getInstance().gameDirectory.toPath().toAbsolutePath().normalize().resolve("circuits");
     }
 
-    /** Asks for a place and writes there; {@code done} gets the name of the file, or null if it failed. */
     static void save(String name, String text, Consumer<String> done) {
-        // the window takes no path with quotes in it
+
         String wish = FileUtil.sanitizeName(name.isBlank() ? "Design" : name).replaceAll("['`\"]", "_");
         ask(() -> choose(true, folder().resolve(wish + END).toString()), path -> {
             Path file = path.getFileName().toString().contains(".") ? path : path.resolveSibling(path.getFileName() + END);
@@ -45,12 +43,10 @@ final class DesignFiles {
         });
     }
 
-    /** Asks for a file; {@code done} gets what is in it. */
     static void open(Consumer<String> done) {
         ask(() -> choose(false, folder() + folder().getFileSystem().getSeparator()), path -> done.accept(read(path)));
     }
 
-    /** The text of a file, empty when it cannot be one of ours. */
     static String read(Path file) {
         try {
             return Files.isRegularFile(file) && Files.size(file) <= LARGEST ? Files.readString(file) : "";
@@ -59,7 +55,6 @@ final class DesignFiles {
         }
     }
 
-    /** The window of the system blocks whoever opened it, so the game must not be the one to wait. */
     private static void ask(Supplier<String> window, Consumer<Path> then) {
         try {
             Files.createDirectories(folder());

@@ -16,15 +16,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
-/** Ctrl while placing: the front of the block points where the player looks, and with Shift as well the other way. */
 public final class Aim {
 
-    /** What the keys say: nothing, where the player looks (Ctrl), or the other way (Ctrl and Shift). */
     public static final int OFF = 0, LOOK = 1, BACK = 2;
 
-    /** Players on this server who hold Ctrl; their clients tell. Sneaking cannot tell, it may be on Ctrl itself. */
     private static final Map<UUID, Integer> HOLDING = new ConcurrentHashMap<>();
-    /** The same for the player at this computer, so that the client expects what the server does. */
+
     public static int here;
 
     private Aim() {
@@ -44,12 +41,10 @@ public final class Aim {
         return aim == OFF ? usual : aim == BACK ? look.get().getOpposite() : look.get();
     }
 
-    /** For blocks that look in all six directions. */
     static Direction or(BlockPlaceContext context, Direction usual) {
         return aimed(context, context::getNearestLookingDirection, usual);
     }
 
-    /** For blocks that only look around. */
     static Direction around(BlockPlaceContext context, Direction usual) {
         return aimed(context, context::getHorizontalDirection, usual);
     }
@@ -58,7 +53,6 @@ public final class Aim {
         return or(context, context.getClickedFace());
     }
 
-    /** A Wrench turns the block instead of opening its window. */
     public static void onWrench(PlayerInteractEvent.RightClickBlock event) {
         Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
         if (AllItems.WRENCH.isIn(event.getItemStack()) && block instanceof IWrenchable

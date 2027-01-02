@@ -10,27 +10,16 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Supplier;
 
-/**
- * The part of the production chain that is one tool or material applied to one workpiece, so the same
- * rules serve work by hand and Create's deployers. Printing and etching happen in a basin instead, see
- * {@link com.cem.create_circuit.compat.BoardRecipe}.
- */
 public final class Fabrication {
 
-    /** What happens to the applied item. */
     public enum Use { DAMAGE, CONSUME }
 
-    /**
-     * @param result one finished workpiece
-     * @param use    what happens to the tool
-     */
     public record Step(String id, ItemStack result, Use use) {
     }
 
     private Fabrication() {
     }
 
-    /** The step that {@code tool} performs on {@code piece}, or null. Changes neither. */
     public static Step find(ItemStack piece, ItemStack tool) {
         if (piece.isEmpty() || tool.isEmpty()) {
             return null;
@@ -77,7 +66,6 @@ public final class Fabrication {
         return out;
     }
 
-    /** Component kit for a design. */
     public static Item kit(CircuitRef ref) {
         return switch (ref.tier()) {
             case 0 -> Reg.PARTS_BASIC.get();
@@ -86,7 +74,6 @@ public final class Fabrication {
         };
     }
 
-    /** What has to be done or is needed next, or null when the piece is finished. */
     public static Component nextStep(ItemStack piece) {
         CircuitRef ref = piece.get(Reg.CIRCUIT.get());
         Item needed = null;
@@ -104,7 +91,6 @@ public final class Fabrication {
         return needed == null ? null : needed.getDescription();
     }
 
-    /** Pays for one step and returns the finished piece. The caller removes one workpiece. */
     public static ItemStack byHand(Step step, ItemStack tool, Player player) {
         switch (step.use()) {
             case DAMAGE -> tool.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);

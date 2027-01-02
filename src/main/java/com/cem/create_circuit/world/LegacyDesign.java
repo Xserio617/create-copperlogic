@@ -3,7 +3,6 @@ package com.cem.create_circuit.world;
 import com.cem.create_circuit.logic.Design;
 import net.minecraft.nbt.CompoundTag;
 
-/** Reads drawings from version 1 and 2 of this mod: 24 x 12 cells, one byte per cell and layer. */
 public final class LegacyDesign {
 
     private static final int W = 24, H = 12, TRACE = 1, VIA = 2;
@@ -11,10 +10,6 @@ public final class LegacyDesign {
     private LegacyDesign() {
     }
 
-    /**
-     * Keeps the copper. The old analog parts have no counterpart, so the drawing arrives as an
-     * unfinished design that can be completed on the table. Null when the data is not readable.
-     */
     public static Design convert(CompoundTag tag) {
         byte[] top = tag.getByteArray("cells");
         byte[] bottom = tag.getByteArray("cellsBottom");

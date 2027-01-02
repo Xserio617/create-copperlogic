@@ -1,5 +1,6 @@
 package com.cem.create_circuit.client.editor;
 
+import com.cem.create_circuit.client.render.Tones;
 import com.cem.create_circuit.client.AnalogSymbols;
 import com.cem.create_circuit.client.LedColors;
 import com.cem.create_circuit.logic.Design;
@@ -22,13 +23,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Renders a {@link Design} onto a zoomed/panned canvas: grid, two copper layers, vias,
- * standard logic gate symbols, live values, terminal/pixel previews, LOD, and issue badges.
- */
 final class CircuitRenderer {
 
-    /** Read-only view of live net/part values (works for both local Sim and remote LIVE boards). */
     interface LiveState {
         int netValue(int net);
 
@@ -38,12 +34,10 @@ final class CircuitRenderer {
 
         byte[] screenMemory(int partIndex);
 
-        /** Voltage of a net, NaN where there is only a number. */
         default double volts(int net) {
             return Double.NaN;
         }
 
-        /** Current through an analog part. */
         default double amps(int partIndex) {
             return 0;
         }
@@ -76,10 +70,10 @@ final class CircuitRenderer {
                     return 0;
                 }
                 return switch (part.type) {
-                    case "switch", "button", "dial", "const1", "const8", "clock" -> c.out(0);
+                    case "switch", "button", "dial", "const1", "const8", "const16", "clock" -> c.out(0);
                     case "pot", "diode_led" -> sim.look(c);
                     default -> c.part().type.startsWith("pin_in") ? c.out(0) : (c.part().type.equals("led")
-                            || c.part().type.equals("hex") || c.part().type.equals("probe")
+                            || c.part().type.equals("hex") || c.part().type.startsWith("probe")
                             || c.part().type.equals("buzzer") || c.part().type.equals("rs_out")
                             || c.part().type.equals("rs_aout") ? c.in(0) : 0);
                 };
@@ -119,6 +113,13 @@ final class CircuitRenderer {
         for (Netlist.Node n : netlist.nodes) {
             if (n.top() >= 0 && n.spec().category() == PartSpec.Category.ANALOG && more.remaining() >= 2) {
                 currents[n.top()] = more.getShort();
+            }
+        }
+        for (int[] pNets : netlist.portNet) {
+            for (int net : pNets) {
+                if (netlist.width[net] > 8 && more.hasRemaining()) {
+                    netVal[net] = netVal[net] & 255 | (more.get() & 255) << 8;
+                }
             }
         }
         return new LiveState() {
@@ -167,7 +168,6 @@ final class CircuitRenderer {
         int bx1 = toScreenX(viewX, camX, zoom, design.width);
         int by1 = toScreenY(viewY, camY, zoom, design.height);
 
-        // Board shadow & body
         g.fill(bx0 + 2, by0 + 2, bx1 + 2, by1 + 2, 0x55000000);
         g.fill(bx0, by0, bx1, by1, UiTheme.BOARD);
         UiTheme.drawOutline(g, bx0 - 2, by0 - 2, bx1 - bx0 + 4, by1 - by0 + 4, UiTheme.BOARD_EDGE);
@@ -190,7 +190,6 @@ final class CircuitRenderer {
             }
         }
 
-        // Copper layers: inactive first, active on top
         int firstLayer = showActiveLayerEmphasis ? (activeLayer ^ 1) : Design.BOTTOM;
         int secondLayer = firstLayer ^ 1;
         drawCopperLayer(g, viewX, viewY, camX, camY, zoom, design, netlist, live, firstLayer, showActiveLayerEmphasis);
@@ -204,7 +203,7 @@ final class CircuitRenderer {
             drawPart(g, font, viewX, viewY, camX, camY, zoom, part, i, source, netlist, live, isSel, hoverGx, hoverGy);
         }
 
-        // Wire auto-route preview
+        // ##wire-auto-route-preview
         if (routePreview != null && routePreview.size() >= 2) {
             drawRoutePreview(g, viewX, viewY, camX, camY, zoom, routePreview);
         }
@@ -213,7 +212,6 @@ final class CircuitRenderer {
             drawPlacementGhost(g, font, viewX, viewY, camX, camY, zoom, placingType, hoverGx, hoverGy, placingRot, canPlace, source);
         }
 
-        // Hover cell highlight (when no placement ghost)
         if (placingType == null && design.inside(hoverGx, hoverGy)) {
             int hx0 = toScreenX(viewX, camX, zoom, hoverGx);
             int hy0 = toScreenY(viewY, camY, zoom, hoverGy);
@@ -222,12 +220,10 @@ final class CircuitRenderer {
             UiTheme.drawOutline(g, hx0, hy0, Math.max(2, hx1 - hx0), Math.max(2, hy1 - hy0), 0x66FFC24A);
         }
 
-        // Issue markers (always with icon, never colour alone)
         if (netlist != null && !netlist.issues.isEmpty()) {
             drawIssues(g, font, viewX, viewY, camX, camY, zoom, netlist.issues);
         }
 
-        // Focus ring when jumping to an issue
         if (focusTicks > 0 && design.inside(focusX, focusY)) {
             int cx = toScreenX(viewX, camX, zoom, focusX + 0.5);
             int cy = toScreenY(viewY, camY, zoom, focusY + 0.5);
@@ -276,10 +272,10 @@ final class CircuitRenderer {
                 int color = conflict ? UiTheme.ERROR : analog ? AnalogSymbols.trace(volts, baseColor) : active ? (dimmed ? 0x99FFC24A : UiTheme.SIGNAL) : baseColor;
                 int thick = baseThick;
                 if (width > 1) {
-                    thick = Math.max(thick + 2, (int) Math.round(zoom * (width >= 8 ? 0.42 : 0.34)));
+                    thick = Math.max(thick + 2, (int) Math.round(zoom * (width > 8 ? 0.5 : width == 8 ? 0.42 : 0.34)));
                 }
                 if (active) {
-                    thick += 1; // state never shown by colour alone
+                    thick += 1;
                 }
                 if (analog && Math.abs(volts) >= 0.5) {
                     thick += Math.abs(volts) >= 3 ? 2 : 1;
@@ -294,7 +290,6 @@ final class CircuitRenderer {
                 int x1 = toScreenX(viewX, camX, zoom, x + 1);
                 int y1 = toScreenY(viewY, camY, zoom, y + 1);
 
-                // Subtle glow behind live traces
                 if (active && !dimmed && zoom >= 8) {
                     g.fill(cx - half - 1, cy - half - 1, cx + rem + 1, cy + rem + 1, UiTheme.SIGNAL_GLOW);
                 }
@@ -354,7 +349,7 @@ final class CircuitRenderer {
         g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, bodyBg);
         UiTheme.drawOutline(g, x0, y0, w, h, selected ? UiTheme.SIGNAL : 0xFF0B1512);
         if (zoom >= 7 && w > 6 && h > 6) {
-            // light from the top left, as on the housing of a real chip
+
             g.fill(x0 + 1, y0 + 3, x0 + 2, y1 - 1, 0x40FFFFFF);
             g.fill(x1 - 2, y0 + 3, x1 - 1, y1 - 1, 0x50000000);
             g.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0x50000000);
@@ -365,7 +360,6 @@ final class CircuitRenderer {
             UiTheme.drawOutline(g, x0 - 1, y0 - 1, w + 2, h + 2, UiTheme.BRASS_LIGHT);
         }
 
-        // LOD: if zoomed far out, just draw clean silhouette + category accent
         if (zoom < 7.0) {
             g.fill(x0 + 1, y0 + 1, x1 - 1, Math.min(y1 - 1, y0 + 2), categoryAccent(spec));
             if (part.type.equals("led") || part.type.equals("diode_led")) {
@@ -375,7 +369,7 @@ final class CircuitRenderer {
             return;
         }
 
-        // Category top accent strip
+        // ##category-top-accent-strip
         g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + (h < 20 ? 2 : 3), categoryAccent(spec));
 
         int liveVal = live.partValue(partIndex, part, netlist);
@@ -406,17 +400,16 @@ final class CircuitRenderer {
                 g.fill(px - r, py - r, px + r, py + r, padColor);
                 g.fill(px - r + 1, py - r + 1, px + r - 1, py + r - 1, pActive ? 0xFFFFE599 : UiTheme.PANEL_DEEP);
                 if (port.width() > 1) {
-                    // bus port inner dot
+                    // ##bus-port-inner-dot
                     g.fill(px - 1, py - 1, px + 1, py + 1, padColor);
                 }
 
-                // Port name when zoomed in enough
                 if (zoom >= 11.0 && !port.name().isEmpty() && !namesHidden(part)) {
                     String pn = port.name();
                     int tw = font.width(pn);
                     int tx = port.output() ? px - r - tw - 2 : px + r + 2;
                     int ty = py - 4;
-                    // keep inside part box
+                    // ##keep-inside-part-box
                     tx = Math.clamp(tx, x0 + 2, Math.max(x0 + 2, x1 - tw - 2));
                     ty = Math.clamp(ty, y0 + 2, Math.max(y0 + 2, y1 - 9));
                     g.drawString(font, pn, tx, ty, UiTheme.TEXT_MUTED, false);
@@ -424,7 +417,6 @@ final class CircuitRenderer {
             }
         }
 
-        // User label above part if set
         if (!part.label.isEmpty() && zoom >= 8.0 && !titleIsLabel(part)) {
             String lbl = part.label;
             int tw = font.width(lbl);
@@ -451,7 +443,7 @@ final class CircuitRenderer {
                 g.fill(cx - r, cy - r, cx + r, cy + r, LedColors.of(part.param, on));
                 UiTheme.drawOutline(g, cx - r, cy - r, r * 2, r * 2, UiTheme.BRASS);
                 if (on) {
-                    // bright center glint (non-color state cue)
+
                     g.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFFFFFF);
                 }
             }
@@ -474,7 +466,7 @@ final class CircuitRenderer {
                 UiTheme.drawOutline(g, cx - r, cy - r, r * 2, r * 2, on ? 0xFFFFFFFF : UiTheme.BRASS_DARK);
             }
             case "dial" -> {
-                // the number stays clear of the output pin, whichever way the part is turned
+
                 int pin = (int) zoom, turn = Math.floorMod(part.rot, 4);
                 int left = x + (turn == 2 ? pin : 2), right = x + w - (turn == 0 ? pin : 2);
                 int top = y + (turn == 3 ? pin : 2), bottom = y + h - (turn == 1 ? pin : 2);
@@ -489,7 +481,7 @@ final class CircuitRenderer {
             }
             case "hex" -> {
                 String hex = String.format("%02X", liveVal & 255);
-                int from = part.rot % 4 == 0 ? (int) zoom : 4; // clear of the input pin
+                int from = part.rot % 4 == 0 ? (int) zoom : 4;
                 g.fill(x + from, y + 3, x + w - 2, y + h - 3, 0xFF101311);
                 g.drawString(font, hex, x + (from + w - 2 - font.width(hex)) / 2, cy - 4, UiTheme.SIGNAL, false);
             }
@@ -497,6 +489,16 @@ final class CircuitRenderer {
                 String txt = String.valueOf(liveVal & 255);
                 g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF101311);
                 g.drawString(font, txt, cx - font.width(txt) / 2, cy - 4, UiTheme.OK, false);
+            }
+            case "probe16" -> {
+                String txt = String.valueOf(liveVal);
+                float scale = Math.min(1, (w - 4f) / font.width("65535"));
+                g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF101311);
+                g.pose().pushPose();
+                g.pose().translate(x + w / 2f, y + h / 2f, 0);
+                g.pose().scale(scale, scale, 1);
+                g.drawString(font, txt, -font.width(txt) / 2, -4, UiTheme.OK, false);
+                g.pose().popPose();
             }
             case "terminal" -> {
                 int sx = x + 3, sy = y + 3, sw = w - 6, sh = h - 6;
@@ -542,6 +544,16 @@ final class CircuitRenderer {
                     drawCentered(g, font, "PIX", cx, cy, UiTheme.SIGNAL);
                 }
             }
+            case "picture16" -> {
+                int sw = w - 6, sh = Math.min(h - 6, sw * 5 / 8), sx = x + 3, sy = y + (h - sh) / 2;
+                g.fill(sx, sy, sx + sw, sy + sh, 0xFF0A1014);
+                UiTheme.drawOutline(g, sx, sy, sw, sh, UiTheme.BRASS_DARK);
+                if (screenMem != null && sw >= 16 && sh >= 10) {
+                    Tones.draw(g, screenMem, sx + 1, sy + 1, sw - 2, sh - 2);
+                } else {
+                    drawCentered(g, font, "GFX", cx, cy, UiTheme.SIGNAL);
+                }
+            }
             case "not", "not8" -> {
                 drawGateNot(g, cx, cy, Math.min(w, h) / 3, true);
                 if (t.equals("not8") && zoom >= 10) {
@@ -563,9 +575,9 @@ final class CircuitRenderer {
             }
             case "clock" -> {
                 int r = Math.max(4, Math.min(w, h) / 4);
-                cy = y + h - r; // below the pin names
+                cy = y + h - r;
                 int col = liveVal != 0 ? UiTheme.SIGNAL : UiTheme.TEXT;
-                // square wave symbol
+                // ##square-wave-symbol
                 UiTheme.drawLine(g, cx - r, cy + r / 2, cx - r / 2, cy + r / 2, col);
                 UiTheme.drawLine(g, cx - r / 2, cy + r / 2, cx - r / 2, cy - r / 2, col);
                 UiTheme.drawLine(g, cx - r / 2, cy - r / 2, cx + r / 2, cy - r / 2, col);
@@ -573,7 +585,7 @@ final class CircuitRenderer {
                 UiTheme.drawLine(g, cx + r / 2, cy + r / 2, cx + r, cy + r / 2, col);
             }
             default -> {
-                // IC notch on top for chips & complex parts
+
                 if (part.isChip() || (spec != null && spec.w() >= 6)) {
                     g.fill(cx - 3, y + 1, cx + 3, y + 3, UiTheme.PANEL_DEEP);
                 }
@@ -614,14 +626,14 @@ final class CircuitRenderer {
         int s = Math.max(4, r);
         int lx = cx - s;
         int rx = cx + s - (bubble ? 2 : 0);
-        // back curve
+        // ##back-curve
         UiTheme.drawLine(g, lx, cy - s + 1, lx + 2, cy, UiTheme.TEXT);
         UiTheme.drawLine(g, lx + 2, cy, lx, cy + s - 1, UiTheme.TEXT);
         if (xor) {
             UiTheme.drawLine(g, lx - 3, cy - s + 1, lx - 1, cy, UiTheme.BRASS_LIGHT);
             UiTheme.drawLine(g, lx - 1, cy, lx - 3, cy + s - 1, UiTheme.BRASS_LIGHT);
         }
-        // front shield
+        // ##front-shield
         UiTheme.drawLine(g, lx, cy - s + 1, cx, cy - s + 1, UiTheme.TEXT);
         UiTheme.drawLine(g, cx, cy - s + 1, rx, cy, UiTheme.TEXT);
         UiTheme.drawLine(g, lx, cy + s - 1, cx, cy + s - 1, UiTheme.TEXT);
@@ -631,23 +643,20 @@ final class CircuitRenderer {
         }
     }
 
-    /** The title is the net or pin name itself. */
     private static boolean titleIsLabel(Part part) {
         return part.type.startsWith("tag") || part.type.startsWith("pin_") || part.isChip();
     }
 
-    /** Parts that explain themselves by their symbol; pin names would only cover it. */
     private static boolean namesHidden(Part part) {
         return !part.isChip() && titleIsLabel(part) || switch (part.type) {
             case "not", "not8", "and", "and8", "nand", "or", "or8", "nor", "xor", "xnor", "xor8",
-                 "led", "switch", "button", "dial", "hex", "probe", "buzzer", "const1", "const8",
+                 "led", "switch", "button", "dial", "hex", "probe", "probe16", "buzzer", "const1", "const8", "const16",
                  "battery", "ground", "resistor", "pot", "capacitor", "diode", "diode_led",
                  "rs_in", "rs_ain", "rs_out", "rs_aout", "link_in", "link_out", "link_aout", "sensor" -> true;
             default -> false;
         };
     }
 
-    /** Fits the title between the pins and their names; shrinks it when there is little room. */
     private static void drawTitle(GuiGraphics g, Font font, Part part, PartSpec spec, int x, int y, int w, int h, double zoom) {
         boolean names = zoom >= 11.0 && !namesHidden(part);
         int left = 2;
@@ -685,9 +694,10 @@ final class CircuitRenderer {
         return switch (part.type) {
             case "const1" -> Integer.toString(part.param & 1);
             case "const8" -> String.format("0x%02X", part.param & 255);
-            case "tag", "tag4", "tag8" -> part.label.isEmpty() ? "TAG" : part.label;
-            case "pin_in", "pin_in4", "pin_in8" -> part.label.isEmpty() ? "IN" : part.label;
-            case "pin_out", "pin_out4", "pin_out8" -> part.label.isEmpty() ? "OUT" : part.label;
+            case "const16" -> String.format("0x%04X", part.param & 0xFFFF);
+            case "tag", "tag4", "tag8", "tag16" -> part.label.isEmpty() ? "TAG" : part.label;
+            case "pin_in", "pin_in4", "pin_in8", "pin_in16" -> part.label.isEmpty() ? "IN" : part.label;
+            case "pin_out", "pin_out4", "pin_out8", "pin_out16" -> part.label.isEmpty() ? "OUT" : part.label;
             case "rs_in", "rs_ain" -> "RS>";
             case "rs_out", "rs_aout" -> ">RS";
             case "link_in" -> "WL>";
@@ -789,7 +799,7 @@ final class CircuitRenderer {
                                    List<Netlist.Issue> issues) {
         for (Netlist.Issue issue : issues) {
             int cx = toScreenX(viewX, camX, zoom, issue.x() + 0.5);
-            int cy = toScreenY(viewY, camY, zoom, issue.y()) - 6; // above the cell: the pin itself must stay visible
+            int cy = toScreenY(viewY, camY, zoom, issue.y()) - 6;
             boolean err = issue.level() == Netlist.Level.ERROR;
             int col = err ? UiTheme.ERROR : UiTheme.WARN;
             g.fill(cx - 5, cy - 5, cx + 5, cy + 5, col);

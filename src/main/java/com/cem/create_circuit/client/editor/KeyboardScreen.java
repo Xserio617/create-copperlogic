@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-/** Typing for the Circuit Keyboard. It sits low, so a Screen in the world stays in view. */
 final class KeyboardScreen extends Screen {
 
     private final BlockPos pos;

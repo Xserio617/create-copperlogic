@@ -14,7 +14,6 @@ import java.util.function.IntBinaryOperator;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** Every logic gate with its table, its moving picture and something to build from it. */
 final class AdvancedLogic {
 
     private static final IntBinaryOperator AND = (a, b) -> a & b, OR = (a, b) -> a | b, XOR = (a, b) -> a ^ b,
@@ -45,8 +44,6 @@ final class AdvancedLogic {
         mux8.see(mux).see(tri8);
         return List.of(not, and, or, nand, nor, xor, xnor, tri, mux, not8, and8, or8, xor8, tri8, mux8);
     }
-
-    // ---- topics: one bit
 
     private static Topic not() {
         return Topic.part("not", "not")
@@ -127,7 +124,6 @@ final class AdvancedLogic {
                 .note("wrong");
     }
 
-    /** What all gates with two inputs have in common, up to the practice board. */
     private static Topic gate(String id, IntBinaryOperator rule, Consumer<Stage> last) {
         return rest(Topic.part(id, id).scene("scene", press(id, rule, 0, 0, false), press(id, rule, 1, 0, true), press(id, rule, 1, 1, false), last));
     }
@@ -184,8 +180,6 @@ final class AdvancedLogic {
                 .example("alu_slice")
                 .note("wrong");
     }
-
-    // ---- topics: eight bits
 
     private static Topic not8() {
         return Topic.part("not8", "not")
@@ -296,7 +290,7 @@ final class AdvancedLogic {
                 .note("wrong");
     }
 
-    // ---- boards
+    // ##boards
 
     private static Draft draft(String name, int size) {
         return new Draft(name, size, Examples.SOURCE);
@@ -321,7 +315,6 @@ final class AdvancedLogic {
         return d.design;
     }
 
-    /** One gate on each input that turns it round, and a third one behind them. */
     private static Design crossedBoard(String type) {
         Draft d = draft("Three gates", 0);
         Part a = named(d, "switch", 2, 4, "A"), b = named(d, "switch", 2, 14, "B");
@@ -367,7 +360,6 @@ final class AdvancedLogic {
         return d.design;
     }
 
-    /** Two sources on one line, each with its own EN: also nobody or both at once. */
     private static Design twoSources(String type) {
         boolean one = type.equals("tri");
         Draft d = draft("One line", 0);
@@ -430,7 +422,6 @@ final class AdvancedLogic {
         return d.design;
     }
 
-    /** Four numbers on one line; the decoder lets exactly one of them speak. */
     private static Design bus() {
         Draft d = draft("Bus of four", 1);
         Part n = named(d, "dial", 2, 14, "N x16"), half = d.add("nibbles", 8, 13), dec = d.add("dec4", 15, 13), split = d.add("split8", 22, 8);
@@ -463,8 +454,6 @@ final class AdvancedLogic {
         return d.design;
     }
 
-    // ---- pictures: one bit
-
     private interface At {
         int of(double t);
     }
@@ -481,7 +470,6 @@ final class AdvancedLogic {
         return value > 0 ? LIVE : COPPER;
     }
 
-    /** A wire of which the first part, from 0 to 1, carries the new signal already. */
     private static void signal(Stage s, double reach, double... at) {
         s.wire(COPPER, at);
         double length = 0;
@@ -499,7 +487,6 @@ final class AdvancedLogic {
         }
     }
 
-    /** How far a signal has come: a new 1 runs along, a 0 is there at once. */
     private static double reach(int before, int after, double v) {
         return before == after ? after : after > 0 ? v : v > 0 ? 0 : 1;
     }
@@ -516,7 +503,6 @@ final class AdvancedLogic {
         s.item(of(Items.IRON_DOOR), 128, 48 - 24 * Math.max(0, open), 34);
     }
 
-    /** One switch of a gate is clicked and the change runs through to the lamp. */
     private static Consumer<Stage> press(String id, IntBinaryOperator rule, int a, int b, boolean second) {
         return all -> {
             Stage s = all.at(all.loop(4.5));
@@ -554,7 +540,6 @@ final class AdvancedLogic {
         };
     }
 
-    /** Water in the tank gives a 1; the warning lamp wants to know when there is none. */
     private static void emptyTank(Stage all) {
         Stage s = all.at(all.loop(6));
         double level = Math.max(0, 0.9 - s.t * 0.36) + 0.9 * s.go(4.8, 0.8);
@@ -574,7 +559,6 @@ final class AdvancedLogic {
         lamp(s, water == 0);
     }
 
-    /** Two switches in the world that are on for a while, a gate, and what it moves. */
     private static Consumer<Stage> story(String pic, IntBinaryOperator rule, double seconds, double aOn, double aOff, double bOn, double bOff, Result result) {
         return all -> {
             Stage s = all.at(all.loop(seconds));
@@ -599,7 +583,6 @@ final class AdvancedLogic {
         };
     }
 
-    /** Two machines run out; when both stand still NOR says so. */
     private static void quiet(Stage all) {
         Stage s = all.at(all.loop(6));
         double[] stop = {1.6, 3};
@@ -619,9 +602,6 @@ final class AdvancedLogic {
         lamp(s, y == 1);
     }
 
-    // ---- pictures: gates made of gates
-
-    /** A small gate of 20 x 20; its inputs are 5 above and below its middle. */
     private static void mini(Stage s, String pic, double x, double y) {
         s.box(x - 10, y - 10, 20, 20, 0xFF121412);
         s.box(x - 9, y - 9, 18, 18, 0xFF3C423E);
@@ -725,9 +705,6 @@ final class AdvancedLogic {
         };
     }
 
-    // ---- pictures: the third state
-
-    /** A buffer drawn as the contact it is: closed while EN is on. */
     private static void buffer(Stage s, double x, double y, double w, double h, int a, int en, boolean values) {
         double left = x - w / 2, right = x + w / 2, top = y - h / 4;
         Draw.block(s, null, null, x, y, w, h, "A EN", "Y", values ? a : -1, values ? en : -1);
@@ -766,7 +743,6 @@ final class AdvancedLogic {
         };
     }
 
-    /** Two buffers on one line. A click at {@code click} seconds, on the lower EN if negative; 0 is none. */
     private static Consumer<Stage> shared(boolean wide, At aAt, At enA, At bAt, At enB, double click) {
         return all -> {
             Stage s = all.at(all.loop(4.4));
@@ -799,9 +775,6 @@ final class AdvancedLogic {
         };
     }
 
-    // ---- pictures: selectors
-
-    /** The points of a railway: A goes through while S is off, B while it is on. */
     private static Consumer<Stage> select(boolean wide, int from, boolean press) {
         return all -> {
             double click = 1.6;
@@ -836,7 +809,6 @@ final class AdvancedLogic {
         };
     }
 
-    /** Three selectors pick one of four numbers. */
     private static void choice(Stage s) {
         int k = turn(s, 4), s0 = k & 1, s1 = k >> 1;
         int[] numbers = {16, 64, 128, 255};
@@ -864,9 +836,6 @@ final class AdvancedLogic {
         s.wire(LIVE, x - 9, from, x, from, x, y, x + 9, y);
     }
 
-    // ---- pictures: eight bits
-
-    /** A hand clicks a dial a few times, 16 each, and the result follows. A negative b leaves out the second input. */
     private static void turn(Stage all, String name, String pic, IntBinaryOperator rule, int start, int b, int clicks) {
         Stage s = all.at(all.loop(clicks * 0.8 + 3));
         int done = (int) Math.clamp((s.t - 0.2) / 0.8, 0, clicks), a = start + 16 * done, y = rule.applyAsInt(a, b);
@@ -889,17 +858,14 @@ final class AdvancedLogic {
         s.pic("hand", 16 + 16 * (1 - near), ay + 8 + 14 * (1 - near) - (done > 0 && s.t < last + 0.18 ? 2 : 0));
     }
 
-    /** The columns are worked out one after the other. */
     private static Consumer<Stage> all(String sign, IntBinaryOperator rule, int a, int b) {
         return s -> calculation(s, sign, rule, a, b, (int) Math.clamp((s.loop(7) - 0.5) / 0.5, 0, 8));
     }
 
-    /** A counts up and the result follows at once. */
     private static Consumer<Stage> counting(String sign, IntBinaryOperator rule, int b) {
         return s -> calculation(s, sign, rule, (int) (s.t * 2.5) % 256, b, 9);
     }
 
-    /** @param done finished columns; the next one has a frame, 9 is a result without any frame or waiting */
     private static void calculation(Stage s, String sign, IntBinaryOperator rule, int a, int b, int done) {
         boolean two = b >= 0;
         int y = rule.applyAsInt(a, b), ready = Math.min(done, 8);
@@ -932,7 +898,6 @@ final class AdvancedLogic {
         }
     }
 
-    /** One light after the other goes on and its worth is added. */
     private static void worth(Stage all) {
         Stage s = all.at(all.loop(6));
         int[] sums = {0, 32, 48, 52, 53};

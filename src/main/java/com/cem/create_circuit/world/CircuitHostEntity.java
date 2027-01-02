@@ -34,7 +34,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/** Shared by the single board and the rack: holds cards, energy and their running circuits. */
 public abstract class CircuitHostEntity extends BlockEntity
         implements BoardRunner.Host, BusNetwork.Host, IHaveGoggleInformation {
 
@@ -52,11 +51,10 @@ public abstract class CircuitHostEntity extends BlockEntity
     private int energy;
     private int age;
     private boolean unloaded;
-    /** False until the signal that was saved has been compared with what the circuits say now. */
+
     private boolean settled;
     private boolean turned;
 
-    /** Takes energy only. Handing it back out would let two storages push it back and forth forever. */
     private final IEnergyStorage input = new IEnergyStorage() {
         @Override
         public int receiveEnergy(int amount, boolean simulate) {
@@ -150,7 +148,7 @@ public abstract class CircuitHostEntity extends BlockEntity
         }
     }
 
-    // running
+    // ##running
 
     public BoardRunner runner(int slot) {
         if (slot < 0 || slot >= runners.length || !(level instanceof ServerLevel) || !ready(slot)) {
@@ -186,13 +184,13 @@ public abstract class CircuitHostEntity extends BlockEntity
             }
         }
         if (any) {
-            // state is written with the chunk; without this an idle looking chunk would not be saved
+
             level.blockEntityChanged(worldPosition);
         }
         if (!settled && !waited) {
             settled = true;
             updateRedstone();
-            if (turned) { // even the same signals now go through other blocks
+            if (turned) {
                 turned = false;
                 for (Direction d : Direction.values()) {
                     level.updateNeighborsAt(worldPosition.relative(d), getBlockState().getBlock());
@@ -241,7 +239,7 @@ public abstract class CircuitHostEntity extends BlockEntity
         }
     }
 
-    // client view
+    // ##client-view
 
     public byte[] panel(int slot) {
         return panels[slot];
@@ -258,7 +256,6 @@ public abstract class CircuitHostEntity extends BlockEntity
         }
     }
 
-    /** See {@link BoardRunner#why()}. */
     public byte[] why(int slot) {
         return why[slot];
     }
@@ -283,7 +280,7 @@ public abstract class CircuitHostEntity extends BlockEntity
             tooltip.add(Component.literal("     ").append(Component.translatable("status.create_circuit."
                             + (ready(i) ? statuses[i].name().toLowerCase(Locale.ROOT) : "unsoldered"))
                     .withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.GOLD)));
-            // a full rack would cover the screen
+
             if (ready(i) && (cards.size() == 1 || sneaking)) {
                 WhyText.add(tooltip, ref, why[i]);
             }
@@ -291,17 +288,15 @@ public abstract class CircuitHostEntity extends BlockEntity
         return shown;
     }
 
-    // on a vehicle
+    // ##on-a-vehicle
 
     private MovingBoards.Ride ride;
 
-    /** Runs without a place in the world, as cargo of a contraption. */
     void board(MovingBoards.Ride ride) {
         this.ride = ride;
         setLevel(ride.context().world);
     }
 
-    /** One tick aboard; clients are not told, they keep the picture from the start of the ride. */
     void rideTick() {
         runners().forEach(BoardRunner::tick);
     }
@@ -348,7 +343,7 @@ public abstract class CircuitHostEntity extends BlockEntity
         return ride == null ? Vessels.way(level, worldPosition.getCenter(), way) : ride.context().rotation.apply(way);
     }
 
-    // circuit host
+    // ##circuit-host
 
     @Override
     public ServerLevel level() {
@@ -368,7 +363,7 @@ public abstract class CircuitHostEntity extends BlockEntity
     @Override
     public boolean draw(int fe) {
         if (ride != null) {
-            return true; // the vehicle feeds its boards
+            return true;
         }
         if (energy < fe) {
             return false;
@@ -382,7 +377,6 @@ public abstract class CircuitHostEntity extends BlockEntity
         updateRedstone();
     }
 
-    /** The block was turned; its entity learns that only after the block, so the signals follow in the next tick. */
     void turned() {
         turned = true;
         settled = false;
@@ -390,7 +384,7 @@ public abstract class CircuitHostEntity extends BlockEntity
 
     private void updateRedstone() {
         if (ride != null) {
-            return; // the blocks around it are cargo and feel nothing
+            return;
         }
         int[] now = new int[6];
         for (Direction d : Direction.values()) {
@@ -406,16 +400,15 @@ public abstract class CircuitHostEntity extends BlockEntity
         }
         System.arraycopy(now, 0, redstone, 0, 6);
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-        // the carrying block passes a signal on, like behind a lever
+
         level.updateNeighborsAt(worldPosition.relative(front().getOpposite()), getBlockState().getBlock());
     }
 
-    /** Signal towards a neighbour in the given world direction. */
     public int signal(Direction towards) {
         return redstone[towards.ordinal()];
     }
 
-    // storage
+    // ##storage
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -497,7 +490,6 @@ public abstract class CircuitHostEntity extends BlockEntity
         }
     }
 
-    /** First screen part of a slot, for display links and computers. */
     public List<String> text(int slot) {
         BoardRunner r = runner(slot);
         if (r == null) {

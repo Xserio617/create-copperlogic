@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Holds eight finished boards that share one bus and one energy buffer. */
 public final class RackBlock extends HostBlock implements IWrenchable {
 
     public static final MapCodec<RackBlock> CODEC = simpleCodec(RackBlock::new);
@@ -70,7 +69,6 @@ public final class RackBlock extends HostBlock implements IWrenchable {
         return new Entity(pos, state);
     }
 
-    /** Slot under the cursor, counted from the left, or -1 beside the front. */
     private static int slot(BlockState state, BlockPos pos, BlockHitResult hit) {
         Direction front = state.getValue(FACING);
         if (hit.getDirection() != front) {

@@ -55,7 +55,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The Engineer's Table: opens the editor and keeps all unfinished drawings. The creative one gives finished boards. */
 public final class TableBlock extends BaseEntityBlock implements IWrenchable {
 
     public static final MapCodec<TableBlock> CODEC = simpleCodec(TableBlock::new);
@@ -66,7 +65,6 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    /** Whether the table there gives finished boards instead of printed paper. */
     public static boolean creative(BlockGetter level, BlockPos pos) {
         return level.getBlockState(pos).is(Reg.CREATIVE_TABLE.get());
     }
@@ -114,7 +112,6 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Any item that carries a design can be laid on the table to edit a copy of it. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
@@ -131,7 +128,6 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** A drawing inside the item: its name and where the {@link DesignLibrary} keeps it. */
     public record Kept(String name, String id) {
         public static final Codec<Kept> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Kept::name), Codec.STRING.fieldOf("id").forGetter(Kept::id)).apply(i, Kept::new));
@@ -139,7 +135,6 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
                 ByteBufCodecs.STRING_UTF8, Kept::name, ByteBufCodecs.STRING_UTF8, Kept::id, Kept::new);
     }
 
-    /** In creative mode blocks drop nothing, but drawings are work. */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof Entity table && !table.drafts.isEmpty()) {
@@ -148,7 +143,6 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** The same for a Wrench. */
     @Override
     public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
@@ -183,7 +177,6 @@ public final class TableBlock extends BaseEntityBlock implements IWrenchable {
             super(Reg.TABLE_ENTITY.get(), pos, state);
         }
 
-        /** Tells two drawings apart without sending them; never 0. */
         public static int mark(byte[] drawing) {
             int h = Arrays.hashCode(drawing);
             return h == 0 ? 1 : h;

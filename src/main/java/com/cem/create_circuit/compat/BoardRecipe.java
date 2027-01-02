@@ -20,20 +20,14 @@ import net.neoforged.neoforge.items.IItemHandler;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Printing and etching in a basin. The data pack recipes say what is needed and are what recipe viewers
- * show; before a machine runs one, it is replaced by a copy whose result carries the design.
- */
 public final class BoardRecipe extends BasinRecipe {
 
-    /** The printed design that has to lie in the basin; it is not used up. Null when etching. */
     private CircuitRef stamp;
 
     private BoardRecipe(ProcessingRecipeParams params) {
         super(params);
     }
 
-    /** Replaces the plain recipes in a list of matches; those without a design to carry are dropped. */
     public static List<Recipe<?>> carryDesigns(BasinBlockEntity basin, List<Recipe<?>> matches) {
         List<Recipe<?>> out = new ArrayList<>(matches.size());
         for (Recipe<?> r : matches) {
@@ -48,7 +42,6 @@ public final class BoardRecipe extends BasinRecipe {
         return out;
     }
 
-    /** Someone may have taken the design out while the machine was running. */
     public boolean ready(BasinBlockEntity basin) {
         return stamp == null || stamp.equals(find(basin, Reg.PCB_DESIGN.get()));
     }

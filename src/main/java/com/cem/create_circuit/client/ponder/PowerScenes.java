@@ -23,7 +23,6 @@ import net.minecraft.world.phys.Vec3;
 
 import static com.cem.create_circuit.client.ponder.Stage.at;
 
-/** Wires, generators, motor, switches, resistor, high voltage and socket. */
 final class PowerScenes {
 
     private PowerScenes() {
@@ -89,7 +88,6 @@ final class PowerScenes {
         s.end();
     }
 
-    /** Drawings hang behind the blocks, in this plane. */
     private static final double BACK = 4.5;
 
     static void rectifier(SceneBuilder builder, SceneBuildingUtil util) {
@@ -124,7 +122,6 @@ final class PowerScenes {
         s.end();
     }
 
-    /** Two swings of a voltage in the air above the blocks; {@code kind} 1 folds the lower halves up. */
     private static void wave(Stage s, double from, double to, int kind, PonderPalette color, int ticks) {
         int steps = 32;
         Vec3 last = null;
@@ -138,11 +135,10 @@ final class PowerScenes {
         }
     }
 
-    /** The symbol of a diode on a line: an arrow that points to a bar. */
     private static void diode(Stage s, Vec3 from, Vec3 to, PonderPalette color, int ticks) {
         Vec3 along = to.subtract(from).normalize().scale(0.25), across = new Vec3(-along.y, along.x, 0);
         Vec3 middle = from.add(to).scale(0.5), tip = middle.add(along), base = middle.subtract(along);
-        // Ponder knows a line by its start, so no two may begin at the same point
+
         Vec3[][] lines = {{middle, from}, {tip, to}, {base.add(across), tip}, {base.subtract(across), base.add(across)},
                 {tip.subtract(across.scale(0.01)), base.subtract(across)}, {tip.add(across), tip.subtract(across)}};
         for (Vec3[] line : lines) {

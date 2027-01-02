@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** One command per line; blocks run until their {@code end}. */
 final class Parser {
 
     private static final Token EOL = new Token(Kind.SYMBOL, "", 0, 0);
@@ -20,7 +19,7 @@ final class Parser {
     static final Set<String> COMMANDS = new TreeSet<>(Set.of("output", "print", "wait", "stop", "power", "if", "else",
             "end", "while", "forever", "repeat", "define", "for", "list", "table", "big", "import", "break", "return", "send", "go"));
     private static final int MAX_NESTING = 32;
-    /** Signs in one value and "else if" in one chain; far more than fits on a line or in a processor. */
+
     private static final int MAX_SIGNS = 200, MAX_CHAIN = 500;
 
     private final List<List<Token>> lines = new ArrayList<>();
@@ -29,20 +28,23 @@ final class Parser {
     private final List<Table> tables = new ArrayList<>();
     private final List<Big> bigs = new ArrayList<>();
     private final List<Library.Import> imports = new ArrayList<>();
-    /** Names of all defined commands, also of those further down. */
+
     private final Set<String> own = new HashSet<>();
     private List<Token> now = List.of();
     private int row = -1;
     private int col;
     private int nesting;
-    /** Of values in brackets, counted apart from the blocks around them. */
+
     private int brackets;
     private int signs;
     private int chain;
     private int loops;
     private boolean inDefine;
 
-    private Parser(String source) {
+    private final boolean wide;
+
+    private Parser(String source, boolean wide) {
+        this.wide = wide;
         for (String line : source.split("\n", -1)) {
             List<Token> tokens = new ArrayList<>(Lexer.tokens(line));
             tokens.removeIf(t -> t.kind() == Kind.COMMENT);
@@ -59,21 +61,19 @@ final class Parser {
         }
     }
 
-    static Program parse(String source) {
-        Parser p = new Parser(source);
+    static Program parse(String source, boolean wide) {
+        Parser p = new Parser(source, wide);
         List<Stmt> main = p.block(0, null);
         return new Program(main, p.defines, p.lists, p.tables, p.bigs, p.imports);
     }
 
-    /** What one line asks for, or null when it is something else. */
     static Library.Import imported(String text, int line) {
-        Parser p = new Parser(text);
+        Parser p = new Parser(text, false);
         p.nextLine();
         p.row = line - 1;
         return p.accept("import") ? p.imported() : null;
     }
 
-    /** {@code import "author/screen" 1.2 as s}, from behind the first word. */
     private Library.Import imported() {
         if (peek().kind() != Kind.TEXT) {
             throw unexpected();
@@ -94,7 +94,7 @@ final class Parser {
         return new Library.Import(name, version, as, row + 1);
     }
 
-    // lines
+    // ##lines
 
     private boolean nextLine() {
         do {
@@ -121,7 +121,6 @@ final class Parser {
         return new Problem(row + 1, message);
     }
 
-    /** What stands here instead of what was expected. */
     private Problem unexpected() {
         Token t = peek();
         if (t.kind() == Kind.BAD) {
@@ -142,12 +141,8 @@ final class Parser {
         }
     }
 
-    // commands
+    // ##commands
 
-    /**
-     * Reads commands up to {@code end}, which it leaves consumed; {@code else} stays for the caller.
-     * {@code opener} is null for the program itself.
-     */
     private List<Stmt> block(int openedAt, String opener) {
         List<Stmt> out = new ArrayList<>();
         if (++nesting > MAX_NESTING) {
@@ -226,7 +221,6 @@ final class Parser {
         inDefine = false;
     }
 
-    /** {@code big a, b = 1000}; a first value is stored where the line stands. */
     private void big(List<Stmt> out) {
         do {
             String name = name();
@@ -238,11 +232,10 @@ final class Parser {
         endOfLine();
     }
 
-    /** A value that is known already and has to fit one place of RAM; null when it is not known. */
     private Integer small() {
-        Integer value = CodeGen.constant(expr());
-        if (value != null && value > 255) {
-            throw problem("range:" + value);
+        Integer value = CodeGen.constant(expr(), false, wide);
+        if (value != null && value > (wide ? 65535 : 255)) {
+            throw problem(range() + value);
         }
         return value;
     }
@@ -258,7 +251,6 @@ final class Parser {
         lists.add(new Room(name, size, row + 1));
     }
 
-    /** The values may go on in the next line after a comma. */
     private void table() {
         col++;
         int line = row + 1;
@@ -333,7 +325,7 @@ final class Parser {
                 return new Stmt(line, body);
             }
             if (peek() != EOL && !own.contains(t.text()) && t.text().indexOf('.') < 0) {
-                // "prnt x" is a misspelled command, not a call
+
                 Set<String> known = new TreeSet<>(COMMANDS);
                 known.addAll(own);
                 throw new Problem(line, CodeGen.hint("word", t.text(), known));
@@ -392,7 +384,7 @@ final class Parser {
                 expect("to");
                 Expr to = expr();
                 Expr step = accept("step") ? expr() : null;
-                if (step != null && Integer.valueOf(0).equals(CodeGen.constant(step))) {
+                if (step != null && Integer.valueOf(0).equals(CodeGen.constant(step, false, wide))) {
                     throw problem("step:");
                 }
                 endOfLine();
@@ -422,7 +414,6 @@ final class Parser {
         return new Stmt(line, body);
     }
 
-    /** {@code send 3, x}; the channel comes first, as in {@code output 0 = x}. */
     private Send send() {
         int start = col;
         if (accept("(")) {
@@ -439,7 +430,6 @@ final class Parser {
         return new Send(channel, expr());
     }
 
-    /** {@code go 120, 64, -300}, with or without brackets. */
     private Go go() {
         boolean bracket = accept("(");
         int x = place();
@@ -453,7 +443,6 @@ final class Parser {
         return new Go(x, y, z);
     }
 
-    /** A whole number that may be large and below zero. */
     private int place() {
         boolean minus = accept("-");
         Token t = peek();
@@ -467,12 +456,11 @@ final class Parser {
                 return minus ? -v : v;
             }
         } catch (NumberFormatException e) {
-            // too long or not a number
+
         }
         throw problem("place:");
     }
 
-    /** {@code beep 3, 5} and {@code beep(3, 5)} mean the same. */
     private List<Expr> arguments() {
         if (peek() == EOL) {
             return List.of();
@@ -486,7 +474,7 @@ final class Parser {
                     return inside;
                 }
             } catch (Problem e) {
-                // the bracket belongs to the first value, as in beep (a + b) * 2
+
             }
             col = start;
             brackets = depth;
@@ -502,7 +490,6 @@ final class Parser {
         return out;
     }
 
-    /** Values up to the closing bracket; the opening one is read already. */
     private List<Expr> bracketed() {
         if (accept(")")) {
             return List.of();
@@ -520,7 +507,7 @@ final class Parser {
         List<Stmt> no = List.of();
         if (accept("else")) {
             if (accept("if")) {
-                // "else if" shares the end of the first if
+
                 int at = row + 1;
                 if (++chain > MAX_CHAIN) {
                     throw problem("nested:");
@@ -576,7 +563,7 @@ final class Parser {
         throw t.kind() == Kind.BAD ? unexpected() : problem("port:" + (count - 1));
     }
 
-    // values
+    // ##values
 
     private Expr expr() {
         if (brackets == 0) {
@@ -701,6 +688,10 @@ final class Parser {
         throw unexpected();
     }
 
+    private String range() {
+        return wide ? "range_wide:" : "range:";
+    }
+
     private int number(String s) {
         int v;
         try {
@@ -708,10 +699,10 @@ final class Parser {
                     : s.startsWith("0b") ? Integer.parseInt(s.substring(2), 2) : Integer.parseInt(s);
         } catch (NumberFormatException e) {
             boolean big = s.chars().allMatch(c -> c >= '0' && c <= '9');
-            throw problem((big ? "range:" : "number:") + s);
+            throw problem((big ? range() : "number:") + s);
         }
         if (v > 65535) {
-            throw problem("range:" + s);
+            throw problem(range() + s);
         }
         return v;
     }

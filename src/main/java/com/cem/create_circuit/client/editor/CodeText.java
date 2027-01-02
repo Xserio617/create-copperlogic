@@ -10,7 +10,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 
-/** The text of a program while it is edited: cursor, selection and undo. */
 final class CodeText {
 
     private static final List<String> OPENERS = List.of("if", "else", "while", "forever", "repeat", "for", "define");
@@ -23,12 +22,12 @@ final class CodeText {
     private List<String> lines = new ArrayList<>();
     private int line;
     private int col;
-    /** Other end of the selection; equal to the cursor when nothing is selected. */
+
     private int fromLine;
     private int fromCol;
     private final Deque<State> undo = new ArrayDeque<>();
     private final Deque<State> redo = new ArrayDeque<>();
-    /** Letters typed in a row are undone together. */
+
     private boolean typing;
 
     CodeText(String text) {
@@ -59,7 +58,7 @@ final class CodeText {
         return lines.size() == 1 && lines.getFirst().isEmpty();
     }
 
-    // cursor
+    // ##cursor
 
     void moveTo(int toLine, int toCol, boolean select) {
         line = Math.clamp(toLine, 0, lines.size() - 1);
@@ -99,7 +98,7 @@ final class CodeText {
         }
     }
 
-    // selection
+    // ##selection
 
     boolean selecting() {
         return line != fromLine || col != fromCol;
@@ -159,7 +158,7 @@ final class CodeText {
         return b.append('\n').append(lines.get(endLine()), 0, endCol()).toString();
     }
 
-    // changes
+    // ##changes
 
     private void remember() {
         undo.push(new State(List.copyOf(lines), line, col));
@@ -189,7 +188,6 @@ final class CodeText {
         return true;
     }
 
-    /** Puts text in place of the selection. */
     void insert(String text) {
         remember();
         replace(text);
@@ -221,7 +219,6 @@ final class CodeText {
         typing = true;
     }
 
-    /** A new line starts below the last one, one step further in after a line that opens a block. */
     void newLine(boolean wrench) {
         String before = lines.get(startLine()).substring(0, startCol());
         List<Lexer.Token> tokens = wrench ? Lexer.tokens(before) : List.of();
@@ -229,7 +226,6 @@ final class CodeText {
         insert("\n" + (wrench ? indent(before) : "") + (opens ? STEP : ""));
     }
 
-    /** Moves the selected lines in, or puts blanks at the cursor. */
     void tab(boolean back) {
         if (!back && startLine() == endLine()) {
             insert(STEP);
@@ -282,7 +278,6 @@ final class CodeText {
         return s.substring(0, s.length() - s.stripLeading().length());
     }
 
-    /** "end" and "else" move back out as soon as they are written. */
     private void outdent() {
         String cur = lines.get(line);
         String word = cur.strip().toLowerCase(Locale.ROOT);

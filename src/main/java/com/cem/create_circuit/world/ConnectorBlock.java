@@ -11,7 +11,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Two insulators on a foot, to lead wires along walls and over roofs. */
 public final class ConnectorBlock extends ElectricBlock.Standing {
 
     public ConnectorBlock(Properties properties) {

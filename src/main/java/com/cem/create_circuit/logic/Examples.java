@@ -8,10 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Ready designs, ordered from the first lamp to a computer built from registers. */
 public final class Examples {
 
-    /** Chip references that start with this prefix are built in and never stored in a world. */
     public static final String PREFIX = "ex:";
 
     private static final Map<String, Supplier<Design>> MAKERS = new LinkedHashMap<>();
@@ -61,7 +59,6 @@ public final class Examples {
         MAKERS.put("computer", Examples::computer);
     }
 
-    /** Resolves only built-in chips. */
     public static final DesignSource SOURCE = ref -> ref.startsWith(PREFIX) ? get(ref.substring(PREFIX.length())) : null;
 
     private Examples() {
@@ -71,7 +68,6 @@ public final class Examples {
         return Collections.unmodifiableSet(MAKERS.keySet());
     }
 
-    /** The shared instance; copy it before changing anything. */
     public static synchronized Design get(String id) {
         Design d = READY.get(id);
         if (d == null) {
@@ -88,7 +84,7 @@ public final class Examples {
         return new Draft(name, size, SOURCE);
     }
 
-    // first steps
+    // ##first-steps
 
     private static Design lamp() {
         Draft d = draft("Lamp", 0);
@@ -147,7 +143,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Gated 1-bit D-latch built purely from five NAND gates. */
     private static Design nandReg1() {
         Draft d = draft("1-bit NAND register", 0);
         Part data = d.add("switch", 1, 4).label("data");
@@ -182,7 +177,7 @@ public final class Examples {
         Part clk = d.add("clock", 2, 13).param(20);
         Part cnt = d.add("counter8", 9, 11);
         Part bits = d.add("split8", 19, 9);
-        // eight steps: green for three, yellow for one, then the other road
+
         Part last = d.add("and", 28, 8).label("last step");
         Part early = d.add("not", 28, 13);
         Part first = d.add("not", 28, 18).label("main road");
@@ -204,7 +199,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** The right pair of numbers opens; turn the constants to choose your own. */
     private static Design combinationLock() {
         Draft d = draft("Combination lock", 1);
         Part a = d.add("dial", 3, 5).label("first");
@@ -231,7 +225,7 @@ public final class Examples {
         return d.design;
     }
 
-    // automation
+    // ##automation
 
     private static Design tankKeeper() {
         Draft d = draft("Tank keeper", 0);
@@ -268,7 +262,7 @@ public final class Examples {
             Part led = d.add("led", 51, 4 + i * 2).param(i % 4);
             d.wire(split, "" + i, led, "A");
         }
-        // light 8 would be dark: jump back to zero through the reset input
+
         Part hi = d.add("split8", 41, 20);
         d.tag(dec, "HI", "high").tag(hi, "D", "high").tag(hi, "0", "wrap").tag(cnt, "RST", "wrap");
         return d.design;
@@ -304,7 +298,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Remembers which floors were called until the lift has been there. */
     private static Design elevatorCall() {
         Draft d = draft("Elevator calls", 1);
         String[] floors = {"white", "yellow", "red"};
@@ -327,9 +320,9 @@ public final class Examples {
         return d.design;
     }
 
-    // gates
+    // ##gates
 
-    // volts and amps
+    // ##volts-and-amps
 
     private static Design firstLed() {
         Draft d = draft("Battery and LED", 0);
@@ -340,7 +333,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** The capacitor fills through the resistor until the gate turns over and empties it again. */
     private static Design rcBlinker() {
         Draft d = draft("Capacitor blinker", 0);
         Part ohms = d.add("resistor", 11, 3).param(10_000);
@@ -366,7 +358,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Each transistor switches the other one off through a capacitor, which then runs empty. */
     private static Design transistorBlinker() {
         Draft d = draft("Two-transistor flasher", 1);
         Part battery = d.add("battery", 2, 6).rot(1);
@@ -398,7 +389,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** One-bit adder from nine NAND gates; also a chip for {@link #adder4}. */
     private static Design fullAdder() {
         Draft d = draft("Full adder", 1);
         Part a = d.add("pin_in", 1, 4).label("A");
@@ -444,7 +434,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Every flip-flop halves the frequency of the one before it. */
     private static Design counter4() {
         Draft d = draft("4-bit counter", 1);
         Part sw = d.add("switch", 1, 7).label("run");
@@ -469,27 +458,23 @@ public final class Examples {
         return d.add("chip:" + PREFIX + id, x, y).label(label);
     }
 
-    /**
-     * One bit of memory from NAND gates. The first latch follows the input while the clock is low, the
-     * second one takes over when it rises, so the output changes exactly once per clock.
-     */
     private static Design bitRegister() {
         Draft d = draft("1-bit register", 1);
         Part in = d.add("pin_in", 1, 4).label("D");
         Part en = d.add("pin_in", 1, 11).label("EN");
         Part clk = d.add("pin_in", 1, 29).label("CLK");
-        // keep the old bit unless EN is set
+
         Part take = d.add("nand", 9, 4);
         Part off = d.add("not", 6, 14);
         Part keep = d.add("nand", 13, 14);
         Part next = d.add("nand", 18, 6).label("next");
-        // first latch
+        // ##first-latch
         Part low = d.add("not", 9, 28);
         Part a = d.add("nand", 25, 5);
         Part b = d.add("nand", 25, 14);
         Part q1 = d.add("nand", 32, 5);
         Part n1 = d.add("nand", 32, 14).label("first");
-        // second latch
+        // ##second-latch
         Part e = d.add("nand", 39, 5);
         Part f = d.add("nand", 39, 14);
         Part q2 = d.add("nand", 46, 5);
@@ -523,7 +508,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** One bit of an arithmetic unit. S1 S0: 00 add, 01 subtract, 10 AND, 11 OR. */
     private static Design aluSlice() {
         Draft d = draft("ALU slice", 1);
         Part a = d.add("pin_in", 1, 5).label("A");
@@ -562,7 +546,7 @@ public final class Examples {
         for (int i = 0; i < 8; i++) {
             Part bit = chip(d, "alu_slice", 32 + i / 4 * 21, 5 + i % 4 * 14, "bit " + i);
             d.tag(sa, "" + i, "a" + i).tag(sb, "" + i, "b" + i).tag(bit, "A", "a" + i).tag(bit, "B", "b" + i)
-                    // subtracting is adding the inverse and one
+
                     .tag(bit, "CI", i == 0 ? "s0" : "c" + i).tag(bit, "S0", "s0").tag(bit, "S1", "s1")
                     .tag(bit, "Y", "y" + i).tag(sum, "" + i, "y" + i);
             if (i < 7) {
@@ -574,7 +558,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Switches on exactly one of eight lines. */
     private static Design decoder3() {
         Draft d = draft("3-bit decoder", 1);
         Part in = d.add("pin_in4", 1, 14).label("A");
@@ -596,7 +579,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Program counter: one step further on every clock, or to TO when JUMP is set. */
     private static Design gateCounter() {
         Draft d = draft("Program counter", 2);
         Part to = d.add("pin_in4", 2, 10).label("TO");
@@ -623,7 +605,7 @@ public final class Examples {
                 d.tag(next, "B", i == 1 ? "q0" : "c" + i);
             }
             if (i > 1) {
-                // all lower bits are one: carry into this bit
+
                 Part carry = d.add("and", 28, y + 6);
                 d.tag(carry, "A", i == 2 ? "q0" : "c2").tag(carry, "B", "q" + (i - 1)).tag(carry, "Y", "c" + i);
             }
@@ -631,18 +613,13 @@ public final class Examples {
         return d.design;
     }
 
-    /** Instructions of {@link #gateCpu}: high half of the byte. */
     private static final int LDA = 0, LDB = 1, ADDA = 2, SUBB = 3, SHOW = 4, GOTO = 5, GOTO_C = 6, SIGNAL = 7;
 
-    /**
-     * A processor in which even the program memory is made of gates: eight constants that take turns on
-     * one shared line. The program counts through the Fibonacci numbers.
-     */
     private static Design gateCpu() {
         int[][] program = {{LDA, 1}, {LDB, 0}, {SHOW, 0}, {ADDA, 0}, {GOTO_C, 7}, {SUBB, 0}, {GOTO, 2}, {SIGNAL, 0}};
         String[] names = {"A = ", "B = ", "A = A + B", "B = A - B", "show A", "go to ", "carry: ", "signal"};
         Draft d = draft("Processor from gates", 2);
-        // program memory
+        // ##program-memory
         for (int i = 0; i < 8; i++) {
             int y = 4 + i * 5;
             int op = program[i][0];
@@ -652,7 +629,7 @@ public final class Examples {
             Part gate = d.add("tri8", 14, y);
             d.wire(cell, "Y", gate, "A").tag(gate, "EN", "line" + i).tag(gate, "Y", "code");
         }
-        // clock and reset
+        // ##clock-and-reset
         Part run = d.add("switch", 2, 48).label("stop");
         Part go = d.add("not", 8, 47);
         Part clk = d.add("clock", 15, 47).param(4);
@@ -664,7 +641,7 @@ public final class Examples {
         d.wire(run, "Y", go, "A").wire(go, "Y", clk, "EN").tag(clk, "CLK", "clk")
                 .wire(up, "Y", wake, "A").wire(wake, "Y", cold, "A").wire(cold, "Y", reset, "A").wire(again, "Y", reset, "B")
                 .tag(reset, "Y", "reset");
-        // which line, which instruction
+
         Part pc = chip(d, "gate_counter", 31, 4, "program counter");
         Part line = chip(d, "decoder3", 42, 3, "line");
         Part nib = d.add("nibbles", 31, 24);
@@ -675,7 +652,7 @@ public final class Examples {
         for (int i = 0; i < 8; i++) {
             d.tag(line, "" + i, "line" + i).tag(op, "" + i, kinds[i]);
         }
-        // steering
+        // ##steering
         Part writeA = d.add("or", 59, 3);
         Part writeB = d.add("or", 59, 9);
         Part number = d.add("or", 59, 15);
@@ -686,7 +663,7 @@ public final class Examples {
                 .tag(number, "A", "lda").tag(number, "B", "ldb").tag(number, "Y", "number")
                 .tag(ifCarry, "A", "gotoc").tag(ifCarry, "B", "carry").tag(ifCarry, "Y", "goto if")
                 .tag(jump, "A", "goto").tag(jump, "B", "goto if").tag(jump, "Y", "jump");
-        // data path
+        // ##data-path
         Part low = d.add("const8", 29, 46).param(15);
         Part arg = d.add("and8", 36, 44).label("number");
         Part a = chip(d, "register8", 36, 36, "A");
@@ -701,7 +678,7 @@ public final class Examples {
                 .tag(alu, "A", "A").tag(alu, "B", "B").tag(alu, "S0", "sub").wire(zero, "Y", alu, "S1")
                 .wire(alu, "Y", pick, "A").tag(pick, "B", "arg8").tag(pick, "S", "number").tag(pick, "Y", "data")
                 .tag(alu, "CO", "co").tag(carry, "D", "co").tag(carry, "EN", "add").tag(carry, "CLK", "clk").tag(carry, "Q", "carry");
-        // front panel
+        // ##front-panel
         Part shown = chip(d, "register8", 80, 26, "display");
         Part hex = d.add("hex", 90, 28).label("result");
         Part hexA = d.add("hex", 82, 4).label("A");
@@ -715,7 +692,7 @@ public final class Examples {
         return d.design;
     }
 
-    // processor
+    // ##processor
 
     private static Part program(Part mcu, String source) {
         Assembler.Result r = Assembler.assemble(source);
@@ -726,14 +703,13 @@ public final class Examples {
     }
 
     public static Part wrench(Part mcu, String source) {
-        Wrench.Result r = Wrench.compile(source);
+        Wrench.Result r = Wrench.compile(source, mcu.type.equals("mcu16"));
         if (!r.ok()) {
             throw new IllegalStateException("line " + r.errorLine() + ": " + r.error());
         }
         return mcu.text(Wrench.HEADER + source).data(r.code());
     }
 
-    /** Also printed in the handbook. */
     public static final String TANK_PROGRAM = """
             # keep the tank between 20 and 90
             forever
@@ -807,7 +783,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Also printed in the handbook. */
     public static final String PASSWORD_PROGRAM = """
             table secret = "BRASS"
             list typed 5
@@ -897,7 +872,6 @@ public final class Examples {
         return d.design;
     }
 
-    /** Real interactive CLI shell on MCU: reads live grid power (PWRV/PWRL/PWRO) and switches bulbs (PACT). */
     private static Design powerTerminal() {
         Draft d = draft("Power terminal", 1);
         Part kb = d.add("keyboard", 2, 4);
@@ -1338,45 +1312,39 @@ public final class Examples {
         return d.design;
     }
 
-    // the computer
+    // ##the-computer
 
-    // instruction kinds of the computer: high nibble of the first ROM
     private static final int IMM = 0x10, MEM = 0x20, STORE = 0x30, JMP = 0x40, JC = 0x50, JZ = 0x60, PRINT = 0x70, FLIP = 0x80;
-    // arithmetic operations of alu8: low nibble
+
     private static final int ADD = 0, SUB = 1, LOAD = 8;
 
-    /**
-     * An 8-bit computer without the ready-made processor: program counter, two program ROMs, RAM,
-     * accumulator, flags and a decoder. It prints the Fibonacci numbers and flips a redstone output
-     * after every run.
-     */
     private static Design computer() {
         int a = 0, b = 1, sum = 2, tens = 3, hundreds = 4, n = 5;
         int[][] code = {
                 {IMM | LOAD, 0}, {STORE, a}, {IMM | LOAD, 1}, {STORE, b},
-                // 4: next number, split into digits
+
                 {MEM | LOAD, a}, {STORE, n}, {IMM | LOAD, 0}, {STORE, hundreds}, {STORE, tens},
-                // 9: hundreds
+
                 {MEM | LOAD, n}, {IMM | SUB, 100}, {JC, 17}, {STORE, n},
                 {MEM | LOAD, hundreds}, {IMM | ADD, 1}, {STORE, hundreds}, {JMP, 9},
-                // 17: tens
+
                 {MEM | LOAD, n}, {IMM | SUB, 10}, {JC, 25}, {STORE, n},
                 {MEM | LOAD, tens}, {IMM | ADD, 1}, {STORE, tens}, {JMP, 17},
-                // 25: print without leading zeros
+
                 {MEM | LOAD, hundreds}, {JZ, 30}, {IMM | ADD, '0'}, {PRINT, 0}, {JMP, 32},
                 {MEM | LOAD, tens}, {JZ, 35},
                 {MEM | LOAD, tens}, {IMM | ADD, '0'}, {PRINT, 0},
                 {MEM | LOAD, n}, {IMM | ADD, '0'}, {PRINT, 0}, {IMM | LOAD, ' '}, {PRINT, 0},
-                // 40: a, b = b, a + b; stop when it no longer fits into eight bits
+
                 {MEM | LOAD, a}, {MEM | ADD, b}, {JC, 48}, {STORE, sum},
                 {MEM | LOAD, b}, {STORE, a}, {MEM | LOAD, sum}, {JMP, 51},
-                // 48: end of the run
+
                 {IMM | LOAD, 10}, {PRINT, 0}, {FLIP, 53},
-                // 51
+                // ##51
                 {STORE, b}, {JMP, 4},
                 {JMP, 0}, {JMP, 0},
         };
-        // the end of a run falls through to 51; go around it
+
         code[50] = new int[]{JMP, 53};
         code[53] = new int[]{FLIP, 0};
         byte[] op = new byte[code.length];
@@ -1449,10 +1417,6 @@ public final class Examples {
         return d.design;
     }
 
-    /**
-     * Modular 8-bit CPU built from Control Unit + Register File + ALU with flags (Z/C/N/V) + Flag Register + Counter + ROM.
-     * Program: R0 = 5, R0 = R0 + 10 (= 15), OUT R0 -> hex, HLT -> green LED.
-     */
     private static Design modularCpu() {
         Draft d = draft("Modular CPU", 2);
         Part clk = d.add("clock", 6, 2).param(2);
@@ -1460,10 +1424,10 @@ public final class Examples {
         Part runClk = d.add("and", 28, 2);
         Part pc = d.add("counter8", 6, 12).label("PC");
         Part opRom = d.add("rom", 20, 12).label("OP").data(new byte[]{
-                (byte) 0x1E, // 0: ALU_IMM PASS_B (R0 = 5)
-                (byte) 0x10, // 1: ALU_IMM ADD    (R0 = R0 + 10 -> 15)
-                (byte) 0x90, // 2: OUT            (latch result)
-                (byte) 0xF0  // 3: HLT
+                (byte) 0x1E,
+                (byte) 0x10,
+                (byte) 0x90,
+                (byte) 0xF0
         });
         Part argRom = d.add("rom", 20, 26).label("ARG").data(new byte[]{5, 10, 0, 0});
         Part cu = d.add("control_unit", 36, 12).label("CU");
@@ -1478,30 +1442,30 @@ public final class Examples {
         Part r0n = d.add("nibbles", 14, 38);
         d.wire(r0c, "Y", r0n, "D").tag(r0n, "LO", "r0");
 
-        // Clock gating on HLT
+        // ##clock-gating-on-hlt
         d.tag(cu, "HLT", "hlt").tag(notHlt, "A", "hlt").wire(notHlt, "Y", runClk, "A")
                 .wire(clk, "CLK", runClk, "B").tag(runClk, "Y", "clk");
-        // PC & ROMs
+
         d.tag(pc, "CLK", "clk").tag(pc, "D", "arg").tag(pc, "LD", "pcld").tag(pc, "Q", "pc")
                 .tag(opRom, "A", "pc").tag(argRom, "A", "pc")
                 .tag(opRom, "Q", "op").tag(argRom, "Q", "arg");
-        // Control Unit
+        // ##control-unit
         d.tag(cu, "OP", "op").tag(cu, "F", "flags").tag(cu, "CLK", "clk")
                 .tag(cu, "ALU", "aluop").tag(cu, "RWE", "rwe").tag(cu, "PCLD", "pcld")
                 .tag(cu, "IMM", "imm").tag(cu, "OUT", "out");
-        // Register File (R0 -> A, R0 -> B, write back Y -> R0)
+
         d.tag(rf, "RS1", "r0").tag(rf, "RS2", "r0").tag(rf, "RD", "r0")
                 .tag(rf, "D", "y").tag(rf, "WE", "rwe").tag(rf, "CLK", "clk")
                 .tag(rf, "A", "ra").tag(rf, "B", "rb");
-        // B operand mux (RB vs ARG)
+
         d.tag(mux, "A", "rb").tag(mux, "B", "arg").tag(mux, "S", "imm").tag(mux, "Y", "bval");
-        // ALU and Flag Register
+        // ##alu-and-flag-register
         d.tag(alu, "A", "ra").tag(alu, "B", "bval").tag(alu, "OP", "aluop")
                 .tag(alu, "Y", "y").tag(alu, "Z", "fz").tag(alu, "C", "fc")
                 .tag(alu, "N", "fn").tag(alu, "V", "fv");
         d.tag(flg, "Z", "fz").tag(flg, "C", "fc").tag(flg, "N", "fn").tag(flg, "V", "fv")
                 .tag(flg, "WE", "rwe").tag(flg, "CLK", "clk").tag(flg, "F", "flags");
-        // Output register + Hex + Halt LED
+
         d.tag(outReg, "D", "ra").tag(outReg, "EN", "out").tag(outReg, "CLK", "clk")
                 .wire(outReg, "Q", hex, "A");
         d.tag(hltLed, "A", "hlt");

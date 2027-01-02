@@ -14,12 +14,10 @@ import java.util.List;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** Parts that touch the world around the board. */
 final class AdvancedWorld {
 
-    /** What the setting of a side means, see {@link com.cem.create_circuit.world.Side}. */
     private static final int BACK = 1, LEFT = 2, RIGHT = 3, TOP = 4;
-    /** Modes of the sensor, shifted to where its setting keeps them. */
+
     private static final int FLUID = 1 << 3, LIGHT = 8 << 3;
     private static final int DARK_RED = 0xFF5A1D16, STONE = 0xFF6A6E6C, STONE_EDGE = 0xFF454A48, CABLE = 0xFF3C423E;
     private static final String[] WAVES = {"wave_1", "wave_2", "wave_3"};
@@ -33,7 +31,7 @@ final class AdvancedWorld {
                 sensor(), speed(), busIn(), busOut(), msgOut(), msgIn(), codeOut(), codeIn(), course(), dataIn());
     }
 
-    // ---- drawing
+    // ##drawing
 
     private static ItemStack of(ItemLike item) {
         return new ItemStack(item);
@@ -43,13 +41,11 @@ final class AdvancedWorld {
         s.item(Reg.example("lamp"), x, y, size);
     }
 
-    /** {@link Draw#block} with the id of the part above it. */
     private static void part(Stage s, String id, String pic, double x, double y, double w, double h, String in, String out, int... values) {
         Draw.block(s, null, pic, x, y, w, h, in, out, values);
         s.text(id, x, y - h / 2 - 6, MUTED, 0.7);
     }
 
-    /** Redstone dust between things; it glows and runs while there is a signal. */
     private static void dust(Stage s, boolean on, double... at) {
         s.wire(on ? RED : DARK_RED, at);
         if (on) {
@@ -57,7 +53,6 @@ final class AdvancedWorld {
         }
     }
 
-    /** Fifteen bars, one for each step of the strength; 60 wide. */
     private static void strength(Stage s, int value, double x, double y) {
         for (int i = 0; i < 15; i++) {
             double h = 3 + i * 0.6;
@@ -102,7 +97,6 @@ final class AdvancedWorld {
         }
     }
 
-    /** The ribbon cable with its first four channels; a value may travel in one of them. */
     private static void cable(Stage s, double x0, double x1, double y, int lane, String value, double way) {
         s.box(x0, y - 12, x1 - x0, 24, CABLE);
         for (int i = 0; i < 4; i++) {
@@ -115,7 +109,6 @@ final class AdvancedWorld {
         }
     }
 
-    /** Runs from 0 to 15 and stays there for a moment. */
     private static int climb(Stage s) {
         return Math.min(15, (int) (s.loop(6) / 0.32));
     }
@@ -124,7 +117,7 @@ final class AdvancedWorld {
         return (1 - Math.cos(s.t * speed)) / 2;
     }
 
-    // ---- boards
+    // ##boards
 
     private static Draft draft(String name) {
         return new Draft(name, 0, Examples.SOURCE);
@@ -160,7 +153,6 @@ final class AdvancedWorld {
         return d.design;
     }
 
-    /** A dial stands in for the lever, so that the table can be worked out. */
     private static Design timesSixteen() {
         Draft d = draft("Times 16");
         Part dial = d.add("dial", 2, 8).label("S x16");
@@ -223,7 +215,6 @@ final class AdvancedWorld {
         return d.design;
     }
 
-    /** A dial instead of the sensor and a lamp instead of the pump. */
     private static Design pumpTrial() {
         Draft d = draft("Pump trial");
         Part level = d.add("dial", 2, 8).label("tank").param(64);
@@ -299,7 +290,7 @@ final class AdvancedWorld {
         return d.design;
     }
 
-    // ---- sides
+    // ##sides
 
     private static Topic sides() {
         return Topic.of("world_sides", "rs_in")
@@ -369,7 +360,7 @@ final class AdvancedWorld {
         s.at(t % 3).hand(x, 42, 0.9);
     }
 
-    // ---- redstone
+    // ##redstone
 
     private static Topic redstoneIn() {
         return Topic.part("rs_in", "rs_in")
@@ -531,7 +522,7 @@ final class AdvancedWorld {
         int v = (int) Math.round(swing(s, 0.8) * 15);
         part(s, "byte", null, 58, 42, 40, 40, "LO HI", "D", 0, v, v * 16);
         s.text("x16", 58, 42, TEXT, 0.8);
-        // the angle is the speed summed up, so the gear never jumps
+
         s.pic("gear", 131, 42, 0.9, 110 * (s.t - Math.sin(s.t * 0.8) / 0.8));
     }
 
@@ -579,7 +570,7 @@ final class AdvancedWorld {
         strength(s, v >> 4, 76, 72);
     }
 
-    // ---- links
+    // ##links
 
     private static Topic linkIn() {
         return Topic.part("link_in", "link_in")
@@ -637,7 +628,6 @@ final class AdvancedWorld {
         part(s, "link_in", "link_in", 102, 42, 36, 40, "", "Y S", 1, 11);
     }
 
-    /** The two places of the frequency in the window of the part. */
     private static void slots(Stage s, boolean second) {
         double t = s.loop(4);
         boolean set = t > 1.2;
@@ -758,7 +748,7 @@ final class AdvancedWorld {
         s.text("12", 134, 42, LIVE, 1.5);
     }
 
-    // ---- sensor
+    // ##sensor
 
     private static Topic sensor() {
         return Topic.part("sensor", "sensor")
@@ -851,7 +841,7 @@ final class AdvancedWorld {
         }
     }
 
-    // ---- speed
+    // ##speed
 
     private static Topic speed() {
         return Topic.part("speed_out", "speed_out")
@@ -913,7 +903,6 @@ final class AdvancedWorld {
         s.pic("gear", 130, 42, 1, Math.min(s.loop(5), 2) * 160);
     }
 
-    /** What belongs around the controller; the newest of the things falls into its place. */
     private static void build(Stage s, int things) {
         s.pic("gear", 20, 56, 0.9, s.t * 60);
         s.pic("shaft", 43, 56);
@@ -928,7 +917,7 @@ final class AdvancedWorld {
         }
     }
 
-    // ---- bus
+    // ##bus
 
     private static Topic busIn() {
         return Topic.part("bus_in", "wiring")
@@ -1047,9 +1036,8 @@ final class AdvancedWorld {
         s.text(dead ? "0" : "87", 128, 42, dead ? MUTED : LIVE, 1.6);
     }
 
-    // ---- from board to board
+    // ##from-board-to-board
 
-    /** Two boards on a cable, and what travels from the left one to the right one. */
     private static void mail(Stage s, String pic, boolean back) {
         double t = s.loop(3), way = Math.clamp((t - 0.4) / 1.8, 0, 1);
         cable(s, 34, 118, 42, -1, null, 0);
@@ -1149,7 +1137,7 @@ final class AdvancedWorld {
                 .note("wrong");
     }
 
-    // ---- numbers from other mods
+    // ##numbers-from-other-mods
 
     private static Topic dataIn() {
         return Topic.part("data_in", "chip")

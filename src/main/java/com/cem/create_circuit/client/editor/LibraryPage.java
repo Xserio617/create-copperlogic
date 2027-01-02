@@ -16,7 +16,6 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The page of the program window with the player's libraries and the command line for them. */
 final class LibraryPage {
 
     static final Shelf SHELF = new Shelf(FMLPaths.GAMEDIR.get().resolve("copperlogic").resolve("libraries"));
@@ -39,7 +38,6 @@ final class LibraryPage {
         this.window = window;
     }
 
-    /** Reads the shelf again; files may have been put there by hand. */
     void open() {
         all = SHELF.all();
         scroll = Math.clamp(scroll, 0, Math.max(0, all.size() - 1));

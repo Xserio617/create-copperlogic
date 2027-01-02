@@ -1,0 +1,27 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/zinc"
+    },
+    {
+      "tag": "c:gunpowders"
+    },
+    {
+      "item": "create_circuit:silica_powder"
+    },
+    {
+      "item": "create_circuit:silica_powder"
+    },
+    {
+      "tag": "c:dusts/glowstone"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_circuit:phosphor_powder",
+      "count": 4
+    }
+  ],
+  "heat_requirement": "heated"
+}

@@ -29,13 +29,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Hung from one terminal to another with two clicks. Bare wire joins single terminals; a cord and a
- * high-voltage line join plus to plus and minus to minus at once.
- */
 public final class WireItem extends Item {
 
-    /** Where the first click was. */
     public record Start(BlockPos pos, int terminal) {
         public static final Codec<Start> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(Start::pos),
@@ -51,7 +46,6 @@ public final class WireItem extends Item {
         this.kind = kind;
     }
 
-    /** The terminal a click means; a pair always starts at the plus side of a pair. */
     public int aim(BlockEntity be, Vec3 hit) {
         int terminal = Ports.nearest(be, hit);
         return kind.cores == 2 ? terminal & ~1 : terminal;
@@ -97,7 +91,6 @@ public final class WireItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    /** Sneaking and clicking into the air lets go of the first end. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

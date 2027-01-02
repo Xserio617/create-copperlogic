@@ -13,19 +13,18 @@ import net.minecraft.sounds.SoundEvents;
 
 import java.util.Locale;
 
-/** Sets the turns of both windings of a transformer and shows what they do to the voltage right now. */
 final class TransformerScreen extends ValueScreen {
 
     private static final int COPPER_LIGHT = 0xFFD98A5C;
     private static final int WIDTH = 300, COLUMN = 82, CORE = 72, TALL = 76, SLIDER = 10, HANDLE = 7;
-    /** Ticks without a change before the block hears of it: values on the way could burn what hangs on it. */
+
     private static final int SETTLED = 6;
 
     private final BlockPos pos;
     private int high, low;
     private boolean known;
     private int unsent;
-    /** Follows the mouse: 0 for the high side, 1 for the low one, -1 for none. */
+
     private int dragged = -1;
 
     TransformerScreen(BlockPos pos) {
@@ -113,7 +112,6 @@ final class TransformerScreen extends ValueScreen {
         UiTheme.sprite(g, lit ? "knob_hover" : "knob", x - 3, y - 1, 16, 9);
     }
 
-    /** An iron core with every turn of both windings. */
     private void core(GuiGraphics g, int x, int y) {
         UiTheme.sprite(g, "core", x, y, CORE, TALL);
         winding(g, x - 3, y + TALL / 2, high);
@@ -147,7 +145,6 @@ final class TransformerScreen extends ValueScreen {
         set(dragged, TransformerBlock.TURNS - (int) Math.round(part * (TransformerBlock.TURNS - 1)));
     }
 
-    /** The half of the window counts, so nobody has to aim at the handle. */
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
         if (scrollY == 0 || mx < px || mx >= px + pw || my < py + 20 || my >= py + 106) {

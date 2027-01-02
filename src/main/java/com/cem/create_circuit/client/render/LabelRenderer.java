@@ -17,7 +17,6 @@ import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Writes the value of a part on both sides of its foot and draws its wires. */
 public class LabelRenderer<T extends ElectricBlock.Part> implements BlockEntityRenderer<T> {
 
     private static final int INK = 0xFF2B2620;
@@ -28,7 +27,6 @@ public class LabelRenderer<T extends ElectricBlock.Part> implements BlockEntityR
         font = context.getFont();
     }
 
-    /** From how the model was made to how the block stands. */
     static Quaternionf turn(BlockState state) {
         Turnable block = (Turnable) state.getBlock();
         Direction top = block.top(state), front = block.front(state);

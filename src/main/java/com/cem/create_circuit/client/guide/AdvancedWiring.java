@@ -46,7 +46,7 @@ final class AdvancedWiring {
         }
     }
 
-    // ---- tags
+    // ##tags
 
     private static Topic tag() {
         return Topic.part("tag", "wiring")
@@ -143,7 +143,6 @@ final class AdvancedWiring {
         s.text(Integer.toString(value), 118, 24, LIVE);
     }
 
-    /** Two pins of different width on one name. */
     private static void widths(Stage s, String left, String right) {
         thick(s, false, 24, 42, 44, 42);
         flag(s, "x", 58, 42, false);
@@ -198,7 +197,7 @@ final class AdvancedWiring {
         }
     }
 
-    // ---- bits
+    // ##bits
 
     private static Topic split8() {
         return Topic.part("split8", "wiring")
@@ -254,7 +253,6 @@ final class AdvancedWiring {
         return count == 8 ? "0 1 2 3 4 5 6 7" : "0 1 2 3";
     }
 
-    /** Where {@link Draw#block} puts pin i on the side of a block that is 74 high. */
     private static double row(int count, int i) {
         return 5 + 74 * (i + 0.5) / count;
     }
@@ -309,7 +307,6 @@ final class AdvancedWiring {
                 .note("wrong");
     }
 
-    /** Four lights, 8 on the left and 1 on the right. */
     private static void bits4(Stage s, int value, double x, double y) {
         for (int i = 0; i < 4; i++) {
             boolean on = (value >> 3 - i & 1) == 1;
@@ -378,7 +375,6 @@ final class AdvancedWiring {
                 .note("wrong");
     }
 
-    /** Eight bits above, their two halves as numbers below. */
     private static void halves(Stage s, int value, boolean up) {
         Draw.bits(s, value, 76, 16);
         for (int i = 0; i < 2; i++) {
@@ -447,7 +443,7 @@ final class AdvancedWiring {
         s.text("1", 60, 61, BLUE, 0.8);
     }
 
-    // ---- pins of a chip
+    // ##pins-of-a-chip
 
     private static Topic pinIn() {
         return Topic.part("pin_in", "wiring")
@@ -471,7 +467,6 @@ final class AdvancedWiring {
                 .note("wrong");
     }
 
-    /** A board seen from above. */
     private static void plate(Stage s, double x, double y, double w, double h) {
         s.box(x - w / 2, y - h / 2, w, h, DARK);
         s.box(x - w / 2 + 1, y - h / 2 + 1, w - 2, h - 2, PLATE);
@@ -587,7 +582,6 @@ final class AdvancedWiring {
                 .note("wrong");
     }
 
-    /** A number goes into a chip and comes out upside down. */
     private static void through(Stage s, int value, int most) {
         int out = value ^ most;
         Draw.block(s, "FLIP", null, 76, 42, 46, 36, "IN", "OUT");
@@ -782,9 +776,8 @@ final class AdvancedWiring {
         s.pic("cross", 84, 42, 0.9 + (s.blink(0.8) ? 0.1 : 0), 0);
     }
 
-    // ---- drawing
+    // ##drawing
 
-    /** A tag or a pin with its name on it. */
     private static void flag(Stage s, String name, double x, double y, boolean on) {
         s.box(x - 14, y - 6, 28, 12, on ? LIVE : DIM);
         s.box(x - 13, y - 5, 26, 10, WELL);
@@ -803,7 +796,6 @@ final class AdvancedWiring {
         }
     }
 
-    /** A trace for a number is wider than one for a single bit. */
     private static void thick(Stage s, boolean on, double x0, double y, double x1, double same) {
         s.wire(on ? LIVE : COPPER, x0, y - 1, x1, y - 1);
         s.wire(on ? LIVE : COPPER, x0, same + 1, x1, same + 1);
@@ -812,7 +804,7 @@ final class AdvancedWiring {
         }
     }
 
-    // ---- boards
+    // ##boards
 
     private static Draft draft(String name, int size) {
         return new Draft(name, size, Examples.SOURCE);
@@ -839,7 +831,6 @@ final class AdvancedWiring {
         return d.design;
     }
 
-    /** Every bit of a counter blinks half as fast as the one before it. */
     private static Design slower() {
         Draft d = draft("Slower and slower", 0);
         Part clock = d.add("clock", 1, 8).param(5), count = d.add("counter8", 8, 5), split = d.add("split8", 18, 2);

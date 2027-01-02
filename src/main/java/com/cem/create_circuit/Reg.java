@@ -1,5 +1,11 @@
 package com.cem.create_circuit;
 
+import com.cem.create_circuit.item.PrintItem;
+import com.cem.create_circuit.world.Print;
+import com.cem.create_circuit.world.PrintEntity;
+import com.cem.create_circuit.world.PrinterBlock;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Blocks;
 import com.cem.create_circuit.item.CableScissorsItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
@@ -96,13 +102,14 @@ import java.util.stream.Stream;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Everything this mod registers. Ids that existed before version 3 are unchanged. */
 public final class Reg {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateCircuit.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateCircuit.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateCircuit.MOD_ID);
+    private static final DeferredRegister<EntityType<?>> MOBILE =
+            DeferredRegister.create(Registries.ENTITY_TYPE, CreateCircuit.MOD_ID);
     private static final DeferredRegister<DataComponentType<?>> COMPONENTS =
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, CreateCircuit.MOD_ID);
     private static final DeferredRegister<FluidType> FLUID_TYPES =
@@ -116,62 +123,65 @@ public final class Reg {
             SOUND_LARGE_GENERATOR = sound("large_generator"), SOUND_SAW = sound("electric_saw"), SOUND_GEARBOX = sound("gearbox"),
             SOUND_PUMP = sound("hydraulic_pump"), SOUND_PRESS = sound("press_hit"), SOUND_ARM = sound("pneumatic_arm");
 
-    // components
+    // ##components
     public static final Supplier<DataComponentType<CircuitRef>> CIRCUIT = COMPONENTS.register("circuit",
             () -> DataComponentType.<CircuitRef>builder().persistent(CircuitRef.CODEC)
                     .networkSynchronized(CircuitRef.STREAM_CODEC).build());
-    /** Parts have been put on the board, but not soldered. */
+
+    public static final Supplier<DataComponentType<Print>> PRINTED = COMPONENTS.register("print",
+            () -> DataComponentType.<Print>builder().persistent(Print.CODEC)
+                    .networkSynchronized(Print.STREAM_CODEC).build());
     public static final Supplier<DataComponentType<Boolean>> FITTED = flag("fitted");
     public static final Supplier<DataComponentType<Boolean>> SOLDERED = flag("pcb_soldered");
-    /** What a remote sends on, two items written as "namespace:item|namespace:item". */
+
     public static final Supplier<DataComponentType<String>> FREQUENCY = COMPONENTS.register("frequency",
             () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
-    /** The button of a remote switches on and off instead of being held, and it is on now. */
+
     public static final Supplier<DataComponentType<Boolean>> LATCH = flag("latch"), SENDING = flag("sending");
-    /** Drawing of version 1 and 2; converted when found. */
+
     public static final Supplier<DataComponentType<CompoundTag>> LEGACY_DESIGN = COMPONENTS.register("pcb_design",
             () -> DataComponentType.<CompoundTag>builder().persistent(CompoundTag.CODEC)
                     .networkSynchronized(ByteBufCodecs.COMPOUND_TAG).build());
-    /** Only kept so that old items still load. */
+
     public static final Supplier<DataComponentType<Long>> LEGACY_ENERGY = COMPONENTS.register("pcb_energy",
             () -> DataComponentType.<Long>builder().persistent(Codec.LONG)
                     .networkSynchronized(ByteBufCodecs.VAR_LONG).build());
 
-    /** The unfinished drawings of an Engineer's Table that was picked up. */
     public static final Supplier<DataComponentType<List<TableBlock.Kept>>> DRAWINGS = COMPONENTS.register("drawings",
             () -> DataComponentType.<List<TableBlock.Kept>>builder().persistent(TableBlock.Kept.CODEC.listOf())
                     .networkSynchronized(TableBlock.Kept.STREAM_CODEC.apply(ByteBufCodecs.list())).build());
 
-    /** What the dial of a Multimeter points at. */
     public static final Supplier<DataComponentType<MultimeterItem.Mode>> METER_MODE = COMPONENTS.register("meter_mode",
             () -> DataComponentType.<MultimeterItem.Mode>builder().persistent(MultimeterItem.Mode.CODEC)
                     .networkSynchronized(ByteBufCodecs.VAR_INT.map(MultimeterItem.Mode::of, MultimeterItem.Mode::ordinal)).build());
-    /** What is on the screen of a Multimeter. */
+
     public static final Supplier<DataComponentType<String>> METER_SCREEN = COMPONENTS.register("meter_screen",
             () -> DataComponentType.<String>builder().persistent(Codec.STRING)
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
-    /** Where the needle stands: 0 at the left end, 1 at the right one. */
+
     public static final Supplier<DataComponentType<Float>> METER_NEEDLE = COMPONENTS.register("meter_needle",
             () -> DataComponentType.<Float>builder().persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
-    /** First end of the wire that is being hung. */
+
     public static final Supplier<DataComponentType<WireItem.Start>> WIRE_START = COMPONENTS.register("wire_start",
             () -> DataComponentType.<WireItem.Start>builder().persistent(WireItem.Start.CODEC)
                     .networkSynchronized(WireItem.Start.STREAM_CODEC).build());
 
     public static final TagKey<Item> COPPER_NUGGETS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "nuggets/copper"));
 
-    // blocks
+    // ##blocks
     public static final DeferredBlock<BoardBlock> BOARD = block("circuit_board", BoardBlock::new,
             machine(MapColor.COLOR_GREEN).strength(1.5f, 6).noLootTable());
     public static final DeferredBlock<TableBlock> TABLE = block("engineers_table", TableBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2, 6).sound(SoundType.WOOD).noOcclusion());
-    /** Gives finished boards at once. */
+
     public static final DeferredBlock<TableBlock> CREATIVE_TABLE = block("creative_engineers_table", TableBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2, 6).sound(SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<RackBlock> RACK = block("circuit_rack", RackBlock::new, machine(MapColor.STONE));
     public static final DeferredBlock<CableBlock> CABLE = block("ribbon_cable", CableBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.4f).sound(SoundType.WOOL).noOcclusion());
     public static final DeferredBlock<ScreenBlock> SCREEN = block("circuit_screen", ScreenBlock::new, machine(MapColor.COLOR_BLACK));
+
+    public static final DeferredBlock<ScreenBlock> TONE_SCREEN = block("tone_screen", ScreenBlock::new, machine(MapColor.COLOR_BLACK));
     public static final DeferredBlock<KeyboardBlock> KEYBOARD = block("circuit_keyboard", KeyboardBlock::new, machine(MapColor.STONE));
     public static final DeferredBlock<ModuleBlock> MODULE = block("interface_module", ModuleBlock::new, machine(MapColor.STONE));
     public static final DeferredBlock<DynamoBlock> DYNAMO = block("circuit_dynamo", DynamoBlock::new, machine(MapColor.STONE));
@@ -194,7 +204,7 @@ public final class Reg {
     public static final DeferredBlock<BatteryBankBlock> CREATIVE_BATTERY = block("creative_battery",
             p -> new BatteryBankBlock(p, BatteryBankBlock.CREATIVE), machine(MapColor.COLOR_PURPLE));
 
-    // blocks to build with
+    // ##blocks-to-build-with
     public static final DeferredBlock<Block> WORKSHOP_PLANKS = BLOCKS.registerSimpleBlock("workshop_planks", wood());
     public static final DeferredBlock<StairBlock> WORKSHOP_STAIRS = block("workshop_stairs", p -> new StairBlock(WORKSHOP_PLANKS.get().defaultBlockState(), p), wood());
     public static final DeferredBlock<SlabBlock> WORKSHOP_SLAB = block("workshop_slab", SlabBlock::new, wood());
@@ -220,10 +230,10 @@ public final class Reg {
     public static final DeferredBlock<Block> INDICATOR_PANEL = BLOCKS.registerSimpleBlock("indicator_panel", plating(MapColor.COLOR_BLACK));
     public static final DeferredBlock<Block> TIMBERED_PLASTER = BLOCKS.registerSimpleBlock("timbered_plaster", masonry(MapColor.SAND));
     public static final DeferredBlock<Block> WORKSHOP_TILES = BLOCKS.registerSimpleBlock("workshop_tiles", masonry(MapColor.COLOR_GRAY));
-    /** Create's own doors with other pictures: the first folds like its Andesite Door, the second slides like its Brass Door. */
+
     public static final DeferredBlock<SlidingDoorBlock> STEEL_FOLDING_DOOR = block("steel_folding_door", p -> SlidingDoorBlock.metal(p, true), plating(MapColor.COLOR_GRAY).noOcclusion());
     public static final DeferredBlock<SlidingDoorBlock> WORKSHOP_SLIDING_DOOR = block("workshop_sliding_door", p -> SlidingDoorBlock.metal(p, false), plating(MapColor.COLOR_GRAY).noOcclusion());
-    /** The workshop wood of every other tree: the plain one is spruce. */
+
     public static final List<DeferredBlock<? extends Block>> TIMBER = Stream.of(
             timber("jungle", Blocks.JUNGLE_PLANKS),
             timber("oak", Blocks.OAK_PLANKS),
@@ -236,7 +246,7 @@ public final class Reg {
             timber("crimson", Blocks.CRIMSON_PLANKS),
             timber("warped", Blocks.WARPED_PLANKS))
             .<DeferredBlock<? extends Block>>flatMap(List::stream).toList();
-    /** These come as stairs and slabs too. */
+
     public static final List<DeferredBlock<Block>> SHAPED = List.of(MACHINE_PLATING, DARK_PLATING, HAZARD_PLATING, STEEL_PLATING, CORRUGATED_PLATING, WORKSHOP_PLASTER,
             COPPER_PLATING, BRASS_PLATING, TREAD_PLATING, CONCRETE_PANEL, WORKSHOP_BRICKS, WORKSHOP_TILES);
     public static final List<DeferredBlock<StairBlock>> STAIRS = SHAPED.stream().map(b -> BLOCKS.register(b.getId().getPath() + "_stairs",
@@ -252,6 +262,7 @@ public final class Reg {
     public static final DeferredBlock<MeterBlock> AMMETER = block("ammeter", p -> new MeterBlock(p, true), machine(MapColor.STONE));
     public static final DeferredBlock<DashboardGaugeBlock> DASHBOARD_GAUGE = block("dashboard_gauge", DashboardGaugeBlock::new, machine(MapColor.COLOR_CYAN));
     public static final DeferredBlock<GaugePanelBlock> GAUGE_PANEL = block("gauge_panel", GaugePanelBlock::new, machine(MapColor.GOLD));
+    public static final DeferredBlock<PrinterBlock> PRINTER = block("printer", PrinterBlock::new, machine(MapColor.COLOR_GRAY).noOcclusion());
     public static final DeferredBlock<SpeakerBlock> SPEAKER = block("speaker", SpeakerBlock::new, wood().noOcclusion());
     public static final DeferredBlock<ElectricMixerBlock> ELECTRIC_MIXER = block("electric_mixer", ElectricMixerBlock::new, machine(MapColor.COLOR_ORANGE));
     public static final DeferredBlock<ElectricSawBlock> ELECTRIC_SAW = block("electric_saw", ElectricSawBlock::new, machine(MapColor.COLOR_ORANGE));
@@ -276,18 +287,16 @@ public final class Reg {
     public static final DeferredBlock<ElectricBulbBlock> ROUND_BULB = bulb("round_bulb", ElectricBulbBlock.ROUND);
     public static final DeferredBlock<ElectricBulbBlock> TWISTER_BULB = bulb("twister_bulb", ElectricBulbBlock.TWISTER);
 
-    // liquids: one bucket of acid etches five plates and leaves one bucket of spent acid
     public static final Liquid ETCHING_ACID = Liquid.acid("etching_acid", MapColor.COLOR_LIGHT_GREEN, 2, 20, 80, FLUID_TYPES, FLUIDS, BLOCKS, ITEMS);
     public static final Liquid SPENT_ACID = Liquid.acid("spent_acid", MapColor.TERRACOTTA_GREEN, 1, 40, 30, FLUID_TYPES, FLUIDS, BLOCKS, ITEMS);
 
-    /** What the Hydraulic Press works with. */
     public static final Liquid MOLTEN_ROSIN = Liquid.syrup("molten_rosin", MapColor.COLOR_ORANGE, FLUID_TYPES, FLUIDS, BLOCKS, ITEMS);
 
-    // block entities
+    // ##block-entities
     public static final Supplier<BlockEntityType<BoardEntity>> BOARD_ENTITY = entity("circuit_board", BoardEntity::new, BOARD);
     public static final Supplier<BlockEntityType<TableBlock.Entity>> TABLE_ENTITY = entity("engineers_table", TableBlock.Entity::new, TABLE, CREATIVE_TABLE);
     public static final Supplier<BlockEntityType<RackBlock.Entity>> RACK_ENTITY = entity("circuit_rack", RackBlock.Entity::new, RACK);
-    public static final Supplier<BlockEntityType<ScreenBlock.Entity>> SCREEN_ENTITY = entity("circuit_screen", ScreenBlock.Entity::new, SCREEN);
+    public static final Supplier<BlockEntityType<ScreenBlock.Entity>> SCREEN_ENTITY = entity("circuit_screen", ScreenBlock.Entity::new, SCREEN, TONE_SCREEN);
     public static final Supplier<BlockEntityType<ModuleBlock.Entity>> MODULE_ENTITY = entity("interface_module", ModuleBlock.Entity::new, MODULE);
     public static final Supplier<BlockEntityType<DynamoBlock.Entity>> DYNAMO_ENTITY = entity("circuit_dynamo", DynamoBlock.Entity::new, DYNAMO);
     public static final Supplier<BlockEntityType<AlternatorBlock.Entity>> ALTERNATOR_ENTITY = entity("alternator", AlternatorBlock.Entity::new, ALTERNATOR);
@@ -302,6 +311,10 @@ public final class Reg {
             () -> BlockEntityType.Builder.of(MeterBlock.Entity::new, VOLTMETER.get(), AMMETER.get()).build(null));
     public static final Supplier<BlockEntityType<DashboardGaugeBlock.Entity>> DASHBOARD_GAUGE_ENTITY = entity("dashboard_gauge", DashboardGaugeBlock.Entity::new, DASHBOARD_GAUGE);
     public static final Supplier<BlockEntityType<GaugePanelBlock.Entity>> GAUGE_PANEL_ENTITY = entity("gauge_panel", GaugePanelBlock.Entity::new, GAUGE_PANEL);
+    public static final Supplier<BlockEntityType<PrinterBlock.Entity>> PRINTER_ENTITY = entity("printer", PrinterBlock.Entity::new, PRINTER);
+    public static final Supplier<EntityType<PrintEntity>> PRINT_ENTITY = MOBILE.register("print",
+            () -> EntityType.Builder.<PrintEntity>of(PrintEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE).build("print"));
     public static final Supplier<BlockEntityType<SpeakerBlock.Entity>> SPEAKER_ENTITY = entity("speaker", SpeakerBlock.Entity::new, SPEAKER);
     public static final Supplier<BlockEntityType<ElectricMixerBlock.Entity>> ELECTRIC_MIXER_ENTITY = entity("electric_mixer", ElectricMixerBlock.Entity::new, ELECTRIC_MIXER);
     public static final Supplier<BlockEntityType<ElectricSawBlock.Entity>> ELECTRIC_SAW_ENTITY = entity("electric_saw", ElectricSawBlock.Entity::new, ELECTRIC_SAW);
@@ -326,12 +339,12 @@ public final class Reg {
     public static final Supplier<BlockEntityType<InsulatorBlock.Entity>> INSULATOR_ENTITY = entity("high_voltage_insulator", InsulatorBlock.Entity::new, INSULATOR);
     public static final Supplier<BlockEntityType<ElectricBulbBlock.Entity>> BULB_ENTITY = entity("electric_bulb", ElectricBulbBlock.Entity::new, ELECTRIC_BULB, ROUND_BULB, TWISTER_BULB);
 
-    // items: machines
     public static final DeferredItem<BlockItem> TABLE_ITEM = ITEMS.registerSimpleBlockItem(TABLE);
     public static final DeferredItem<BlockItem> CREATIVE_TABLE_ITEM = ITEMS.registerSimpleBlockItem(CREATIVE_TABLE, new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<BlockItem> RACK_ITEM = ITEMS.registerSimpleBlockItem(RACK);
     public static final DeferredItem<BlockItem> CABLE_ITEM = ITEMS.registerSimpleBlockItem(CABLE);
     public static final DeferredItem<BlockItem> SCREEN_ITEM = ITEMS.registerSimpleBlockItem(SCREEN);
+    public static final DeferredItem<BlockItem> TONE_SCREEN_ITEM = ITEMS.registerSimpleBlockItem(TONE_SCREEN);
     public static final DeferredItem<BlockItem> KEYBOARD_ITEM = ITEMS.registerSimpleBlockItem(KEYBOARD);
     public static final DeferredItem<BlockItem> MODULE_ITEM = ITEMS.registerSimpleBlockItem(MODULE);
     public static final DeferredItem<BlockItem> DYNAMO_ITEM = ITEMS.registerSimpleBlockItem(DYNAMO);
@@ -355,6 +368,8 @@ public final class Reg {
     public static final DeferredItem<BlockItem> AMMETER_ITEM = ITEMS.registerSimpleBlockItem(AMMETER);
     public static final DeferredItem<BlockItem> DASHBOARD_GAUGE_ITEM = ITEMS.registerSimpleBlockItem(DASHBOARD_GAUGE);
     public static final DeferredItem<BlockItem> GAUGE_PANEL_ITEM = ITEMS.registerSimpleBlockItem(GAUGE_PANEL);
+    public static final DeferredItem<BlockItem> PRINTER_ITEM = ITEMS.registerSimpleBlockItem(PRINTER);
+    public static final DeferredItem<PrintItem> PRINT = ITEMS.registerItem("print", PrintItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<BlockItem> SPEAKER_ITEM = ITEMS.registerSimpleBlockItem(SPEAKER);
     public static final DeferredItem<RemoteItem> REMOTE = ITEMS.registerItem("remote", p -> new RemoteItem(p.stacksTo(1)));
     public static final DeferredItem<BlockItem> ELECTRIC_MIXER_ITEM = operator(ELECTRIC_MIXER);
@@ -384,19 +399,18 @@ public final class Reg {
     public static final DeferredItem<BlockItem> BULB_ITEM = ITEMS.registerSimpleBlockItem(ELECTRIC_BULB);
     public static final DeferredItem<BlockItem> TWISTER_BULB_ITEM = ITEMS.registerSimpleBlockItem(TWISTER_BULB);
 
-    // items: production, in order of use
     public static final DeferredItem<Item> TRANSFER_PAPER = simple("transfer_paper");
     public static final DeferredItem<CircuitItem> PCB_DESIGN = ITEMS.registerItem("pcb_design", CircuitItem::new);
     public static final DeferredItem<Item> COPPER_CLAD_PLATE = simple("copper_clad_plate");
     public static final DeferredItem<CircuitItem> PATTERNED_PLATE = ITEMS.registerItem("patterned_plate", CircuitItem::new);
-    /** Flasks from before acid was a liquid. No longer made; an item drain empties them. */
+
     public static final DeferredItem<Item> OLD_ACID = simple("acid_solution");
     public static final DeferredItem<Item> OLD_SPENT_ACID = simple("spent_acid");
     public static final DeferredItem<CircuitItem> BLANK_PCB = ITEMS.registerItem("blank_pcb", CircuitItem::new);
     public static final DeferredItem<Item> DRILL_BIT = simple("drill_bit");
     public static final DeferredItem<RefillableItem> HAND_DRILL = ITEMS.registerItem("hand_drill",
             p -> new RefillableItem(p.durability(64), DRILL_BIT, 32));
-    /** The finished board; also the item form of the circuit board block. */
+
     public static final DeferredItem<CircuitBlockItem> DRILLED_PCB = ITEMS.registerItem("drilled_pcb",
             p -> new CircuitBlockItem(BOARD.get(), p));
     public static final DeferredItem<Item> PARTS_BASIC = simple("parts_basic");
@@ -405,21 +419,23 @@ public final class Reg {
     public static final DeferredItem<Item> SOLDER = simple("solder");
     public static final DeferredItem<RefillableItem> SOLDERING_IRON = ITEMS.registerItem("soldering_iron",
             p -> new RefillableItem(p.durability(64), SOLDER, 16));
-    /** Flat iron: cleans a printed pattern off a plate. */
+
     public static final DeferredItem<Item> IRON_TOOL = ITEMS.registerItem("iron_tool", p -> new Item(p.durability(128)));
     public static final DeferredItem<CableScissorsItem> CABLE_SCISSORS = ITEMS.registerItem("cable_scissors",
             p -> new CableScissorsItem(p.durability(512)));
     public static final DeferredItem<Item> ROSIN_FLUX = simple("rosin_flux");
     public static final DeferredItem<Item> SALT_CRYSTAL = simple("salt_crystal");
     public static final DeferredItem<Item> NEUTRALIZER = simple("neutralizer");
-    // raw materials of the electric machines, in order of use
+
     public static final DeferredItem<Item> SILICA_POWDER = simple("silica_powder"), SILICON = simple("silicon"), SILICON_WAFER = simple("silicon_wafer"),
             MICROCHIP = simple("microchip"), BAKELITE = simple("bakelite"), STEEL_INGOT = simple("steel_ingot"), STEEL_PLATE = simple("steel_plate"),
-            ENAMELED_WIRE = simple("enameled_wire"), LAMINATED_CORE = simple("laminated_core"), WINDING = simple("winding"), CARBON_BRUSH = simple("carbon_brush");
-    /** Shows how far a chip is. */
-    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_MICROCHIP = ITEMS.registerItem("incomplete_microchip", SequencedAssemblyItem::new);
+            ENAMELED_WIRE = simple("enameled_wire"), LAMINATED_CORE = simple("laminated_core"), WINDING = simple("winding"), CARBON_BRUSH = simple("carbon_brush"),
+            PHOSPHOR_POWDER = simple("phosphor_powder"), PICTURE_TUBE = simple("picture_tube");
+
+    public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_MICROCHIP = ITEMS.registerItem("incomplete_microchip", SequencedAssemblyItem::new),
+            INCOMPLETE_PICTURE_TUBE = ITEMS.registerItem("incomplete_picture_tube", SequencedAssemblyItem::new);
     public static final List<DeferredItem<Item>> MATERIALS = List.of(SILICA_POWDER, SILICON, SILICON_WAFER, MICROCHIP, BAKELITE, STEEL_INGOT, STEEL_PLATE,
-            ENAMELED_WIRE, LAMINATED_CORE, WINDING, CARBON_BRUSH);
+            ENAMELED_WIRE, LAMINATED_CORE, WINDING, CARBON_BRUSH, PHOSPHOR_POWDER, PICTURE_TUBE);
     public static final DeferredItem<GuideBookItem> GUIDE_BOOK = ITEMS.registerItem("guide_book",
             p -> new GuideBookItem(p.stacksTo(1)));
 
@@ -427,8 +443,8 @@ public final class Reg {
             .title(Component.translatable("itemGroup.create_circuit"))
             .icon(() -> example("blinker"))
             .displayItems((params, out) -> {
-                for (DeferredItem<?> i : List.<DeferredItem<?>>of(GUIDE_BOOK, TABLE_ITEM, CREATIVE_TABLE_ITEM, RACK_ITEM, CABLE_ITEM, SCREEN_ITEM,
-                        KEYBOARD_ITEM, MODULE_ITEM, DASHBOARD_GAUGE_ITEM, GAUGE_PANEL_ITEM, SPEAKER_ITEM, REMOTE, DYNAMO_ITEM, ALTERNATOR_ITEM, INDUSTRIAL_GENERATOR_ITEM, UTILITY_GENERATOR_ITEM, HOUSING_ITEM, RECTIFIER_ITEM,
+                for (DeferredItem<?> i : List.<DeferredItem<?>>of(GUIDE_BOOK, TABLE_ITEM, CREATIVE_TABLE_ITEM, RACK_ITEM, CABLE_ITEM, SCREEN_ITEM, TONE_SCREEN_ITEM,
+                        KEYBOARD_ITEM, MODULE_ITEM, DASHBOARD_GAUGE_ITEM, GAUGE_PANEL_ITEM, SPEAKER_ITEM, PRINTER_ITEM, REMOTE, DYNAMO_ITEM, ALTERNATOR_ITEM, INDUSTRIAL_GENERATOR_ITEM, UTILITY_GENERATOR_ITEM, HOUSING_ITEM, RECTIFIER_ITEM,
                         TRANSFORMER_ITEM, MOTOR_ITEM, COPPER_COIL_ITEM, COPPER_WIRE, POWER_CORD, HIGH_VOLTAGE_LINE, INSULATOR_ITEM, CABLE_SCISSORS, MULTIMETER,
                         CONNECTOR_ITEM, SOCKET_ITEM, SWITCH_ITEM, CONTACTOR_ITEM, FUSE_BOX_ITEM, RESISTOR_ITEM, RHEOSTAT_ITEM, DIODE_ITEM, ZENER_DIODE_ITEM, CAPACITOR_ITEM, VOLTMETER_ITEM, AMMETER_ITEM,
                         BATTERY_ITEM, INDUSTRIAL_BATTERY_ITEM, CREATIVE_BATTERY_ITEM, ROUND_BULB_ITEM, BULB_ITEM, TWISTER_BULB_ITEM, ELECTRIC_MIXER_ITEM, ELECTRIC_SAW_ITEM, ELECTRIC_DEPLOYER_ITEM, HYDRAULIC_PRESS_ITEM, ELECTRIC_GRINDER_ITEM, ELECTRIC_HEATER_ITEM,
@@ -448,12 +464,10 @@ public final class Reg {
     private Reg() {
     }
 
-    /** A finished board with a built-in example. */
     public static ItemStack example(String id) {
         return finished(CircuitRef.of(Examples.PREFIX + id, Examples.get(id), Examples.SOURCE));
     }
 
-    /** A board with all parts soldered on. */
     public static ItemStack finished(CircuitRef ref) {
         ItemStack stack = new ItemStack(DRILLED_PCB.get());
         stack.set(CIRCUIT.get(), ref);
@@ -515,20 +529,19 @@ public final class Reg {
         return SOUNDS.register("machine." + id, SoundEvent::createVariableRangeEvent);
     }
 
-    /** Leaves the gap a machine needs above a Basin, Depot or belt when it is placed on one. */
     private static DeferredItem<BlockItem> operator(DeferredBlock<?> block) {
         return ITEMS.registerItem(block.getId().getPath(), p -> new AssemblyOperatorBlockItem(block.get(), p));
     }
 
     static void register(IEventBus bus) {
-        // the block cable of 2.2 turns into connectors that only need wires
+
         ResourceLocation cable = ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "power_cable");
         BLOCKS.addAlias(cable, CONNECTOR.getId());
         ENTITIES.addAlias(cable, CONNECTOR.getId());
         ITEMS.addAlias(cable, COPPER_WIRE.getId());
-        // written Starter Cards of 2.1 to 2.3 go on as finished boards
+
         ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "starter_card"), DRILLED_PCB.getId());
-        for (DeferredRegister<?> r : List.<DeferredRegister<?>>of(COMPONENTS, FLUID_TYPES, FLUIDS, BLOCKS, ENTITIES, ITEMS, SOUNDS, TABS)) {
+        for (DeferredRegister<?> r : List.<DeferredRegister<?>>of(COMPONENTS, FLUID_TYPES, FLUIDS, BLOCKS, ENTITIES, MOBILE, ITEMS, SOUNDS, TABS)) {
             r.register(bus);
         }
         bus.addListener((BlockEntityTypeAddBlocksEvent e) -> DOORS.forEach(d -> e.modify(AllBlockEntityTypes.SLIDING_DOOR.get(), d.get())));

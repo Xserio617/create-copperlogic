@@ -27,13 +27,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
-/**
- * Builds a card from sentences. Every coloured word can be clicked; the order of the words comes from
- * the language file, so each language reads naturally.
- */
 final class RuleScreen extends Screen {
 
-    /** @param action gets the mouse button: 0 left, 1 right */
     private record Hit(int x, int y, int w, int h, IntConsumer action, IntConsumer wheel, String tooltip) {
         boolean contains(double mx, double my) {
             return mx >= x && my >= y && mx < x + w && my < y + h;
@@ -59,9 +54,9 @@ final class RuleScreen extends Screen {
     private int scroll;
     private int contentHeight;
     private Menu menu;
-    /** The only drawing on the table that saving may replace. */
+
     private String own;
-    /** The player knows that these rules cannot be saved. */
+
     private boolean leaveAnyway;
     private String toast;
     private boolean toastOk;
@@ -70,13 +65,11 @@ final class RuleScreen extends Screen {
     private final List<Hit> hits = new ArrayList<>();
     private String tooltip;
 
-    // where the next word goes
     private int px, py, pw, ph;
     private int left, right, cx, cy;
     private int clipTop, clipBottom;
     private int mouseX, mouseY;
 
-    /** {@code own}: the drawing on the table that the rules came from, null if they are new. */
     RuleScreen(BlockPos pos, List<String> drafts, String name, String own, List<Rule> rules) {
         super(Component.translatable("rule.create_circuit.title"));
         this.pos = pos;
@@ -117,7 +110,7 @@ final class RuleScreen extends Screen {
                 plan = Rules.plan(cardName(), rules);
                 cost = plan.design().cost(ClientDesigns.INSTANCE);
             } catch (IllegalStateException e) {
-                // no room for the circuit; the footer says so
+
                 plan = null;
             }
         }
@@ -150,7 +143,7 @@ final class RuleScreen extends Screen {
             receiveResult(false, "no_room", "", "");
             return;
         }
-        // waits for the answer, so work that finds no place on the table is not lost
+
         if (closing > 0 || !dirty || plan == null) {
             super.onClose();
             return;
@@ -159,13 +152,12 @@ final class RuleScreen extends Screen {
         closing = 60;
     }
 
-    /** Like in the circuit editor, leaving never loses work. */
     private void save() {
         if (dirty && plan != null) {
             String as = Design.saveName(cardName(), own, drafts::contains);
             if (!as.equals(cardName())) {
                 nameBox.setValue(as);
-                name = as; // the field cuts long names
+                name = as;
             }
             own = as;
             plan.design().name = as;
@@ -185,14 +177,14 @@ final class RuleScreen extends Screen {
                 return;
             }
         } else if (!ok && closing > 0) {
-            closing = 0; // dirty is off, so the next Esc leaves
+            closing = 0;
         }
         toast = Component.translatable("result.create_circuit." + key).getString();
         toastOk = ok;
         toastTicks = 100;
     }
 
-    // rendering
+    // ##rendering
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -203,7 +195,7 @@ final class RuleScreen extends Screen {
         layout();
         hits.clear();
         tooltip = null;
-        // an open menu covers everything else
+
         mouseX = menu == null ? mx : -1;
         mouseY = menu == null ? my : -1;
         g.fill(0, 0, width, height, 0x88000000);
@@ -252,7 +244,7 @@ final class RuleScreen extends Screen {
     private int rule(GuiGraphics g, int index, int y) {
         Rule r = rules.get(index);
         int top = y;
-        // the box behind the words needs their height first
+
         int bottom = words(null, index, r, y + 4) + 3;
         UiTheme.drawPanel(g, px + 9, top, pw - 21, bottom - top);
         g.fill(px + 10, top + 1, px + 12, bottom - 1, UiTheme.BRASS);
@@ -260,7 +252,6 @@ final class RuleScreen extends Screen {
         return bottom;
     }
 
-    /** Draws a rule and returns where it ends; without graphics it only measures. */
     private int words(GuiGraphics g, int index, Rule r, int y) {
         begin(px + 15, px + pw - 48, y);
         int n = r.conditions().size();
@@ -424,7 +415,7 @@ final class RuleScreen extends Screen {
         editor.open(design, own);
     }
 
-    // words
+    // ##words
 
     private static String tr(String key) {
         return Component.translatable("rule.create_circuit." + key).getString();
@@ -442,7 +433,6 @@ final class RuleScreen extends Screen {
         cy += LINE;
     }
 
-    /** Reserves room for a word and wraps when the line is full. */
     private int take(int w) {
         if (cx + w > right && cx > left) {
             newLine();
@@ -461,7 +451,7 @@ final class RuleScreen extends Screen {
     }
 
     private void hit(GuiGraphics g, int x, int y, int w, String tip, IntConsumer action, IntConsumer wheel) {
-        // words that are scrolled out cannot be clicked
+
         int top = Math.max(y, clipTop);
         int bottom = Math.min(y + CHIP, clipBottom);
         if (g == null || bottom <= top) {
@@ -511,7 +501,6 @@ final class RuleScreen extends Screen {
         choose(g, names.get(Side.of(side).ordinal()), tr("side.tip." + use), names, Side.of(side).ordinal(), pick);
     }
 
-    /** "- 20 % +"; the wheel works as well. */
     private void number(GuiGraphics g, String label, int step, IntConsumer add) {
         int text = Math.max(24, font.width(label) + 6);
         int w = text + 2 * CHIP;
@@ -530,7 +519,6 @@ final class RuleScreen extends Screen {
         }, wheel);
     }
 
-    /** The two items of a Redstone Link frequency. */
     private void link(GuiGraphics g, String link, Consumer<String> set) {
         String[] parts = (link + "|").split("\\|", -1);
         String[] items = {parts[0].strip(), parts[1].strip()};
@@ -584,11 +572,11 @@ final class RuleScreen extends Screen {
         Rule r = rules.get(index);
         List<Condition> list = new ArrayList<>(r.conditions());
         list.set(c, condition);
-        // things that happen in a moment start with a useful duration
+
         set(index, new Rule(r.any(), list, r.result(), condition.when().moment() && r.hold() == 0 ? 5 : r.hold()));
     }
 
-    // menu and input
+    // ##menu-and-input
 
     private int menuWidth() {
         return menu.options.stream().mapToInt(font::width).max().orElse(40) + 10;

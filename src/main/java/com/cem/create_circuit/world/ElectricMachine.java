@@ -3,12 +3,10 @@ package com.cem.create_circuit.world;
 import com.cem.create_circuit.logic.Grid;
 import com.cem.create_circuit.logic.PowerMath;
 
-/** A machine of Create that is driven by wires instead of a shaft. The work is done by {@link ElectricDrive}. */
 public interface ElectricMachine extends Electric {
 
     ElectricDrive drive();
 
-    /** Whether it has something to do right now; if not it needs hardly any power. */
     boolean busy();
 
     @Override

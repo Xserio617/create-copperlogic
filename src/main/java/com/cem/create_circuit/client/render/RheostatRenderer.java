@@ -10,18 +10,16 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
-/** The slider of a rheostat on its rail; from the front it stands as in the window. */
 final class RheostatRenderer extends LabelRenderer<RheostatBlock.Entity> {
 
     private static final PartialModel SLIDER = PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "block/rheostat_slider"));
-    /** How far it gets from the middle. */
+
     private static final float WAY = 3.1f / 16;
 
     RheostatRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 

@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The turning rotor of a large generator with its shaft. */
 public final class RotorRenderer extends KineticBlockEntityRenderer<RingGeneratorBlock.Entity> {
 
     private static final PartialModel INDUSTRIAL = model("industrial_rotor"), UTILITY = model("utility_rotor");
@@ -28,7 +27,6 @@ public final class RotorRenderer extends KineticBlockEntityRenderer<RingGenerato
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "block/" + id));
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 

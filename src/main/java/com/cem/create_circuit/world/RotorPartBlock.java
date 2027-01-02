@@ -27,11 +27,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** The eight blocks around the middle of a Utility Generator's rotor. They are invisible and go with the middle. */
 public final class RotorPartBlock extends Block implements IProxyHoveringInformation, IWrenchable {
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    /** Place in the 3x3 square, row by row from the lower left; 4 would be the middle. */
+
     public static final IntegerProperty PLACE = IntegerProperty.create("place", 0, 8);
 
     public RotorPartBlock(Properties properties) {
@@ -48,7 +47,6 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
         return RingGeneratorBlock.beside(middle, axis, place % 3 - 1, place / 3 - 1);
     }
 
-    /** Where the middle of this part is, whether or not it is still there. */
     static BlockPos middle(BlockPos pos, BlockState state) {
         int place = state.getValue(PLACE);
         return RingGeneratorBlock.beside(pos, state.getValue(AXIS), 1 - place % 3, 1 - place / 3);
@@ -86,7 +84,6 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
         }
     }
 
-    /** Something moves the middle: its parts come along or go by themselves. */
     static void leaveAround(Level level, BlockPos middle, Direction.Axis axis) {
         for (int i = 0; i < 9; i++) {
             if (i != 4) {
@@ -103,7 +100,6 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
         }
     }
 
-    /** After a move: a part that does not fit its middle any more goes, and the middle makes a new one. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.isLoaded(middle(pos, state)) && !hasMiddle(level, pos, state)) {
@@ -151,7 +147,6 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
         return InteractionResult.PASS;
     }
 
-    /** Picks up the whole rotor. */
     @Override
     public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
@@ -167,7 +162,6 @@ public final class RotorPartBlock extends Block implements IProxyHoveringInforma
         return hasMiddle(level, pos, state) ? middle(pos, state) : pos;
     }
 
-    /** Places the whole rotor, a block further out if the clicked place is too close to the wall or floor. */
     public static final class Placer extends BlockItem {
         public Placer(Block block, Properties properties) {
             super(block, properties);

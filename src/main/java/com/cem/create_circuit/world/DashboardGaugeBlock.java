@@ -38,25 +38,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/**
- * A needle for one number: what the block it is fixed to has to say, a bus channel, or the strength on a redstone
- * link frequency. The last two show things that are far away. Stands like a {@link MeterBlock}.
- */
 public final class DashboardGaugeBlock extends BaseEntityBlock implements BusNetwork.Conductor, IWrenchable {
 
     public static final MapCodec<DashboardGaugeBlock> CODEC = simpleCodec(DashboardGaugeBlock::new);
-    /** Away from the block it is fixed to. */
+
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty TURNED = MeterBlock.TURNED;
 
-    /** What it can show; the number is stored, so only append. */
     public enum Source {
         SPEED(Sensors.Mode.SPEED, 255, " RPM"), FLUID(Sensors.Mode.FLUID, 100, " %"), VEHICLE(Sensors.Mode.VEHICLE, 50, ""),
         ENERGY(Sensors.Mode.ENERGY, 100, " %"), STRESS(Sensors.Mode.STRESS, 100, " %"), ITEMS(Sensors.Mode.ITEMS, 100, " %"),
         CHANNEL(null, 100, ""), FREQUENCY(null, 15, "");
 
         final Sensors.Mode sensor;
-        /** The end of the scale when nobody chose another one. */
+
         public final int max;
         final String unit;
 
@@ -122,7 +117,6 @@ public final class DashboardGaugeBlock extends BaseEntityBlock implements BusNet
         return RenderShape.MODEL;
     }
 
-    /** A cable goes on where there is no dial. */
     @Override
     public boolean connects(BlockState state, Direction side) {
         return !MeterBlock.dial(state, side);
@@ -215,7 +209,6 @@ public final class DashboardGaugeBlock extends BaseEntityBlock implements BusNet
             configure(0, newSource, newChannel, newMax);
         }
 
-        /** For the W scenes, where nothing is measured. */
         public void show(Source what, int newMax, int now) {
             hand.show(what, newMax, now);
         }

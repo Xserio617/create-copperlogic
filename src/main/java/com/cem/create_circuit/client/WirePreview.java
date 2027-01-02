@@ -18,10 +18,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/**
- * With wire, scissors or multimeter in the hand: shows which terminal a click means, and the wire that would be hung.
- * With Dried Kelp or dye: shows which wire a click means.
- */
 final class WirePreview {
 
     private static final int PLUS = 0xE8604C, MINUS = 0x5B7FD0, PLAIN = 0xE8E2D0, GOOD = 0x7BD88F, BAD = 0xE8604C;
@@ -91,13 +87,12 @@ final class WirePreview {
         for (Ports.Link core : ((Electric) hit.be()).ports().links()) {
             Vec3[] path = core.sameWire(hit.link()) ? HangingWires.path(hit.be(), core) : null;
             if (path != null) {
-                // thicker than a wrapped wire, or it would be hidden inside
+
                 line("circuit_core" + core.from + "_", path, WireCover.refuse(cover, core) == null, 1 / 8f);
             }
         }
     }
 
-    /** Marks where the first probe of the multimeter is. */
     private static void probe(Minecraft mc, WireItem.Start start) {
         if (start != null && mc.level.getBlockEntity(start.pos()) instanceof Electric e && start.terminal() < e.terminals()) {
             Vec3 p = Ports.end(mc.level.getBlockEntity(start.pos()), start.terminal());

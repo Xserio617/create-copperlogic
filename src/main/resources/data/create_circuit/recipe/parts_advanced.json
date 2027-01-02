@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:plates/gold"
+    },
+    "L": {
+      "item": "create_circuit:parts_logic"
+    },
+    "M": {
+      "item": "create_circuit:microchip"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "pattern": [
+    " G ",
+    "LML",
+    " P "
+  ],
+  "result": {
+    "id": "create_circuit:parts_advanced",
+    "count": 3
+  },
+  "show_notification": false
+}

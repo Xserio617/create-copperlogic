@@ -30,20 +30,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Draws the wires of a block, each one hanging between its two terminals. */
 public final class WireRenderer<T extends BlockEntity & Electric> implements BlockEntityRenderer<T> {
 
     private static final RenderType TYPE = RenderType.entitySolid(
             ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "textures/block/wire.png"));
     private static final int COPPER = 0xFFD98850, PLUS = 0xFFC2463A, MINUS = 0xFF3C5488, HOT = 0xFFFFA040;
     private static final int LINE = 0xFF5A5D64, KELP = 0xFF5B6B3A;
-    /** Length of the coloured sleeves at both ends of a high-voltage line. */
+
     private static final double SLEEVE = 0.14;
-    /** How much thicker a wrapped wire is. */
+
     private static final float COVER = 0.02f;
     private static final float SLEEVE_RADIUS = 0.045f;
     static final int DISTANCE = 128;
-    /** Weak, so a wire that is cut or unloaded takes its shape along. */
+
     private static final Map<Ports.Link, Shape> SHAPES = new WeakHashMap<>();
 
     public WireRenderer(BlockEntityRendererProvider.Context context) {
@@ -82,10 +81,6 @@ public final class WireRenderer<T extends BlockEntity & Electric> implements Blo
         }
     }
 
-    /**
-     * The corners of one wire. They only move when an end moves, so they are worked out once and not in every frame.
-     * The light along the wire is read again a few times per second.
-     */
     private static final class Shape {
         private static final int STRIDE = 8, LIGHT_MILLIS = 200;
 
@@ -93,7 +88,7 @@ public final class WireRenderer<T extends BlockEntity & Electric> implements Blo
         final boolean covered;
         private final List<Vec3> points = new ArrayList<>();
         private float[] corners = new float[1024];
-        /** For each corner the point that lights it, negative on a sleeve. */
+
         private int[] lit = new int[128];
         private int size;
         private final int[] light;
@@ -179,14 +174,13 @@ public final class WireRenderer<T extends BlockEntity & Electric> implements Blo
             }
         }
 
-        /** One texture pixel is a sixteenth of a block, as on the machines. */
         private void tube(Vec3[] path, Vec3 side, int sides, float radius, boolean sleeve) {
             int last = path.length - 1;
             float wide = (float) (2 * radius * Math.tan(Math.PI / sides)), u = 0;
             Vec3[] before = ring(side, path[1].subtract(path[0]).normalize(), sides);
             int from = point(path[0]);
             for (int i = 1; i <= last; i++) {
-                // halfway between both directions at a joint, so that neighbours share their corners
+
                 Vec3[] now = ring(side, path[Math.min(i + 1, last)].subtract(path[i - 1]).normalize(), sides);
                 int to = point(path[i]);
                 float next = u + (float) path[i].distanceTo(path[i - 1]);
@@ -205,13 +199,11 @@ public final class WireRenderer<T extends BlockEntity & Electric> implements Blo
         }
     }
 
-    /** A wire hangs in one upright plane; this is square to it all the way, so the wire never twists. */
     private static Vec3 side(Vec3 a, Vec3 b) {
         Vec3 flat = new Vec3(b.x - a.x, 0, b.z - a.z);
         return flat.length() < 1e-3 ? new Vec3(1, 0, 0) : flat.normalize().cross(new Vec3(0, 1, 0));
     }
 
-    /** Corners of the cross-section, anticlockwise when seen from where {@code along} points to. */
     private static Vec3[] ring(Vec3 side, Vec3 along, int sides) {
         Vec3 up = along.cross(side).normalize();
         Vec3[] ring = new Vec3[sides];
@@ -227,7 +219,6 @@ public final class WireRenderer<T extends BlockEntity & Electric> implements Blo
         return FastColor.ARGB32.lerp(heat, color, HOT);
     }
 
-    /** The block and everything its wires reach. */
     static AABB bounds(BlockEntity be) {
         AABB box = new AABB(be.getBlockPos());
         double sag = 0;
@@ -245,7 +236,6 @@ public final class WireRenderer<T extends BlockEntity & Electric> implements Blo
         return bounds(be);
     }
 
-    /** The block may be out of sight while its wires are not. */
     @Override
     public boolean shouldRenderOffScreen(T be) {
         return true;

@@ -238,6 +238,11 @@ final class LessonWall {
                     bay.set(1 + i % 2, 1 + i / 2, 1, Reg.SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, bay.out));
                 }
             }
+            case "picture16" -> {
+                for (int i = 0; i < 2; i++) {
+                    bay.set(1 + i, 1, 1, Reg.TONE_SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, bay.out));
+                }
+            }
             case "keyboard" -> {
                 bay.set(0, 0, 2, Reg.KEYBOARD.get().defaultBlockState().setValue(KeyboardBlock.FACING, bay.out));
                 WorldShots.placeCable(bay.level, bay.at(0, 0, 1));
@@ -266,7 +271,7 @@ final class LessonWall {
 
     private static int shown(ServerLevel level, String part, String label) {
         for (Sim.Cell c : bay(level, part).host().runner(0).sim().cells()) {
-            if (c.top() >= 0 && c.part().label.equals(label) && (c.type().equals("led") || c.type().equals("probe"))) {
+            if (c.top() >= 0 && c.part().label.equals(label) && (c.type().equals("led") || c.type().startsWith("probe"))) {
                 return c.in(0);
             }
         }

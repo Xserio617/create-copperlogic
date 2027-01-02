@@ -32,16 +32,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/**
- * A bulb lights from a certain voltage on and burns out when it gets far too much; a copper nugget repairs it.
- * There are three: a round one for low voltage, the workshop's own for 48 V, and a twisted one for the 240 V of big batteries.
- * A click or the {@code PACT} command of a processor switches it.
- */
 public final class ElectricBulbBlock extends ElectricBlock.Standing {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    /** @param light level of the light around it */
     public record Kind(double ohms, int from, int max, int light) {
         private static Kind of(double volts, double watts, int from, int max, int light) {
             return new Kind(volts * volts / watts, from, max, light);

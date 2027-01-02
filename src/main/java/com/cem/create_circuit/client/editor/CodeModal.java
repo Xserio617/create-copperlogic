@@ -2,6 +2,7 @@ package com.cem.create_circuit.client.editor;
 
 import com.cem.create_circuit.logic.Assembler;
 import com.cem.create_circuit.logic.Design;
+import com.cem.create_circuit.logic.Parts;
 import com.cem.create_circuit.logic.Tracer;
 import com.cem.create_circuit.logic.wrench.Lexer;
 import com.cem.create_circuit.logic.wrench.Library;
@@ -21,17 +22,10 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 
-/**
- * Brass-workshop modal for the program of a processor, in {@link Wrench} or assembly, and for
- * ROM hex/text data. Includes line numbers, error highlighting, live status, and a compact
- * reference. A Wrench program can be looked at as assembly and, one way only, turned into it, and
- * it can be run line by line with its values in view.
- */
 final class CodeModal {
 
     private enum Mode { WRENCH, ASSEMBLY, HEX }
 
-    /** What a Wrench program is shown as; the other modes only have their text. */
     private enum Page { TEXT, ASSEMBLY, TRIAL, LIBRARIES }
 
     private record Area(int x, int y, int w, int h, IntConsumer click) {
@@ -42,32 +36,33 @@ final class CodeModal {
     private static final int LINE_H = 10;
     private static final int GUTTER = 24;
     private static final int LIBRARY_TAB = 72;
-    /** Instructions per tick of a running trial, as many as a new processor has. */
+
     private static final int TRIAL_SPEED = 100;
-    /** Shown in grey while a program is empty. */
+
     private static final List<String> STARTER = List.of("# Try this:", "forever", "  output 0 = input 0", "  wait 1 second", "end");
 
     private Mode mode;
     private final BiConsumer<String, byte[]> onApply;
     private final Runnable onClose;
-    /** The program of a running board can be read, copied and tried, but not changed. */
+
     private final boolean readOnly;
 
     private CodeText text;
     private int scrollLine;
     private int scrollX;
-    /** The view moves to the cursor in the next frame. */
+
     private boolean follow = true;
     private boolean dragging;
     private long lastClick;
     private boolean showRef = true;
 
-    /** Result of the text as it stands now. */
+    private final boolean wide;
+
     private byte[] code;
     private int steps;
     private int errorLine;
     private String error;
-    /** What a Wrench program turns into, for the read-only assembly page. */
+
     private List<String> assembly = List.of();
     private Page page = Page.TEXT;
     private int assemblyScroll;
@@ -76,17 +71,15 @@ final class CodeModal {
     private boolean running;
     private final List<Area> areas = new ArrayList<>();
     private boolean confirmConvert;
-    /** The libraries the program uses or used while this window was open; it keeps its copies. */
+
     private final List<Library> libraries = new ArrayList<>();
     private LibraryPage shelf;
     private int blink;
 
-    /** Lines that were run one by one on the page that tries the program. */
     private int linesTried;
-    /** Room at the top that belongs to the lesson. */
+
     private int lessonH;
 
-    // Layout bounds computed on render
     private int mx, my, mw, mh;
     private int edX, edY, edW, edH;
     private int applyX, applyY, applyW, applyH;
@@ -95,8 +88,10 @@ final class CodeModal {
     private int tabX, tabY, tabW, tabH;
     private int convertX, convertW;
 
-    CodeModal(boolean romMode, String initialSource, byte[] initialData,
+    CodeModal(String type, String initialSource, byte[] initialData,
               BiConsumer<String, byte[]> onApply, Runnable onClose, boolean readOnly) {
+        boolean romMode = Parts.isRom(type);
+        wide = type.endsWith("16");
         this.readOnly = readOnly;
         this.onApply = onApply;
         this.onClose = onClose;
@@ -109,16 +104,16 @@ final class CodeModal {
             source = Library.main(source);
         }
         if (romMode && source.isEmpty() && initialData != null && initialData.length > 0) {
-            source = formatHex(initialData);
+            source = formatHex(initialData, wide ? 2 : 1);
         }
         text = new CodeText(source);
         reassemble();
     }
 
-    private static String formatHex(byte[] data) {
+    private static String formatHex(byte[] data, int size) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < data.length; i++) {
-            if (i > 0) {
+            if (i > 0 && i % size == 0) {
                 sb.append((i & 15) == 0 ? '\n' : ' ');
             }
             sb.append(String.format("%02X", data[i] & 255));
@@ -132,7 +127,7 @@ final class CodeModal {
         confirmConvert = false;
         if (mode == Mode.WRENCH) {
             takeLibraries(src);
-            Wrench.Result r = Wrench.compile(Library.join(src, libraries));
+            Wrench.Result r = Wrench.compile(Library.join(src, libraries), wide);
             program = r;
             code = r.code();
             steps = r.steps();
@@ -140,7 +135,7 @@ final class CodeModal {
             error = r.ok() ? null : message("wrench.create_circuit.", r.errorLine(), r.error());
             assembly = r.ok() ? List.of(r.asm().split("\n")) : List.of();
         } else {
-            Assembler.Result r = mode == Mode.HEX ? Assembler.hex(src) : Assembler.assemble(src);
+            Assembler.Result r = mode != Mode.HEX ? Assembler.assemble(src, wide) : wide ? Assembler.words(src) : Assembler.hex(src);
             code = r.code();
             errorLine = r.errorLine();
             error = r.ok() ? null : message("asm.create_circuit.", r.errorLine(), r.error());
@@ -150,12 +145,10 @@ final class CodeModal {
         }
     }
 
-    /** The text as it is kept in the part. */
     private String stored() {
         return mode == Mode.WRENCH ? Wrench.HEADER + complete() : text.text();
     }
 
-    /** The program with the libraries it asks for. */
     private String complete() {
         String src = text.text();
         List<Library> used = new ArrayList<>();
@@ -165,7 +158,6 @@ final class CodeModal {
         return Library.join(src, used);
     }
 
-    /** Takes from the shelf what the program does not have yet. */
     private void takeLibraries(String src) {
         for (Library.Import wanted : Library.imports(src)) {
             if (!readOnly && libraries.stream().noneMatch(l -> l.fits(wanted))) {
@@ -177,7 +169,6 @@ final class CodeModal {
         }
     }
 
-    /** Gives the program the newest versions on the shelf, but for those with a version behind the name. */
     int renewLibraries() {
         int changed = 0;
         for (Library.Import wanted : Library.imports(text.text())) {
@@ -196,7 +187,6 @@ final class CodeModal {
         return Library.imports(text.text()).stream().anyMatch(library::fits);
     }
 
-    /** Writes the import in front of the program. */
     void addImport(Library library) {
         int line = text.line();
         int col = text.col();
@@ -206,7 +196,6 @@ final class CodeModal {
         follow = true;
     }
 
-    /** A library that was missing may be there now. */
     void shelfChanged() {
         if (error != null) {
             reassemble();
@@ -232,7 +221,6 @@ final class CodeModal {
         return linesTried;
     }
 
-    /** Writes a program into the window, for the lessons. */
     void write(String source) {
         text = new CodeText(source);
         mode = Mode.WRENCH;
@@ -242,19 +230,17 @@ final class CodeModal {
         int at = text.lines().size() - 1;
         for (int i = at; i >= 0; i--) {
             if (text.lines().get(i).isBlank()) {
-                at = i; // the gap that is meant to be filled
+                at = i;
             }
         }
         text.moveTo(at, Integer.MAX_VALUE, false);
         reassemble();
     }
 
-    /** Leaves room for the lesson above the window. */
     void below(int height) {
         lessonH = height;
     }
 
-    /** Opens the assembly page of a Wrench program. */
     void showAssembly(boolean show) {
         if (mode == Mode.WRENCH) {
             page = show ? Page.ASSEMBLY : Page.TEXT;
@@ -262,14 +248,13 @@ final class CodeModal {
             running = false;
             follow = true;
         } else if (!show && !readOnly && mode == Mode.ASSEMBLY && text.text().isBlank()) {
-            // nothing to lose: an empty program may change its language
+
             mode = Mode.WRENCH;
             page = Page.TEXT;
             reassemble();
         }
     }
 
-    /** Opens the page that runs the program line by line. */
     void showTrial() {
         if (canTry()) {
             page = Page.TRIAL;
@@ -307,7 +292,6 @@ final class CodeModal {
         scrollX = 0;
     }
 
-    /** From here on the program is assembly. The first click only asks. */
     private void convert() {
         if (!confirmConvert) {
             confirmConvert = true;
@@ -412,7 +396,7 @@ final class CodeModal {
             return;
         }
 
-        // Instruction reference sidebar
+        // ##instruction-reference-sidebar
         if (showRef && mw >= 340 && page != Page.LIBRARIES) {
             int rx = edX + edW + 4;
             int ry = edY;
@@ -450,7 +434,14 @@ final class CodeModal {
                     "above below heading",
                     "speed nose_up nose_down",
                     "lean_left lean_right",
-                    "big n: up to 65535"
+                    wide ? "numbers up to 65535" : "big n: up to 65535"
+            } : mode == Mode.HEX && wide ? new String[]{
+                    "ROM HEX FORMAT",
+                    "03E8 FFFF 1 2B",
+                    "\"TEXT\", 0A, 00",
+                    "; comment",
+                    "1 item = 16 bits",
+                    "up to 15000"
             } : mode == Mode.HEX ? new String[]{
                     "ROM HEX FORMAT",
                     "00 FF 1A 2B",
@@ -485,13 +476,12 @@ final class CodeModal {
             g.disableScissor();
         }
 
-        // Status, up to two lines beside the buttons
         int sy = edY + edH + 5;
         boolean converting = canConvert();
         int room = (converting ? convertX : cancelX) - mx - 14;
         String status = error != null ? error : confirmConvert && converting
                 ? Component.translatable("editor.create_circuit.code.convert.sure").getString() : mode == Mode.WRENCH
-                ? Component.translatable("editor.create_circuit.code.steps", steps, Wrench.MAX_STEPS).getString()
+                ? Component.translatable("editor.create_circuit.code.steps", steps, wide ? Wrench.MAX_STEPS_16 : Wrench.MAX_STEPS).getString()
                 : Component.translatable("editor.create_circuit.code.ok", used(code)).getString();
         int color = error != null ? 0xFFFF7A6B : confirmConvert && converting ? UiTheme.WARN : UiTheme.OK;
         List<FormattedCharSequence> wrapped = font.split(Component.literal(status), Math.max(60, room));
@@ -577,7 +567,6 @@ final class CodeModal {
         }
     }
 
-    /** Values, pins and screen of the program that is being tried, and the buttons that move it on. */
     private void drawTrial(GuiGraphics g, Font font, int mouseX, int mouseY) {
         int x = edX + edW + 4;
         int w = mx + mw - x - 6;
@@ -667,7 +656,6 @@ final class CodeModal {
         }
     }
 
-    /** {@code raw} is {@code key:detail}, several details are separated by |. */
     static String message(String prefix, int line, String raw) {
         return Component.translatable("editor.create_circuit.code.line", line, sentence(prefix, raw)).getString();
     }
@@ -736,7 +724,7 @@ final class CodeModal {
             dragging = true;
             return true;
         }
-        return true; // modal consumes all clicks
+        return true;
     }
 
     private void pointAt(double mouseX, double mouseY, boolean select, Font font) {
@@ -775,7 +763,7 @@ final class CodeModal {
     }
 
     boolean keyPressed(int keyCode, int modifiers) {
-        // AltGr arrives as Ctrl + Alt and writes signs such as [ on many keyboards
+
         boolean ctrl = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0 && (modifiers & GLFW.GLFW_MOD_ALT) == 0;
         boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
         blink = 0;
@@ -804,7 +792,7 @@ final class CodeModal {
             return true;
         }
         if (page == Page.ASSEMBLY) {
-            return true; // this page is only for reading
+            return true;
         }
         follow = true;
         if (ctrl) {
@@ -841,7 +829,7 @@ final class CodeModal {
             case GLFW.GLFW_KEY_V -> {
                 String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
                 if (!clip.isEmpty()) {
-                    // a whole program that was copied has its libraries behind it
+
                     if (mode == Mode.WRENCH && !readOnly) {
                         Library.in(clip).stream().filter(l -> libraries.stream().noneMatch(o -> o.name().equals(l.name())
                                 && o.version().equals(l.version()))).forEach(libraries::add);
@@ -856,7 +844,6 @@ final class CodeModal {
         }
     }
 
-    /** The selection, or everything when nothing is selected. */
     private void copy() {
         Minecraft.getInstance().keyboardHandler.setClipboard(page == Page.ASSEMBLY ? String.join("\n", assembly)
                 : text.selecting() ? text.selected() : mode == Mode.WRENCH ? complete() : text.text());
@@ -900,8 +887,10 @@ final class CodeModal {
         return mx >= x && my >= y && mx < x + w && my < y + h;
     }
 
-    /** Bytes in use. Program data sits in the last page, so the image length alone would count the gap before it. */
-    private static int used(byte[] code) {
+    private int used(byte[] code) {
+        if (wide) {
+            return code.length;
+        }
         int page = 15 * 256;
         if (code.length <= page) {
             return code.length;

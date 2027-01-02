@@ -37,7 +37,7 @@ final class CourseTest {
 
     @Test
     void everyPartHasItsStep() {
-        assertEquals(130, Course.STEPS.size());
+        assertEquals(147, Course.STEPS.size());
         assertEquals(Course.BASICS + 1, Course.firstOf(6));
         java.util.Set<String> taught = new java.util.HashSet<>();
         for (Course.Step s : Course.STEPS) {

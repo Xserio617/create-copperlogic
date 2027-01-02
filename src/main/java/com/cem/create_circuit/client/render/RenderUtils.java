@@ -17,10 +17,8 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Small shared drawing helpers for block entity renderers. */
 final class RenderUtils {
 
-    /** 7-segment bitmasks for hex digits 0-F: bit 0=top, 1=tr, 2=br, 3=bot, 4=bl, 5=tl, 6=mid. */
     private static final int[] SEG7 = {
             0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07,
             0x7F, 0x6F, 0x77, 0x7C, 0x39, 0x5E, 0x79, 0x71
@@ -46,10 +44,6 @@ final class RenderUtils {
         return RenderType.entityCutoutNoCull(white());
     }
 
-    /**
-     * Rotates the pose stack so local +X = right, +Y = up, +Z = front (right-handed orthonormal).
-     * Caller should translate to the desired origin first.
-     */
     static void alignFace(PoseStack poseStack, Direction front, Direction up) {
         Vec3i r = Side.right(front, up).getNormal();
         Vec3i u = up.getNormal();
@@ -61,7 +55,6 @@ final class RenderUtils {
         poseStack.mulPose(new Quaternionf().setFromUnnormalized(basis));
     }
 
-    /** Draws a quad facing +Z in the current pose. */
     static void quadZ(VertexConsumer vc, PoseStack.Pose pose,
                       float x0, float y0, float x1, float y1, float z,
                       float u0, float v0, float u1, float v1,
@@ -76,7 +69,6 @@ final class RenderUtils {
         vc.addVertex(m, x1, y1, z).setColor(r, g, b, 255).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 0, 1);
     }
 
-    /** Draws an axis-aligned 3D box in local coordinates with simple directional shading. Its back lies on a board and is left out. */
     static void box(VertexConsumer vc, PoseStack.Pose pose,
                     float x0, float y0, float z0, float x1, float y1, float z1,
                     int rgb, int light) {
@@ -89,15 +81,14 @@ final class RenderUtils {
         Vector3f y = pose.transformNormal(0, 1, 0, new Vector3f());
         Vector3f z = pose.transformNormal(0, 0, 1, new Vector3f());
 
-        // +Z (front, brightest)
         face(vc, m, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, r, g, b, light, z.x, z.y, z.z);
-        // +Y (top)
+
         face(vc, m, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, shade(r, 0.92f), shade(g, 0.92f), shade(b, 0.92f), light, y.x, y.y, y.z);
-        // -Y (bottom)
+
         face(vc, m, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, shade(r, 0.65f), shade(g, 0.65f), shade(b, 0.65f), light, -y.x, -y.y, -y.z);
-        // +X (right)
+
         face(vc, m, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, shade(r, 0.8f), shade(g, 0.8f), shade(b, 0.8f), light, x.x, x.y, x.z);
-        // -X (left)
+
         face(vc, m, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, shade(r, 0.85f), shade(g, 0.85f), shade(b, 0.85f), light, -x.x, -x.y, -x.z);
     }
 
@@ -118,7 +109,6 @@ final class RenderUtils {
         return Math.clamp(Math.round(c * f), 0, 255);
     }
 
-    /** Renders one 7-segment hex digit inside [x0, x1] x [y0, y1] at z. */
     static void drawHexDigit(VertexConsumer vc, PoseStack.Pose pose, int digit,
                              float x0, float y0, float x1, float y1, float z,
                              int litRgb, int offRgb, int litLight, int offLight) {
@@ -127,19 +117,19 @@ final class RenderUtils {
         float h = y1 - y0;
         float t = Math.min(w, h) * 0.18f;
         float ym = (y0 + y1) * 0.5f;
-        // 0: top
+
         seg(vc, pose, x0 + t, y1 - t, x1 - t, y1, z, (mask & 1) != 0, litRgb, offRgb, litLight, offLight);
-        // 1: top-right
+
         seg(vc, pose, x1 - t, ym + t * 0.3f, x1, y1 - t, z, (mask & 2) != 0, litRgb, offRgb, litLight, offLight);
-        // 2: bottom-right
+
         seg(vc, pose, x1 - t, y0 + t, x1, ym - t * 0.3f, z, (mask & 4) != 0, litRgb, offRgb, litLight, offLight);
-        // 3: bottom
+
         seg(vc, pose, x0 + t, y0, x1 - t, y0 + t, z, (mask & 8) != 0, litRgb, offRgb, litLight, offLight);
-        // 4: bottom-left
+
         seg(vc, pose, x0, y0 + t, x0 + t, ym - t * 0.3f, z, (mask & 16) != 0, litRgb, offRgb, litLight, offLight);
-        // 5: top-left
+
         seg(vc, pose, x0, ym + t * 0.3f, x0 + t, y1 - t, z, (mask & 32) != 0, litRgb, offRgb, litLight, offLight);
-        // 6: middle
+
         seg(vc, pose, x0 + t, ym - t * 0.5f, x1 - t, ym + t * 0.5f, z, (mask & 64) != 0, litRgb, offRgb, litLight, offLight);
     }
 

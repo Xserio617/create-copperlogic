@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** The moving parts of the electric machines. Create's own renderers would add a shaft and leave the rest to Flywheel. */
 final class ElectricMachineRenderers {
 
     private static final PartialModel MIXER_ROTOR = model("electric_mixer_rotor"), MIXER_POLE = model("electric_mixer_pole"),
@@ -48,11 +47,9 @@ final class ElectricMachineRenderers {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "block/" + id));
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 
-    /** The machine, its wires and what it does two blocks below. */
     private static AABB reach(BlockEntity be) {
         return WireRenderer.bounds(be).expandTowards(0, -1.5, 0);
     }
@@ -94,7 +91,7 @@ final class ElectricMachineRenderers {
         @Override
         protected void renderSafe(ElectricGrinderBlock.Entity be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             BlockState state = be.getBlockState();
-            // from above into the hopper, the block itself is solid
+
             int above = net.minecraft.client.renderer.LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
             float yaw = AngleHelper.horizontalAngle(state.getValue(ElectricGrinderBlock.FACING)) * Mth.DEG_TO_RAD;
             for (int side = -1; side <= 1; side += 2) {

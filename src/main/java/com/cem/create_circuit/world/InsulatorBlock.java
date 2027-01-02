@@ -11,7 +11,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Two tall insulators that carry a high-voltage line, on the ground or on top of a mast of any blocks. */
 public final class InsulatorBlock extends ElectricBlock.Standing {
 
     public InsulatorBlock(Properties properties) {

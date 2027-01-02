@@ -4,11 +4,11 @@ import com.cem.create_circuit.Reg;
 import com.cem.create_circuit.logic.ColorCode;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Registers block entity renderers and manages baked PCB texture lifecycle. */
 public final class Renderers {
 
     private Renderers() {
@@ -46,6 +46,8 @@ public final class Renderers {
             e.registerBlockEntityRenderer(Reg.HYDRAULIC_PRESS_ENTITY.get(), c -> new ElectricMachineRenderers.Press());
             e.registerBlockEntityRenderer(Reg.ELECTRIC_GRINDER_ENTITY.get(), c -> new ElectricMachineRenderers.Grinder());
             e.registerBlockEntityRenderer(Reg.ELECTRIC_HEATER_ENTITY.get(), WireRenderer::new);
+            e.registerBlockEntityRenderer(Reg.PRINTER_ENTITY.get(), WireRenderer::new);
+            e.registerEntityRenderer(Reg.PRINT_ENTITY.get(), PrintRenderer::new);
             e.registerBlockEntityRenderer(Reg.SPEAKER_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.BULB_ENTITY.get(), WireRenderer::new);
             e.registerBlockEntityRenderer(Reg.CONNECTOR_ENTITY.get(), WireRenderer::new);
@@ -64,6 +66,11 @@ public final class Renderers {
                 (state, level, pos, ring) -> ResistorRenderer.ring(ResistorRenderer.code(level, pos), ring), Reg.RESISTOR.get()));
         bus.addListener((RegisterColorHandlersEvent.Item e) -> e.register(
                 (stack, ring) -> ResistorRenderer.ring(ColorCode.DEFAULT, ring), Reg.RESISTOR_ITEM.get()));
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> BoardTextures.clear());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            BoardTextures.clear();
+            PrintRenderer.clear();
+        });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> TonePictures.clear());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> TonePictures.tick());
     }
 }

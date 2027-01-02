@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The schematicannon asks for the exact cards of a board or rack and places them; energy is not copied. */
 final class Schematics {
 
     private Schematics() {
@@ -44,7 +43,7 @@ final class Schematics {
                 }
             }
         }
-        // a board without a card is nothing that can be built
+
         return out.isEmpty() ? ItemRequirement.INVALID : new ItemRequirement(out);
     }
 

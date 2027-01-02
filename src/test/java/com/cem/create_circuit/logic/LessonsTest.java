@@ -63,6 +63,21 @@ final class LessonsTest {
         steps("alu8", "Y?80 OP=1 Y?16 OP=10 A=16 B=16 Y?0 C?1 Z?1");
         steps("alu8_pro", "Y?80 OP=2 Y?16 A=16 Y?240 N?1 C?1");
         steps("cmp8", "=?1 A=16 >?1 B=32 <?1");
+        steps("mux16", "Y?4096 S=1 Y?8192");
+        steps("tag16", "A=16 Y?4096");
+        steps("split16", "D=16 HI?16 LO?0");
+        steps("merge16", "HI=16 LO=32 D?4128");
+        steps("pin_in16", "OUT?65535 IN=16 OUT?61439");
+        steps("pin_out16", "IN=255 OUT?255");
+        steps("reg16", "D=16 CLK! Q?0 ~12 EN=1 CLK! Q?4096 D=32 Q?4096 RST! Q?0");
+        steps("counter16", "D=255 LD=1 CLK! Q?65280 ~12 LD=0 EN=1 CLK! Q?65281 CO?0 RST! Q?0");
+        steps("add16", "S?6144 CI=1 S?6145 A=240 B=16 S?1 CO?1");
+        steps("alu16", "Y?6144 OP=1 Y?2048 OP=5 Y?61439 OP=10 Y?0 C?1 Z?1");
+        steps("cmp16", "=?1 A=16 >?1 B=32 <?1");
+        steps("const16", "Y?0");
+        steps("rom16", "Q?0 A=48 Q?3000 A=240 Q?15000");
+        steps("ram16", "D=80 WE=1 CLK! Q?20480 ~12 A=16 Q?0 A=0 Q?20480");
+        steps("mcu16", "~2 OUT0?12288 OUT1?0 IN0=48 ~2 OUT0?20480 OUT1?1");
         steps("dec4", "EN=1 LO?1 A=3 LO?8 A=8 LO?0 HI?1");
         steps("threshold", "A=48 >=?0 A=64 >=?1");
         steps("hysteresis", "A=64 Y?0 A=80 Y?1 A=32 Y?1 A=16 Y?0");
@@ -147,7 +162,7 @@ final class LessonsTest {
     }
 
     private static Sim.Cell find(Sim sim, String label, boolean control) {
-        return sim.cells().stream().filter(c -> c.top() >= 0 && (c.part().label.equals(label) || c.part().label.equals(label + " x16"))
+        return sim.cells().stream().filter(c -> c.top() >= 0 && Parts.named(c.part(), label)
                 && control == List.of("switch", "button", "dial", "pot").contains(c.type())).findFirst().orElseThrow(() -> new AssertionError(label));
     }
 

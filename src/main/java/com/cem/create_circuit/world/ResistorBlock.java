@@ -20,10 +20,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 
-/** A resistor as in a kit of parts, only a block in size: its value is on the rings and written below them. */
 public final class ResistorBlock extends ElectricBlock.Lying {
 
-    /** So much heat it gives off for ever. */
     public static final double MAX_WATTS = 500;
 
     public ResistorBlock(Properties properties) {
@@ -60,7 +58,6 @@ public final class ResistorBlock extends ElectricBlock.Lying {
             Ports.changed(this);
         }
 
-        /** For the W scenes, which have no server to ask. */
         public void show(ColorCode code) {
             this.code = code;
         }
@@ -75,7 +72,6 @@ public final class ResistorBlock extends ElectricBlock.Lying {
             return false;
         }
 
-        /** The voltage at which it gets as hot as it may. */
         @Override
         public double maxVolts(int terminal) {
             return Math.min(PowerMath.HIGH_VOLTAGE, Math.sqrt(MAX_WATTS * code.ohms()));
@@ -105,7 +101,7 @@ public final class ResistorBlock extends ElectricBlock.Lying {
             ColorCode before = code;
             code = ColorCode.unpack(tag.getInt("Code"));
             if (level != null && level.isClientSide && !code.equals(before)) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE); // the rings are part of the model
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
             }
         }
 

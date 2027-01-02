@@ -13,17 +13,12 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/**
- * The motor inside an electric machine. Takes AC and DC. The player sets the speed on the machine itself, and
- * while there is work it draws the power a shaft with the stress {@code su} would carry.
- */
 public final class ElectricDrive {
 
-    /** Nothing turns up to the first voltage; from the second on the machine has its full speed. */
     public static final double LOWEST_VOLTS = 20, FULL_VOLTS = 40;
     private static final double IDLE_WATTS = 2;
     private static final double OPEN = 1e-3;
-    /** Smaller steps than this are left out, or a wobbling voltage would restart the machine all the time. */
+
     private static final int STEP = 8;
 
     final Ports ports;
@@ -34,7 +29,6 @@ public final class ElectricDrive {
     private boolean enabled = true;
     private double siemens = OPEN;
 
-    /** @param su stress for each RPM */
     ElectricDrive(KineticBlockEntity be, double su) {
         this.be = be;
         this.su = su;
@@ -62,7 +56,6 @@ public final class ElectricDrive {
         }
     }
 
-    /** What the machine draws while it works at a speed. */
     public double watts(int rpm) {
         return IDLE_WATTS + su * Math.abs(rpm) / PowerMath.MOTOR_SU;
     }

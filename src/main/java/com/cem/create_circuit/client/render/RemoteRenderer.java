@@ -20,14 +20,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/**
- * The One-Button Remote moves like Create's Linked Controller: the hand lifts and turns it while it sends, and the
- * button goes down.
- */
 public final class RemoteRenderer extends CustomRenderedItemModelRenderer {
 
     private static final PartialModel ON = model("remote_on"), BUTTON = model("remote_button"), BUTTON_ON = model("remote_button_on");
-    /** How far the button goes down, in blocks. */
+
     private static final float DEPTH = 0.75f / 16;
 
     private static final LerpedFloat LIFT = LerpedFloat.linear().startWithValue(0), PRESS = LerpedFloat.linear().startWithValue(0);
@@ -37,7 +33,6 @@ public final class RemoteRenderer extends CustomRenderedItemModelRenderer {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "item/" + id));
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 
@@ -80,7 +75,6 @@ public final class RemoteRenderer extends CustomRenderedItemModelRenderer {
         pose.popPose();
     }
 
-    /** With a remote in each hand only the one in the main hand sends. */
     private static boolean inUse(ItemDisplayContext context) {
         var player = Minecraft.getInstance().player;
         if (player == null) {

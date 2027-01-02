@@ -2,22 +2,16 @@ package com.cem.create_circuit.logic;
 
 import java.util.Arrays;
 
-/**
- * Where a board is, which way is ahead, and the place it was told to go to. Programs only know numbers from
- * 0 to 255, so the way there is told in small steps: how far, how many degrees to turn, how many blocks to climb.
- */
 public final class Course {
 
-    /** What {@link #read} knows; the numbers are part of compiled programs. */
     public static final int DISTANCE = 0, LEFT = 1, RIGHT = 2, ABOVE = 3, BELOW = 4, HEADING = 5, PLACE = 6,
             SPEED = 12, NOSE_UP = 13, NOSE_DOWN = 14, LEAN_LEFT = 15, LEAN_RIGHT = 16, READINGS = 17;
 
-    /** Bytes of the target: x, y and z, the low half of each first. */
     final int[] target = new int[6];
     private double x, y, z;
-    /** Degrees clockwise from south, as the game counts them. */
+
     private double yaw;
-    /** Blocks per second, and degrees: up when the nose is up, right when the right side hangs down. */
+
     private double speed, nose, lean;
 
     public void at(double x, double y, double z, double yaw) {
@@ -33,7 +27,6 @@ public final class Course {
         this.lean = lean;
     }
 
-    /** Whether a program set a place to go to and the board is on its way. The place itself tells, for only that is saved. */
     public boolean underWay() {
         return speed > 1 && Arrays.stream(target).anyMatch(v -> v != 0);
     }
@@ -46,7 +39,6 @@ public final class Course {
         return (short) (target[2 * axis] | target[2 * axis + 1] << 8) + 0.5;
     }
 
-    /** Degrees to turn, to the right when positive. */
     private double turn() {
         double dx = to(0) - x, dz = to(2) - z;
         if (Math.hypot(dx, dz) < 1) {

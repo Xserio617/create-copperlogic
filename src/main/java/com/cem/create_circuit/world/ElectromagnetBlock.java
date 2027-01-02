@@ -19,17 +19,10 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * A copper coil around an iron core (id {@code copper_coil}). Its pole against the side of a generator or
- * motor makes that machine stronger. Without wires it runs on the machine it touches; with wires the
- * player decides how strong it is. Anywhere else it pulls dropped items towards its pole.
- */
 public final class ElectromagnetBlock extends ElectricBlock.Standing {
 
-    /** Blocks in front of the pole from which items are pulled. */
     private static final int REACH = 6;
 
-    /** Generators and motors: machines with a shaft that magnets can stand around. */
     public interface Machine extends Electric {
         Direction.Axis shaftAxis();
     }
@@ -38,7 +31,6 @@ public final class ElectromagnetBlock extends ElectricBlock.Standing {
         super(properties);
     }
 
-    /** The pole goes against the machine that was clicked; otherwise the coil stands on the block. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
@@ -47,11 +39,10 @@ public final class ElectromagnetBlock extends ElectricBlock.Standing {
         return placed(defaultBlockState(), context, Aim.or(context, machine ? face.getOpposite() : face), true);
     }
 
-    /** Field of all magnets whose pole touches a machine, 0..4. */
     static double fieldAround(Level level, BlockPos pos, Direction.Axis axis) {
         double sum = 0;
         for (Direction d : Direction.values()) {
-            // a grid also runs where its neighbours are not loaded, and asking would load them
+
             if (d.getAxis() != axis && level.isLoaded(pos.relative(d)) && level.getBlockEntity(pos.relative(d)) instanceof Entity e
                     && e.getBlockState().getValue(FACING) == d.getOpposite()) {
                 sum += e.field;
@@ -72,7 +63,6 @@ public final class ElectromagnetBlock extends ElectricBlock.Standing {
             super(Reg.COPPER_COIL_ENTITY.get(), pos, state);
         }
 
-        /** 0..1 */
         public double field() {
             return field;
         }
@@ -107,7 +97,7 @@ public final class ElectromagnetBlock extends ElectricBlock.Standing {
         public void solved(Grid grid, int[] node) {
             double volts = grid.seen(node[0], node[1]);
             double amps = volts / PowerMath.MAGNET_OHMS;
-            // the field of the iron follows the current slowly
+
             field += (PowerMath.field(Math.abs(amps)) - field) * 0.1;
             ports().measure(volts, amps, volts * amps);
             if (field > 0.3 && machine() == null) {

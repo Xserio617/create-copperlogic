@@ -1,38 +1,32 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "create:railway_casing"
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create_circuit:copper_coil"
     },
-    {
+    "M": {
       "item": "create:precision_mechanism"
     },
-    {
+    "I": {
       "item": "minecraft:iron_block"
     },
-    {
-      "item": "minecraft:iron_block"
-    },
-    {
+    "G": {
       "item": "create_circuit:industrial_generator"
     },
-    {
-      "item": "create_circuit:industrial_generator"
-    },
-    {
-      "item": "create_circuit:copper_coil"
-    },
-    {
-      "item": "create_circuit:copper_coil"
-    },
-    {
-      "item": "create_circuit:copper_coil"
+    "R": {
+      "item": "create:railway_casing"
     }
+  },
+  "pattern": [
+    " CMC ",
+    "IGRGI",
+    "  C  "
   ],
-  "results": [
-    {
-      "id": "create_circuit:utility_generator",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:utility_generator",
+    "count": 1
+  },
+  "show_notification": false
 }

@@ -15,16 +15,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.List;
 
-/** What all generators share: a voltage behind a winding, and a regulator that never stalls the shaft. */
 public abstract class GeneratorEntity extends KineticBlockEntity implements Electric {
 
-    /**
-     * @param idle     stress for each RPM without any load
-     * @param amps     what the winding stands
-     * @param ohms     resistance of the winding
-     * @param su       stress for one watt
-     * @param maxVolts what others on the same wires may put on its terminals
-     */
     public record Winding(double idle, double amps, double ohms, double su, double maxVolts) {
     }
 
@@ -44,13 +36,10 @@ public abstract class GeneratorEntity extends KineticBlockEntity implements Elec
         impact = (float) winding.idle;
     }
 
-    /** Voltage without load at the present speed. */
     protected abstract double openVolts();
 
-    /** Work of one tick, before the regulator. */
     protected abstract void update();
 
-    /** Changes that the client must hear about. */
     protected abstract int extraState();
 
     @Override
@@ -89,19 +78,14 @@ public abstract class GeneratorEntity extends KineticBlockEntity implements Elec
         ports.share(limit, Math.round(impact), extraState());
     }
 
-    /**
-     * Gives way instead of delivering more than the winding stands or the shaft can turn, so a small
-     * water wheel makes little power but is never stalled by its own generator.
-     */
     private void regulate(double volts, double amps) {
         float speed = Math.abs(getTheoreticalSpeed());
         double free = hasNetwork() ? capacity - (stress - impact * speed) - winding.idle * speed : 0;
         double most = Math.max(0.01, free * 0.95 / winding.su / Math.max(1, volts + amps * winding.ohms));
-        // for the voltage of the next tick: magnets that wake up raise it by a tenth and more in each
+
         ohms = Math.clamp((openVolts() - volts) / Math.min(winding.amps, most), winding.ohms, 1e5);
         limit = ohms <= winding.ohms * 1.05 ? Limit.NONE : most < winding.amps ? Limit.SHAFT : Limit.AMPS;
 
-        // pays for what leaves the terminals and for the heat in the winding
         float now = speed == 0 ? (float) winding.idle
                 : (float) (winding.idle + winding.su * amps * (volts + amps * winding.ohms) / speed);
         if (level.getGameTime() % 5 == 0 && Math.abs(now - impact) > Math.max(0.25, impact * 0.03)) {
@@ -164,6 +148,5 @@ public abstract class GeneratorEntity extends KineticBlockEntity implements Elec
         return true;
     }
 
-    /** Lines about magnets or housing for the goggles. */
     protected abstract void state(List<Component> tooltip);
 }

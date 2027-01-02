@@ -15,22 +15,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** The wires on the terminals of one block, and what the goggles show about it. */
 public final class Ports {
 
-    /** Most wires on one terminal. */
     public static final int PER_TERMINAL = 6;
 
-    /** One wire. Both ends know it; the position is relative, so scenes and copies can be anywhere. */
     public static final class Link {
         public final BlockPos offset;
         public final int from, to;
         public final WireKind kind;
-        /** 0 is cold, at 1 it melts. Counted at the end that {@link #owned owns} it. */
+
         double heat;
         private boolean covered;
         private DyeColor color;
-        /** The other end was there since this one was loaded, so somebody paid for the wire. */
+
         boolean met;
 
         Link(BlockPos offset, int from, int to, WireKind kind) {
@@ -40,7 +37,6 @@ public final class Ports {
             this.kind = kind;
         }
 
-        /** One of the two ends draws the wire and measures it. */
         public boolean owned() {
             return offset.compareTo(BlockPos.ZERO) > 0;
         }
@@ -49,22 +45,18 @@ public final class Ports {
             return (float) heat;
         }
 
-        /** Wrapped in Dried Kelp. A cord has its own cover. */
         public boolean covered() {
             return covered;
         }
 
-        /** Dye on the wrapping, or null. */
         public DyeColor color() {
             return color;
         }
 
-        /** Whether touching it hurts. */
         public boolean bare() {
             return kind != WireKind.CORD && !covered;
         }
 
-        /** Whether both are cores of one wire. */
         public boolean sameWire(Link other) {
             return kind == other.kind && offset.equals(other.offset)
                     && (kind.cores == 1 ? from == other.from && to == other.to : from / 2 == other.from / 2 && to / 2 == other.to / 2);
@@ -78,9 +70,9 @@ public final class Ports {
     private final BlockEntity be;
     private final List<Link> links = new ArrayList<>();
     private float volts, amps, watts;
-    /** 0 for direct current. */
+
     private float hertz;
-    /** What a wire here is made for when it gets more than that, else 0. */
+
     private float overWire;
     private int shown;
     private double strain, rated;
@@ -117,12 +109,10 @@ public final class Ports {
         this.hertz = (float) hertz;
     }
 
-    /** Damage by too much voltage: 0 is none, at 1 the block gives up. */
     public double strain() {
         return strain;
     }
 
-    /** The voltage that was exceeded. */
     public double rated() {
         return rated;
     }
@@ -146,7 +136,6 @@ public final class Ports {
         this.watts = (float) watts;
     }
 
-    /** Sends values to the client twice a second when they have changed; {@code more} is extra state. */
     void share(Object... more) {
         if (be.getLevel().getGameTime() % 10 != 0) {
             return;
@@ -166,7 +155,6 @@ public final class Ports {
         be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    /** After the block was moved by a contraption: the other ends are in new directions now. */
     void turn(StructureTransform transform) {
         links.replaceAll(l -> {
             Link now = new Link(transform.applyWithoutOffset(l.offset), l.from, l.to, l.kind);
@@ -179,7 +167,6 @@ public final class Ports {
         PowerGrids.changed(be.getLevel());
     }
 
-    /** Hangs all cores of a wire and tells both ends. Also used by the W scenes. */
     public static void join(BlockEntity a, int from, BlockEntity b, int to, WireKind kind) {
         BlockPos offset = b.getBlockPos().subtract(a.getBlockPos());
         for (int i = 0; i < kind.cores; i++) {
@@ -188,7 +175,6 @@ public final class Ports {
         }
     }
 
-    /** Wraps all cores of a wire at both ends; {@code color} may be null. Also used by the W scenes. */
     public static void cover(BlockEntity be, Link link, DyeColor color) {
         BlockEntity far = be.getLevel().getBlockEntity(be.getBlockPos().offset(link.offset));
         for (Link core : ((Electric) be).ports().links) {
@@ -209,13 +195,11 @@ public final class Ports {
         }
     }
 
-    /** Position of a terminal in the world. */
     public static Vec3 end(BlockEntity be, int terminal) {
         Electric e = (Electric) be;
         return e.terminal(be.getBlockState(), Math.min(terminal, e.terminals() - 1)).add(Vec3.atLowerCornerOf(be.getBlockPos()));
     }
 
-    /** The terminal closest to where a player points. */
     public static int nearest(BlockEntity be, Vec3 hit) {
         int best = 0;
         for (int i = 1; i < ((Electric) be).terminals(); i++) {
@@ -226,7 +210,6 @@ public final class Ports {
         return best;
     }
 
-    /** How far a wire of this length hangs down in the middle. */
     public static double sag(double length) {
         return Mth.clamp(length * length * 0.008, 0.02, Math.max(1.2, length * 0.05));
     }
@@ -288,6 +271,6 @@ public final class Ports {
                 return k;
             }
         }
-        return tag.getBoolean("Cord") ? WireKind.CORD : WireKind.COPPER; // worlds from before 2.8
+        return tag.getBoolean("Cord") ? WireKind.CORD : WireKind.COPPER;
     }
 }

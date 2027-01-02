@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** What the needles of a gauge show and where their scales end. */
 final class GaugeScreen extends ValueScreen {
 
     private static final int ROW = 19;
@@ -26,7 +25,7 @@ final class GaugeScreen extends ValueScreen {
 
     private final GaugeHand.Holder holder;
     private final BlockEntity block;
-    /** Room for the names of the needles when there are several. */
+
     private final int tabs;
     private GaugeHand gauge;
     private int hand;

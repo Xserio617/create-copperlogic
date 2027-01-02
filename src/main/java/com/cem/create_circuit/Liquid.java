@@ -20,7 +20,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-/** A liquid with everything that belongs to it: type, still and flowing form, block and bucket. */
 public final class Liquid {
 
     public final String id;
@@ -34,15 +33,13 @@ public final class Liquid {
         LiquidBlock make(FlowingFluid fluid, BlockBehaviour.Properties properties);
     }
 
-    /** An acid: burns for {@code damage} once every {@code interval} ticks and wears blocks down. */
     static Liquid acid(String id, MapColor color, float damage, int interval, int corrosionTime, DeferredRegister<FluidType> types,
                        DeferredRegister<Fluid> fluids, DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
-        // animals and villagers walk around it
+
         return new Liquid(id, color, FluidType.Properties.create().density(1200).viscosity(1500).pathType(PathType.DAMAGE_OTHER).adjacentPathType(PathType.DANGER_OTHER),
                 (fluid, p) -> new AcidBlock(fluid, p, damage, interval, corrosionTime), types, fluids, blocks, items);
     }
 
-    /** Thick, slow and harmless. */
     static Liquid syrup(String id, MapColor color, DeferredRegister<FluidType> types, DeferredRegister<Fluid> fluids,
                         DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
         return new Liquid(id, color, FluidType.Properties.create().density(1100).viscosity(4000), LiquidBlock::new, types, fluids, blocks, items);

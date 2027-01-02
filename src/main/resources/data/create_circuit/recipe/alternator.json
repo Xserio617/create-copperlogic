@@ -1,38 +1,32 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "W": {
+      "item": "create_circuit:winding"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "B": {
+      "item": "create_circuit:carbon_brush"
+    },
+    "C": {
       "item": "create:andesite_casing"
     },
-    {
-      "item": "create:shaft"
-    },
-    {
-      "item": "create:shaft"
-    },
-    {
-      "item": "create_circuit:winding"
-    },
-    {
-      "item": "create_circuit:winding"
-    },
-    {
-      "item": "create_circuit:carbon_brush"
-    },
-    {
-      "item": "create_circuit:carbon_brush"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
+    "I": {
       "tag": "c:plates/iron"
     }
+  },
+  "pattern": [
+    "  W  ",
+    "SBCBS",
+    "I W I"
   ],
-  "results": [
-    {
-      "id": "create_circuit:alternator",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:alternator",
+    "count": 1
+  },
+  "show_notification": false
 }

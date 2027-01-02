@@ -36,19 +36,12 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Plays the sounds of note blocks. A bus channel says the note: 1 to 25 from low to high, 0 is silence, and every
- * change is a new note. Without a cable the strength of a redstone signal does the same. The cable and the wires for
- * its power go into the back.
- */
 public final class SpeakerBlock extends ElectricBlock implements BusNetwork.Conductor, IWrenchable {
 
-    /** Where the sound comes out. */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    /** The instruments with notes; the heads that follow them in the game's list have none. */
     public static final int INSTRUMENTS = 16;
-    /** An instrument of its own number: the next channel chooses it. */
+
     public static final int BY_CHANNEL = INSTRUMENTS;
     public static final int NOTES = 25, LOUDEST = 4;
 
@@ -112,13 +105,13 @@ public final class SpeakerBlock extends ElectricBlock implements BusNetwork.Cond
     }
 
     public static final class Entity extends Base {
-        /** 9 watts at 48 volts. */
+
         private static final double OHMS = 256;
         public static final int LOWEST_VOLTS = 12;
 
         private int instrument;
         private int channel;
-        /** In steps of 16 blocks. */
+
         private int loudness = 2;
         private int heard;
         private int played;
@@ -139,7 +132,6 @@ public final class SpeakerBlock extends ElectricBlock implements BusNetwork.Cond
             return loudness;
         }
 
-        /** How many notes it has played since it was loaded. */
         public int played() {
             return played;
         }
@@ -215,7 +207,7 @@ public final class SpeakerBlock extends ElectricBlock implements BusNetwork.Cond
             int which = instrument == BY_CHANNEL ? BusNetwork.at(level, worldPosition).read(level, channel + 1) % INSTRUMENTS : instrument;
             int pitch = Math.min(note, NOTES) - 1;
             Vec3 front = worldPosition.getCenter().add(Vec3.atLowerCornerOf(getBlockState().getValue(FACING).getNormal()).scale(0.7));
-            // a sound reaches 16 blocks for every whole step of its volume
+
             level.playSound(null, front.x, front.y, front.z, NoteBlockInstrument.values()[which].getSoundEvent(), SoundSource.RECORDS,
                     loudness, NoteBlock.getPitchFromNote(pitch));
             ((ServerLevel) level).sendParticles(ParticleTypes.NOTE, front.x, front.y, front.z, 0, pitch / 24.0, 0, 0, 1);

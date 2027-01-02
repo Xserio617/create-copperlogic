@@ -13,7 +13,6 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-/** The two items of a remote's frequency, and whether its button is held or switches on and off. */
 final class RemoteScreen extends ValueScreen {
 
     private static final int FOUND = 6;
@@ -21,7 +20,7 @@ final class RemoteScreen extends ValueScreen {
     private final InteractionHand hand;
     private final String[] ids = {"", ""};
     private boolean latch;
-    /** The item that is being looked for, or -1. */
+
     private int slot = -1;
     private int scroll;
     private List<ItemStack> found = List.of();
@@ -71,7 +70,7 @@ final class RemoteScreen extends ValueScreen {
             g.renderItem(stack, left + 1, y + 1);
             button(g, left + 20, y + 1, wide - 38, 16, font.plainSubstrByWidth(stack.isEmpty() ? "-" : stack.getHoverName().getString(), wide - 44), false, () -> {
                 slot = at;
-                box.visible = true; // it takes letters before it is drawn
+                box.visible = true;
                 box.setValue("");
                 find("");
                 setFocused(box);
@@ -130,7 +129,6 @@ final class RemoteScreen extends ValueScreen {
         Net.configureRemote(hand, ids[0] + "|" + ids[1], latch);
     }
 
-    /** While an item is looked for, letters belong to the search and Esc only leaves the search. */
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         if (slot < 0) {

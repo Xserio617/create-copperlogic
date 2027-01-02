@@ -3,7 +3,6 @@ package com.cem.create_circuit.world;
 import com.cem.create_circuit.Config;
 import net.minecraft.server.level.ServerLevel;
 
-/** Shares a fixed amount of time per server tick between all circuits. */
 public final class Budget {
 
     private static int tick = -1;
@@ -13,10 +12,6 @@ public final class Budget {
     private Budget() {
     }
 
-    /**
-     * False when this tick's time is used up. A circuit that had to wait always runs in the next
-     * tick, so nothing starves; it just runs at half speed under heavy load.
-     */
     static boolean start(ServerLevel level, boolean waited) {
         int now = level.getServer().getTickCount();
         if (now != tick) {
@@ -34,7 +29,6 @@ public final class Budget {
         used += System.nanoTime() - began;
     }
 
-    /** Microseconds used in the current or last tick. */
     public static long usedMicros() {
         return used / 1000;
     }

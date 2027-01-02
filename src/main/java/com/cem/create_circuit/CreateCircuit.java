@@ -9,6 +9,7 @@ import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBeh
 import com.cem.create_circuit.item.HandWork;
 import com.cem.create_circuit.item.CableScissorsItem;
 import com.cem.create_circuit.item.WireCover;
+import com.cem.create_circuit.logic.Cartridge;
 import com.cem.create_circuit.net.Net;
 import com.cem.create_circuit.world.Aim;
 import com.cem.create_circuit.world.AlternatorBlock;
@@ -23,6 +24,7 @@ import com.simibubi.create.api.stress.BlockStressValues;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import net.neoforged.fml.ModContainer;
@@ -32,13 +34,14 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.slf4j.Logger;
 
-/** Entry point. */
 @Mod(CreateCircuit.MOD_ID)
 public final class CreateCircuit {
 
@@ -53,6 +56,8 @@ public final class CreateCircuit {
         bus.addListener(CreateCircuit::setup);
         bus.addListener((RegisterDataMapTypesEvent e) -> e.register(AcidBlock.CORROSION));
 
+        Cartridge.shelf(FMLPaths.CONFIGDIR.get().resolve(MOD_ID).resolve("cartridges"));
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener((ResourceManagerReloadListener) m -> Cartridge.reload()));
         NeoForge.EVENT_BUS.addListener(ModCommands::register);
         NeoForge.EVENT_BUS.addListener(HandWork::onItem);
         NeoForge.EVENT_BUS.addListener(HandWork::onBlock);
@@ -85,7 +90,7 @@ public final class CreateCircuit {
                     BatteryBankBlock.oneBattery(level, pos, side) ? BlockMovementChecks.CheckResult.SUCCESS : BlockMovementChecks.CheckResult.PASS);
             MovementBehaviour.REGISTRY.register(Reg.BOARD.get(), new MovingBoards());
             MovementBehaviour.REGISTRY.register(Reg.RACK.get(), new MovingBoards());
-            for (var door : Reg.DOORS) { // they go on opening on trains and elevators
+            for (var door : Reg.DOORS) {
                 MovementBehaviour.REGISTRY.register(door.get(), new SlidingDoorMovementBehaviour());
                 MovingInteractionBehaviour.REGISTRY.register(door.get(), new DoorMovingInteraction());
             }
@@ -113,6 +118,7 @@ public final class CreateCircuit {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.ELECTRIC_SAW_ENTITY.get(), (be, side) -> side == Direction.DOWN ? null : be.inventory);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.ELECTRIC_GRINDER_ENTITY.get(), (be, side) -> be.capability);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.ELECTRIC_DEPLOYER_ENTITY.get(), (be, side) -> be.items());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Reg.PRINTER_ENTITY.get(), (be, side) -> be.items());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, Reg.SOCKET_ENTITY.get(), (be, side) -> be.energy(side));
     }
 }

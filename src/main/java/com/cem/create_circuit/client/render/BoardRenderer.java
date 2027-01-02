@@ -27,14 +27,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Renders a circuit board's baked PCB layout and live 3D front-panel components aligned with
- * {@link Face}.
- */
 public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
 
     private static final double DETAIL_DIST_SQ = 14.0 * 14.0;
-    /** Front of the 2px PCB slab (from block center along -front). */
+
     private static final float SURFACE_OFFSET = -5.45f / 16.0f;
 
     public BoardRenderer(BlockEntityRendererProvider.Context context) {
@@ -72,7 +68,7 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
         float halfW = design.width * cell * 0.5f;
         float halfH = design.height * cell * 0.5f;
 
-        // baked PCB texture
+        // ##baked-pcb-texture
         ResourceLocation tex = BoardTextures.get(ref.id(), design);
         VertexConsumer pcbVc = bufferSource.getBuffer(RenderType.entityCutoutNoCull(tex));
         int tint = soldered ? 0xFFFFFF : (fitted ? 0xCFD6D2 : 0xB8C4BE);
@@ -80,15 +76,14 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
                 -halfW, -halfH, halfW, halfH, 0.0f,
                 0.0f, 0.0f, 1.0f, 1.0f, tint, packedLight);
 
-        // 3D parts & live panel elements
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        // the small worlds behind W are not where the camera is
+
         boolean close = be.getLevel() != Minecraft.getInstance().level || cam.distanceToSqr(Vessels.place(be.getLevel(), be.getBlockPos().getCenter())) < DETAIL_DIST_SQ;
 
         PoseStack.Pose pose = poseStack.last();
 
         if (fitted || soldered) {
-            // the digits come last: a buffer is done as soon as the next one is asked for
+
             for (boolean digits : new boolean[]{false, true}) {
                 VertexConsumer vc = bufferSource.getBuffer(digits ? RenderUtils.solidWhite() : PartModels.renderType());
                 for (int i = 0; i < design.parts.size(); i++) {
@@ -112,7 +107,6 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
             }
         }
 
-        // error indicator (blinking red LED in top-right corner)
         if (soldered && status != BoardRunner.Status.OK) {
             long time = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
             boolean blink = (time % 16) < 8;
@@ -133,7 +127,7 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
             case "led" -> {
                 int color = LedColors.of(p.param, on) & 0xFFFFFF;
                 if (on) {
-                    // halo around a lit lamp, so its state reads from across the room
+
                     at.panel("led_glow", shine, color >> 1 & 0x7F7F7F);
                 }
                 at.panel("led", light);
@@ -145,7 +139,7 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
                 at.panel("diode_led", on ? LightTexture.pack(glow, LightTexture.sky(light)) : light, color);
             }
             case "hex" -> at.panel("hex", light);
-            case "probe" -> at.panel(on ? "probe_on" : "probe_off", shine);
+            case "probe", "probe16" -> at.panel(on ? "probe_on" : "probe_off", shine);
             default -> {
                 if (close) {
                     renderSmallPart(at, p, spec, val, soldered, light);
@@ -154,7 +148,6 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
         }
     }
 
-    /** What is too small to be seen from far away. */
     private static void renderSmallPart(PartModels.Place at, Part p, PartSpec spec, int val, boolean soldered, int light) {
         boolean on = soldered && val != 0;
         switch (p.type) {
@@ -183,7 +176,6 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
         }
     }
 
-    /** The two digits of a hex display. */
     private static void digits(PartModels.Place at, PartSpec spec, int val, boolean soldered, int light) {
         float cell = at.cell(), pad = cell * 0.12f;
         float x0 = at.left() + pad, x1 = at.left() + spec.width(at.rot()) * cell - pad;

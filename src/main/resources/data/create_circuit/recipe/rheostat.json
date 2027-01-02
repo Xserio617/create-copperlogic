@@ -1,32 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "create_circuit:resistor"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
       "item": "minecraft:lever"
     },
-    {
+    "W": {
       "item": "create_circuit:copper_wire"
     },
-    {
-      "item": "create_circuit:copper_wire"
+    "R": {
+      "item": "create_circuit:resistor"
     },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
+    "I": {
+      "tag": "c:plates/iron"
     }
+  },
+  "pattern": [
+    " L ",
+    "WRW",
+    "WIW"
   ],
-  "results": [
-    {
-      "id": "create_circuit:rheostat",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:rheostat",
+    "count": 1
+  },
+  "show_notification": false
 }

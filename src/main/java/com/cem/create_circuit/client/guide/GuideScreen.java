@@ -28,13 +28,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/**
- * The Engineer's Handbook, a real book: its cover opens, a menu shows the topics, every topic has a page with its
- * chapters, and the leaves turn from one place to the next.
- */
 public final class GuideScreen extends Screen {
 
-    /** Where the book is open. The menu has no topic, the page of a topic no chapter. */
     private record Place(Subject subject, Chapter chapter, boolean details, int page) {
         static final Place MENU = new Place(null, null, false, 0);
 
@@ -55,13 +50,11 @@ public final class GuideScreen extends Screen {
 
     private enum State { OPENING, STILL, TURNING, CLOSING }
 
-    /** Milliseconds each drawn picture stays, and how many pictures one leaf follows the other by. */
     private static final int RIM = 6, FRAME = 55, APART = 2;
-    /** Pictures of the closed book coming up, then of the opening cover, then of two leaves. */
+
     private static final int RISE = 4, COVER = RISE + BookPages.FRAMES - 1, OPEN = COVER + BookPages.FRAMES + APART;
     private static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "textures/gui/logo.png");
 
-    /** Chapter, details and page the reader was at; kept while the game runs. */
     private static String lastChapter;
     private static boolean lastDetails;
     private static int lastPage;
@@ -99,7 +92,6 @@ public final class GuideScreen extends Screen {
         this.openOnTable = openOnTable;
     }
 
-    /** Opens the handbook from the editor, at a part's card if there is one. */
     public static GuideScreen forPart(String partId, Screen returnTo, Consumer<Design> openOnTable) {
         GuideScreen screen = new GuideScreen(returnTo, openOnTable);
         if (partId != null && !partId.isEmpty()) {
@@ -113,7 +105,7 @@ public final class GuideScreen extends Screen {
         return false;
     }
 
-    // ---- layout
+    // ##layout
 
     @Override
     protected void init() {
@@ -138,7 +130,7 @@ public final class GuideScreen extends Screen {
         if (state == State.TURNING) {
             settle();
         }
-        captured = false; // the pictures have the size of the old window
+        captured = false;
 
         searchBox = new TextField(font, leftX, 0, pageW, 15, Component.translatable("guide.create_circuit.search"));
         searchBox.setMaxLength(40);
@@ -148,7 +140,7 @@ public final class GuideScreen extends Screen {
             query = q;
             search();
         });
-        addWidget(searchBox); // drawn as a part of its page
+        addWidget(searchBox);
         search();
 
         findWanted();
@@ -172,7 +164,7 @@ public final class GuideScreen extends Screen {
                 GuidePage.paginate(c.details(), font, pageW, pageH))).get(details ? 1 : 0);
     }
 
-    // ---- where to go
+    // ##where-to-go
 
     private int order(Place p) {
         int subject = number(p.subject);
@@ -180,7 +172,6 @@ public final class GuideScreen extends Screen {
         return subject * 100_000 + chapter * 2_000 + (p.details ? 1_000 : 0) + p.page;
     }
 
-    /** From 1; the menu is 0. */
     private int number(Subject subject) {
         return subject == null ? 0 : subjects.indexOf(subject) + 1;
     }
@@ -196,7 +187,6 @@ public final class GuideScreen extends Screen {
         return Place.MENU;
     }
 
-    /** Turns the leaves until the book is open at this place. */
     private void go(Place target) {
         if (state == State.CLOSING) {
             return;
@@ -259,7 +249,6 @@ public final class GuideScreen extends Screen {
         return out;
     }
 
-    /** The next leaf; null at the end of the book. */
     private Place after() {
         if (place.chapter != null && place.page + 2 < pages(place).size()) {
             return place.at(place.page + 2);
@@ -296,23 +285,19 @@ public final class GuideScreen extends Screen {
         return new Place(subject, chapter, false, 0).at(pages(chapter, false).size() - 1);
     }
 
-    /** One level up: from the details to the chapter, to its topic, to the menu. */
     private Place up() {
         return place.details ? new Place(place.subject, place.chapter, false, 0)
                 : place.chapter != null ? Place.of(place.subject) : Place.MENU;
     }
 
-    /** Opens a chapter without turning leaves. */
     public void selectChapter(String id) {
         jump(placeOf(id, false, 0));
     }
 
-    /** Opens the page of a topic without turning leaves; an unknown one is the menu. */
     public void selectSubject(String id) {
         jump(subjects.stream().filter(s -> s.id().equals(id)).findFirst().map(Place::of).orElse(Place.MENU));
     }
 
-    /** Opens the tables and texts of the open chapter. */
     public void selectDetails() {
         jump(placeOf(place.chapter.id(), true, 0));
     }
@@ -350,7 +335,6 @@ public final class GuideScreen extends Screen {
         return cards;
     }
 
-    /** The first page about a part or a thing of the editor. */
     private Place topic(String id) {
         for (Chapter chapter : subjects.getLast().chapters()) {
             if (chapter.details().stream().anyMatch(e -> e instanceof Topic.Name n && n.topic().id.equals(id))) {
@@ -366,7 +350,6 @@ public final class GuideScreen extends Screen {
         return Place.MENU;
     }
 
-    /** Opens the pages about a part or a thing of the editor without turning leaves. */
     public void selectTopic(String id) {
         jump(topic(id));
     }
@@ -384,7 +367,6 @@ public final class GuideScreen extends Screen {
         restartScenes();
     }
 
-    /** Jumps to a page of the open chapter, counted from 0. */
     public void setPage(int page) {
         jump(place.at(page));
     }
@@ -393,7 +375,6 @@ public final class GuideScreen extends Screen {
         return place.chapter == null ? "" : place.chapter.id();
     }
 
-    /** Puts the open book on the screen at once. */
     public void skipAnimation() {
         if (state != State.CLOSING) {
             settle();
@@ -401,7 +382,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** Turns to the next leaf as a click on the arrow does. */
     public void turn(boolean back) {
         Place target = back ? ahead() : after();
         if (target != null) {
@@ -413,7 +393,6 @@ public final class GuideScreen extends Screen {
         return state == State.STILL;
     }
 
-    /** Chapters of the last topic, what each of them explains and in how many pictures, for a check of all pages. */
     public static Map<String, Map<String, Integer>> topicsOfAdvanced() {
         Map<String, Map<String, Integer>> out = new java.util.LinkedHashMap<>();
         Advanced.topics().forEach((chapter, topics) -> {
@@ -424,7 +403,6 @@ public final class GuideScreen extends Screen {
         return out;
     }
 
-    /** Goes on by so many pages, but not into what the next topic says. */
     public boolean forward(int pages) {
         List<GuidePage> all = pages(place);
         for (int i = 2; i <= pages; i += 2) {
@@ -437,7 +415,6 @@ public final class GuideScreen extends Screen {
         return true;
     }
 
-    /** Every sentence of every moving picture, for a check that none is missing. */
     public List<String> sceneKeys() {
         List<String> out = new ArrayList<>();
         for (Subject subject : subjects) {
@@ -454,7 +431,6 @@ public final class GuideScreen extends Screen {
         return out;
     }
 
-    /** Shows this step in every moving picture on the open pages. */
     public void showStep(int step) {
         for (GuidePage.Element e : visible()) {
             if (e instanceof Scene scene) {
@@ -463,7 +439,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** Triggers the first interactive part on the open pages. */
     public boolean clickDemoSwitch() {
         for (GuidePage.Element e : visible()) {
             if (e.liveWidget() != null && e.liveWidget().clickFirstInteractive()) {
@@ -473,7 +448,7 @@ public final class GuideScreen extends Screen {
         return false;
     }
 
-    // ---- search
+    // ##search
 
     private void search() {
         String q = Search.plain(query.trim());
@@ -535,7 +510,7 @@ public final class GuideScreen extends Screen {
         return new Place(subject, chapter, false, 0);
     }
 
-    // ---- moving
+    // ##moving
 
     @Override
     public void tick() {
@@ -550,7 +525,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** Ends whatever moves; the book lies open. */
     private void settle() {
         if (state != State.STILL) {
             state = State.STILL;
@@ -565,7 +539,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** The first call closes the book, a second one does not wait for it. */
     @Override
     public void onClose() {
         if (state == State.CLOSING || minecraft == null) {
@@ -591,16 +564,15 @@ public final class GuideScreen extends Screen {
         super.removed();
     }
 
-    /** Pictures the movement has. A question from the editor wants its answer, so there the cover alone opens. */
     private int length() {
         return state == State.TURNING ? BookPages.FRAMES + (leaves - 1) * APART : returnTo == null ? OPEN : COVER;
     }
 
-    // ---- drawing
+    // ##drawing
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // done in render(), so that nothing is blurred over the book
+
     }
 
     @Override
@@ -635,12 +607,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /**
-     * The open book with leaves on their way from the right to the left. The first one goes first.
-     *
-     * @param left  what the left page shows until a leaf comes to lie on it
-     * @param right what the right page shows once all leaves are gone
-     */
     private void renderLeaves(GuiGraphics g, int frame, int count, Picture left, Picture right) {
         book.half(g, frame >= BookPages.FRAMES ? Picture.BLANK : left, false, 0, 0);
         book.half(g, frame < (count - 1) * APART ? Picture.BLANK : right, true, 0, 0);
@@ -658,7 +624,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** The closed book comes up, moves aside for its cover and opens; closing is the same the other way round. */
     private void renderCover(GuiGraphics g, int frame) {
         if (frame >= COVER) {
             shadow(g, bookX, bookW, 0);
@@ -715,7 +680,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** The end of the silk ribbon hangs out of the open book. */
     private void ribbonTail(GuiGraphics g) {
         UiTheme.sprite(g, "book/ribbon_tail", spine - 6, Math.min(bookY + bookH, height - 20), 12, 20);
     }
@@ -736,7 +700,7 @@ public final class GuideScreen extends Screen {
         if (!tooltips.isEmpty()) {
             GuidePage.TooltipHit hit = tooltips.getFirst();
             g.pose().pushPose();
-            g.pose().translate(0, 0, 600); // in front of the items on a stage
+            g.pose().translate(0, 0, 600);
             if (!hit.stack().isEmpty()) {
                 g.renderTooltip(font, hit.stack(), mouseX, mouseY);
             } else if (hit.text() != null) {
@@ -746,7 +710,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** The ribbons at the right edge: the menu and the topics. They look out from under the cover. */
     private void bookmarks(GuiGraphics g, float out, int mouseX, int mouseY) {
         int step = Math.min(28, (bookH - 50) / (subjects.size() + 1));
         for (int i = 0; i <= subjects.size(); i++) {
@@ -784,7 +747,7 @@ public final class GuideScreen extends Screen {
 
     private boolean spot(int mouseX, int mouseY, int x, int y, int w, int h, Runnable action) {
         if (mouseX < 0) {
-            return false; // only a picture for the turning leaf
+            return false;
         }
         hits.add(new Hit(x, y, w, h, action));
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
@@ -844,7 +807,6 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    /** Small text in at most so many lines. */
     private void wrapped(GuiGraphics g, String key, int x, int y, int w, float size, int most) {
         List<FormattedCharSequence> lines = font.split(Component.translatable(key), (int) (w / size));
         if (lines.size() > most) {
@@ -886,7 +848,7 @@ public final class GuideScreen extends Screen {
         UiTheme.sprite(g, over ? "book/card_hover" : "book/card", x, y, w, h);
         g.renderItem(icon, x + 6, y + (h - 16) / 2);
         int ty = y + h / 2 - 8;
-        boolean low = h < 24; // no room for a second line
+        boolean low = h < 24;
         g.drawString(font, font.width(name) <= w - 42 ? name : font.plainSubstrByWidth(name, w - 48) + "..", x + 28, low ? y + h / 2 - 4 : ty, GuidePalette.INK, false);
         if (!low) GuidePalette.small(g, font, belowKey, x + 28, ty + 10, w - 42, GuidePalette.INK_MUTED);
         g.drawString(font, ">", x + w - 10 + (over ? 1 : 0), y + (h - 7) / 2, GuidePalette.BRASS_DARK, false);
@@ -954,7 +916,7 @@ public final class GuideScreen extends Screen {
         }
     }
 
-    // ---- input
+    // ##input
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {

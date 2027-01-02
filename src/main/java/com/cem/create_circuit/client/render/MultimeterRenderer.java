@@ -17,14 +17,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-/** The Multimeter in the hand: the dial points at the mode, the needle keeps the last value, the red probe is gone while it measures. */
 public final class MultimeterRenderer extends CustomRenderedItemModelRenderer {
 
     private static final PartialModel DIAL = model("dial_pole"), RED = model("red_probe"), BLACK = model("black_probe"), NEEDLE = model("needle_pole"), FACE = model("face");
-    /** Around these points of the model, in sixteenths from its middle. */
+
     private static final float DIAL_Y = -5.5f, NEEDLE_Y = 3.5f, RANGE_X = 4.4f, RANGE_Y = 3.4f, RANGE_Z = 2.1f, RANGE_WIDTH = 3f, LETTER = 0.17f;
 
-    /** The needle in the player's own hand swings to its value. */
     private static float swing, speed;
     private static long last;
 
@@ -32,7 +30,6 @@ public final class MultimeterRenderer extends CustomRenderedItemModelRenderer {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "block/multimeter_" + id));
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 
@@ -80,7 +77,6 @@ public final class MultimeterRenderer extends CustomRenderedItemModelRenderer {
         pose.popPose();
     }
 
-    /** A spring with some damping: it overshoots once and settles within a second. */
     private static float swing(float target) {
         long now = Util.getMillis();
         float left = Math.min(now - last, 100) / 1000f;

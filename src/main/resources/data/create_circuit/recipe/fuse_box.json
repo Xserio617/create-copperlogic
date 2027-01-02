@@ -1,38 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "B": {
+      "item": "create_circuit:bakelite"
+    },
+    "A": {
       "item": "create:andesite_alloy"
     },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "item": "create_circuit:bakelite"
-    },
-    {
-      "item": "create_circuit:bakelite"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
+    "W": {
       "item": "create_circuit:copper_wire"
     }
+  },
+  "pattern": [
+    "III",
+    "BAB",
+    "WWW"
   ],
-  "results": [
-    {
-      "id": "create_circuit:fuse_box",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:fuse_box",
+    "count": 1
+  },
+  "show_notification": false
 }

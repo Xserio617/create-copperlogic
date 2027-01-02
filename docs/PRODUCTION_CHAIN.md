@@ -53,16 +53,14 @@ Her tasarımın karmaşıklığına göre belirlenen bir sınıfı (`CircuitRef.
 
 Atık çekilmezse Basin 1000 mB'de dolar ve aşındırma durur. Eski sürümden kalan asit şişeleri Item Drain ile boşaltılır (200 mB).
 
-### Create malzemesi içeren tarifler
-
-Bunların hiçbiri çalışma masasında yapılamaz.
+### Ne nerede yapılır
 
 | Makine | Ürünler |
 |---|---|
-| Basin + Press | Mühendis Masası, Atölye Dinamosu, Arayüz Modülü, Şerit Kablo, Bakır Kaplı Plaka, El Matkabı, Havya, Ütü, Matkap Ucu, Lehim |
-| Basin + Mixer | Temel ve Mantık Parça Seti |
-| Isıtılmış Basin + Mixer | Gelişmiş Parça Seti, Lehim (6'lı) |
-| Mechanical Crafter | Kart Kasası, Ekran, Klavye, Elektrikli Mikser, Testere, Konuşlandırıcı, Hidrolik Pres, Elektrikli Öğütücü, Elektrikli Isıtıcı |
+| Çalışma masası | Mühendis Masası, Temel Parça Seti, Şerit Kablo, Arayüz Modülü, Gösterge, Hoparlör, Tek Tuşlu Kumanda, Atölye Dinamosu, Jeneratör Gövdesi, Doğrultucu, Trafo, Elektrik Motoru, Elektromıknatıs, izolatör, bağlantı, priz, anahtar, kontaktör, sigorta kutusu, direnç, reosta, diyotlar, kapasitör, voltmetre, ampermetre, Ütü, Havya |
+| Basin + Press | Bakır Kaplı Plaka, El Matkabı, Matkap Ucu, Lehim, bataryalar, Gösterge Paneli, Kablo Makası |
+| Isıtılmış Basin + Mixer | Lehim (6'lı) |
+| Mechanical Crafter | Mantık ve Gelişmiş Parça Seti, Yazıcı (4x3), Multimetre (3x5), Atölye, Endüstriyel ve Şebeke Jeneratörü, Kart Kasası, Ekran, Tonlu Ekran, Klavye, Elektrikli Mikser, Testere, Konuşlandırıcı, Hidrolik Pres, Elektrikli Öğütücü, Elektrikli Isıtıcı |
 
 ### Ham maddeler
 

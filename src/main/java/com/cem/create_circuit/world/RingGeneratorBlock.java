@@ -25,16 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The rotor of a large generator. It makes nothing until {@link GeneratorHousingBlock housing} closes the
- * whole ring around it, corners too. The wires hang on the housing, not on the rotor.
- */
 public final class RingGeneratorBlock extends HorizontalKineticBlock implements IBE<RingGeneratorBlock.Entity> {
 
-    /**
-     * @param radius      blocks from the middle to the ring
-     * @param voltsPerRpm voltage without load
-     */
     public record Size(int radius, double voltsPerRpm, GeneratorEntity.Winding winding) {
     }
 
@@ -64,7 +56,6 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
         return state.getValue(HORIZONTAL_FACING).getAxis();
     }
 
-    /** Turning it would tear it out of its housing, and the big one out of its own parts; sneaking with a wrench still picks it up. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         for (BlockPos p : ring(context.getClickedPos(), getRotationAxis(state), size.radius)) {
@@ -75,12 +66,10 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
         return super.onWrenched(state, context);
     }
 
-    /** A place in the plane of the ring, seen along the shaft. */
     static BlockPos beside(BlockPos middle, Direction.Axis axis, int right, int up) {
         return axis == Direction.Axis.Z ? middle.offset(right, up, 0) : middle.offset(0, up, right);
     }
 
-    /** The places of the housing around a rotor. */
     public static List<BlockPos> ring(BlockPos middle, Direction.Axis axis, int radius) {
         List<BlockPos> out = new ArrayList<>();
         for (int up = radius; up >= -radius; up--) {
@@ -97,7 +86,7 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
         if (!level.isClientSide && !old.is(this) && size.radius > 1) {
-            if (moved) { // its parts are still to come
+            if (moved) {
                 level.scheduleTick(pos, this, 3);
             } else {
                 RotorPartBlock.placeAround(level, pos, getRotationAxis(state));
@@ -105,7 +94,6 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
         }
     }
 
-    /** After a move, when parts that did not fit are gone. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random);
@@ -147,7 +135,7 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
         private final Size size;
         private int missing;
         private boolean checked;
-        /** The housing magnetises itself while the rotor turns, 0..1. */
+
         private double field;
 
         public Entity(BlockPos pos, BlockState state) {
@@ -160,7 +148,6 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
             return size;
         }
 
-        /** Housing blocks that are not there yet. */
         public int missing() {
             return missing;
         }
@@ -169,21 +156,19 @@ public final class RingGeneratorBlock extends HorizontalKineticBlock implements 
             return missing == 0;
         }
 
-        /** Whether a place belongs to the ring of this rotor. */
         boolean surrounds(BlockPos pos) {
             BlockPos d = pos.subtract(worldPosition);
             int right = shaftAxis() == Direction.Axis.Z ? d.getX() : d.getZ(), along = shaftAxis() == Direction.Axis.Z ? d.getZ() : d.getX();
             return along == 0 && Math.max(Math.abs(right), Math.abs(d.getY())) == size.radius;
         }
 
-        /** Counts the housing and tells every block of it where it stands. */
         private void check() {
             int count = 0;
             int r = size.radius;
             Direction.Axis axis = shaftAxis();
             for (BlockPos p : ring(worldPosition, axis, r)) {
                 if (!level.isLoaded(p)) {
-                    return; // stays as it was until the chunk is back
+                    return;
                 }
             }
             for (int up = -r; up <= r; up++) {

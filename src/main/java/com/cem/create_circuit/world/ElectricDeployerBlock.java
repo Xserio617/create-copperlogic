@@ -20,11 +20,10 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 
-/** Create's Deployer on wires instead of a shaft; three times as fast, for the cube of the stress. */
 public final class ElectricDeployerBlock extends DeployerBlock {
 
     public static final int FASTER = 3;
-    /** Create's Deployer needs 4 for each RPM. */
+
     public static final double STRESS = 4 * 4 * 4;
 
     public ElectricDeployerBlock(Properties properties) {
@@ -54,7 +53,7 @@ public final class ElectricDeployerBlock extends DeployerBlock {
     }
 
     public static final class Entity extends DeployerBlockEntity implements ElectricMachine {
-        /** Made in {@link #addBehaviours}, which the constructor above this one calls. */
+
         private ElectricDrive drive;
         private IItemHandler items;
 
@@ -72,13 +71,11 @@ public final class ElectricDeployerBlock extends DeployerBlock {
             }));
         }
 
-        /** Create only answers this for its own block; without it the hand clicks the wrong side. */
         @Override
         protected Vec3 getMovementVector() {
             return Vec3.atLowerCornerOf(getBlockState().getValue(FACING).getNormal());
         }
 
-        /** Its hand exists from the first tick on. */
         public IItemHandler items() {
             if (items == null && player != null) {
                 items = new DeployerItemHandler(this);
@@ -99,17 +96,15 @@ public final class ElectricDeployerBlock extends DeployerBlock {
 
         @Override
         public boolean busy() {
-            Object now = state; // its type is hidden
+            Object now = state;
             return !now.toString().equals("WAITING");
         }
 
-        /** One way of the hand is 1000 long. */
         @Override
         protected int getTimerSpeed() {
             return Math.min(1000, super.getTimerSpeed() * FASTER);
         }
 
-        /** Create waits one more tick at the end of each way, which is a lot for a hand as fast as this. */
         @Override
         public void tick() {
             if (timer > 0 && timer <= getTimerSpeed()) {

@@ -7,21 +7,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Which parts of a card explain what it is doing: everything that touches the world and, for rule
- * cards, the parts behind each sentence. Server and client work it out alike, so only values travel.
- *
- * @param plan  null when the card was drawn by hand
- * @param parts indices into the design's parts, in the order the values are sent
- */
 public record Readout(List<Rules.Rule> rules, Rules.Plan plan, int[] parts) {
 
-    /** Hand-drawn cards show at most this many inputs and outputs. */
     public static final int MAX_PARTS = 16;
 
     private static final Map<String, Readout> CACHE = new ConcurrentHashMap<>();
 
-    /** @param id content hash of the design */
     public static Readout of(String id, Design design) {
         if (CACHE.size() > 512) {
             CACHE.clear();
@@ -50,7 +41,6 @@ public record Readout(List<Rules.Rule> rules, Rules.Plan plan, int[] parts) {
         return new Readout(plan == null ? List.of() : rules, plan, parts.stream().mapToInt(Integer::intValue).toArray());
     }
 
-    /** The plan of the rules, but only if they really describe this circuit. */
     private static Rules.Plan planOf(Design design, List<Rules.Rule> rules) {
         try {
             Rules.Plan plan = Rules.plan(design.name, rules);
@@ -82,7 +72,6 @@ public record Readout(List<Rules.Rule> rules, Rules.Plan plan, int[] parts) {
         };
     }
 
-    /** Position of a part in the sent values, or -1. */
     public int index(int part) {
         for (int i = 0; i < parts.length; i++) {
             if (parts[i] == part) {

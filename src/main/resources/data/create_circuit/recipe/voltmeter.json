@@ -1,26 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "create:andesite_casing"
-    },
-    {
-      "item": "minecraft:compass"
-    },
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
       "item": "minecraft:blue_dye"
     },
-    {
+    "W": {
       "item": "create_circuit:copper_wire"
     },
-    {
-      "item": "create_circuit:copper_wire"
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "A": {
+      "item": "create:andesite_casing"
     }
+  },
+  "pattern": [
+    " D ",
+    "WCW",
+    " A "
   ],
-  "results": [
-    {
-      "id": "create_circuit:voltmeter",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:voltmeter",
+    "count": 1
+  },
+  "show_notification": false
 }

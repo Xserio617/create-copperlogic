@@ -13,7 +13,6 @@ import java.util.function.Supplier;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** The moving pictures of the handbook. Their sentences are in tools/lang/book.py. */
 final class Scenes {
 
     private Scenes() {
@@ -27,7 +26,7 @@ final class Scenes {
         return Reg.example("lamp");
     }
 
-    // ---- first steps
+    // ##first-steps
 
     static Scene first() {
         return new Scene("first",
@@ -178,7 +177,7 @@ final class Scenes {
                 });
     }
 
-    // ---- electricity
+    // ##electricity
 
     static Scene dynamo() {
         return new Scene("dynamo",
@@ -550,7 +549,7 @@ final class Scenes {
         s.text(ohms, 76, 32, TEXT, 0.8);
     }
 
-    // ---- automation
+    // ##automation
 
     static Scene redstone() {
         return new Scene("redstone",
@@ -617,7 +616,7 @@ final class Scenes {
                     s.text(Integer.toString((int) (v * 255)), 26, 66, LIVE);
                     s.wire(COPPER, 44, 38, 60, 38);
                     s.item(AllBlocks.ROTATION_SPEED_CONTROLLER.asStack(), 78, 40, 32);
-                    // the angle is the speed summed up, so the gear never jumps
+
                     s.pic("gear", 124, 40, 1.3, 130 * (s.t - Math.cos(s.t * 0.9) / 0.9));
                 });
     }
@@ -649,13 +648,12 @@ final class Scenes {
                 });
     }
 
-    /** A picture from Create: Aeronautics, nothing without that mod. */
     static final Supplier<ItemStack> PROPELLER = () -> of(BuiltInRegistries.ITEM.get(ResourceLocation.parse("aeronautics:andesite_propeller")));
 
     static Scene vehicles() {
         return new Scene("vehicles",
                 s -> {
-                    s.box(14, 66, 100, 5, COPPER); // floor, front wall and roof of the cabin, the bow is on the right
+                    s.box(14, 66, 100, 5, COPPER);
                     s.box(109, 18, 5, 48, COPPER);
                     s.box(14, 14, 100, 4, COPPER);
                     s.item(lampBoard(), 98, 42, 24);
@@ -741,7 +739,7 @@ final class Scenes {
                 });
     }
 
-    // ---- circuits
+    // ##circuits
 
     private static Scene.Gate gate(String part, boolean two, java.util.function.IntBinaryOperator rule) {
         return new Scene.Gate(part, two, rule);
@@ -842,7 +840,7 @@ final class Scenes {
                 });
     }
 
-    // ---- computers
+    // ##computers
 
     static Scene cable() {
         return new Scene("cable",

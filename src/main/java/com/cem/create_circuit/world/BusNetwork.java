@@ -19,37 +19,26 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Function;
 
-/**
- * Everything joined by ribbon cable or standing side by side: 16 channels of 8 bits, plus the boards
- * that keyboards and screens on the same network can reach.
- *
- * <p>Values written during one tick are readable in the next one, so the result does not depend on
- * the order in which blocks tick. Several writers on one channel are combined bit by bit (OR).
- */
 public final class BusNetwork {
 
     public static final int CHANNELS = 16;
     private static final int LIMIT = 1024;
 
-    /** Implemented by blocks that belong to a network. */
     public interface Conductor {
-        /** Whether this block connects towards a side. */
+
         default boolean connects(BlockState state, Direction side) {
             return true;
         }
 
-        /** The side of its block it lies flat on, or null when it fills the block. */
         default Direction lies(BlockState state) {
             return null;
         }
 
-        /** Pixels between a side of its block and what stands in it; a cable goes on that far. */
         default float gap(BlockState state, Direction side) {
             return 0;
         }
     }
 
-    /** Implemented by block entities that run circuits. */
     public interface Host {
         List<BoardRunner> runners();
     }
@@ -60,9 +49,9 @@ public final class BusNetwork {
     private int[] next = new int[CHANNELS];
     private long time = Long.MIN_VALUE;
     private final List<BlockPos> members = new ArrayList<>();
-    /** Unloaded chunks this network touches; it may go on there. */
+
     private final Set<Long> edges = new HashSet<>();
-    /** The boards of a vehicle by their place on it; null for a network in the world. */
+
     private Map<BlockPos, ? extends Host> riders;
 
     private BusNetwork() {
@@ -78,7 +67,6 @@ public final class BusNetwork {
         return n;
     }
 
-    /** The same on a vehicle, whose blocks are not in the world; {@code map} belongs to it alone. */
     static BusNetwork aboard(Function<BlockPos, BlockState> blocks, BlockPos pos, Map<BlockPos, BusNetwork> map, Map<BlockPos, ? extends Host> riders) {
         BusNetwork n = map.get(pos);
         if (n == null) {
@@ -120,7 +108,6 @@ public final class BusNetwork {
         Collections.sort(members);
     }
 
-    /** Call when a conductor appears, disappears or turns; networks are rebuilt on demand. */
     public static void changed(Level level, BlockPos pos) {
         Map<BlockPos, BusNetwork> map = ALL.get(level);
         if (map == null) {
@@ -145,7 +132,6 @@ public final class BusNetwork {
         }
     }
 
-    /** Networks that ended at this chunk are rebuilt, so cables across its border join again. */
     public static void chunkLoaded(Level level, ChunkPos chunk) {
         Map<BlockPos, BusNetwork> map = ALL.get(level);
         if (map != null) {
@@ -162,7 +148,7 @@ public final class BusNetwork {
     private void roll(Level level) {
         long t = level.getGameTime();
         if (t != time) {
-            // a gap means nobody wrote in between: the lines fall back to zero
+
             int[] old = now;
             now = t == time + 1 ? next : new int[CHANNELS];
             Arrays.fill(old, 0);
@@ -181,7 +167,6 @@ public final class BusNetwork {
         next[channel & CHANNELS - 1] |= value & 255;
     }
 
-    /** Running boards on this network in a stable order. */
     public List<BoardRunner> runners(Level level) {
         List<BoardRunner> out = new ArrayList<>();
         for (BlockPos p : members) {
@@ -199,7 +184,6 @@ public final class BusNetwork {
         return out;
     }
 
-    /** The joined Screens on this network. */
     public List<ScreenBlock.Entity> screens(Level level) {
         List<ScreenBlock.Entity> out = new ArrayList<>();
         for (BlockPos p : members) {

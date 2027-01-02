@@ -29,6 +29,7 @@ for id, name, below in (
     ("logic", ("Logic Gates", "Mantık Kapıları"), ("Every gate with its table", "Her kapı, tablosuyla")),
     ("memory", ("Memory Parts", "Bellek Parçaları"), ("Latches, registers, counters, RAM and ROM", "Mandal, yazmaç, sayaç, RAM ve ROM")),
     ("math", ("Arithmetic Parts", "Hesap Parçaları"), ("Add, compare, decode, watch a level", "Topla, karşılaştır, çöz, eşik izle")),
+    ("sixteen", ("16-bit Parts", "16 Bit Parçalar"), ("Numbers up to 65535, and the way from 8 bits", "65535'e kadar sayılar ve 8 bitten geçiş")),
     ("panel", ("Time and Panel", "Zaman ve Panel"), ("Clocks, switches, lamps and numbers", "Saat, anahtar, lamba ve sayılar")),
     ("analog", ("Real Components", "Gerçek Elemanlar"), ("Volts, current, transistors, converters", "Volt, akım, transistör, dönüştürücü")),
     ("world", ("World Parts", "Dünya Parçaları"), ("Redstone, links, sensors, speed, cables", "Redstone, bağlantı, sensör, hız, kablo")),

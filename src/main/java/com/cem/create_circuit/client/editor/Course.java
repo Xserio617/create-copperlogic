@@ -19,17 +19,10 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/**
- * The live lessons of the circuit editor: first thirty things to build, then every other part on a board that is ready
- * to try, and at last the language Wrench. What a step wants is looked up on the board itself, so it does not matter
- * where the player puts the parts or in which order they are joined.
- */
 public final class Course {
 
-    /** What the player does in a step besides placing and wiring. */
     public enum Act { BUILD, PRESS, SETTINGS, MOVE, UNDO, CUT, PRINT, TRIAL, CODE }
 
-    /** The board as it is now, and as it was when the step began. */
     public record Lab(Design design, Netlist netlist, Sim sim, Design before, boolean printing) {
 
         List<Integer> all(String type) {
@@ -51,7 +44,6 @@ public final class Course {
             return net >= 0 && net == net(b, to);
         }
 
-        /** Whether anything else hangs on this pin. */
         boolean used(int part, String port) {
             int net = net(part, port);
             int pins = 0;
@@ -63,18 +55,15 @@ public final class Course {
             return net >= 0 && pins > 1;
         }
 
-        /** The control, lamp or display with this name; without one the first part of this kind. */
         public int find(String name) {
             for (int i = 0; i < design.parts.size(); i++) {
-                String label = design.parts.get(i).label;
-                if (label.equals(name) || label.equals(name + " x16")) {
+                if (Parts.named(design.parts.get(i), name)) {
                     return i;
                 }
             }
             return first(design, name);
         }
 
-        /** What a control gives, or what a lamp or display shows; -1 if it is gone. */
         public int read(String name) {
             int i = find(name);
             Sim.Cell c = i < 0 ? null : sim.cell(i);
@@ -83,10 +72,10 @@ public final class Course {
             }
             return switch (c.type()) {
                 case "switch", "button" -> c.out(0);
-                case "pot" -> sim.look(c); // it has no output, only a voltage
+                case "pot" -> sim.look(c);
                 case "dial" -> design.parts.get(i).label.endsWith("x16") ? c.out(0) / 16 : c.out(0);
                 case "diode_led" -> Math.min(1, sim.look(c));
-                case "terminal", "pixels" -> {
+                case "terminal", "pixels", "picture16" -> {
                     int marks = 0;
                     for (byte b : c.memory()) {
                         marks += b == 0 ? 0 : 1;
@@ -97,7 +86,6 @@ public final class Course {
             };
         }
 
-        /** Whether a setting of this part is another one than at the start of the step. */
         boolean set(String name) {
             int now = find(name);
             if (now < 0 || now >= before.parts.size()) {
@@ -107,7 +95,6 @@ public final class Course {
             return a.type.equals(b.type) && (a.param != b.param || !a.text.equals(b.text));
         }
 
-        /** {@code A=1} sets a control, {@code CLK!} presses one, {@code sensor@40} lets the world give a number, {@code ~20} waits. */
         void act(String step) {
             if (step.startsWith("~")) {
                 for (int i = Integer.parseInt(step.substring(1)); i > 0; i--) {
@@ -116,7 +103,7 @@ public final class Course {
                 return;
             }
             if (step.contains("#")) {
-                return; // a setting, already done on the drawing
+                return;
             }
             int at = step.endsWith("!") ? step.length() - 1 : Math.max(step.lastIndexOf('='), step.lastIndexOf('@'));
             int i = find(step.substring(0, at));
@@ -136,7 +123,6 @@ public final class Course {
             sim.settle();
         }
 
-        /** Whether what {@link #act} would do is done; the arrow then moves on to the next one. */
         public boolean acted(String step) {
             if (step.startsWith("~")) {
                 return true;
@@ -156,7 +142,6 @@ public final class Course {
             return all(type).stream().anyMatch(i -> sim.cell(i) != null && sim.cell(i).in(0) != 0);
         }
 
-        /** The first part of this kind has another setting than at the start of the step. */
         boolean changed(String type) {
             int now = first(design, type), then = first(before, type);
             return now >= 0 && then >= 0 && design.parts.get(now).param != before.parts.get(then).param;
@@ -175,7 +160,6 @@ public final class Course {
         }
     }
 
-    /** The {@code count}th part of a kind, with the place where it fits well. */
     public record Put(String type, int count, int x, int y) {
         boolean met(Lab lab) {
             return lab.all(type).size() >= count;
@@ -187,7 +171,6 @@ public final class Course {
             return lab.all(a).stream().anyMatch(i -> lab.all(b).stream().anyMatch(j -> lab.joined(i, from, j, to)));
         }
 
-        /** The two parts to join; those without a wire go first. Null when one is missing. */
         int[] ends(Lab lab) {
             int i = free(lab, a, from), j = free(lab, b, to);
             return i < 0 || j < 0 ? null : new int[]{i, j};
@@ -199,15 +182,9 @@ public final class Course {
         }
     }
 
-    /**
-     * @param part  what the arrow points at when all parts are there and joined
-     * @param first has to be true once before {@code goal} counts, null for nothing
-     * @param solve does the step for the player, after its parts and wires
-     */
     public record Step(int chapter, Act act, String part, List<Put> puts, List<Wire> wires, Predicate<Lab> first, Predicate<Lab> goal,
                 Consumer<EditorModel> solve, Consumer<Lab> press, Trial trial, WrenchTask task) {
 
-        /** The built-in board the step brings along; null when it goes on with the one of the step before. */
         public String board() {
             return act == Act.TRIAL ? Lessons.PREFIX + part : act == Act.CODE ? Lessons.PREFIX + "wrench" : null;
         }
@@ -217,15 +194,8 @@ public final class Course {
         }
     }
 
-    /**
-     * Trying a part on its practice board.
-     *
-     * @param how  what to do, in the words of {@link Lab#act}
-     * @param goal what has to be seen, one thing after the other
-     */
     public record Trial(List<String> how, List<List<Look>> goal) {
 
-        /** How far the player is, given how far he was. */
         int stage(int from, Lab lab) {
             int at = from;
             while (at < goal.size() && goal.get(at).stream().allMatch(l -> l.met(lab))) {
@@ -235,7 +205,6 @@ public final class Course {
         }
     }
 
-    /** {@code Y?1} a value, {@code Y?48+} at least so much, {@code battery#} another setting than before. */
     record Look(String name, int least, int most) {
         static Look of(String text) {
             if (text.endsWith("#")) {
@@ -257,7 +226,7 @@ public final class Course {
     }
 
     public static final int CHAPTERS = 18;
-    /** Steps that build something; the ones after them bring their own boards. */
+
     static final int BASICS = 30;
     public static final List<Step> STEPS = new ArrayList<>();
 
@@ -267,13 +236,13 @@ public final class Course {
     };
 
     static {
-        // light
+        // ##light
         build(0, List.of(new Put("switch", 1, 6, 9)));
         build(0, List.of(new Put("led", 1, 22, 9)));
         build(0, List.of(), new Wire("switch", "Y", "led", "A"));
         press(0, "switch", null, l -> l.lit("led"), l -> l.press(0));
         press(0, "switch", l -> l.lit("led"), l -> !l.lit("led"), l -> l.press(0, 0));
-        // the board
+        // ##the-board
         act(1, Act.SETTINGS, "led", l -> l.changed("led"), m -> m.design().parts.get(first(m.design(), "led")).param = 1);
         act(1, Act.MOVE, "led", l -> l.moved("led"), m -> {
             m.selectSingle(first(m.design(), "led"), false);
@@ -287,7 +256,7 @@ public final class Course {
             int[] pin = pin(m.design(), first(m.design(), "led"), "A");
             m.removeWire(m.wireAt(pin[0], pin[1]));
         });
-        // gates
+        // ##gates
         build(2, List.of(new Put("and", 1, 13, 8)));
         wires(2, l -> l.all("and").stream().anyMatch(i -> l.net(i, "A") != l.net(i, "B") && l.all("switch").stream().anyMatch(s -> l.joined(s, "Y", i, "A"))
                 && l.all("switch").stream().anyMatch(s -> l.joined(s, "Y", i, "B"))), new Wire("switch", "Y", "and", "A"), new Wire("switch", "Y", "and", "B"));
@@ -297,12 +266,12 @@ public final class Course {
         build(2, List.of(new Put("not", 1, 17, 14)));
         build(2, List.of(), new Wire("and", "Y", "not", "A"));
         build(2, List.of(new Put("led", 2, 26, 14)), new Wire("not", "Y", "led", "A"));
-        // memory
+        // ##memory
         build(3, List.of(new Put("toggle", 1, 13, 8)));
         build(3, List.of(), new Wire("button", "Y", "toggle", "T"), new Wire("toggle", "Q", "led", "A"));
         press(3, "button", null, l -> l.lit("led"), l -> l.press(0));
         press(3, "button", l -> l.lit("led"), l -> !l.lit("led"), l -> l.press(0));
-        // numbers
+        // ##numbers
         build(4, List.of(new Put("clock", 1, 2, 5)));
         build(4, List.of(new Put("counter8", 1, 10, 4)), new Wire("clock", "CLK", "counter8", "CLK"));
         build(4, List.of(new Put("hex", 1, 24, 3)), new Wire("counter8", "Q", "hex", "A"));
@@ -311,7 +280,7 @@ public final class Course {
                 new Wire("counter8", "Q", "threshold", "A"), new Wire("threshold", ">=", "led", "A"));
         act(4, Act.SETTINGS, "threshold", l -> l.changed("threshold") && l.lit("led"),
                 m -> m.design().parts.get(first(m.design(), "threshold")).param = 10);
-        // into the world
+        // ##into-the-world
         build(5, List.of(new Put("rs_in", 1, 6, 9), new Put("rs_out", 1, 22, 9)), new Wire("rs_in", "Y", "rs_out", "A"));
         act(5, Act.SETTINGS, "rs_out", l -> l.changed("rs_out"), m -> {
             Part p = m.design().parts.get(first(m.design(), "rs_out"));
@@ -319,13 +288,15 @@ public final class Course {
         });
         act(5, Act.PRINT, null, Lab::printing, NOTHING);
 
-        // front panel
+        // ##front-panel
         trial(6, "dial", "dial=64", "Y?64+");
         trial(6, "probe", "A=48", "A?48+");
         trial(6, "buzzer", "A=1 ~2 A=0", "A?1 > A?0");
         trial(6, "const1", "const1#0", "const1# Y?0");
         trial(6, "const8", "const8#10", "const8# Y?1+");
-        // more gates
+        trial(6, "const16", "const16#1000", "const16# Y?1+");
+        trial(6, "probe16", "A=16", "A?16+");
+        // ##more-gates
         trial(7, "or", "A=1", "Y?1");
         trial(7, "nand", "A=1 B=1", "Y?0");
         trial(7, "nor", "A=1", "Y?0");
@@ -339,7 +310,8 @@ public final class Course {
         trial(7, "xor8", "A=48 B=16", "A?48 B?16 Y?32");
         trial(7, "tri8", "EN=1", "EN?1 Y?32");
         trial(7, "mux8", "S=1", "S?1 Y?128");
-        // wiring
+        trial(7, "mux16", "S=1", "S?1 Y?8192");
+        // ##wiring
         trial(8, "tag", "A=1", "Y?1");
         trial(8, "tag4", "A=80", "Y?5");
         trial(8, "tag8", "A=80", "Y?80");
@@ -355,7 +327,12 @@ public final class Course {
         trial(8, "pin_out", "IN=1 IN=0", "IN?1 OUT?0 > IN?0 OUT?1");
         trial(8, "pin_out4", "IN=5", "OUT?10");
         trial(8, "pin_out8", "IN=16", "OUT?239");
-        // memory
+        trial(8, "tag16", "A=16", "Y?4096");
+        trial(8, "split16", "D=16", "HI?16 LO?0");
+        trial(8, "merge16", "HI=16 LO=32", "D?4128");
+        trial(8, "pin_in16", "IN=16", "OUT?61439");
+        trial(8, "pin_out16", "IN=16", "OUT?61439");
+        // ##memory
         trial(9, "latch", "S! ~12 R!", "S?0 Q?1 > Q?0");
         trial(9, "dff", "D=1 CLK!", "D?1 Q?0 > Q?1");
         trial(9, "reg8", "D=48 EN=1 CLK! ~12 D=96", "Q?48 > D?64+ Q?48");
@@ -364,16 +341,23 @@ public final class Course {
         trial(9, "flag_reg", "Z=1 WE=1 CLK! ~12 Z=0", "F?1 > Z?0 F?1");
         trial(9, "reg_file", "D=80 RD=1 WE=1 CLK! RS1=1", "A?80");
         trial(9, "stack8", "PUSH=1 D=16 CLK! ~12 D=32 CLK! ~12 PUSH=0 POP=1 CLK!", "Q?16 > Q?32 > Q?16");
-        // arithmetic and time
+        trial(9, "reg16", "D=16 EN=1 CLK! ~12 D=32", "Q?4096 > D?32+ Q?4096");
+        trial(9, "counter16", "D=16 LD=1 CLK! ~12 LD=0 EN=1 CLK!", "Q?4096 > Q?4097");
+        trial(9, "rom16", "A=48", "Q?3000+");
+        trial(9, "ram16", "D=80 WE=1 CLK! ~12 A=16 A=0", "A?0 Q?20480 > A?16+ > A?0 Q?20480");
+        // ##arithmetic-and-time
         trial(10, "add8", "A=224", "CO?1");
         trial(10, "alu8", "OP=1", "OP?1 Y?16");
         trial(10, "alu8_pro", "OP=2 A=16", "OP?2 N?1");
         trial(10, "cmp8", "A=16 B=32", ">?1 > <?1");
+        trial(10, "add16", "A=240 B=16", "CO?1 S?0");
+        trial(10, "alu16", "OP=1", "OP?1 Y?2048");
+        trial(10, "cmp16", "A=16 B=32", ">?1 > <?1");
         trial(10, "dec4", "EN=1 A=3", "LO?8");
         trial(10, "hysteresis", "A=80 A=48 A=16", "Y?1 > A?48 Y?1 > Y?0");
         trial(10, "delay", "A=1 ~25", "A?1 Y?0 > Y?1");
         trial(10, "pulse", "A=1 ~15", "Y?1 > A?1 Y?0");
-        // volts and amps
+        // ##volts-and-amps
         trial(11, "battery", "battery#9", "battery# Y?1");
         trial(11, "ground", "A=1", "Y?1");
         trial(11, "resistor", "A=1", "X?1 Y?1 Z?1");
@@ -385,7 +369,7 @@ public final class Course {
         trial(11, "pnp", "~2 A=1", "A?0 Y?1 > A?1 Y?0");
         trial(11, "adc8", "W=240", "Y?200+");
         trial(11, "dac8", "D=112", "Y?1");
-        // the world around the board
+
         trial(12, "rs_ain", "rs_ain@8", "Y?8+");
         trial(12, "rs_aout", "A=5", "A?5+");
         trial(12, "link_in", "link_in#minecraft:apple|minecraft:book link_in@1", "link_in# Y?1");
@@ -396,19 +380,20 @@ public final class Course {
         trial(12, "bus_out", "A=48", "A?48+");
         trial(12, "bus_in", "bus_in@25", "Y?25+");
         trial(12, "data_in", "data_in@25", "Y?25+");
-        // boards that talk
+        // ##boards-that-talk
         trial(13, "msg_out", "SEND! ~4", "Y?1+");
         trial(13, "msg_in", "SEND! ~12 A=2 SEND! ~4", "Y?5 > Y?16+");
         trial(13, "code_out", "SEND! ~2", "OK?1");
         trial(13, "code_in", "~50 SEND! ~2", "OUT0?2+ > OK?1 OUT0?1");
-        // computers
+        // ##computers
         trial(14, "mcu", "IN0=48", "IN0?48 OUT0?80 OUT1?1");
+        trial(14, "mcu16", "IN0=48", "IN0?48 OUT0?20480 OUT1?1");
         trial(14, "terminal", "WR!", "terminal?1+");
         trial(14, "pixels", "ON=1 WR!", "pixels?1+");
+        trial(14, "picture16", "N=240", "picture16?1+");
         trial(14, "keyboard", "keyboard@65 ~3", "K?65+");
         trial(14, "control_unit", "OP=16", "RWE?1 IMM?1");
 
-        // Wrench: the first program
         code(15, WrenchTask.Kind.OPEN, "", "", "", "");
         code(15, "", "output 0 = 5", "", "~5 out0?5");
         code(15, "", "x = 20\noutput 0 = x + 5", "x", "~5 out0?25");
@@ -417,7 +402,7 @@ public final class Course {
         code(15, WrenchTask.Kind.TRY, "n = 0\nforever\n  n = n + 1\n  output 0 = n\nend", "", "", "");
         String follow = "forever\n  output 0 = input 0\nend";
         code(15, WrenchTask.Kind.APPLY, follow, follow, "", "in0=9 ~5 out0?9 in0=70 ~5 out0?70");
-        // decisions and loops
+        // ##decisions-and-loops
         code(16, "forever\n  \nend", "forever\n  if input 0 > 50\n    output 0 = 1\n  else\n    output 0 = 0\n  end\nend", "else",
                 "in0=80 ~5 out0?1 in0=50 ~5 out0?0 in0=51 ~5 out0?1");
         code(16, "forever\n  if input 0 > 10\n    output 0 = 1\n  else\n    output 0 = 0\n  end\nend",
@@ -430,7 +415,7 @@ public final class Course {
         code(16, "total = 0\n\noutput 0 = total", "total = 0\nrepeat 4 times\n  total = total + 3\nend\noutput 0 = total", "repeat", "~10 out0?12");
         code(16, "total = 0\n\noutput 0 = total", "total = 0\nfor i = 1 to 10\n  total = total + i\nend\noutput 0 = total", "for", "~10 out0?55");
         code(16, "n = 1\n\noutput 0 = n", "n = 1\nwhile n < 100\n  n = n * 2\nend\noutput 0 = n", "while", "~10 out0?128");
-        // text, lists and own commands
+
         code(17, "", "print \"HELLO\"", "print", "~10 text?HELLO");
         code(17, "forever\n  k = key\n  \nend", "forever\n  k = key\n  if k == 65\n    output 0 = 1\n  end\nend", "key",
                 "~5 out0?0 key=B ~5 out0?0 key=A ~5 out0?1");
@@ -490,12 +475,10 @@ public final class Course {
                 new WrenchTask(kind, start, answer, word, cases)));
     }
 
-    /** Parts that get their numbers from the world; in the lessons a click on them plays the world. */
     static boolean feeds(String type) {
         return Set.of("rs_ain", "link_in", "sensor", "bus_in", "data_in", "keyboard").contains(type);
     }
 
-    /** A little more with every click, and from the top back to nothing. */
     static void feed(Sim sim, Sim.Cell c) {
         int step = c.type().equals("rs_ain") ? 4 : c.type().equals("sensor") ? 20 : 25;
         int most = c.type().equals("rs_ain") ? 12 : c.type().equals("sensor") ? 100 : 250;
@@ -518,7 +501,6 @@ public final class Course {
         }
     }
 
-    /** Steps have the numbers from 1 on, as the player reads them. */
     public static Step step(int number) {
         return STEPS.get(number - 1);
     }
@@ -531,7 +513,6 @@ public final class Course {
         return i + 1;
     }
 
-    /** The board on which a chapter begins. */
     static Design start(int chapter, DesignSource source) {
         Design d = new Design(0);
         d.name = "Design";
@@ -557,12 +538,10 @@ public final class Course {
         return m.design();
     }
 
-    /** Whether the player can go on with the board of the chapter before. */
     static boolean goesOn(int chapter, Lab lab) {
         return chapter == 1 && new Wire("switch", "Y", "led", "A").met(lab);
     }
 
-    /** How many parts the lessons have put on the board after a step; more than that is the player's own work. */
     static int partsAfter(int number, DesignSource source) {
         if (step(number).board() != null) {
             return Examples.get(step(number).board()).parts.size();
@@ -574,7 +553,6 @@ public final class Course {
         return count;
     }
 
-    /** Draws everything of the chapter up to this step. */
     public static void draw(EditorModel m, int number) {
         for (int i = step(number).board() != null ? number : firstOf(step(number).chapter); i <= number; i++) {
             solve(m, step(i));
@@ -588,7 +566,7 @@ public final class Course {
         }
         List<Integer> taken = new ArrayList<>();
         for (Wire w : s.wires) {
-            // a second wire from the same kind of part starts at the next one of them, and lamps are used from the last to the first
+
             List<Integer> from = all(m.design(), w.a), to = all(m.design(), w.b);
             if (from.size() > 1) {
                 from.removeAll(taken);
@@ -632,7 +610,6 @@ public final class Course {
         throw new IllegalArgumentException(type + " has no pin " + name);
     }
 
-    /** The cell of a pin on the board. */
     public static int[] pin(Design d, int part, String port) {
         Part p = d.parts.get(part);
         PartSpec spec = Parts.get(p.type);

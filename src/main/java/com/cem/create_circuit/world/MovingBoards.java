@@ -17,10 +17,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Boards and Racks go on working on trains, elevators and everything else that Create moves. */
 public final class MovingBoards implements MovementBehaviour {
 
-    /** The boards of one contraption and the cables between them. */
     private static final class Vehicle {
         final Map<BlockPos, CircuitHostEntity> boards = new HashMap<>();
         final Map<BlockPos, BusNetwork> cables = new HashMap<>();
@@ -43,7 +41,6 @@ public final class MovingBoards implements MovementBehaviour {
             return Direction.getNearest(now.x, now.y, now.z);
         }
 
-        /** 255 is full speed for a train, 0 stops it. */
         boolean drive(int rpm) {
             if (context.contraption.entity instanceof CarriageContraptionEntity e && e.getCarriage() != null) {
                 e.getCarriage().train.throttle = Math.min(Math.abs(rpm), 255) / 255.0;
@@ -87,7 +84,6 @@ public final class MovingBoards implements MovementBehaviour {
         }
     }
 
-    /** Back into the block that the contraption carries, which is what it saves and puts down again. */
     private static void save(Ride ride) {
         CompoundTag tag = ride.context.blockEntityData;
         tag.getAllKeys().removeIf(k -> k.startsWith("State"));

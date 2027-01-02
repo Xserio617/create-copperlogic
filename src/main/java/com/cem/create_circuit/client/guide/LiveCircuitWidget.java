@@ -2,6 +2,7 @@ package com.cem.create_circuit.client.guide;
 
 import com.cem.create_circuit.client.AnalogSymbols;
 import com.cem.create_circuit.client.LedColors;
+import com.cem.create_circuit.client.render.Tones;
 import com.cem.create_circuit.logic.Compiler;
 import com.cem.create_circuit.logic.Design;
 import com.cem.create_circuit.logic.Examples;
@@ -17,11 +18,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/**
- * Interactive mini-circuit embedded in a handbook page. Runs a real local {@link Sim} of a built-in
- * example so the reader can click switches, buttons, dials and redstone inputs and watch traces
- * light up amber and LEDs glow.
- */
 public final class LiveCircuitWidget {
 
     private final String exampleId;
@@ -29,10 +25,8 @@ public final class LiveCircuitWidget {
     private final Netlist netlist;
     private final Sim sim;
 
-    // Bounding box of actual circuit content (in board cells) for tight, readable framing
     private final int minX, minY, spanX, spanY;
 
-    // Last rendered screen coordinates for hit-testing
     private int boxX, boxY, boxW, boxH;
     private int canvasX, canvasY, cellPx;
     private int resetX, resetY, resetW, resetH;
@@ -81,7 +75,7 @@ public final class LiveCircuitWidget {
             x1 = design.width;
             y1 = design.height;
         }
-        this.minX = Math.clamp(x0 - 1, 0, design.width - 8); // room for the smallest view
+        this.minX = Math.clamp(x0 - 1, 0, design.width - 8);
         this.minY = Math.clamp(y0 - 1, 0, design.height - 6);
         int maxX = Math.min(design.width, x1 + 1);
         int maxY = Math.min(design.height, y1 + 1);
@@ -285,7 +279,7 @@ public final class LiveCircuitWidget {
                 drawCenteredTiny(g, font, shortTag(p.type), x, y, w, h,
                         on ? GuidePalette.SIGNAL_LIVE : GuidePalette.SIDEBAR_MUTED);
             }
-            case "probe" -> {
+            case "probe", "probe16" -> {
                 g.fill(x, y, x + w, y + h, 0xFF141816);
                 GuidePalette.drawBorder(g, x, y, w, h, GuidePalette.BRASS_DARK);
                 drawCenteredTiny(g, font, Integer.toString(cell == null ? 0 : cell.in(0)), x, y, w, h, GuidePalette.SIGNAL_LIVE);
@@ -295,6 +289,13 @@ public final class LiveCircuitWidget {
                 GuidePalette.drawBorder(g, x, y, w, h, GuidePalette.BRASS_DARK);
                 String line = cell == null ? "" : Sim.lines(cell.memory()).getFirst();
                 drawCenteredTiny(g, font, line.isEmpty() ? "_" : line.substring(Math.max(0, line.length() - 6)), x, y, w, h, GuidePalette.SIGNAL_LIVE);
+            }
+            case "picture16" -> {
+                g.fill(x, y, x + w, y + h, 0xFF141816);
+                GuidePalette.drawBorder(g, x, y, w, h, GuidePalette.BRASS_DARK);
+                if (cell != null) {
+                    Tones.draw(g, cell.memory(), x + 1, y + 1, w - 2, h - 2);
+                }
             }
             case "pixels" -> {
                 g.fill(x, y, x + w, y + h, 0xFF141816);
@@ -327,7 +328,6 @@ public final class LiveCircuitWidget {
             g.fill(px - 1, py - 1, px + 1, py + 1, pinCol);
         }
 
-        // Optional small label above switches/buttons/LEDs when cellPx is roomy
         if (!p.label.isEmpty() && cellPx >= 5 && y - 8 >= boxY + 1) {
             g.pose().pushPose();
             float s = 0.65f;
@@ -366,7 +366,6 @@ public final class LiveCircuitWidget {
         };
     }
 
-    /** Parts that get their value from the world; here a click stands in for the lever, the barrel or the cable. */
     private static boolean outside(String type) {
         return switch (type) {
             case "rs_in", "rs_ain", "link_in", "sensor", "bus_in", "data_in" -> true;
@@ -392,6 +391,8 @@ public final class LiveCircuitWidget {
             case "rs_out" -> "RS";
             case "speed_out" -> "RPM";
             case "buzzer" -> "BUZ";
+            case "tag16" -> "TAG";
+            case "add16", "alu16", "cmp16", "mux16", "reg16", "rom16", "ram16", "mcu16" -> type.toUpperCase(Locale.ROOT);
             default -> type.length() > 4 ? type.substring(0, 4).toUpperCase(Locale.ROOT) : type.toUpperCase(Locale.ROOT);
         };
     }
@@ -471,7 +472,6 @@ public final class LiveCircuitWidget {
         }
     }
 
-    /** Triggers the first interactive control on this mini-circuit (used by automated screenshot tests). */
     public boolean clickFirstInteractive() {
         for (int idx = 0; idx < design.parts.size(); idx++) {
             Part p = design.parts.get(idx);

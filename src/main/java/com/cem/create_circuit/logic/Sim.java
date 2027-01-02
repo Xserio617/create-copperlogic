@@ -16,46 +16,46 @@ import java.util.Set;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
-/**
- * Event-driven simulation of a {@link Netlist}. Only parts whose inputs changed are evaluated.
- *
- * <p>All parts that react to the same change read the old values first and publish together, so
- * registers on one clock never race. If a loop does not settle that way (two NANDs released at the
- * same moment), parts are published one by one, which is how a real latch falls to one side.
- */
 public final class Sim {
 
     enum Op {
-        NOT, AND, OR, NAND, NOR, XOR, XNOR, TRI, MUX, NOT8, AND8, OR8, XOR8, TRI8, MUX8,
-        SPLIT8, MERGE8, SPLIT4, MERGE4, NIBBLES, BYTE, PIN_IN, PIN_IN4, PIN_IN8, PIN_OUT, PIN_OUT4, PIN_OUT8,
-        LATCH, DFF, TOGGLE, REG8, COUNTER8, ROM, RAM, FLAG_REG, REG_FILE, STACK8,
-        ADD8, ALU8, ALU8_PRO, CMP8, DEC4, THRESHOLD, HYSTERESIS,
+        NOT, AND, OR, NAND, NOR, XOR, XNOR, TRI, MUX, NOT8, AND8, OR8, XOR8, TRI8, MUX8, MUX16,
+        SPLIT8, MERGE8, SPLIT4, MERGE4, NIBBLES, BYTE, SPLIT16, MERGE16,
+        PIN_IN, PIN_IN4, PIN_IN8, PIN_IN16, PIN_OUT, PIN_OUT4, PIN_OUT8, PIN_OUT16,
+        LATCH, DFF, TOGGLE, REG8, COUNTER8, REG16, COUNTER16, ROM, RAM, ROM16, RAM16, FLAG_REG, REG_FILE, STACK8,
+        ADD8, ALU8, ALU8_PRO, CMP8, ADD16, ALU16, CMP16, DEC4, THRESHOLD, HYSTERESIS,
         CLOCK, DELAY, PULSE,
         BATTERY, GROUND, RESISTOR, POT, CAPACITOR, DIODE, DIODE_LED, NPN, PNP, ADC8, DAC8,
-        CONST1, CONST8, SWITCH, BUTTON, DIAL, LED, HEX, PROBE, BUZZER,
+        CONST1, CONST8, CONST16, SWITCH, BUTTON, DIAL, LED, HEX, PROBE, PROBE16, BUZZER,
         RS_IN, RS_OUT, RS_AIN, RS_AOUT, LINK_IN, LINK_OUT, LINK_AOUT, SENSOR, SPEED_OUT, BUS_IN, BUS_OUT, DATA_IN,
         MSG_OUT, MSG_IN, CODE_OUT, CODE_IN,
-        MCU, TERMINAL, PIXELS, KEYBOARD, CONTROL_UNIT
+        MCU, MCU16, TERMINAL, PIXELS, PICTURE16, KEYBOARD, CONTROL_UNIT
     }
 
-    /** Text screen size. */
     public static final int COLS = 32, ROWS = 12;
-    /** Pixel screen edge length. */
+
     public static final int PIXELS = 64;
-    /** Fastest clock: full cycles per game tick. */
+
     public static final int MAX_CYCLES = 64;
-    /** Most processor instructions per game tick. */
+
     public static final int MAX_INSTRUCTIONS = 2000;
 
-    private static final int FLOAT = 256;
+    public static final int MAX_INSTRUCTIONS_16 = 20_000;
+
+    public static final int PAINT_LIMIT = 64_000;
+
+    private static final int FLOAT = 1 << 16;
+
+    private static final int SAVED_FLOAT = 256;
     private static final int KEYS = 32;
+
+    private static final int RAM16 = 2 * 65536;
     private static final int DELTA_LIMIT = 400;
     private static final int LOOP_LIMIT = 4000;
     private static final int VOLTAGE_LIMIT = 60;
-    /** Inputs that count as switched on when nothing is connected. */
+
     private static final Set<String> PULL_UP = Set.of("EN", "RUN", "ON");
 
-    /** One running part. */
     public final class Cell {
         final Op op;
         final Part part;
@@ -63,11 +63,14 @@ public final class Sim {
         final int[] in;
         final int[] out;
         final int[] outVal;
+
+        final int[] outMask;
         final int[] next;
         int s;
         byte[] mem;
+        PictureChip picture;
         Mcu mcu;
-        /** A program that came over the cable and runs instead of its own. */
+
         byte[] sent;
         boolean queued;
 
@@ -79,13 +82,19 @@ public final class Sim {
             out = n.out();
             outVal = new int[out.length];
             next = new int[out.length];
+            outMask = new int[out.length];
+            int k = 0;
+            for (Port p : n.spec().ports()) {
+                if (p.output()) {
+                    outMask[k++] = mask(p.width());
+                }
+            }
         }
 
         public Part part() {
             return part;
         }
 
-        /** Index on the outer design, or -1 for parts inside a chip. */
         public int top() {
             return top;
         }
@@ -99,12 +108,11 @@ public final class Sim {
         }
 
         public int out(int k) {
-            return outVal[k] & 255;
+            return outVal[k] & outMask[k];
         }
 
-        /** Sets an output from outside: world sensors, pins, bus lines. */
         public void drive(int k, int value) {
-            next[k] = value & 255;
+            next[k] = value & outMask[k];
             for (int i = 0; i < out.length; i++) {
                 if (i != k) {
                     next[i] = outVal[i];
@@ -117,9 +125,8 @@ public final class Sim {
             return sent != null ? sent : part.data;
         }
 
-        /** Text or pixel memory of a screen part. */
         public byte[] memory() {
-            return mem;
+            return picture != null ? picture.front() : mem;
         }
     }
 
@@ -136,14 +143,15 @@ public final class Sim {
     private final Course course = new Course();
     private final Cell[] byPart;
     private final int[] val;
-    /** 1 = nobody drives the net, 2 = two outputs disagree. */
+
+    private final int[] fits;
+
     private final byte[] flag;
     private final Cell[][] readers;
-    /** Only filled for nets with several outputs; pairs of cell and port. */
+
     private final Cell[][] driverCell;
     private final int[][] driverPort;
 
-    /** What logic outputs do to nets that carry a voltage; {@link #val} holds what comes of it. */
     private final int[] driver;
     private final Analog analog;
 
@@ -156,12 +164,18 @@ public final class Sim {
     private boolean overloaded;
     private boolean oscillating;
     private int screenVersion;
+    private int painted;
+
+    private int firstMcu;
 
     public Sim(Netlist netlist) {
         this.netlist = netlist;
         int nets = netlist.nets;
         val = new int[nets + 1];
         flag = new byte[nets + 1];
+        fits = new int[nets + 1];
+        Arrays.fill(fits, mask(16));
+        fits[nets] = mask(8);
         driver = new int[nets + 1];
         val[nets] = 255;
         int[] readerCount = new int[nets + 1];
@@ -172,6 +186,10 @@ public final class Sim {
             tops = Math.max(tops, n.top() + 1);
             for (int o : n.out()) {
                 driverCount[o]++;
+            }
+            int i = 0, o = 0;
+            for (Port p : n.spec().ports()) {
+                fits[p.output() ? n.out()[o++] : n.in()[i++]] &= mask(p.width());
             }
         }
         byPart = new Cell[Math.max(tops, netlist.portNet.length)];
@@ -219,12 +237,14 @@ public final class Sim {
                     c.mem = new byte[KEYS];
                 }
                 case RAM -> c.mem = new byte[4096];
+                case RAM16 -> c.mem = new byte[RAM16];
                 case REG_FILE -> c.mem = new byte[4];
                 case STACK8 -> c.mem = new byte[16];
                 case TERMINAL -> c.mem = new byte[COLS * ROWS];
                 case PIXELS -> c.mem = new byte[PIXELS * PIXELS / 8];
-                case MCU -> {
-                    c.mcu = new Mcu(mail, course);
+                case PICTURE16 -> c.picture = new PictureChip(Cartridge.of(c.part.label));
+                case MCU, MCU16 -> {
+                    c.mcu = c.op == Op.MCU ? new Mcu(mail, course) : new Mcu16(mail, course);
                     mcus.add(c);
                 }
                 default -> {
@@ -235,6 +255,10 @@ public final class Sim {
         reset();
     }
 
+    private static int mask(int width) {
+        return width > 8 ? 0xFFFF : 255;
+    }
+
     public Mail mail() {
         return mail;
     }
@@ -243,7 +267,6 @@ public final class Sim {
         return course;
     }
 
-    /** Whether a program from the cable replaced one of its own; that one outlasts a power cut. */
     public boolean reprogrammed() {
         return mcus.stream().anyMatch(c -> c.sent != null);
     }
@@ -256,7 +279,6 @@ public final class Sim {
         return Collections.unmodifiableList(cells);
     }
 
-    /** The running part behind a part of the outer design; null for tags and chips. */
     public Cell cell(int partIndex) {
         return partIndex >= 0 && partIndex < byPart.length ? byPart[partIndex] : null;
     }
@@ -273,7 +295,6 @@ public final class Sim {
         return net < 0 || flag[net] == 1;
     }
 
-    /** Whether a logic output holds this net, and at which level. */
     boolean driven(int net) {
         return flag[net] != 1;
     }
@@ -282,22 +303,18 @@ public final class Sim {
         return driver[net];
     }
 
-    /** Voltage of a net, or NaN when it only carries a number. */
     public double volts(int net) {
         return net < 0 || analog == null ? Double.NaN : analog.volts(net);
     }
 
-    /** Current through an analog part. */
     public double amps(Cell c) {
         return analog == null ? 0 : analog.amps(c);
     }
 
-    /** An LED that had too much current; a restart puts in a new one. */
     public static boolean burnt(Cell c) {
         return Analog.burnt(c);
     }
 
-    /** Brightness of an LED, position of a slider: 0 to 255. */
     public int look(Cell c) {
         return switch (c.op) {
             case POT -> c.s;
@@ -306,22 +323,18 @@ public final class Sim {
         };
     }
 
-    /** The eye sees four times the current as twice the light. */
     public static int brightness(double amps) {
         return amps < 2e-4 ? 0 : (int) Math.clamp(Math.sqrt(amps / 0.02) * 255, 1, 255);
     }
 
-    /** True when the design needed more work than allowed in the last tick. */
     public boolean overloaded() {
         return overloaded;
     }
 
-    /** True when a loop without a register keeps toggling as fast as it can. */
     public boolean oscillating() {
         return oscillating;
     }
 
-    /** Parts evaluated during the last tick. */
     public int evals() {
         return evals;
     }
@@ -330,14 +343,16 @@ public final class Sim {
         evalLimit = limit;
     }
 
-    /** Changes whenever a text or pixel screen changed. */
     public int screenVersion() {
         return screenVersion;
     }
 
-    // power
+    int painted() {
+        return painted;
+    }
 
-    /** Power-on: clears all volatile memory; ROM contents and switch defaults stay. */
+    // ##power
+
     public void reset() {
         mail.clear();
         Arrays.fill(course.target, 0);
@@ -352,6 +367,9 @@ public final class Sim {
             Arrays.fill(c.outVal, 0);
             if (c.mem != null) {
                 Arrays.fill(c.mem, (byte) 0);
+            }
+            if (c.picture != null) {
+                c.picture.reset();
             }
             if (c.mcu != null) {
                 c.mcu.reset();
@@ -370,13 +388,12 @@ public final class Sim {
         boot = false;
         for (Cell c : cells) {
             if (startsOn(c)) {
-                enqueue(c); // decides once the world has been read
+                enqueue(c);
             }
         }
         screenVersion++;
     }
 
-    /** A hysteresis with this bit is on when the power comes and its value lies between the limits. */
     static final int STARTS_ON = 1 << 16;
 
     private static boolean startsOn(Cell c) {
@@ -394,9 +411,8 @@ public final class Sim {
         }
     }
 
-    // user interaction
+    // ##user-interaction
 
-    /** Presses, toggles or turns a front panel part. */
     public void use(Cell c, int amount) {
         switch (c.op) {
             case SWITCH -> c.s ^= 1;
@@ -416,7 +432,6 @@ public final class Sim {
         }
     }
 
-    /** Queues a key for every keyboard part. */
     public void type(int key) {
         for (Cell c : timed) {
             if (c.op == Op.KEYBOARD) {
@@ -429,11 +444,11 @@ public final class Sim {
         }
     }
 
-    // time
+    // ##time
 
-    /** Advances one game tick. */
     public void tick() {
         evals = 0;
+        painted = 0;
         overloaded = false;
         oscillating = false;
         mail.tick();
@@ -464,14 +479,21 @@ public final class Sim {
             }
             settle();
         }
-        for (Cell c : mcus) {
-            runMcu(c);
+        int first = firstMcu;
+        firstMcu = 0;
+        for (int i = 0; i < mcus.size(); i++) {
+            int at = (first + i) % mcus.size();
+            boolean free = painted <= PAINT_LIMIT;
+            runMcu(mcus.get(at));
+            if (free && painted > PAINT_LIMIT) {
+                firstMcu = (at + 1) % mcus.size();
+            }
         }
     }
 
-    /** Runs exactly one half period of every clock and settles; used by the editor's step button. */
     public void step() {
         evals = 0;
+        painted = 0;
         overloaded = false;
         oscillating = false;
         for (Cell c : cells) {
@@ -547,12 +569,19 @@ public final class Sim {
                 if (mail.hasProgram(c.part.param) && !mcus.isEmpty()) {
                     byte[] program = mail.program(c.part.param);
                     mail.forget(c.part.param);
+                    boolean fits = false;
                     for (Cell m : mcus) {
-                        m.sent = program;
-                        m.mcu.reset();
+
+                        if (Mcu16.is(program) == (m.op == Op.MCU16)) {
+                            m.sent = program;
+                            m.mcu.reset();
+                            fits = true;
+                        }
                     }
-                    c.s = 10;
-                    c.drive(0, 1);
+                    if (fits) {
+                        c.s = 10;
+                        c.drive(0, 1);
+                    }
                 }
             }
             default -> {
@@ -560,18 +589,20 @@ public final class Sim {
         }
     }
 
-    /** Feeds live electrical grid telemetry (volts, battery %, watts/4) into MCU instructions. */
     public void setPowerTelemetry(int volts, int level, int watts) {
         this.pwrVolts = Math.clamp(volts, 0, 255);
         this.pwrLevel = Math.clamp(level, 0, 100);
         this.pwrWatts = Math.clamp(watts, 0, 255);
     }
 
-    /** Returns and clears the latest {@code PACT} command emitted by an MCU, or -1 if none. */
     public int consumePowerAction() {
         int a = pendingPowerAction;
         pendingPowerAction = -1;
         return a;
+    }
+
+    public static int speed(String type) {
+        return type.equals("mcu16") ? MAX_INSTRUCTIONS_16 : MAX_INSTRUCTIONS;
     }
 
     private void runMcu(Cell c) {
@@ -584,8 +615,8 @@ public final class Sim {
         m.pwrLevel = pwrLevel;
         m.pwrWatts = pwrWatts;
         m.tick();
-        int budget = val[c.in[2]] != 0 ? Math.clamp(c.part.param, 1, MAX_INSTRUCTIONS) : 0;
-        while (budget > 0 && !overloaded) {
+        int budget = val[c.in[2]] != 0 ? Math.clamp(c.part.param, 1, speed(c.part.type)) : 0;
+        while (budget > 0 && !overloaded && painted <= PAINT_LIMIT) {
             budget = m.run(c.program(), budget, val[c.in[0]], val[c.in[1]]);
             if (m.powerAction >= 0) {
                 pendingPowerAction = m.powerAction;
@@ -595,7 +626,7 @@ public final class Sim {
                 c.drive(m.outPort, m.outValue);
                 settle();
                 if (m.outPort == 2) {
-                    // OUT2 is the data port: every write also pulses the strobe
+
                     c.drive(3, 1);
                     settle();
                     c.drive(3, 0);
@@ -605,7 +636,7 @@ public final class Sim {
         }
     }
 
-    // events
+    // ##events
 
     private void enqueue(Cell c) {
         if (!c.queued) {
@@ -617,7 +648,6 @@ public final class Sim {
         }
     }
 
-    /** Works off all pending changes, back and forth between logic and voltages. */
     public void settle() {
         settleLogic();
         if (analog == null) {
@@ -626,7 +656,7 @@ public final class Sim {
         for (int rounds = 0; !overloaded; rounds++) {
             int work = analog.follow(evalLimit - evals);
             if (analog.behind()) {
-                overloaded = true; // the rest follows in the next tick
+                overloaded = true;
             }
             if (work == 0) {
                 return;
@@ -720,7 +750,7 @@ public final class Sim {
                 c.outVal[k] = c.next[k];
                 int net = c.out[k];
                 if (driverCell[net] == null) {
-                    change(net, c.outVal[k] & 255, c.outVal[k] >> 8);
+                    change(net, c.out(k), c.outVal[k] >> 16);
                 } else {
                     resolve(net);
                 }
@@ -731,7 +761,7 @@ public final class Sim {
     private void resolve(int net) {
         Cell[] d = driverCell[net];
         if (d == null) {
-            flag[net] = 0; // a single output says what it wants when it is published
+            flag[net] = 0;
             return;
         }
         int value = 0;
@@ -746,7 +776,8 @@ public final class Sim {
         change(net, value, state);
     }
 
-    private void change(int net, int value, int state) {
+    private void change(int net, int wanted, int state) {
+        int value = wanted & fits[net];
         if (analog != null && analog.has(net)) {
             if (flag[net] != state || driver[net] != value) {
                 flag[net] = (byte) state;
@@ -768,7 +799,7 @@ public final class Sim {
         }
     }
 
-    // parts
+    // ##parts
 
     private void eval(Cell c) {
         int[] in = c.in;
@@ -790,7 +821,7 @@ public final class Sim {
             case XOR -> o[0] = val[in[0]] ^ val[in[1]];
             case XNOR -> o[0] = val[in[0]] ^ val[in[1]] ^ 1;
             case TRI, TRI8 -> o[0] = val[in[1]] != 0 ? val[in[0]] : FLOAT;
-            case MUX, MUX8 -> o[0] = val[in[val[in[2]] != 0 ? 1 : 0]];
+            case MUX, MUX8, MUX16 -> o[0] = val[in[val[in[2]] != 0 ? 1 : 0]];
             case NOT8 -> o[0] = val[in[0]] ^ 255;
             case AND8 -> o[0] = val[in[0]] & val[in[1]];
             case OR8 -> o[0] = val[in[0]] | val[in[1]];
@@ -812,6 +843,11 @@ public final class Sim {
                 o[1] = val[in[0]] >> 4;
             }
             case BYTE -> o[0] = val[in[0]] & 15 | (val[in[1]] & 15) << 4;
+            case SPLIT16 -> {
+                o[0] = val[in[0]] & 255;
+                o[1] = val[in[0]] >> 8;
+            }
+            case MERGE16 -> o[0] = val[in[0]] & 255 | (val[in[1]] & 255) << 8;
             case LATCH -> {
                 if (val[in[1]] != 0) {
                     c.s = 0;
@@ -836,7 +872,7 @@ public final class Sim {
                 }
                 o[0] = c.s >> 1;
             }
-            case REG8 -> {
+            case REG8, REG16 -> {
                 if (rising(c, val[in[2]]) && val[in[1]] != 0) {
                     c.s = c.s & 1 | val[in[0]] << 1;
                 }
@@ -845,17 +881,17 @@ public final class Sim {
                 }
                 o[0] = c.s >> 1;
             }
-            case COUNTER8 -> {
-                int q = c.s >> 1;
+            case COUNTER8, COUNTER16 -> {
+                int q = c.s >> 1, last = c.outMask[0];
                 if (rising(c, val[in[2]])) {
-                    q = val[in[3]] != 0 ? val[in[0]] : val[in[1]] != 0 ? q + 1 & 255 : q;
+                    q = val[in[3]] != 0 ? val[in[0]] : val[in[1]] != 0 ? q + 1 & last : q;
                 }
                 if (val[in[4]] != 0) {
                     q = 0;
                 }
                 c.s = c.s & 1 | q << 1;
                 o[0] = q;
-                o[1] = q == 255 ? 1 : 0;
+                o[1] = q == last ? 1 : 0;
             }
             case ROM -> {
                 int a = val[in[0]] | (val[in[1]] & 15) << 8;
@@ -867,6 +903,19 @@ public final class Sim {
                     c.mem[a] = (byte) val[in[2]];
                 }
                 o[0] = c.mem[a] & 255;
+            }
+            case ROM16 -> {
+                int a = val[in[0]] * 2;
+                byte[] d = c.part.data;
+                o[0] = a + 1 < d.length ? (d[a] & 255) << 8 | d[a + 1] & 255 : 0;
+            }
+            case RAM16 -> {
+                int a = val[in[0]] * 2;
+                if (rising(c, val[in[3]]) && val[in[2]] != 0) {
+                    c.mem[a] = (byte) (val[in[1]] >> 8);
+                    c.mem[a + 1] = (byte) val[in[1]];
+                }
+                o[0] = (c.mem[a] & 255) << 8 | c.mem[a + 1] & 255;
             }
             case FLAG_REG -> {
                 if (rising(c, val[in[5]]) && val[in[4]] != 0) {
@@ -905,15 +954,15 @@ public final class Sim {
                 o[1] = sp == 0 ? 1 : 0;
                 o[2] = sp == 16 ? 1 : 0;
             }
-            case ADD8 -> {
+            case ADD8, ADD16 -> {
                 int v = val[in[0]] + val[in[1]] + (val[in[2]] & 1);
-                o[0] = v & 255;
-                o[1] = v >> 8;
+                o[0] = v & c.outMask[0];
+                o[1] = v > c.outMask[0] ? 1 : 0;
             }
-            case ALU8 -> alu(c);
+            case ALU8, ALU16 -> alu(c);
             case ALU8_PRO -> aluPro(c);
             case CONTROL_UNIT -> controlUnit(c);
-            case CMP8 -> {
+            case CMP8, CMP16 -> {
                 o[0] = val[in[0]] < val[in[1]] ? 1 : 0;
                 o[1] = val[in[0]] == val[in[1]] ? 1 : 0;
                 o[2] = val[in[0]] > val[in[1]] ? 1 : 0;
@@ -941,7 +990,7 @@ public final class Sim {
                 o[0] = c.s >> 1 > 0 ? 1 : 0;
             }
             case CONST1 -> o[0] = c.part.param & 1;
-            case CONST8 -> o[0] = c.part.param & 255;
+            case CONST8, CONST16 -> o[0] = c.part.param & c.outMask[0];
             case SWITCH, DIAL -> o[0] = c.s;
             case BUTTON -> o[0] = c.s > 0 ? 1 : 0;
             case TERMINAL -> {
@@ -974,12 +1023,21 @@ public final class Sim {
                     screenVersion++;
                 }
             }
-            // everything else is driven from outside or only read
+            case PICTURE16 -> {
+                if (rising(c, val[in[2]])) {
+                    int dots = c.picture.write(val[in[1]], val[in[0]]);
+                    painted += dots;
+                    evals += dots >> 4;
+                    if (val[in[1]] == PictureChip.GO && val[in[0]] == PictureChip.SHOW) {
+                        screenVersion++;
+                    }
+                }
+            }
+
             default -> System.arraycopy(c.outVal, 0, o, 0, o.length);
         }
     }
 
-    /** Edge detector kept in bit 0 of the state. The power-on level is not an edge. */
     private boolean rising(Cell c, int level) {
         boolean edge = level != 0 && (c.s & 1) == 0;
         c.s = c.s & ~1 | (level != 0 ? 1 : 0);
@@ -989,30 +1047,30 @@ public final class Sim {
     private void alu(Cell c) {
         int a = val[c.in[0]];
         int b = val[c.in[1]];
+        int all = c.outMask[0];
         int v = switch (val[c.in[2]] & 15) {
             case 0 -> a + b;
             case 1 -> a - b;
             case 2 -> a & b;
             case 3 -> a | b;
             case 4 -> a ^ b;
-            case 5 -> a ^ 255;
+            case 5 -> a ^ all;
             case 6 -> a << 1;
-            case 7 -> a >> 1 | (a & 1) << 8;
+            case 7 -> a >> 1 | (a & 1) * (all + 1);
             case 8 -> b;
             case 9 -> a;
             case 10 -> a * b;
-            case 11 -> b == 0 ? 511 : a / b;
+            case 11 -> b == 0 ? all * 2 + 1 : a / b;
             case 12 -> b == 0 ? a : a % b;
             case 13 -> a + 1;
             case 14 -> a - 1;
             default -> 0;
         };
-        c.next[0] = v & 255;
-        c.next[1] = (v & ~255) != 0 ? 1 : 0;
-        c.next[2] = (v & 255) == 0 ? 1 : 0;
+        c.next[0] = v & all;
+        c.next[1] = (v & ~all) != 0 ? 1 : 0;
+        c.next[2] = (v & all) == 0 ? 1 : 0;
     }
 
-    /** 8-bit ALU with carry-in and full Z, C, N, V (signed overflow) status flags. */
     private void aluPro(Cell c) {
         int a = val[c.in[0]] & 255;
         int b = val[c.in[1]] & 255;
@@ -1022,22 +1080,22 @@ public final class Sim {
         int carry = 0;
         int overflow = 0;
         switch (op) {
-            case 0 -> { // ADD
+            case 0 -> {
                 res = a + b;
                 carry = res > 255 ? 1 : 0;
                 overflow = ((~(a ^ b) & (a ^ res)) >> 7) & 1;
             }
-            case 1 -> { // ADC
+            case 1 -> {
                 res = a + b + ci;
                 carry = res > 255 ? 1 : 0;
                 overflow = ((~(a ^ b) & (a ^ res)) >> 7) & 1;
             }
-            case 2 -> { // SUB
+            case 2 -> {
                 res = a - b;
                 carry = a < b ? 1 : 0;
                 overflow = (((a ^ b) & (a ^ res)) >> 7) & 1;
             }
-            case 3 -> { // SBC
+            case 3 -> {
                 res = a - b - ci;
                 carry = a < b + ci ? 1 : 0;
                 overflow = (((a ^ b) & (a ^ res)) >> 7) & 1;
@@ -1046,34 +1104,34 @@ public final class Sim {
             case 5 -> res = a | b;
             case 6 -> res = a ^ b;
             case 7 -> res = a ^ 255;
-            case 8 -> { // SHL
+            case 8 -> {
                 carry = (a >> 7) & 1;
                 res = a << 1;
             }
-            case 9 -> { // SHR
+            case 9 -> {
                 carry = a & 1;
                 res = a >>> 1;
             }
-            case 10 -> { // SAR (arithmetic right shift)
+            case 10 -> {
                 carry = a & 1;
                 res = (a >>> 1) | (a & 0x80);
             }
-            case 11 -> { // ROL through carry
+            case 11 -> {
                 carry = (a >> 7) & 1;
                 res = (a << 1) | ci;
             }
-            case 12 -> { // INC
+            case 12 -> {
                 res = a + 1;
                 carry = res > 255 ? 1 : 0;
                 overflow = (a == 0x7F) ? 1 : 0;
             }
-            case 13 -> { // DEC
+            case 13 -> {
                 res = a - 1;
                 carry = a == 0 ? 1 : 0;
                 overflow = (a == 0x80) ? 1 : 0;
             }
-            case 14 -> res = b; // PASS_B
-            default -> { // CMP (15)
+            case 14 -> res = b;
+            default -> {
                 res = a - b;
                 carry = a < b ? 1 : 0;
                 overflow = (((a ^ b) & (a ^ res)) >> 7) & 1;
@@ -1081,13 +1139,12 @@ public final class Sim {
         }
         int y = res & 255;
         c.next[0] = y;
-        c.next[1] = y == 0 ? 1 : 0;       // Z
-        c.next[2] = carry;                // C
-        c.next[3] = (y >> 7) & 1;         // N
-        c.next[4] = overflow;             // V
+        c.next[1] = y == 0 ? 1 : 0;
+        c.next[2] = carry;
+        c.next[3] = (y >> 7) & 1;
+        c.next[4] = overflow;
     }
 
-    /** Instruction decoder & CPU control unit: decodes OP(8) + F(4) into datapath control lines. */
     private void controlUnit(Cell c) {
         int op = val[c.in[0]] & 255;
         int flags = val[c.in[1]] & 15;
@@ -1107,18 +1164,18 @@ public final class Sim {
         int rwe = 0, mwe = 0, pcld = 0, imm = 0, out = 0;
         if (!halted) {
             switch (kind) {
-                case 1 -> { // ALU_IMM
+                case 1 -> {
                     rwe = 1;
                     imm = 1;
                 }
-                case 2 -> rwe = 1; // ALU_REG
-                case 3 -> mwe = 1; // STORE
-                case 4 -> pcld = 1; // JMP
-                case 5 -> pcld = flags & 1;        // JZ
-                case 6 -> pcld = (flags >> 1) & 1; // JC
-                case 7 -> pcld = (flags >> 2) & 1; // JN
-                case 8 -> pcld = (flags >> 3) & 1; // JV
-                case 9 -> out = 1;                 // OUT
+                case 2 -> rwe = 1;
+                case 3 -> mwe = 1;
+                case 4 -> pcld = 1;
+                case 5 -> pcld = flags & 1;
+                case 6 -> pcld = (flags >> 1) & 1;
+                case 7 -> pcld = (flags >> 2) & 1;
+                case 8 -> pcld = (flags >> 3) & 1;
+                case 9 -> out = 1;
                 default -> {
                 }
             }
@@ -1137,7 +1194,6 @@ public final class Sim {
         c.s = c.s & 1 | print(c.mem, c.s >> 1, ch) << 1;
     }
 
-    /** Writes one letter into the text memory of a terminal and returns where the next one goes. */
     static int print(byte[] mem, int at, int ch) {
         switch (ch) {
             case 0 -> {
@@ -1168,7 +1224,7 @@ public final class Sim {
         return at - COLS;
     }
 
-    // storage
+    // ##storage
 
     public byte[] save() {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -1176,22 +1232,40 @@ public final class Sim {
             out.writeInt(netlist.nets);
             out.writeInt(cells.size());
             for (int i = 0; i < netlist.nets; i++) {
-                out.writeByte(val[i]);
+                if (netlist.width[i] > 8) {
+                    out.writeShort(val[i]);
+                } else {
+                    out.writeByte(val[i]);
+                }
                 out.writeByte(flag[i]);
             }
             for (Cell c : cells) {
                 out.writeInt(c.s);
-                for (int v : c.outVal) {
-                    out.writeShort(v);
+                for (int k = 0; k < c.out.length; k++) {
+                    if (c.outMask[k] > 255) {
+                        out.writeInt(c.outVal[k]);
+                    } else {
+                        out.writeShort(c.out(k) | ((c.outVal[k] & FLOAT) != 0 ? SAVED_FLOAT : 0));
+                    }
                 }
-                if (c.mem != null) {
+                if (c.op == Op.RAM16) {
+                    int used = c.mem.length;
+                    while (used > 0 && c.mem[used - 1] == 0) {
+                        used--;
+                    }
+                    out.writeInt(used);
+                    out.write(c.mem, 0, used);
+                } else if (c.mem != null) {
                     out.write(c.mem);
+                }
+                if (c.picture != null) {
+                    c.picture.save(out);
                 }
                 if (c.mcu != null) {
                     for (int v : c.mcu.s) {
                         out.writeInt(v);
                     }
-                    out.write(c.mcu.ram);
+                    c.mcu.saveMemory(out);
                 }
             }
             saveLink(out);
@@ -1201,7 +1275,6 @@ public final class Sim {
         return buffer.toByteArray();
     }
 
-    /** Mail, target and programs from the cable, behind everything else and only when there are any. */
     private void saveLink(DataOutputStream out) throws IOException {
         boolean any = reprogrammed() || Arrays.stream(course.target).anyMatch(v -> v != 0);
         for (int i = 0; i < Mail.CHANNELS; i++) {
@@ -1210,7 +1283,12 @@ public final class Sim {
         if (!any) {
             return;
         }
-        out.writeByte(1);
+
+        boolean wide = false;
+        for (int i = 0; i < Mail.CHANNELS; i++) {
+            wide |= mail.line(i).stream().anyMatch(v -> v > 255);
+        }
+        out.writeByte(wide ? 2 : 1);
         for (int v : course.target) {
             out.writeByte(v);
         }
@@ -1218,7 +1296,11 @@ public final class Sim {
             List<Integer> line = mail.line(i);
             out.writeByte(line.size());
             for (int v : line) {
-                out.writeByte(v);
+                if (wide) {
+                    out.writeShort(v);
+                } else {
+                    out.writeByte(v);
+                }
             }
             bytes(out, mail.program(i));
         }
@@ -1233,7 +1315,8 @@ public final class Sim {
         for (Cell c : mcus) {
             c.sent = null;
         }
-        if (in.read() != 1) {
+        int kind = in.read();
+        if (kind != 1 && kind != 2) {
             return;
         }
         for (int i = 0; i < course.target.length; i++) {
@@ -1241,7 +1324,7 @@ public final class Sim {
         }
         for (int i = 0; i < Mail.CHANNELS; i++) {
             for (int n = in.readUnsignedByte(); n > 0; n--) {
-                mail.deliver(new Mail.Packet(i, in.readUnsignedByte(), null));
+                mail.deliver(new Mail.Packet(i, kind == 2 ? in.readUnsignedShort() : in.readUnsignedByte(), null));
             }
             byte[] program = bytes(in);
             if (program != null) {
@@ -1270,14 +1353,13 @@ public final class Sim {
         return data;
     }
 
-    /** Restores {@link #save()}; falls back to a fresh start when the data does not match the design. */
     public boolean load(byte[] data) {
         try (DataInputStream in = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(data)))) {
             if (in.readInt() != netlist.nets || in.readInt() != cells.size()) {
                 return false;
             }
             for (int i = 0; i < netlist.nets; i++) {
-                val[i] = in.readUnsignedByte();
+                val[i] = (netlist.width[i] > 8 ? in.readUnsignedShort() : in.readUnsignedByte()) & fits[i];
                 flag[i] = in.readByte();
             }
             for (Cell c : cells) {
@@ -1288,17 +1370,29 @@ public final class Sim {
                     c.s = Math.clamp(c.s >> 8, 0, KEYS) << 8;
                 }
                 for (int k = 0; k < c.outVal.length; k++) {
-                    c.outVal[k] = in.readUnsignedShort() & 511;
+                    if (c.outMask[k] > 255) {
+                        c.outVal[k] = in.readInt() & (FLOAT | c.outMask[k]);
+                    } else {
+                        int saved = in.readUnsignedShort();
+                        c.outVal[k] = saved & 255 | ((saved & SAVED_FLOAT) != 0 ? FLOAT : 0);
+                    }
                     c.next[k] = c.outVal[k];
                 }
-                if (c.mem != null) {
+                if (c.op == Op.RAM16) {
+                    int used = in.readInt();
+                    Arrays.fill(c.mem, (byte) 0);
+                    in.readFully(c.mem, 0, used);
+                } else if (c.mem != null) {
                     in.readFully(c.mem);
                 }
+                if (c.picture != null) {
+                    c.picture.load(in);
+                }
                 if (c.mcu != null) {
-                    for (int k = 0; k < Mcu.WORDS; k++) {
+                    for (int k = 0; k < c.mcu.s.length; k++) {
                         c.mcu.s[k] = in.readInt();
                     }
-                    in.readFully(c.mcu.ram);
+                    c.mcu.loadMemory(in);
                     c.mcu.sanitize();
                 }
             }
@@ -1308,7 +1402,7 @@ public final class Sim {
                 for (Cell c : cells) {
                     for (int k = 0; k < c.out.length; k++) {
                         if (driverCell[c.out[k]] == null) {
-                            change(c.out[k], c.outVal[k] & 255, c.outVal[k] >> 8);
+                            change(c.out[k], c.out(k), c.outVal[k] >> 16);
                         } else {
                             resolve(c.out[k]);
                         }
@@ -1324,7 +1418,6 @@ public final class Sim {
         }
     }
 
-    /** The lit pixels of a picture as rectangles that do not overlap, each as x, y, width and height in one byte each. */
     public static int[] rectangles(byte[] picture) {
         int n = PIXELS;
         BitSet left = BitSet.valueOf(picture);
@@ -1342,7 +1435,6 @@ public final class Sim {
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    /** Text of a terminal part as lines, for displays and tests. */
     public static List<String> lines(byte[] memory) {
         List<String> lines = new ArrayList<>();
         for (int y = 0; y < ROWS; y++) {

@@ -26,17 +26,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * All printed designs of a world, stored once under their content hash. A changed design gets a new
- * hash, so boards that were built earlier keep working exactly as before.
- */
 public final class DesignLibrary extends SavedData implements DesignSource {
 
     private static final int CACHE = 256;
 
     private final Map<String, byte[]> stored = new HashMap<>();
     private long size;
-    /** What each player has made with Use as Chip: name to id. */
+
     private final Map<UUID, Map<String, String>> chips = new HashMap<>();
     private static final int CHIPS_PER_PLAYER = 128;
     private final Map<String, Design> designs = new LinkedHashMap<>(64, 0.75f, true) {
@@ -131,7 +127,6 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         return data;
     }
 
-    /** Whether uploaded chips, and {@code design} unless it is null, still fit. What is known already needs no room. */
     public boolean room(Collection<Design> chips, Design design) {
         long more = design == null ? 0 : fresh(design);
         for (Design d : chips) {
@@ -144,13 +139,12 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         return stored.containsKey(d.hash()) ? 0 : d.toBytes().length;
     }
 
-    /** Stores a design and returns its id. */
     public String add(Design design) {
         String id = design.hash();
         byte[] data = design.toBytes();
         if (stored.putIfAbsent(id, data) == null) {
             size += data.length;
-            netlists.clear(); // a chip that was missing may exist now
+            netlists.clear();
             setDirty();
         }
         return id;
@@ -160,7 +154,6 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         return Collections.unmodifiableMap(chips.getOrDefault(player, Map.of()));
     }
 
-    /** Puts a chip on the player's list, in place of an older one of the same name. False when the list is full. */
     public boolean keepChip(UUID player, String name, Design design) {
         Map<String, String> own = chips.computeIfAbsent(player, p -> new LinkedHashMap<>());
         if (own.size() >= CHIPS_PER_PLAYER && !own.containsKey(name)) {
@@ -171,7 +164,6 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         return true;
     }
 
-    /** Takes a chip off the list. Boards that contain it keep it. */
     public void dropChip(UUID player, String name) {
         if (chips.getOrDefault(player, Map.of()).containsKey(name)) {
             chips.get(player).remove(name);
@@ -179,7 +171,6 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         }
     }
 
-    /** Null when the design is unknown. Shared: a netlist is never modified after compiling. */
     public Netlist netlist(String ref) {
         Netlist n = netlists.get(ref);
         if (n == null) {
@@ -193,7 +184,6 @@ public final class DesignLibrary extends SavedData implements DesignSource {
         return n;
     }
 
-    /** All chips a design needs, inner ones first, without built-in examples. */
     public static List<String> dependencies(Design design, DesignSource source) {
         Set<String> seen = new LinkedHashSet<>();
         collect(design, source, seen, new LinkedHashSet<>(), 0);

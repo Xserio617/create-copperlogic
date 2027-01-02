@@ -30,7 +30,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 import java.util.Locale;
 
-/** What electric blocks without a shaft share: wires fall off with the block, values reach the goggles. */
 public abstract class ElectricBlock extends Block implements EntityBlock {
 
     protected ElectricBlock(Properties properties) {
@@ -43,18 +42,15 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
         super.onRemove(state, level, pos, now, moved);
     }
 
-    /** "48.0 V DC" or "56.0 V AC, 51 Hz"; nothing behind a voltage of 0 */
     public static String volts(double volts, double hertz, int digits) {
         String text = number(volts, digits) + " V";
         return Math.abs(volts) < 0.05 ? text : hertz > 0 ? text + " AC, " + Math.round(hertz) + " Hz" : text + " DC";
     }
 
-    /** Says that a block gets the wrong kind of current. */
     static void needs(List<Component> tooltip, String kind) {
         line(tooltip, Component.translatable("goggles.create_circuit.power.needs_" + kind).withStyle(ChatFormatting.RED));
     }
 
-    /** "48.0 V DC   0.17 A   8 W" */
     static Component reading(Ports ports) {
         return Component.translatable("goggles.create_circuit.power.reading", volts(ports.volts(), ports.hertz(), 1), number(ports.amps(), 2),
                 String.valueOf(Math.round(ports.watts()))).withStyle(ChatFormatting.AQUA);
@@ -65,7 +61,6 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
         return text.matches("-0\\.0*") ? text.substring(1) : text;
     }
 
-    /** Warns while a block gets more voltage than it is made for. */
     static void strain(List<Component> tooltip, Electric e) {
         if (e.ports().overWire() > 0) {
             line(tooltip, Component.translatable("goggles.create_circuit.power.wire", (int) e.ports().overWire())
@@ -84,7 +79,6 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
         tooltip.add(Component.literal("    ").append(text));
     }
 
-    /** Attached with its foot to the block it was placed on, looking away from it. */
     public abstract static class Mounted extends ElectricBlock {
         public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
@@ -113,7 +107,6 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
             return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
         }
 
-        /** A box on the side the block is attached to; {@code m} margin and {@code h} height in pixels. */
         static VoxelShape foot(Direction facing, int m, int h) {
             int n = 16 - m;
             return switch (facing) {
@@ -127,7 +120,6 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
         }
     }
 
-    /** Mounted, and turned around its own axis as well. */
     public abstract static class Standing extends Mounted implements Turnable.Standing {
         protected Standing(Properties properties) {
             super(properties);
@@ -156,9 +148,8 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
         }
     }
 
-    /** One of the parts on a ceramic foot, with a terminal at each end. */
     public abstract static class Lying extends ElectricBlock implements Turnable.Lying {
-        /** The side it is read from; on a wall the side it stands out to. */
+
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         private static final VoxelShape[][] SHAPES = Pose.shapes(0, 0, 3, 16, 14, 13);
 
@@ -194,13 +185,11 @@ public abstract class ElectricBlock extends Block implements EntityBlock {
         }
     }
 
-    /** The entity of a {@link Lying} block. */
     public abstract static class Part extends Base {
         protected Part(BlockEntityType<?> type, BlockPos pos, BlockState state) {
             super(type, pos, state);
         }
 
-        /** What is written on its foot; {@code back} is the side behind it. */
         public abstract String label(boolean back);
 
         @Override

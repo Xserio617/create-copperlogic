@@ -2,7 +2,6 @@ package com.cem.create_circuit.client;
 
 import java.util.Locale;
 
-/** What the search fields compare: small letters, with one i for the two of Turkish. */
 public final class Search {
 
     private Search() {

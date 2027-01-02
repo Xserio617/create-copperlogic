@@ -398,14 +398,13 @@ public final class GapTests {
         t.succeed();
     }
 
-    /** What lies in the grid for one of them must not make something else. A Mechanical Crafter asks the recipes of the table first. */
+    /** What lies in the grid for one recipe of ours must not make something else. A Mechanical Crafter asks the recipes of the table first. */
     @GameTest(template = ROOM)
-    public static void buildingRecipesDoNotClash(GameTestHelper t) {
+    public static void gridRecipesDoNotClash(GameTestHelper t) {
         RecipeManager recipes = t.getLevel().getRecipeManager();
         int seen = 0;
         for (var holder : recipes.getRecipes()) {
-            if (!holder.id().getNamespace().equals(CreateCircuit.MOD_ID) || !holder.id().getPath().startsWith("building/")
-                    || !(holder.value() instanceof CraftingRecipe recipe)) {
+            if (!holder.id().getNamespace().equals(CreateCircuit.MOD_ID) || !(holder.value() instanceof CraftingRecipe recipe)) {
                 continue;
             }
             List<ItemStack> grid = new ArrayList<>(recipe.getIngredients().stream().map(i -> i.isEmpty() ? ItemStack.EMPTY : i.getItems()[0]).toList());
@@ -420,7 +419,7 @@ public final class GapTests {
             }
             seen++;
         }
-        eq(t, 44, seen, "recipes in a grid");
+        eq(t, 98, seen, "recipes in a grid");
         t.succeed();
     }
 
@@ -452,23 +451,12 @@ public final class GapTests {
         check(t, smelting.isPresent(), "Dried Kelp does not smelt");
         ItemStack salt = smelting.get().value().getResultItem(t.getLevel().registryAccess());
         check(t, salt.is(item("salt_crystal")) && salt.getCount() == 1, "Dried Kelp gives " + salt);
-        BlockPos basin = new BlockPos(1, 2, 1);
-        t.setBlock(basin, AllBlocks.BASIN.getDefaultState());
-        IItemHandler items = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), null);
-        for (ItemStack s : List.of(AllItems.COPPER_SHEET.asStack(), new ItemStack(Items.REDSTONE, 2), new ItemStack(Items.IRON_NUGGET))) {
-            check(t, ItemHandlerHelper.insertItem(items, s, false).isEmpty(), "No room for " + s);
-        }
-        MachineTests.machine(t, 1, 4, 1, Reg.ELECTRIC_MIXER.get().defaultBlockState(), 256);
-        t.succeedWhen(() -> {
-            IItemHandler now = t.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, t.absolutePos(basin), null);
-            int parts = 0, other = 0;
-            for (int i = 0; i < now.getSlots(); i++) {
-                ItemStack s = now.getStackInSlot(i);
-                parts += s.is(item("parts_basic")) ? s.getCount() : 0;
-                other += s.is(item("parts_basic")) ? 0 : s.getCount();
-            }
-            check(t, parts == 4 && other == 0, "Four kits and nothing left, got " + parts + " and " + other);
-        });
+        ItemStack redstone = new ItemStack(Items.REDSTONE), none = ItemStack.EMPTY;
+        CraftingInput grid = CraftingInput.of(3, 2, List.of(redstone, AllItems.COPPER_SHEET.asStack(), redstone, none, new ItemStack(Items.IRON_NUGGET), none));
+        ItemStack parts = t.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, t.getLevel())
+                .map(r -> r.value().assemble(grid, t.getLevel().registryAccess())).orElse(none);
+        check(t, parts.is(item("parts_basic")) && parts.getCount() == 4, "Four kits, got " + parts);
+        t.succeed();
     }
 
     // FE between neighbours

@@ -30,7 +30,6 @@ import net.minecraft.world.level.ItemLike;
 
 import static com.cem.create_circuit.client.ponder.Stage.at;
 
-/** Batteries of several blocks, meters and the electric machines. */
 final class MachineScenes {
 
     private static final BlockPos BATTERY = at(4, 1, 1), LOW = at(2, 1, 2), TOOL = at(2, 3, 2);

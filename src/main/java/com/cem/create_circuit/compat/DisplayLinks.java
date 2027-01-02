@@ -6,6 +6,7 @@ import com.cem.create_circuit.logic.Sim;
 import com.cem.create_circuit.world.CircuitHostEntity;
 import com.cem.create_circuit.world.GaugeHand;
 import com.cem.create_circuit.world.MeterBlock;
+import com.cem.create_circuit.world.PrinterBlock;
 import com.cem.create_circuit.world.ScreenBlock;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
@@ -21,7 +22,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Create display links: boards and racks send their terminal text, screens show text of other blocks. */
 public final class DisplayLinks {
 
     private static final DeferredRegister<DisplaySource> SOURCES =
@@ -31,6 +31,7 @@ public final class DisplayLinks {
 
     public static final Supplier<DisplaySource> TERMINAL = SOURCES.register("terminal", Terminal::new);
     private static final Supplier<DisplaySource> METER = SOURCES.register("meter", Meter::new);
+    private static final Supplier<DisplaySource> PRINTER = SOURCES.register("printer", Printer::new);
     private static final Supplier<DisplayTarget> SCREEN = TARGETS.register("circuit_screen", Screen::new);
 
     private DisplayLinks() {
@@ -46,6 +47,7 @@ public final class DisplayLinks {
             DisplaySource.BY_BLOCK.add(Reg.AMMETER.get(), METER.get());
             DisplaySource.BY_BLOCK.add(Reg.DASHBOARD_GAUGE.get(), METER.get());
             DisplaySource.BY_BLOCK.add(Reg.GAUGE_PANEL.get(), METER.get());
+            DisplaySource.BY_BLOCK.add(Reg.PRINTER.get(), PRINTER.get());
             DisplayTarget.BY_BLOCK.register(Reg.SCREEN.get(), SCREEN.get());
         }));
     }
@@ -79,6 +81,25 @@ public final class DisplayLinks {
                         .map(h -> Component.literal(h.text())).toList();
                 case null, default -> EMPTY;
             };
+        }
+
+        @Override
+        public int getPassiveRefreshTicks() {
+            return 20;
+        }
+    }
+
+    private static final class Printer extends DisplaySource {
+        @Override
+        public List<MutableComponent> provideText(DisplayLinkContext context, DisplayTargetStats stats) {
+            if (context.getSourceBlockEntity() instanceof PrinterBlock.Entity printer) {
+                MutableComponent paper = Component.translatable("message.create_circuit.printer.paper", printer.paper(), PrinterBlock.Entity.ROOM);
+                if (printer.busy()) {
+                    return List.of(paper, Component.translatable("goggles.create_circuit.printer.printing", printer.progress()));
+                }
+                return List.of(paper);
+            }
+            return EMPTY;
         }
 
         @Override

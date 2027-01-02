@@ -44,17 +44,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/**
- * Three dials on a flat panel: a large one with a red and a black needle, and a small one on each side of it. It lies
- * on a wall, the floor, the ceiling or a tank, and every needle shows something of its own.
- */
 public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork.Conductor, IWrenchable {
 
     public static final MapCodec<GaugePanelBlock> CODEC = simpleCodec(GaugePanelBlock::new);
     public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
-    /** Away from the wall; on the floor and at the ceiling where the player looked. */
+
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    /** The needles in their order. */
+
     public static final int LEFT = 0, RED = 1, BLACK = 2, RIGHT = 3;
     private static final int THICK = 4;
 
@@ -81,7 +77,6 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
                 .setValue(FACING, context.getHorizontalDirection());
     }
 
-    /** Where the dials look. */
     public static Direction front(BlockState state) {
         return switch (state.getValue(FACE)) {
             case FLOOR -> Direction.UP;
@@ -90,7 +85,6 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
         };
     }
 
-    /** Where twelve o'clock is. */
     public static Direction top(BlockState state) {
         return switch (state.getValue(FACE)) {
             case FLOOR -> state.getValue(FACING);
@@ -99,7 +93,6 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
         };
     }
 
-    /** The needle of the dial that was hit; the large one has two, this is the red one. */
     public static int dial(BlockState state, Vec3 inBlock) {
         Direction top = top(state);
         Vec3 p = inBlock.subtract(0.5, 0.5, 0.5);
@@ -150,7 +143,6 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
         return front(state).getOpposite();
     }
 
-    /** The socket is at the bottom; from the other sides a cable goes on under the dials. */
     @Override
     public float gap(BlockState state, Direction side) {
         Direction top = top(state);
@@ -168,7 +160,6 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
         BusNetwork.changed(level, pos);
     }
 
-    /** The red needle starts with what the block behind it has to say. */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
@@ -206,7 +197,7 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
     }
 
     public static final class Entity extends BlockEntity implements IHaveGoggleInformation, GaugeHand.Holder {
-        /** The black needle is hidden until it has something to show. */
+
         private final List<GaugeHand> hands = List.of(new GaugeHand(this, Source.CHANNEL), new GaugeHand(this, Source.CHANNEL),
                 new GaugeHand(this, Source.FREQUENCY), new GaugeHand(this, Source.CHANNEL));
         private int age;
@@ -237,13 +228,11 @@ public final class GaugePanelBlock extends BaseEntityBlock implements BusNetwork
             }
         }
 
-        /** Which needle of a dial a frequency is for: the second one on the large dial goes to the black needle. */
         public int free(int dial) {
             GaugeHand red = hands.get(RED);
             return dial == RED && red.source() == Source.FREQUENCY && !red.frequency().isEmpty() && hands.get(BLACK).frequency().isEmpty() ? BLACK : dial;
         }
 
-        /** For the W scenes, where nothing is measured. */
         public void show(int hand, Source what, int max, int now) {
             hands.get(hand).show(what, max, now);
         }

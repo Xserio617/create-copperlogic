@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.IntConsumer;
 
-/** Sets the voltage and the current at which a Fuse Box opens. */
 final class FuseBoxScreen extends ValueScreen {
 
     private static final int[] VOLTS = {0, 60, 120, 300, 600, 1000, 2000}, AMPS = {0, 1, 5, 10, 16, 20, 40};

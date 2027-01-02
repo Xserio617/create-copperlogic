@@ -10,7 +10,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/** Reads bolts from the mod's own place on GitHub. Nothing about the player or the game is sent. */
 final class BoltWeb implements Rpm.Web {
 
     private static final String PLACE = "https://raw.githubusercontent.com/Xserio617/copperlogic-bolts/main/";

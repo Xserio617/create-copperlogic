@@ -33,17 +33,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Heats the Basin above it with current instead of a blaze. A click chooses the step; Create reads the heat from the
- * block state, as it does with a Blaze Burner.
- */
 public final class ElectricHeaterBlock extends ElectricBlock implements IWrenchable {
 
-    /** The side of the terminals. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<HeatLevel> HEAT = BlazeBurnerBlock.HEAT_LEVEL;
 
-    /** Off, enough for heated recipes, enough for superheated ones. */
     public enum Step {
         OFF(0, HeatLevel.NONE), HOT(200, HeatLevel.KINDLED), SUPER(800, HeatLevel.SEETHING);
 
@@ -106,7 +100,7 @@ public final class ElectricHeaterBlock extends ElectricBlock implements IWrencha
 
     public static final class Entity extends Base {
         private static final double OPEN = 1e-3, LOWEST_VOLTS = 20;
-        /** Ticks with enough power until it is hot, and until it is cold again. */
+
         private static final int WARM_UP = 60;
 
         private Step step = Step.HOT;
@@ -166,7 +160,7 @@ public final class ElectricHeaterBlock extends ElectricBlock implements IWrencha
             boolean enough = on() && watts > step.watts * 0.9;
             warmth = Math.clamp(warmth + (enough ? 1 : -1), 0, WARM_UP);
             HeatLevel now = getBlockState().getValue(HEAT);
-            // hot from the top of the scale on, cold only at the bottom, so that a short dip changes nothing
+
             HeatLevel heat = warmth == WARM_UP ? step.heat : warmth == 0 || !on() ? HeatLevel.NONE : now;
             if (heat != now) {
                 level.setBlock(worldPosition, getBlockState().setValue(HEAT, heat), Block.UPDATE_ALL);

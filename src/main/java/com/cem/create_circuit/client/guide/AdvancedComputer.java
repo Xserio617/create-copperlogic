@@ -12,7 +12,6 @@ import java.util.function.Consumer;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** The processor with its two languages, the screens, the keyboard and the control unit. */
 final class AdvancedComputer {
 
     private static final int DARK = 0xFF101412, FACE = 0xFF3C423E, WELL = 0xFF1D201E, MARK = 0xFF4A3B16;
@@ -41,13 +40,12 @@ final class AdvancedComputer {
                 terminal, pixels, keyboard, unit, cpu);
     }
 
-    // ---- things the scenes share
+    // ##things-the-scenes-share
 
     private static void chip(Stage s, double x, int in0, int in1, int out0, int out1, int out2) {
         Draw.block(s, "MCU", "mcu", x, 42, 52, 62, "IN0 IN1 RUN RST", "OUT0 OUT1 OUT2 STB", in0, in1, -1, -1, out0, out1, out2);
     }
 
-    /** A sheet with a program on the left; {@code row} is the line that runs. */
     private static void code(Stage s, double w, int row, String... lines) {
         s.box(4, 4, w, 6 + lines.length * 10, DARK);
         for (int i = 0; i < lines.length; i++) {
@@ -58,7 +56,6 @@ final class AdvancedComputer {
         }
     }
 
-    /** A place that keeps one number. */
     private static void slot(Stage s, String name, String value, double x, double y, boolean lit) {
         s.box(x - 14, y - 11, 28, 22, lit ? LIVE : FACE);
         s.box(x - 13, y - 10, 26, 20, WELL);
@@ -85,7 +82,6 @@ final class AdvancedComputer {
         }
     }
 
-    /** A screen of 10 x 4 letters with the mark where the next one goes. */
     private static void letters(Stage s, double x, double y, int cursor, String... lines) {
         s.box(x - 1, y - 1, 82, 50, FACE);
         s.box(x, y, 80, 48, DARK);
@@ -99,7 +95,6 @@ final class AdvancedComputer {
         }
     }
 
-    /** The upper left corner of a field of 64 x 64 dots. */
     private static void field(Stage s, double x, double y) {
         s.box(x - 1, y - 1, 66, 66, FACE);
         s.box(x, y, 64, 64, DARK);
@@ -129,7 +124,6 @@ final class AdvancedComputer {
         return program.lines().toArray(String[]::new);
     }
 
-    /** A processor with a dial at each input and a number at each output. */
     private static Design bench(Part[] made, String name, String... outputs) {
         Draft d = draft(name, 0);
         Part mcu = d.add("mcu", 13, 6), a = d.add("dial", 2, 6).label("A").param(20), b = d.add("dial", 2, 9).label("B").param(7);
@@ -159,7 +153,7 @@ final class AdvancedComputer {
         return d;
     }
 
-    // ---- the processor
+    // ##the-processor
 
     private static Topic mcu() {
         return Topic.part("mcu", "mcu")
@@ -277,7 +271,7 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    // ---- Wrench
+    // ##wrench
 
     private static final String SUMS = """
             forever
@@ -563,7 +557,6 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    /** A library, and a program that uses it. */
     static final String LIBRARY = """
             # Counts and limits
             top = 100
@@ -629,7 +622,7 @@ final class AdvancedComputer {
                             s.pic("check", 128, 60, f, 0);
                         })
                 .text("what")
-                .heading("limits").table("#value | #meaning", "0..255 | @l.num", "1920 | @l.steps", "256 | @l.names", "256 | @l.text", "255 | @l.list", "15 | @l.calls", "31 | @l.nest", "24000 | @l.size")
+                .heading("limits").table("#value | #meaning", "0..255 | @l.num", "1920 | @l.steps", "256 | @l.names", "256 | @l.text", "255 | @l.list", "15 | @l.calls", "31 | @l.nest", "60000 | @l.size")
                 .heading("messages").table("@code | @why", "x = -1 | @e.negative", "x = 300 | @e.range", "x = y | @e.name", "output 3 = 1 | @e.port", "wait 5 | @e.unit", "a[3] = 1 | @e.index",
                         "x = \"A\" | @e.text", "forever | @e.end", "end | @e.extra", "key = 1 | @e.reserved")
                 .heading("h.words").text("words")
@@ -638,7 +631,7 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    // ---- assembly
+    // ##assembly
 
     private static final String FLAGS = """
             loop: in   r0, 0
@@ -948,7 +941,7 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    // ---- three programs
+    // ##three-programs
 
     private static final String TANK = """
             low = 30
@@ -1141,7 +1134,7 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    // ---- screens and keyboard
+    // ##screens-and-keyboard
 
     private static Design romText() {
         Draft d = draft("Text from ROM", 1);
@@ -1283,7 +1276,6 @@ final class AdvancedComputer {
         }
     }
 
-    /** Draws a slope and wipes it again: bit 6 of the counter decides which. */
     private static Design diagonalBoard() {
         Draft d = draft("Diagonal", 1);
         Part clock = d.add("clock", 2, 6).param(1), edge = d.add("not", 10, 24), count = d.add("counter8", 10, 4);
@@ -1348,7 +1340,7 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    // ---- control unit
+    // ##control-unit
 
     private static void controls(Stage s, double x, int alu, String on) {
         String[] names = {"ALU", "RWE", "MWE", "PCLD", "IMM", "OUT", "HLT"};
@@ -1380,7 +1372,6 @@ final class AdvancedComputer {
 
     private static final String WALK = "1E 23 30 90 40";
 
-    /** A counter leads through a small ROM; every press of CLK shows the next order. */
     private static Design walk() {
         Draft d = draft("Orders by hand", 1);
         Part press = d.add("button", 2, 8).label("CLK").param(2), count = d.add("counter8", 9, 4), rom = d.add("rom", 20, 4), op = d.add("hex", 30, 2).label("OP");
@@ -1433,7 +1424,6 @@ final class AdvancedComputer {
                 .note("wrong");
     }
 
-    /** The parts of the ready processor; {@code lit} are the busy ones. */
     private static void machine(Stage s, String lit, String pc, String op, String arg, String r0, String y) {
         String[] names = {"PC", "ROM", "CU", "R0", "ALU"};
         double[] x = {18, 58, 120, 34, 94}, py = {18, 18, 18, 62, 62}, w = {28, 32, 30, 34, 34};

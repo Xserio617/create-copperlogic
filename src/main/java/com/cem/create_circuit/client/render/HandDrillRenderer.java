@@ -13,20 +13,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-/** The Hand Drill: a small wheel with a crank turns slowly on its side, and the bit turns with it. */
 public final class HandDrillRenderer extends CustomRenderedItemModelRenderer {
 
     private static final PartialModel BIT = model("hand_drill_bit"), WHEEL = model("hand_drill_wheel");
-    /** The axle of the wheel, in sixteenths above the middle of the model. */
+
     private static final float WHEEL_Y = 3;
-    /** Degrees in a tick, and turns of the bit for one of the wheel. */
+
     private static final float SPEED = 3, GEAR = 2;
 
     private static PartialModel model(String id) {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "item/tool/" + id));
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 

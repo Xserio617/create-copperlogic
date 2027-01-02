@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
-/** The little stage of 152 x 84 on which a {@link Scene} plays. Positions are the middle of a thing. */
 final class Stage {
 
     static final int W = 152, H = 84;
@@ -33,9 +32,9 @@ final class Stage {
 
     final GuiGraphics g;
     final Font font;
-    /** Seconds since the step began. */
+
     final double t;
-    /** Pixels of the screen in one unit of the stage. */
+
     private final int px;
 
     Stage(GuiGraphics g, Font font, double t, int px) {
@@ -45,13 +44,11 @@ final class Stage {
         this.px = px;
     }
 
-    /** From 0 to 1, starting at {@code from} seconds, soft at both ends. */
     double go(double from, double seconds) {
         double v = Math.clamp((t - from) / seconds, 0.0, 1.0);
         return v * v * (3 - 2 * v);
     }
 
-    /** The time inside a loop of so many seconds. */
     double loop(double seconds) {
         return t % seconds;
     }
@@ -64,17 +61,14 @@ final class Stage {
         return a + (b - a) * v;
     }
 
-    /** The nearest place that lies on a whole pixel of the screen. */
     private float snap(double at) {
         return Math.round(at * px) / (float) px;
     }
 
-    /** The nearest size at which every pixel of a picture becomes equally many pixels of the screen. */
     private float even(double size) {
         return Math.max(1, Math.round(size * px)) / (float) px;
     }
 
-    /** As {@link #even}, but letters never grow, and stay as they are where they would become much smaller. */
     private float evenText(double size) {
         float even = (float) Math.floor(size * px + 0.3) / px;
         return even < size * 0.7 ? (float) size : even;
@@ -85,20 +79,20 @@ final class Stage {
     }
 
     void pic(String name, double x, double y, double size, double degrees) {
-        if (name.equals("gear")) { // six drawn pictures from one tooth to the next, so its pixels stay straight
+        if (name.equals("gear")) {
             pic("gear_" + (int) (((degrees % 45) + 45) % 45 / 7.5) % 6, x, y, size, 0);
             return;
         }
-        if (name.equals("dial")) { // only the needle turns
+        if (name.equals("dial")) {
             pic("dial_face", x, y, size, 0);
             needle(x, y, size, degrees);
             return;
         }
-        int[] s = SIZES.getOrDefault(name, new int[]{16, 16}); // the pictures of the parts are 16 x 16
+        int[] s = SIZES.getOrDefault(name, new int[]{16, 16});
         if (size <= 0.02) {
             return;
         }
-        if (name.equals("board") && size > 1 && degrees == 0) { // grows without growing its border
+        if (name.equals("board") && size > 1 && degrees == 0) {
             int w = (int) Math.round(s[0] * size), h = (int) Math.round(s[1] * size);
             g.pose().pushPose();
             g.pose().translate(snap(x - w / 2.0), snap(y - h / 2.0), 0);
@@ -122,7 +116,6 @@ final class Stage {
         raise(0.5f);
     }
 
-    /** The needle of the dial, drawn in the pixels of the dial; 0 degrees is up. */
     private void needle(double x, double y, double size, double degrees) {
         float even = even(size), left = snap(x - 8 * even), top = snap(y - 8 * even);
         double a = Math.toRadians(degrees);
@@ -132,7 +125,6 @@ final class Stage {
         }
     }
 
-    /** The hex display with a digit from 0 to 9; the picture has all seven bars lit. */
     void digit(double x, double y, double size, int value) {
         pic("hex", x, y, size, 0);
         float even = even(size), left = snap(x - 8 * even), top = snap(y - 8 * even);
@@ -144,7 +136,6 @@ final class Stage {
         }
     }
 
-    /** Falls into its place, a moment after {@code from}. */
     void drop(String name, double x, double y, double from) {
         if (t >= from) {
             pic(name, x, y - 26 * (1 - go(from, 0.35)));
@@ -166,7 +157,6 @@ final class Stage {
         raise(deep);
     }
 
-    /** Items are solid: what is drawn later has to stand in front of them. */
     private void raise(float z) {
         g.pose().translate(0, 0, z);
     }
@@ -180,7 +170,6 @@ final class Stage {
         raise(0.1f);
     }
 
-    /** A wire through corners x, y, x, y, … that lie straight above or beside each other. */
     void wire(int color, double... at) {
         for (int i = 0; i + 3 < at.length; i += 2) {
             double x0 = Math.min(at[i], at[i + 2]), x1 = Math.max(at[i], at[i + 2]);
@@ -189,7 +178,6 @@ final class Stage {
         }
     }
 
-    /** Dots that run along a wire, so many units in a second; a negative speed turns them round. */
     void flow(double speed, double... at) {
         dots("dot", t * speed, 13, at);
     }
@@ -230,7 +218,6 @@ final class Stage {
         raise(0.1f);
     }
 
-    /** Text that begins at x. */
     void line(String text, double x, double y, int color, double size) {
         text(text, x + font.width(text) * evenText(size) / 2, y, color, size);
     }
@@ -249,7 +236,6 @@ final class Stage {
         }
     }
 
-    /** The hand comes, clicks at {@code when} and stays. */
     void hand(double x, double y, double when) {
         double near = go(when - 0.6, 0.5), press = t > when && t < when + 0.18 ? 2 : 0;
         if (t > when - 0.6) {

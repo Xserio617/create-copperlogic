@@ -5,10 +5,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.lang.reflect.Method;
 
-/**
- * Volt readings from TFMG and Power Grid. Neither is needed to build or run this mod, so they are
- * reached by name. Energy itself needs no bridge: both hand out FE to neighbouring blocks.
- */
 final class ElectricMods {
 
     private static final Class<?> TFMG = find("com.drmangotea.tfmg.content.electricity.base.IElectric");
@@ -46,7 +42,6 @@ final class ElectricMods {
         }
     }
 
-    /** Voltage, capped at 255, or -1 when the block is not electric. */
     static int voltage(BlockEntity be) {
         try {
             if (TFMG_VOLTAGE != null && TFMG.isInstance(be)) {

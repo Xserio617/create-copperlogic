@@ -1,35 +1,25 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "minecraft:clay_ball"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
     },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
+    "I": {
       "tag": "c:plates/iron"
     },
-    {
-      "item": "minecraft:iron_nugget"
-    },
-    {
-      "item": "minecraft:iron_nugget"
+    "C": {
+      "item": "minecraft:clay_ball"
     }
+  },
+  "pattern": [
+    "NIN",
+    "CCC",
+    "C C"
   ],
-  "results": [
-    {
-      "id": "create_circuit:high_voltage_insulator",
-      "count": 2
-    }
-  ]
+  "result": {
+    "id": "create_circuit:high_voltage_insulator",
+    "count": 2
+  },
+  "show_notification": false
 }

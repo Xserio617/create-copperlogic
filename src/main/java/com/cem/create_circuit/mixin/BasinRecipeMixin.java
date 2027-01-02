@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The design is not an ingredient, so its presence is checked here. */
 @Mixin(value = BasinRecipe.class, remap = false)
 abstract class BasinRecipeMixin {
 

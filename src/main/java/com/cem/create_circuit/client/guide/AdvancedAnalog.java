@@ -11,7 +11,6 @@ import java.util.Locale;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** The parts with volts and amps. The numbers in the tables were worked out with the simulator. */
 final class AdvancedAnalog {
 
     private static final String OHM = " \u03A9", KILO = " k\u03A9";
@@ -25,7 +24,7 @@ final class AdvancedAnalog {
         return List.of(volts(resistor, adc), battery(resistor), ground(), resistor, pot, capacitor(), diode(), led, npn(), pnp(), adc, dac(led));
     }
 
-    // ---- the topics
+    // ##the-topics
 
     private static Topic volts(Topic resistor, Topic adc) {
         return Topic.of("volts", "battery")
@@ -562,13 +561,12 @@ final class AdvancedAnalog {
                 .see(led);
     }
 
-    // ---- the boards
+    // ##the-boards
 
     private static Draft draft(String name, int size) {
         return new Draft(name, size, Examples.SOURCE);
     }
 
-    /** A slider makes the voltage, a lamp shows what a gate reads. */
     private static Design levels() {
         Draft d = draft("What a gate reads", 0);
         Part battery = d.add("battery", 3, 4).rot(1), pot = d.add("pot", 11, 3).label("W"), adc = d.add("adc8", 17, 14);
@@ -602,7 +600,6 @@ final class AdvancedAnalog {
         return d.design;
     }
 
-    /** The lamp follows the switch almost a second later. */
     private static Design slowLamp() {
         Draft d = draft("Late lamp", 0);
         Part sw = d.add("switch", 2, 5).label("A"), ohms = d.add("resistor", 9, 5).param(10_000);
@@ -629,7 +626,6 @@ final class AdvancedAnalog {
         return d.design;
     }
 
-    /** 5 V from a gate switch 12 V: an NPN pulls the base of the PNP down. */
     private static Design highSide() {
         Draft d = draft("12 V from a 5 V signal", 1);
         Part battery = d.add("battery", 3, 5).rot(1).param(12), up = d.add("resistor", 13, 8).param(10_000);
@@ -659,31 +655,27 @@ final class AdvancedAnalog {
         return d.design;
     }
 
-    // ---- the pictures
+    // ##the-pictures
 
     private static String f(String format, Object... values) {
         return String.format(Locale.ROOT, format, values);
     }
 
-    /** A battery that stands, plus on top. */
     private static void cell(Stage s, double x, double y) {
         s.pic("battery", x, y);
         s.column(x - 8, y - 10, 16, 23, 0.8, GREEN);
     }
 
-    /** A lamp that grows with its light. */
     private static void glow(Stage s, double x, double y, double light) {
         s.pic(light <= 0 ? "lamp" : "lamp_on", x, y, light <= 0 ? 0.8 : 0.6 + 0.45 * Math.min(1, light), 0);
     }
 
-    /** A column of 0 to 5 V. */
     private static void meter(Stage s, double x, double y, double h, double volts) {
         s.box(x - 6, y - 1, 12, h + 2, DARK);
         s.box(x - 5, y, 10, h, EMPTY);
         s.column(x - 5, y, 10, h, volts / 5, LIVE);
     }
 
-    /** Battery, resistor on top and room for something at 124, 42; {@code gap} is where the lower wire is cut. */
     private static void ring(Stage s, String volts, String ohms, double speed, double... gap) {
         s.wire(COPPER, 22, 24, 22, 12, 124, 12, 124, 30);
         if (gap.length == 2) {
@@ -718,7 +710,6 @@ final class AdvancedAnalog {
         s.text(amps, 82, 56, LIVE, 0.9);
     }
 
-    /** A tank whose water runs away below. */
     private static void fall(Stage s, double x, double full, double speed, String volts) {
         s.wire(BLUE, x, 50, x, 68, x + 32, 68);
         s.dots("dot_blue", s.t * speed, 11, x, 52, x, 68, x + 32, 68);
@@ -742,7 +733,6 @@ final class AdvancedAnalog {
         s.box(44, y + half, 28, 11 - half, COPPER);
     }
 
-    /** A gate with its lamp and the two voltages that count. */
     private static void reads(Stage s, double volts, boolean on) {
         meter(s, 22, 12, 50, volts);
         s.box(29, 32, 10, 1, GREEN);
@@ -778,7 +768,6 @@ final class AdvancedAnalog {
         s.at(t).hand(22, 40, 1.2);
     }
 
-    /** 5 V as a bar of which the LED takes its part. */
     private static void shares(Stage s, double taken, boolean amps) {
         double w = 45.6 * taken;
         s.box(15, 13, 122, 16, DARK);
@@ -798,7 +787,6 @@ final class AdvancedAnalog {
         }
     }
 
-    /** A large resistor whose rings appear one after the other. */
     private static void rings(Stage s, int ohms, String text) {
         double t = s.loop(6);
         ColorCode code = ColorCode.of(ohms);
@@ -820,7 +808,6 @@ final class AdvancedAnalog {
         }
     }
 
-    /** The track of a potentiometer from A, 5 V, to B, 0 V. */
     private static void slider(Stage s, double pos) {
         double y = 66 - 50 * pos / 255;
         s.box(35, 15, 10, 52, DARK);
@@ -862,7 +849,6 @@ final class AdvancedAnalog {
         s.text(f("%.1f V", 5 * full), x, 72, TEXT, 0.8);
     }
 
-    /** Charge gathers on the two plates of a capacitor, or leaves them. */
     private static void plates(Stage s, double t, boolean in) {
         s.wire(COPPER, 10, 39, 66, 39);
         s.wire(COPPER, 86, 39, 142, 39);
@@ -881,7 +867,6 @@ final class AdvancedAnalog {
         s.text(f("%.1f V", 5 * full), 76, 74, LIVE, 0.8);
     }
 
-    /** Axes of 0 to 5 seconds and 0 to 5 V. */
     private static void graph(Stage s) {
         s.wire(DIM, 30, 14, 30, 65, 142, 65);
         s.text("5 V", 16, 15, MUTED, 0.7);
@@ -897,7 +882,6 @@ final class AdvancedAnalog {
         s.pic("dot", x, 64.8 - 50 * (1 - Math.exp(-t / slow)));
     }
 
-    /** Two switches and one lamp, with and without diodes. */
     private static void either(Stage s, boolean diodes) {
         boolean a = !diodes || s.blink(4), b = diodes && !a;
         s.wire(COPPER, 88, 20, 88, 64);
@@ -918,7 +902,6 @@ final class AdvancedAnalog {
         }
     }
 
-    /** What is left of 5 V behind some diodes. */
     private static void toll(Stage s, int diodes, String left, double volts) {
         meter(s, 18, 14, 48, 5);
         meter(s, 134, 14, 48, volts);
@@ -933,7 +916,6 @@ final class AdvancedAnalog {
         }
     }
 
-    /** From 5 V on the left through resistor and LED to 0 V on the right; the LED is drawn as in the editor. */
     private static void row(Stage s, boolean resistor, boolean right, double light, double speed) {
         s.wire(COPPER, 12, 42, 140, 42);
         if (speed > 0) {
@@ -953,7 +935,6 @@ final class AdvancedAnalog {
         s.text(right ? "K" : "A", 116, 66, TEXT, 0.7);
     }
 
-    /** An LED as the editor draws it; {@code side} is 1 if K is on the right, else -1. */
     private static void symbol(Stage s, double x, double y, int side, boolean lit) {
         for (int i = 0; i < 16; i++) {
             double half = (16 - i) * 0.55;
@@ -962,7 +943,6 @@ final class AdvancedAnalog {
         s.box(x + side * 8 - 1, y - 9, 2.5, 18, TEXT);
     }
 
-    /** An NPN with the lamp between plus and C. */
     private static void below(Stage s, boolean on) {
         s.wire(on ? LIVE : COPPER, 34, 46, 78, 46);
         s.wire(COPPER, 96, 6, 110, 6);
@@ -985,7 +965,6 @@ final class AdvancedAnalog {
         s.text(on ? "9 mA" : "0 mA", 128, 46, on ? LIVE : MUTED, 0.9);
     }
 
-    /** A PNP with E at plus and the lamp between C and 0 V. */
     private static void above(Stage s, boolean pressed, String volts, boolean lit) {
         s.wire(pressed ? LIVE : COPPER, 34, 34, 78, 34);
         s.wire(COPPER, 110, 8, 96, 8, 96, 26, 79, 26);
@@ -1006,12 +985,6 @@ final class AdvancedAnalog {
         s.text(pressed ? "5 V" : "0 V", 20, 17, pressed ? LIVE : MUTED, 0.8);
     }
 
-    /**
-     * A transistor as a gate in a wide channel, pushed aside by the small stream of the base.
-     *
-     * @param open  from 0 to 1
-     * @param small speed of the small stream; negative if it runs out of the base
-     */
     private static void valve(Stage s, double open, double small, String base, String ratio, String top, String bottom) {
         double gate = 74 + 30 * open;
         s.box(71, 6, 3, 31, MUTED);
@@ -1042,7 +1015,6 @@ final class AdvancedAnalog {
         s.text(bottom, 118, 73, TEXT, 0.8);
     }
 
-    /** NOT from one transistor: the lamp hangs on C and is lit while the transistor is closed. */
     private static void turned(Stage s, boolean on) {
         s.wire(on ? LIVE : COPPER, 34, 50, 74, 50);
         s.wire(LIVE, 90, 9, 90, 34);
@@ -1066,7 +1038,6 @@ final class AdvancedAnalog {
         s.text(on ? "1" : "0", 20, 32, on ? LIVE : MUTED);
     }
 
-    /** 5 V switch the NPN, which opens the PNP at 12 V. */
     private static void helped(Stage s, boolean on) {
         s.wire(on ? LIVE : COPPER, 34, 62, 60, 62);
         s.wire(COPPER, 66, 52, 66, 32, 82, 32);

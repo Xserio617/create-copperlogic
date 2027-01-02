@@ -6,10 +6,8 @@ import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 
-/** What boards on one Ribbon Cable send each other: numbers that wait in line, and whole programs. */
 public final class Mail {
 
-    /** {@code program} is null for a number. */
     public record Packet(int channel, int value, byte[] program) {
     }
 
@@ -19,12 +17,11 @@ public final class Mail {
     private final List<Deque<Integer>> waiting = new ArrayList<>();
     private final byte[][] programs = new byte[CHANNELS][];
     private final List<Packet> out = new ArrayList<>();
-    /** What was handed out in this tick, so that all parts on a channel get the same. */
+
     private final int[] taken = new int[CHANNELS];
 
     private boolean echo;
 
-    /** On practice boards one board plays both sides and hears itself. */
     public void echo() {
         echo = true;
     }
@@ -47,17 +44,15 @@ public final class Mail {
         Arrays.fill(taken, -1);
     }
 
-    /** Something came along the cable; a full line drops it. */
     public void deliver(Packet p) {
         int channel = p.channel() & CHANNELS - 1;
         if (p.program() != null) {
             programs[channel] = p.program();
         } else if (waiting.get(channel).size() < ROOM) {
-            waiting.get(channel).add(p.value() & 255);
+            waiting.get(channel).add(p.value() & 0xFFFF);
         }
     }
 
-    /** Everything sent since the last call. */
     public List<Packet> takeSent() {
         if (out.isEmpty()) {
             return List.of();
@@ -79,13 +74,11 @@ public final class Mail {
         return waiting.get(channel & CHANNELS - 1).size();
     }
 
-    /** The oldest number, or -1. */
     int take(int channel) {
         Integer v = waiting.get(channel & CHANNELS - 1).poll();
         return v == null ? -1 : v;
     }
 
-    /** Like {@link #take}, for parts. */
     int share(int channel) {
         channel &= CHANNELS - 1;
         if (taken[channel] < 0) {

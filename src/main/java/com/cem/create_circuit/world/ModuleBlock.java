@@ -30,17 +30,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * Interface module: sits at a machine, points at it, and connects it to one bus channel. Lets a
- * computer read and steer machines that are far away from the board.
- */
 public final class ModuleBlock extends BaseEntityBlock implements BusNetwork.Conductor, IWrenchable {
 
     public static final MapCodec<ModuleBlock> CODEC = simpleCodec(ModuleBlock::new);
-    /** Points at the machine. */
+
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    /** The first modes are {@link Sensors.Mode}; these follow. The number is stored, so {@link Sensors.Mode#VEHICLE} came last. */
     public static final int REDSTONE_IN = 10, REDSTONE_OUT = 11, SPEED_OUT = 12, SPEED_REVERSE_OUT = 13, RHEOSTAT_OUT = 14, VEHICLE = 15, MODES = 16;
 
     public ModuleBlock(Properties properties) {

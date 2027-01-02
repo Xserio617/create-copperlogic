@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_circuit:block/printer"
+    },
+    "facing=east": {
+      "model": "create_circuit:block/printer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_circuit:block/printer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_circuit:block/printer",
+      "y": 270
+    }
+  }
+}

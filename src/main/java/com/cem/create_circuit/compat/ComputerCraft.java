@@ -28,10 +28,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/** The "circuit_board" peripheral. This class is only loaded when CC: Tweaked is installed. */
 final class ComputerCraft {
 
-    /** One per board or rack; server thread only. */
     private static final Map<CircuitHostEntity, Peripheral> ALL = new WeakHashMap<>();
 
     private ComputerCraft() {
@@ -44,7 +42,7 @@ final class ComputerCraft {
         });
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel().isClientSide) {
-                return; // another thread in singleplayer
+                return;
             }
             for (Peripheral p : ALL.values()) {
                 CircuitHostEntity host = p.host.get();
@@ -60,11 +58,10 @@ final class ComputerCraft {
                 : ALL.computeIfAbsent(host, Peripheral::new);
     }
 
-    /** Slots count from 1 like everything in Lua; channels are 0-15 as printed on the parts. */
     public static final class Peripheral implements IPeripheral {
         private final WeakReference<CircuitHostEntity> host;
         private final Set<IComputerAccess> computers = new HashSet<>();
-        /** What the computers put on the bus; held until changed or until the last one leaves. */
+
         private final int[] bus = new int[BusNetwork.CHANNELS];
 
         Peripheral(CircuitHostEntity host) {
@@ -82,7 +79,6 @@ final class ComputerCraft {
             }
         }
 
-        // computers attach and detach from their own thread
         @Override
         public synchronized void attach(IComputerAccess computer) {
             computers.add(computer);
@@ -132,7 +128,7 @@ final class ComputerCraft {
         private BoardRunner running(Optional<Integer> slot) throws LuaException {
             BoardRunner r = host().runner(slot(slot));
             if (r != null) {
-                r.start(); // or a program would stop when somebody changes the card
+                r.start();
             }
             if (r == null || !r.running()) {
                 throw new LuaException("No running board in this slot");
@@ -145,14 +141,12 @@ final class ComputerCraft {
             return host().slots();
         }
 
-        /** Name of the design, or nil for an empty slot. */
         @LuaFunction(mainThread = true)
         public final String getDesign(Optional<Integer> slot) throws LuaException {
             CircuitRef ref = host().circuit(slot(slot));
             return ref == null ? null : ref.name();
         }
 
-        /** "ok", "no_power", "missing", "broken", "overload", "oscillating", "unsoldered" or "empty". */
         @LuaFunction(mainThread = true)
         public final String getStatus(Optional<Integer> slot) throws LuaException {
             int i = slot(slot);
@@ -181,19 +175,16 @@ final class ComputerCraft {
             bus[channel(channel)] = range(value, 0, 255, "value");
         }
 
-        /** Value for the data input parts with this channel. */
         @LuaFunction(mainThread = true)
         public final void setInput(int channel, int value, Optional<Integer> slot) throws LuaException {
             running(slot).external(channel(channel), range(value, 0, 255, "value"));
         }
 
-        /** Lines of the first terminal part. */
         @LuaFunction(mainThread = true)
         public final List<String> getText(Optional<Integer> slot) throws LuaException {
             return host().text(slot(slot));
         }
 
-        /** Front panel parts: number, type, label and value of each. */
         @LuaFunction(mainThread = true)
         public final List<Map<String, Object>> getPanel(Optional<Integer> slot) throws LuaException {
             BoardRunner r = running(slot);
@@ -208,7 +199,6 @@ final class ComputerCraft {
             return out;
         }
 
-        /** Sets a switch (0 or 1), dial or slider (0-255), or presses a button. {@code id} is the number from getPanel. */
         @LuaFunction(mainThread = true)
         public final void setPanel(int id, int value, Optional<Integer> slot) throws LuaException {
             BoardRunner r = running(slot);

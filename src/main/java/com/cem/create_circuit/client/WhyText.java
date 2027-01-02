@@ -17,7 +17,6 @@ import net.minecraft.network.chat.MutableComponent;
 import java.util.List;
 import java.util.Locale;
 
-/** Tells through the goggles why a card does what it does, in the words of its rules. */
 public final class WhyText {
 
     private static final int MAX_LINES = 8;
@@ -25,7 +24,6 @@ public final class WhyText {
     private WhyText() {
     }
 
-    /** @param values see {@link com.cem.create_circuit.world.BoardRunner#why()} */
     public static void add(List<Component> tooltip, CircuitRef ref, byte[] values) {
         Design design = ClientDesigns.INSTANCE.design(ref.id());
         if (design == null || values.length == 0) {
@@ -33,7 +31,7 @@ public final class WhyText {
         }
         Readout readout = Readout.of(ref.id(), design);
         if (values.length != readout.parts().length * 2) {
-            return; // values of the card that was here before
+            return;
         }
         if (readout.plan() == null) {
             parts(tooltip, design, readout, values);
@@ -60,7 +58,7 @@ public final class WhyText {
         return i >= 0 && values[2 * i] == 0;
     }
 
-    // rule cards
+    // ##rule-cards
 
     private static void rules(List<Component> tooltip, Readout r, byte[] values) {
         Rules.Plan plan = r.plan();
@@ -85,7 +83,7 @@ public final class WhyText {
                             .toLowerCase(Locale.ROOT) + (on ? ".on" : ".off"), rule.result().value()))
                     .withStyle(on ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY));
         }
-        // a speed controller that is not there is the usual reason for "nothing happens"
+
         Design d = plan.design();
         for (int p : r.parts()) {
             if (d.parts.get(p).type.equals("speed_out") && missing(r, values, p)) {
@@ -112,7 +110,7 @@ public final class WhyText {
         return w.percent() ? tr("rule.create_circuit.percent", v) : Component.literal(w == When.SPEED ? v + " RPM" : "" + v);
     }
 
-    // hand-drawn cards
+    // ##hand-drawn-cards
 
     private static void parts(List<Component> tooltip, Design d, Readout r, byte[] values) {
         int lines = 0;

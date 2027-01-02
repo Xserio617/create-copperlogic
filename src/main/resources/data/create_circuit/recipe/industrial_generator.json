@@ -1,38 +1,32 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "W": {
+      "item": "create_circuit:winding"
+    },
+    "C": {
+      "item": "create_circuit:copper_coil"
+    },
+    "B": {
       "item": "create:brass_casing"
     },
-    {
+    "S": {
       "item": "create:shaft"
-    },
-    {
-      "tag": "c:plates/steel"
-    },
-    {
-      "tag": "c:plates/steel"
-    },
-    {
-      "item": "create_circuit:winding"
-    },
-    {
-      "item": "create_circuit:winding"
-    },
-    {
-      "item": "create_circuit:winding"
-    },
-    {
-      "item": "create_circuit:copper_coil"
-    },
-    {
-      "item": "create_circuit:copper_coil"
     }
+  },
+  "pattern": [
+    " PWP ",
+    "CWBWC",
+    "  S  "
   ],
-  "results": [
-    {
-      "id": "create_circuit:industrial_generator",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:industrial_generator",
+    "count": 1
+  },
+  "show_notification": false
 }

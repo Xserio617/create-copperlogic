@@ -6,10 +6,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.PriorityQueue;
 
-/** Finds a trace between two points on both copper layers, going around parts and foreign nets. */
 public final class Router {
 
-    /** One cell of a path. */
     public record Step(int layer, int x, int y) {
     }
 
@@ -18,10 +16,6 @@ public final class Router {
     private Router() {
     }
 
-    /**
-     * Shortest path from a cell to another; both may be pins or existing copper. Copper that already
-     * belongs to either end may be reused for free. Returns null when there is no way through.
-     */
     public static List<Step> find(Design d, DesignSource source, int x0, int y0, int x1, int y1) {
         if (!d.inside(x0, y0) || !d.inside(x1, y1)) {
             return null;
@@ -45,7 +39,7 @@ public final class Router {
                 }
             }
         }
-        // state: cell + layer * cells, entered from direction 0..3 or 4 (start / via)
+
         int states = cells * 2;
         int[] dist = new int[states * 5];
         int[] prev = new int[states * 5];
@@ -89,11 +83,11 @@ public final class Router {
                     continue;
                 }
                 boolean reuse = (d.copper[layer][cell] & 1 << dir) != 0;
-                // equal routes stay on the visible side
+
                 int cost = reuse ? 1 : (came == 4 || came == dir ? STRAIGHT : BEND) + layer;
                 relax(open, dist, prev, s, (layer * cells + n) * 5 + dir, dist[s] + cost, estimate(nx, ny, x1, y1));
             }
-            // a pin joins the layers by itself, elsewhere a via is drilled
+
             boolean own = pin[cell] || (d.copper[0][cell] & Design.VIA) != 0;
             if ((own || !body[cell]) && free(d, nets, body, pin, layer ^ 1, cell, a, b, from, to)) {
                 relax(open, dist, prev, s, ((layer ^ 1) * cells + cell) * 5 + 4, dist[s] + (own ? 1 : VIA),
@@ -103,7 +97,6 @@ public final class Router {
         return null;
     }
 
-    /** Whether a trace end on this layer really touches what is at the cell. */
     private static boolean anchored(Design d, boolean[] pin, int layer, int cell) {
         return pin[cell] || d.copper[layer][cell] != 0 || d.copper[layer ^ 1][cell] == 0;
     }
@@ -150,11 +143,10 @@ public final class Router {
         if (layer == Design.TOP && body[cell] && !pin[cell]) {
             return false;
         }
-        // pins of the same net are fine to touch, but only the ends may be bare pins of open nets
+
         return !pin[cell] || cell == from || cell == to || net >= 0 && (net == a || net == b);
     }
 
-    /** Draws a path returned by {@link #find}. */
     public static void draw(Design d, DesignSource source, List<Step> path) {
         boolean[] pin = pins(d, source);
         for (int i = 1; i < path.size(); i++) {
@@ -174,7 +166,6 @@ public final class Router {
         }
     }
 
-    /** Connects two cells; false when no route exists. */
     public static boolean connect(Design d, DesignSource source, int x0, int y0, int x1, int y1) {
         List<Step> path = find(d, source, x0, y0, x1, y1);
         if (path == null) {

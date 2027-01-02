@@ -28,12 +28,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/** Create's Mixer on wires: does a recipe up to three times in one go, for the cube of the stress. */
 public final class ElectricMixerBlock extends HorizontalKineticBlock implements IBE<ElectricMixerBlock.Entity> {
 
-    /** Recipes in one go. */
     public static final int BATCH = 3;
-    /** Create's Mixer needs 4 for each RPM. */
+
     public static final double STRESS = 4 * 4 * 4;
 
     public ElectricMixerBlock(Properties properties) {
@@ -41,7 +39,6 @@ public final class ElectricMixerBlock extends HorizontalKineticBlock implements 
         registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING, Direction.NORTH));
     }
 
-    /** The terminals point away from the player. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(HORIZONTAL_FACING, Aim.around(context, context.getHorizontalDirection().getOpposite()).getOpposite());
@@ -90,7 +87,7 @@ public final class ElectricMixerBlock extends HorizontalKineticBlock implements 
     }
 
     public static final class Entity extends MechanicalMixerBlockEntity implements ElectricMachine {
-        /** Made in {@link #addBehaviours}, which the constructor above this one calls. */
+
         private ElectricDrive drive;
 
         public Entity(BlockPos pos, BlockState state) {
@@ -125,7 +122,7 @@ public final class ElectricMixerBlock extends HorizontalKineticBlock implements 
             for (int i = 0; i < BATCH && (i == 0 || matchBasinRecipe(currentRecipe)); i++) {
                 super.applyBasinRecipe();
             }
-            // each time asked for another round; only the last answer counts
+
             runningTicks = open && matchBasinRecipe(currentRecipe) ? 20 : 21;
         }
 

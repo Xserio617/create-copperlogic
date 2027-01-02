@@ -18,10 +18,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 
-/** Cuts both wires as soon as the voltage or the current reaches a limit that the player sets. Only a hand switches it on again. */
 public final class FuseBoxBlock extends SwitchBlock {
 
-    /** Highest limits that can be set. 0 switches a limit off. */
     public static final int MAX_VOLTS = (int) PowerMath.HIGH_VOLTAGE, MAX_AMPS = 40;
     static final int DEFAULT_AMPS = 16;
 
@@ -30,7 +28,6 @@ public final class FuseBoxBlock extends SwitchBlock {
         registerDefaultState(defaultBlockState().setValue(CLOSED, true));
     }
 
-    /** A click switches it, sneaking opens the menu with the limits. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof Entity e) {
@@ -50,12 +47,11 @@ public final class FuseBoxBlock extends SwitchBlock {
         return new Entity(pos, state);
     }
 
-    /** What has opened it. */
     private enum Trip { NONE, VOLTS, AMPS }
 
     public static final class Entity extends SwitchBlock.Entity {
         private Trip trip = Trip.NONE;
-        /** Measured when it opened. */
+
         private double seen;
         private int voltLimit, ampLimit = DEFAULT_AMPS;
 

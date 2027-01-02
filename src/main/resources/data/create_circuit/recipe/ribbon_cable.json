@@ -1,38 +1,22 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "K": {
       "item": "minecraft:dried_kelp"
     },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "tag": "c:nuggets/copper"
-    },
-    {
-      "tag": "c:nuggets/copper"
-    },
-    {
+    "N": {
       "tag": "c:nuggets/copper"
     }
+  },
+  "pattern": [
+    "KKK",
+    "NNN",
+    "KKK"
   ],
-  "results": [
-    {
-      "id": "create_circuit:ribbon_cable",
-      "count": 8
-    }
-  ]
+  "result": {
+    "id": "create_circuit:ribbon_cable",
+    "count": 8
+  },
+  "show_notification": false
 }

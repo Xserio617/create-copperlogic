@@ -14,7 +14,7 @@ import static com.cem.create_circuit.client.guide.Stage.*;
 final class AdvancedMath {
 
     private static final int EMPTY = 0xFF3C423E, EDGE = 0xFF121412;
-    /** One round of the level in the picture that compares both kinds of limits, in seconds. */
+
     private static final double ROUND = 8;
     private static final boolean[] TWO_LIMITS = twoLimits(30, 70);
 
@@ -25,7 +25,7 @@ final class AdvancedMath {
         return List.of(add8(), alu8(), alu8Pro(), cmp8(), dec4(), threshold(), hysteresis());
     }
 
-    // ---- adder
+    // ##adder
 
     private static Topic add8() {
         return Topic.part("add8", "math")
@@ -90,7 +90,6 @@ final class AdvancedMath {
         s.flow(16, 96, 28, 110, 28);
     }
 
-    /** The bar is as long as a byte is large; what does not fit starts again at 0. */
     private static void overflow(Stage s) {
         int more = (int) Math.round(100 * s.go(1, 3)), sum = 200 + more;
         boolean over = sum > 255;
@@ -103,7 +102,6 @@ final class AdvancedMath {
         s.pic(over ? "lamp_on" : "lamp", 122, 62, 0.75, 0);
     }
 
-    /** Adding on paper, column by column from the right; the carry flies to the next one. */
     private static void column(Stage s, int base, int[] a, int[] b, String first, String second, String sum) {
         double t = s.loop(a.length * 1.1 + 3);
         Stage l = s.at(t);
@@ -133,7 +131,6 @@ final class AdvancedMath {
         }
     }
 
-    /** 968 + 356 with two adders. */
     private static void chain(Stage s, boolean both) {
         boolean high = both || s.t > 1.8;
         Draw.block(s, "+", null, 76, 21, 36, 30, "A B CI", "S CO", 200, 100, -1, 44, 1);
@@ -171,7 +168,7 @@ final class AdvancedMath {
         return d.design;
     }
 
-    // ---- ALU
+    // ##alu
 
     private static Topic alu8() {
         String[] ops = {"A + B", "A - B", "A AND B", "A OR B", "A XOR B", "NOT A", "A x 2", "A / 2", "B", "A", "A x B", "A / B", "A mod B", "A + 1", "A - 1", "0"};
@@ -222,7 +219,6 @@ final class AdvancedMath {
                 .note("wrong");
     }
 
-    /** "n | what comes out | text op.n" for every operation. */
     private static String[] rows(String... names) {
         String[] out = new String[names.length];
         for (int i = 0; i < out.length; i++) {
@@ -255,7 +251,6 @@ final class AdvancedMath {
         s.text(op == 5 ? "NOT " + a + " = " + y : a + " " + signs[op] + " " + b + " = " + v, 76, 75, TEXT, 0.8);
     }
 
-    /** 0 AND, 1 OR, 2 XOR of two bytes, one bit after the other. */
     private static Consumer<Stage> bitwise(int kind) {
         int a = 204, b = 170, y = kind == 0 ? a & b : kind == 1 ? a | b : a ^ b;
         return s -> {
@@ -285,12 +280,6 @@ final class AdvancedMath {
         }
     }
 
-    /**
-     * The lit bits move by one place, the one at the end falls into C.
-     *
-     * @param in   a 1 comes in at the free end
-     * @param keep the bit worth 128 also stays where it is
-     */
     private static Consumer<Stage> shift(boolean left, int value, boolean in, boolean keep) {
         int out = left ? value >> 7 & 1 : value & 1;
         int after = left ? value << 1 & 255 | (in ? 1 : 0) : value >> 1 | (keep ? value & 128 : 0);
@@ -326,7 +315,6 @@ final class AdvancedMath {
         };
     }
 
-    /** One switch at OP chooses between 0 and 1. */
     private static Design plusMinus() {
         Draft d = new Draft("Plus or minus", 0, Examples.SOURCE);
         Part a = d.add("dial", 2, 5).param(80).label("A"), b = d.add("dial", 2, 9).param(48).label("B"), op = d.add("switch", 1, 13).label("OP");
@@ -334,8 +322,6 @@ final class AdvancedMath {
         d.wire(a, "Y", alu, "A").wire(b, "Y", alu, "B").wire(op, "Y", four, "0").wire(four, "D", alu, "OP").wire(alu, "Y", y, "A").wire(alu, "C", c, "A");
         return d.design;
     }
-
-    // ---- ALU+
 
     private static Topic alu8Pro() {
         String[] ops = {"A + B", "A + B + CI", "A - B", "A - B - CI", "A AND B", "A OR B", "A XOR B", "NOT A", "A << 1", "A >> 1", "A >> 1", "A << 1", "A + 1", "A - 1", "B", "A - B"};
@@ -442,7 +428,7 @@ final class AdvancedMath {
         return d.design;
     }
 
-    // ---- comparator
+    // ##comparator
 
     private static Topic cmp8() {
         return Topic.part("cmp8", "math")
@@ -501,7 +487,7 @@ final class AdvancedMath {
         return d.design;
     }
 
-    // ---- decoder
+    // ##decoder
 
     private static Topic dec4() {
         return Topic.part("dec4", "math")
@@ -561,7 +547,7 @@ final class AdvancedMath {
         return d.design;
     }
 
-    // ---- one limit
+    // ##one-limit
 
     private static Topic threshold() {
         return Topic.part("threshold", "threshold")
@@ -590,7 +576,6 @@ final class AdvancedMath {
         lamp(s, (int) percent, percent >= limit, ">= " + limit, limit);
     }
 
-    /** A tank with its limits drawn on it, the part that watches it and a lamp. */
     private static void lamp(Stage s, int v, boolean on, String name, int... limits) {
         tank(s, v, limits);
         watcher(s, v, name);
@@ -625,7 +610,7 @@ final class AdvancedMath {
         return d.design;
     }
 
-    // ---- two limits
+    // ##two-limits
 
     private static Topic hysteresis() {
         return Topic.part("hysteresis", "threshold")
@@ -658,7 +643,6 @@ final class AdvancedMath {
                 .note("wrong");
     }
 
-    /** It fills up to 90 while the pump runs and is emptied down to 30 while it stands. */
     private static void pump(Stage s, boolean runs) {
         double go = s.go(0.5, 5);
         int v = (int) Math.round(runs ? mix(30, 90, go) : mix(90, 30, go));
@@ -680,7 +664,6 @@ final class AdvancedMath {
         }
     }
 
-    /** A level that sways while it rises and falls. */
     private static double sway(double t) {
         return 50 + 38 * Math.sin(2 * Math.PI * t / ROUND) + 6 * Math.sin(2 * Math.PI * t * 1.5);
     }
@@ -720,7 +703,6 @@ final class AdvancedMath {
         s.text(Integer.toString(at), 26, y, RED, 0.6);
     }
 
-    /** The same number at one limit and at two. */
     private static Design both() {
         Draft d = new Draft("One limit, two limits", 0, Examples.SOURCE);
         Part a = d.add("dial", 3, 9).param(48).label("A");
@@ -730,18 +712,14 @@ final class AdvancedMath {
         return d.design;
     }
 
-    // ---- small helpers of the pictures
-
     private static void dial(Stage s, double y, int value) {
         s.pic("dial", 13, y, 0.85, value * 270 / 255.0 - 135);
     }
 
-    /** How often the hand has clicked by now. */
     private static int clicks(Stage s, double first, double every, int most) {
         return s.t < first ? 0 : (int) Math.min(most, 1 + (s.t - first) / every);
     }
 
-    /** The hand that belongs to {@link #clicks}; drawn last, so that it is in front. */
     private static void press(Stage s, double x, double y, double first, double every, int most) {
         int n = clicks(s, first, every, most);
         if (n == 0) {

@@ -25,19 +25,15 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Everything about one part or one thing of the editor. It begins on a left page and takes as many as it needs. Its
- * texts are {@code guide.create_circuit.adv.<id>.<name>}.
- */
 final class Topic {
 
     private static final String KEY = "guide.create_circuit.adv.";
 
     final String id, icon, nameKey;
     final List<Element> elements = new ArrayList<>();
-    /** Every text it needs, for a check that none is missing. */
+
     final Set<String> keys = new LinkedHashSet<>();
-    /** Its boards, for a check that all of them work. */
+
     final List<Supplier<Design>> boards = new ArrayList<>();
     private final boolean part;
 
@@ -50,7 +46,6 @@ final class Topic {
         elements.add(new Name(this));
     }
 
-    /** A part of the editor; its name is known already. */
     static Topic part(String id, String icon) {
         if (Parts.get(id) == null) {
             throw new IllegalArgumentException("no part " + id);
@@ -58,7 +53,6 @@ final class Topic {
         return new Topic(id, icon, true);
     }
 
-    /** Anything else; its name is the text {@code title}. */
     static Topic of(String id, String icon) {
         return new Topic(id, icon, false);
     }
@@ -73,7 +67,6 @@ final class Topic {
         return key;
     }
 
-    /** "@name" is an own text, "#name" one that all share, anything else stands as it is. */
     private String cell(String text) {
         if (text.startsWith("@")) {
             return own(text.substring(1));
@@ -85,7 +78,6 @@ final class Topic {
         return text;
     }
 
-    /** A moving picture; the sentence of step n is the text {@code <name>.<n>}, counted from 1. */
     @SafeVarargs
     final Topic scene(String name, Consumer<Stage>... steps) {
         for (int i = 1; i <= steps.length; i++) {
@@ -105,7 +97,6 @@ final class Topic {
         return this;
     }
 
-    /** A box for a tip, a limit or a common mistake. */
     Topic note(String name) {
         elements.add(new Callout(own(name)));
         return this;
@@ -116,7 +107,6 @@ final class Topic {
         return this;
     }
 
-    /** What every pin does: the text {@code pin.<name of the pin>}. */
     Topic pins() {
         List<List<String>> rows = new ArrayList<>();
         boolean analog = Parts.get(id).category() == com.cem.create_circuit.logic.PartSpec.Category.ANALOG;
@@ -132,7 +122,6 @@ final class Topic {
         return this;
     }
 
-    /** @param rows cells separated by " | ", as in {@link #cell}; the last column may be long, the others are short */
     Topic table(String headers, String... rows) {
         List<List<String>> all = Arrays.stream(rows).map(this::split).toList();
         elements.add(new Table(split(headers), all, true, true));
@@ -143,7 +132,6 @@ final class Topic {
         return Arrays.stream(row.split(" \\| ")).map(c -> cell(c.trim())).toList();
     }
 
-    /** The practice board of this part and what to try on it. */
     Topic practice() {
         elements.add(new Heading(cell("#try")));
         String key = "catalog.create_circuit.part." + id + ".try";
@@ -152,29 +140,22 @@ final class Topic {
         return board(null, () -> Examples.get(Lessons.PREFIX + id));
     }
 
-    /** A board to play with. {@code name} is the text above it, or null. */
     Topic board(String name, Supplier<Design> design) {
         boards.add(design);
         elements.add(new Board(design, name == null ? null : own(name)));
         return this;
     }
 
-    /** A table that is worked out on the practice board, see {@link Trial}; every row starts anew. */
     Topic tried(String outputs, String... rows) {
         return tried(() -> Examples.get(Lessons.PREFIX + id), outputs, rows);
     }
 
-    /**
-     * @param outputs labels to read after the steps, separated by spaces
-     * @param rows    steps; if all rows set the same things, each of them gets its own column
-     */
     Topic tried(Supplier<Design> design, String outputs, String... rows) {
         cell("#steps");
         elements.add(new Tried(design, List.of(outputs.split(" ")), List.of(rows)));
         return this;
     }
 
-    /** A row that leads to a ready board of the catalog. */
     Topic example(String exampleId) {
         if (Examples.get(exampleId) == null) {
             throw new IllegalArgumentException("no board " + exampleId);
@@ -183,7 +164,6 @@ final class Topic {
         return this;
     }
 
-    /** A row that leads to another part or topic of these chapters. */
     Topic see(Topic other) {
         elements.add(other.link());
         return this;
@@ -193,7 +173,6 @@ final class Topic {
         return new Link(Link.To.TOPIC, id, "part/" + icon, nameKey, null);
     }
 
-    /** The head of the first page. */
     record Name(Topic topic) implements Element {
         @Override
         public int measure(Font font, int width, int maxPageH) {
@@ -230,7 +209,6 @@ final class Topic {
         }
     }
 
-    /** A board that is only built when its page is open. */
     static final class Board implements Element {
         private final Supplier<Design> design;
         private final String caption;
@@ -270,7 +248,6 @@ final class Topic {
         }
     }
 
-    /** Turned into a {@link Table} when its page is made. */
     static final class Tried implements Element {
         private final Supplier<Design> design;
         final List<String> outputs, rows;

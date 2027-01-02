@@ -9,10 +9,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** The loop of one machine. It winds up and down slowly, as a heavy rotor does. */
 final class MachineLoop extends AbstractTickableSoundInstance {
 
-    /** Ticks without a call to {@link #keep} after which the loop fades out. */
     private static final int PATIENCE = 12;
 
     private final BlockEntity machine;
@@ -37,7 +35,6 @@ final class MachineLoop extends AbstractTickableSoundInstance {
         return machine == be;
     }
 
-    /** The machine is still among the nearest. */
     void keep() {
         left = PATIENCE;
     }
@@ -59,7 +56,7 @@ final class MachineLoop extends AbstractTickableSoundInstance {
             stop();
             return;
         }
-        // heavy load pulls the pitch down a little and makes it louder
+
         float tune = voice == null ? 1 : voice.tune();
         pitch = (0.55f + 0.75f * Mth.sqrt(speed) - 0.06f * load) * tune;
         volume = Math.min(1, speed * 12) * (0.6f + 0.4f * Math.max(load, speed * 0.6f)) * gain * ClientConfig.MACHINE_VOLUME.get().floatValue();

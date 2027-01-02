@@ -10,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
-/** The value of a Zener diode, a capacitor or a rheostat on a slider. Shows it move when a computer does it. */
 final class DialScreen extends ValueScreen {
 
     private static final int HANDLE = 10, TRACK = 45;
@@ -18,7 +17,7 @@ final class DialScreen extends ValueScreen {
     private final BlockPos pos;
     private final String key;
     private int position, range;
-    /** Ticks until the block's own value counts again; it takes a moment to hear of a change. */
+
     private int mine;
     private boolean dragged, unsent;
 

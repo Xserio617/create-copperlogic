@@ -23,16 +23,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The parts on a board, drawn from the models in models/block/part. A cell is 4 units there, north is the top of the part
- * and up is away from the board. How tall and thick a part is comes from the model alone.
- */
 final class PartModels {
 
     private static final float CELL = 4;
-    /** Parts of the panel keep their height whatever the size of the cells: a unit is a hundredth of a block. */
+
     private static final float PANEL_UNIT = 0.01f;
-    /** What is nearer than this to the end of a chip keeps its distance from it when the chip gets longer. */
+
     private static final float END = 0.8f;
 
     private static final Map<String, Shape> SHAPES = new HashMap<>();
@@ -60,7 +56,6 @@ final class PartModels {
     private PartModels() {
     }
 
-    /** Partial models have to exist before the game loads its models. */
     static void loadModels() {
     }
 
@@ -78,24 +73,20 @@ final class PartModels {
         }
     }
 
-    /** Where a part lies: its corner at the upper left as the board is seen, its size before turning, and how it is turned. */
     record Place(VertexConsumer out, PoseStack.Pose pose, float left, float top, float cell, int w, int h, int rot) {
 
         void draw(String name, int light, int... tints) {
             model(name, light, 0, 0, false, false, tints);
         }
 
-        /** A part of the panel. */
         void panel(String name, int light, int... tints) {
             model(name, light, 0, 0, true, false, tints);
         }
 
-        /** A part of the panel, moved by some cells on the board however the part is turned. */
         void panelAt(String name, int light, float right, float up) {
             model(name, light, right, up, true, false);
         }
 
-        /** A piece one cell long beside a pin; on the right it is turned around. */
         void pin(String name, int light, int row, boolean right) {
             SHAPES.get(name).draw(this, light, 0, 0, false, right, row, 1);
         }
@@ -143,7 +134,6 @@ final class PartModels {
         }
     }
 
-    /** A model of a whole block, drawn around its middle. */
     static void block(String name, VertexConsumer out, PoseStack.Pose pose, float right, int light, int tint) {
         Shape shape = SHAPES.get(name);
         Matrix4f m = pose.pose();
@@ -160,17 +150,14 @@ final class PartModels {
         out.addVertex(m, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(n.x, n.y, n.z);
     }
 
-    /** The front of a board is the brightest, what looks down the darkest. */
     private static int shaded(int rgb, int x, int y, int z) {
         float f = z != 0 ? 1 : y > 0 ? 0.92f : y < 0 ? 0.65f : x > 0 ? 0.8f : 0.85f;
         return 0xFF000000 | Math.round((rgb >> 16 & 255) * f) << 16 | Math.round((rgb >> 8 & 255) * f) << 8 | Math.round((rgb & 255) * f);
     }
 
-    /** Four corners of x, y, z, u, v. */
     private record Face(float[] at, Direction side, int tint) {
     }
 
-    /** A model with the height of its part in cells, read once after the game has loaded its models. */
     private static final class Shape {
 
         private final PartialModel model;

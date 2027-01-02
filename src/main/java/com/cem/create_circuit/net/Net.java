@@ -25,6 +25,8 @@ import com.cem.create_circuit.world.KeyboardBlock;
 import com.cem.create_circuit.world.FuseBoxBlock;
 import com.cem.create_circuit.world.GaugeHand;
 import com.cem.create_circuit.world.ModuleBlock;
+import com.cem.create_circuit.world.Pictures;
+import com.cem.create_circuit.world.PrinterBlock;
 import com.cem.create_circuit.world.SpeakerBlock;
 import com.cem.create_circuit.world.Dial;
 import com.cem.create_circuit.world.ResistorBlock;
@@ -35,6 +37,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -59,40 +62,28 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/**
- * All network traffic. Two payloads, each with a kind and a body; the methods here are the only
- * place that knows the layouts. Everything from a client is checked for reach, permission and size.
- */
 public final class Net {
 
-    /** What the client does with messages. Set by client code only, so servers never load it. */
     public interface Client {
-        /** {@code drafts}: names on the table and their {@link TableBlock.Entity#mark marks}. */
+
         void openTable(BlockPos pos, Map<String, Integer> drafts);
 
-        /** The player's own chips, name to id. */
         void chips(Map<String, String> chips);
 
-        /** Answer to {@link #loadDraft}. */
         void draft(BlockPos pos, String name, byte[] design);
 
-        /** Answer to {@link #requestDesign}; null when the server does not know the id. */
         void design(String id, byte[] design);
 
-        /** {@code program}: the part whose code opens at once, or -1. */
         void openBoard(BlockPos pos, int slot, CircuitRef ref, int program);
 
         void panel(BlockPos pos, int slot, BoardRunner.Status status, byte[] values);
 
-        /** What the goggles explain, see {@link BoardRunner#why()}. */
         void why(BlockPos pos, int slot, byte[] values);
 
-        /** Live view: one byte per port in part order, and the memory of screen parts by part index. */
         void ports(BlockPos pos, int slot, BoardRunner.Status status, byte[] ports, Map<Integer, byte[]> screens);
 
-        void screen(BlockPos pos, boolean pixels, byte[] content);
+        void screen(BlockPos pos, ScreenBlock.Kind kind, byte[] content);
 
-        /** {@code screen} is the Screen to look at while typing, or null. */
         void openKeyboard(BlockPos pos, BlockPos screen);
 
         void openModule(BlockPos pos, int mode, int channel, int value);
@@ -102,6 +93,10 @@ public final class Net {
         void openGauge(BlockPos pos, int hand);
 
         void openSpeaker(BlockPos pos, int instrument, int channel, int loudness);
+
+        void openPrinter(BlockPos pos, int paper);
+
+        void picture(String id, byte[] jpeg);
 
         void openRemote(InteractionHand hand);
 
@@ -113,10 +108,6 @@ public final class Net {
 
         void openDial(BlockPos pos);
 
-        /**
-         * Result of save or print; {@code key} ends a translation key "result.create_circuit.". After a save
-         * {@code name} is what the drawing asked for as {@code asked} is called now, and {@code mark} its mark.
-         */
         void result(boolean ok, String key, String asked, String name, int mark);
 
         void openGuide();
@@ -131,16 +122,16 @@ public final class Net {
 
     private static final int S_UPLOAD = 0, S_LOAD = 1, S_DELETE = 2, S_DESIGN = 3, S_WATCH = 4, S_USE = 5, S_KEY = 6, S_MODULE = 7, S_FUSE_BOX = 8,
             S_RESISTOR = 9, S_TRANSFORMER = 10, S_READ_MODULE = 11, S_AIM = 12, S_DIAL = 13, S_DROP_CHIP = 14,
-            S_GAUGE = 15, S_SPEAKER = 16, S_REMOTE = 17;
+            S_GAUGE = 15, S_SPEAKER = 16, S_REMOTE = 17, S_PICTURE = 18;
     private static final int C_TABLE = 0, C_DRAFT = 1, C_DESIGN = 2, C_BOARD = 3, C_PANEL = 4, C_PORTS = 5, C_SCREEN = 6,
             C_KEYBOARD = 7, C_MODULE = 8, C_RESULT = 9, C_WHY = 10, C_MODULE_VALUE = 11, C_CHIPS = 12,
-            C_GAUGE = 13, C_SPEAKER = 14, C_REMOTE = 15;
-    private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2, UP_TUNE = 3;
+            C_GAUGE = 13, C_SPEAKER = 14, C_REMOTE = 15, C_PRINTER = 16, C_PICTURE = 17;
+    private static final int UP_SAVE = 0, UP_PRINT = 1, UP_CHIP = 2, UP_TUNE = 3, UP_PICTURE = 4;
 
     private Net() {
     }
 
-    // payloads
+    // ##payloads
 
     public record ToServer(int kind, byte[] body) implements CustomPacketPayload {
         static final Type<ToServer> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "to_server"));
@@ -165,7 +156,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("13")
+        event.registrar("15")
                 .playToServer(ToServer.TYPE, ToServer.CODEC, Net::onServer)
                 .playToClient(ToClient.TYPE, ToClient.CODEC, Net::onClient);
     }
@@ -194,17 +185,12 @@ public final class Net {
         }
     }
 
-    // client to server
+    // ##client-to-server
 
-    /**
-     * Stores the design on the table under a name. {@code source} supplies the chips it contains. {@code seen} is
-     * the mark of the drawing that may be replaced, 0 for none; another one stays and this gets a number.
-     */
     public static void saveDraft(BlockPos table, String name, int seen, Design design, DesignSource source) {
         upload(UP_SAVE, table, name, seen, design, source);
     }
 
-    /** Keeps the design as a chip of this player. */
     public static void saveChip(BlockPos table, String name, Design design, DesignSource source) {
         upload(UP_CHIP, table, name, 0, design, source);
     }
@@ -213,12 +199,10 @@ public final class Net {
         up(S_DROP_CHIP, b -> b.writeUtf(name, 64));
     }
 
-    /** Prints the design on transfer paper. */
     public static void print(BlockPos table, Design design, DesignSource source) {
         upload(UP_PRINT, table, design.name, 0, design, source);
     }
 
-    /** Writes the programs and settings of the design on the board there, which has the design {@code id} now. */
     public static void tune(BlockPos board, int slot, String id, Design design) {
         upload(UP_TUNE, board, id, slot, design, ref -> null);
     }
@@ -241,6 +225,18 @@ public final class Net {
             b.writeVarInt(data.size());
             data.forEach(b::writeByteArray);
         });
+        send(all);
+    }
+
+    public static void printPicture(BlockPos printer, int scale, byte[] jpeg) {
+        send(body(b -> b.writeByte(UP_PICTURE).writeBlockPos(printer).writeUtf("", 64).writeInt(scale).writeByteArray(jpeg)));
+    }
+
+    public static void requestPicture(String id) {
+        up(S_PICTURE, b -> b.writeUtf(id, 64));
+    }
+
+    private static void send(byte[] all) {
         for (int at = 0; at < all.length; at += CHUNK) {
             int from = at;
             int to = Math.min(all.length, at + CHUNK);
@@ -268,7 +264,6 @@ public final class Net {
         up(S_WATCH, b -> b.writeBlockPos(pos).writeVarInt(slot).writeBoolean(on));
     }
 
-    /** Ctrl, or Shift with it, was pressed or let go; it counts when a block is placed. */
     public static void aim(int aim) {
         up(S_AIM, b -> b.writeByte(aim));
     }
@@ -277,7 +272,6 @@ public final class Net {
         up(S_USE, b -> b.writeBlockPos(pos).writeVarInt(slot).writeVarInt(part).writeInt(amount));
     }
 
-    /** ASCII code; 8 is backspace, 10 enter. */
     public static void key(BlockPos keyboard, int code) {
         up(S_KEY, b -> b.writeBlockPos(keyboard).writeByte(code));
     }
@@ -298,12 +292,10 @@ public final class Net {
         up(S_SPEAKER, b -> b.writeBlockPos(pos).writeVarInt(instrument).writeVarInt(channel).writeVarInt(loudness));
     }
 
-    /** Asks for the value the module works with now. */
     public static void readModule(BlockPos pos) {
         up(S_READ_MODULE, b -> b.writeBlockPos(pos));
     }
 
-    /** Limits at which it opens; 0 for none. */
     public static void setFuseBox(BlockPos pos, int volts, int amps) {
         up(S_FUSE_BOX, b -> b.writeBlockPos(pos).writeVarInt(volts).writeVarInt(amps));
     }
@@ -321,7 +313,7 @@ public final class Net {
     }
 
     private static final Map<UUID, ByteArrayOutputStream> UPLOADS = new HashMap<>();
-    /** Designs created per player in the current minute; stops a client from flooding the world save. */
+
     private static final Map<UUID, long[]> QUOTA = new HashMap<>();
     private static final int BYTES_PER_MINUTE = 8 * 1024 * 1024;
 
@@ -338,7 +330,6 @@ public final class Net {
         }
     }
 
-    /** Drops an unfinished upload. The quota stays, or logging in again would reset it. */
     public static void left(ServerPlayer player) {
         UPLOADS.remove(player.getUUID());
         THROUGH.remove(player.getUUID());
@@ -350,10 +341,8 @@ public final class Net {
                 && type.isInstance(player.level().getBlockEntity(pos)) ? type.cast(player.level().getBlockEntity(pos)) : null;
     }
 
-    /** Board and Screen of the players who opened a board from a Screen; it may be out of their reach. */
     private static final Map<UUID, BlockPos[]> THROUGH = new HashMap<>();
 
-    /** The board or rack there, if the player reaches it or stands at a Screen of its network. */
     private static CircuitHostEntity host(ServerPlayer player, BlockPos pos) {
         CircuitHostEntity near = at(player, pos, CircuitHostEntity.class);
         BlockPos[] way = THROUGH.get(player.getUUID());
@@ -364,12 +353,10 @@ public final class Net {
         return screen != null && screen.controller().reaches(pos) && player.level().getBlockEntity(pos) instanceof CircuitHostEntity e ? e : null;
     }
 
-    /** Whether this player may use what stands there, like a lever. The game asks the same before a click. */
     private static boolean mayUse(ServerPlayer player, BlockPos pos) {
         return !player.isSpectator() && player.level().mayInteract(player, pos);
     }
 
-    /** Whether this player may change settings and drawings; not in adventure mode, like a repeater. */
     private static boolean mayChange(ServerPlayer player, BlockPos pos) {
         return player.mayBuild() && mayUse(player, pos);
     }
@@ -497,6 +484,11 @@ public final class Net {
                     transformer.setTurns(b.readVarInt(), b.readVarInt());
                 }
             }
+            case S_PICTURE -> {
+                String id = b.readUtf(64);
+                byte[] jpeg = Pictures.bytes(player.server, id);
+                down(player, C_PICTURE, o -> o.writeUtf(id).writeByteArray(jpeg));
+            }
             case S_DROP_CHIP -> {
                 DesignLibrary.get(player.server).dropChip(player.getUUID(), b.readUtf(64));
                 sendChips(player);
@@ -522,6 +514,14 @@ public final class Net {
         BlockPos pos = b.readBlockPos();
         String name = b.readUtf(64).strip();
         int seen = b.readInt();
+        if (action == UP_PICTURE) {
+            PrinterBlock.Entity printer = used(player, pos, PrinterBlock.Entity.class);
+            if (printer != null) {
+                player.displayClientMessage(Component.translatable("message.create_circuit.printer."
+                        + printer.print(b.readByteArray(Pictures.MAX_BYTES), seen)), true);
+            }
+            return;
+        }
         Design design = Design.fromBytes(b.readByteArray(Design.MAX_BYTES));
         if (action == UP_TUNE) {
             tuned(player, pos, seen, name, design);
@@ -540,7 +540,7 @@ public final class Net {
         if (n > MAX_CHIPS) {
             throw new IOException("too many chips");
         }
-        // the library never gets smaller, so chips go there only once the design is taken
+
         Map<String, Design> chips = new LinkedHashMap<>();
         for (int i = 0; i < n; i++) {
             Design chip = Design.fromBytes(b.readByteArray(Design.MAX_BYTES));
@@ -581,7 +581,7 @@ public final class Net {
             return;
         }
         String now = lib.add(next);
-        if (now.equals(id)) { // nothing is different, so the board keeps running
+        if (now.equals(id)) {
             result(player, true, "tuned", id, now, 0);
             return;
         }
@@ -591,7 +591,6 @@ public final class Net {
         result(player, true, "tuned", id, now, 0);
     }
 
-    /** The chips of an upload that the design really contains; anything else would lie in the library for ever. */
     private static List<Design> needed(Design design, DesignLibrary lib, Map<String, Design> chips) {
         List<Design> out = new ArrayList<>();
         for (String ref : DesignLibrary.dependencies(design, ref -> chips.containsKey(ref) ? chips.get(ref) : lib.design(ref))) {
@@ -605,7 +604,7 @@ public final class Net {
     private static void save(ServerPlayer player, TableBlock.Entity table, String name, int seen, Design design,
                              DesignLibrary lib, Map<String, Design> chips) {
         byte[] there = table.drafts().get(name);
-        // somebody else has saved under this name since the player looked
+
         boolean beside = there != null && TableBlock.Entity.mark(there) != seen && !Arrays.equals(there, design.toBytes());
         String as = beside ? table.freeName(name) : name;
         if (beside) {
@@ -651,7 +650,6 @@ public final class Net {
         result(player, true, finished ? "made" : "printed", "", "", 0);
     }
 
-    /** Null when the design may be printed. */
     public static String printProblem(Design design, DesignSource source) {
         if (design.parts.isEmpty()) {
             return "empty";
@@ -675,8 +673,8 @@ public final class Net {
             PartSpec spec = Parts.get(p.type);
             boolean allowed = switch (spec.category()) {
                 case LOGIC, WIRING, PANEL, ANALOG, WORLD, TIME -> true;
-                // screens and keyboards are devices, not logic
-                case COMPUTER -> !p.type.equals("mcu");
+
+                case COMPUTER -> !Parts.isMcu(p.type);
                 default -> false;
             };
             if (!allowed) {
@@ -686,7 +684,7 @@ public final class Net {
         return true;
     }
 
-    // server to client
+    // ##server-to-client
 
     public static void openTable(ServerPlayer player, TableBlock.Entity table) {
         sendChips(player);
@@ -707,7 +705,6 @@ public final class Net {
         openBoard(player, pos, slot, ref, -1);
     }
 
-    /** Opens the program of a board for somebody at a Screen. */
     public static void openProgram(ServerPlayer player, BlockPos screen, BoardRunner runner, int program) {
         BlockPos board = runner.host().pos();
         THROUGH.put(player.getUUID(), new BlockPos[]{board, screen});
@@ -745,7 +742,7 @@ public final class Net {
     }
 
     public static void sendScreen(ScreenBlock.Entity screen) {
-        around(screen, C_SCREEN, b -> b.writeBlockPos(screen.getBlockPos()).writeBoolean(screen.pixels())
+        around(screen, C_SCREEN, b -> b.writeBlockPos(screen.getBlockPos()).writeEnum(screen.kind())
                 .writeBytes(body(o -> o.writeByteArray(screen.content()))));
     }
 
@@ -765,6 +762,10 @@ public final class Net {
 
     public static void openGauge(ServerPlayer player, BlockPos pos, int hand) {
         down(player, C_GAUGE, b -> b.writeBlockPos(pos).writeVarInt(hand));
+    }
+
+    public static void openPrinter(ServerPlayer player, BlockPos pos, int paper) {
+        down(player, C_PRINTER, b -> b.writeBlockPos(pos).writeVarInt(paper));
     }
 
     public static void openRemote(ServerPlayer player, InteractionHand hand) {
@@ -807,10 +808,12 @@ public final class Net {
                 }
                 client.ports(pos, slot, status, ports, screens);
             }
-            case C_SCREEN -> client.screen(b.readBlockPos(), b.readBoolean(), b.readByteArray());
+            case C_SCREEN -> client.screen(b.readBlockPos(), b.readEnum(ScreenBlock.Kind.class), b.readByteArray());
             case C_KEYBOARD -> client.openKeyboard(b.readBlockPos(), b.readBoolean() ? b.readBlockPos() : null);
             case C_MODULE -> client.openModule(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
             case C_GAUGE -> client.openGauge(b.readBlockPos(), b.readVarInt());
+            case C_PRINTER -> client.openPrinter(b.readBlockPos(), b.readVarInt());
+            case C_PICTURE -> client.picture(b.readUtf(), b.readByteArray());
             case C_REMOTE -> client.openRemote(b.readEnum(InteractionHand.class));
             case C_SPEAKER -> client.openSpeaker(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt());
             case C_MODULE_VALUE -> client.moduleValue(b.readBlockPos(), b.readVarInt());

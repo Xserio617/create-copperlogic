@@ -58,6 +58,14 @@ public final class Shots {
             DemoWorld.add(all);
             return all;
         }
+        if (WANTED.equals("kor_open")) {
+            KorWorld.check(all);
+            return all;
+        }
+        if (WANTED.equals("kor")) {
+            KorWorld.add(all);
+            return all;
+        }
         if (WANTED.equals("showcase")) {
             Showcase.add(all);
             return all;
@@ -190,7 +198,7 @@ public final class Shots {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
         rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
         rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
-        LevelSettings settings = new LevelSettings(WANTED.equals("demo") ? DemoWorld.NAME : WANTED.equals("showcase") ? Showcase.NAME : WANTED.equals("vehicles") ? VehicleWorld.NAME : "shots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
+        LevelSettings settings = new LevelSettings(WANTED.equals("demo") ? DemoWorld.NAME : WANTED.equals("showcase") ? Showcase.NAME : WANTED.equals("vehicles") ? VehicleWorld.NAME : WANTED.equals("kor") ? KorWorld.NAME : "shots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
                 WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel("shots-" + System.currentTimeMillis(), settings,
                 new WorldOptions(1, false, false),

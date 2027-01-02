@@ -132,6 +132,93 @@ final class WorldShots {
         }, mc -> {
         }, 25));
 
+        // the room of the unit tests on a wall of Tone Screens, next to the block without a picture
+        all.add(new Shots.Shot("world_tones", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(0, -59, 0);
+            for (int x = -4; x < 4; x++) {
+                for (int y = 0; y < 5; y++) {
+                    level.setBlockAndUpdate(base.offset(x, y, 0), Reg.TONE_SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, Direction.NORTH));
+                }
+            }
+            level.setBlockAndUpdate(base.offset(6, 0, 0), Reg.TONE_SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, Direction.NORTH));
+            BlockPos rack = base.offset(0, 0, 1);
+            level.setBlockAndUpdate(rack, Reg.RACK.get().defaultBlockState().setValue(RackBlock.FACING, Direction.SOUTH));
+            if (level.getBlockEntity(rack) instanceof CircuitHostEntity host) {
+                try {
+                    // written by SpeedTest
+                    Design d = Design.fromText(java.nio.file.Files.readString(java.nio.file.Path.of("../build/doom/doom-room.txt")));
+                    DesignLibrary lib = DesignLibrary.get(level.getServer());
+                    host.setCard(0, Reg.finished(CircuitRef.of(lib.add(d), d, lib)));
+                } catch (java.io.IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
+                host.energy().receiveEnergy(20_000, false);
+            }
+            look(player, level, new Vec3(1, -58.5, -6), new Vec3(1, -56.8, 0));
+        }, mc -> {
+        }, 40));
+
+        // the game of the folder doom, written by DoomTest: title, first room, walking and shooting. Keys are real Redstone Links
+        java.nio.file.Path doom = java.nio.file.Path.of("../build/doom/doom.txt");
+        if (java.nio.file.Files.exists(doom)) {
+            String[][] held = {{}, {"red"}, {}, {"lime"}, {"lime"}, {"lime", "red"}};
+            int[] ticks = {60, 8, 30, 30, 60, 30};
+            for (int v = 0; v < held.length; v++) {
+                int view = v;
+                all.add(new Shots.Shot("world_doom_" + (v + 1), player -> {
+                    ServerLevel level = player.serverLevel();
+                    level.setDayTime(6000);
+                    BlockPos base = new BlockPos(3400, -59, 0);
+                    if (view == 0) {
+                        for (int x = -4; x < 4; x++) {
+                            for (int y = 0; y < 5; y++) {
+                                level.setBlockAndUpdate(base.offset(x, y, 0), Reg.TONE_SCREEN.get().defaultBlockState().setValue(ScreenBlock.FACING, Direction.NORTH));
+                            }
+                        }
+                        BlockPos rack = base.offset(0, 0, 1);
+                        level.setBlockAndUpdate(rack, Reg.RACK.get().defaultBlockState().setValue(RackBlock.FACING, Direction.SOUTH));
+                        if (level.getBlockEntity(rack) instanceof CircuitHostEntity host) {
+                            try {
+                                Design d = Design.fromText(java.nio.file.Files.readString(doom));
+                                DesignLibrary lib = DesignLibrary.get(level.getServer());
+                                host.setCard(0, Reg.finished(CircuitRef.of(lib.add(d), d, lib)));
+                            } catch (java.io.IOException e) {
+                                throw new java.io.UncheckedIOException(e);
+                            }
+                            host.energy().receiveEnergy(20_000, false);
+                        }
+                    }
+                    for (int i = 0; i < 2; i++) {
+                        String key = i == 0 ? "red" : "lime";
+                        BlockPos at = base.offset(6 + 2 * i, 0, 3);
+                        boolean down = List.of(held[view]).contains(key);
+                        if (!down) {
+                            level.removeBlock(at.above(), false);
+                            level.removeBlock(at, false);
+                            continue;
+                        }
+                        level.setBlockAndUpdate(at, Blocks.REDSTONE_BLOCK.defaultBlockState());
+                        level.setBlockAndUpdate(at.above(), com.simibubi.create.AllBlocks.REDSTONE_LINK.getDefaultState()
+                                .setValue(com.simibubi.create.content.redstone.link.RedstoneLinkBlock.FACING, Direction.UP));
+                        if (level.getBlockEntity(at.above()) instanceof com.simibubi.create.content.redstone.link.RedstoneLinkBlockEntity link) {
+                            ItemStack dye = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                                    net.minecraft.resources.ResourceLocation.withDefaultNamespace(key + "_dye")));
+                            // it gets its frequency slots when it is loaded, not when it is placed
+                            link.loadWithComponents(link.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+                            var behaviour = link.getBehaviour(com.simibubi.create.content.redstone.link.LinkBehaviour.TYPE);
+                            behaviour.setFrequency(true, dye);
+                            behaviour.setFrequency(false, dye);
+                        }
+                        level.updateNeighborsAt(at, Blocks.REDSTONE_BLOCK);
+                    }
+                    look(player, level, new Vec3(3400, -58.0, -4.6), new Vec3(3400, -56.5, 0));
+                }, mc -> {
+                }, ticks[v]));
+            }
+        }
+
         // chips from the front, the left, the right and below
         for (int v = 0; v < 6; v++) {
             int view = v;
@@ -452,6 +539,34 @@ final class WorldShots {
                 }
             }
             look(player, level, new Vec3(base.getX() - 3, base.getY() + 5, -6), Vec3.atCenterOf(base).add(-0.3, 0.3, 1));
+        }, mc -> {
+        }, 100));
+        // the printer from both sides, and its pictures on a wall
+        all.add(new Shots.Shot("world_printer", player -> {
+            ServerLevel level = player.serverLevel();
+            level.setDayTime(6000);
+            BlockPos base = new BlockPos(6400, -59, 0);
+            floor(level, base, 8, 5);
+            for (int x = -7; x <= 7; x++) {
+                for (int y = 0; y < 5; y++) {
+                    level.setBlockAndUpdate(base.offset(x, y, 3), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                }
+            }
+            level.setBlockAndUpdate(base.offset(-1, 0, 0), Reg.PRINTER.get().defaultBlockState());
+            level.setBlockAndUpdate(base.offset(-3, 0, 0), Reg.PRINTER.get().defaultBlockState().setValue(com.cem.create_circuit.world.PrinterBlock.FACING, Direction.SOUTH));
+            BlockPos battery = base.offset(-5, 0, 0);
+            level.setBlockAndUpdate(battery, Reg.BATTERY_BANK.get().defaultBlockState());
+            PowerGrids.connect(level.getBlockEntity(battery), 0, level.getBlockEntity(base.offset(-3, 0, 0)), 0, WireKind.CORD);
+            String id = com.cem.create_circuit.world.PictureTestAccess.add(level.getServer(), com.cem.create_circuit.gametest.PanelTests.stripes(600, 300));
+            int[][] hung = {{5, 1, 2, 1}, {0, 2, 4, 2}, {-5, 2, 2, 1}};
+            for (int[] h : hung) {
+                var e = com.cem.create_circuit.world.PrintEntity.hang(level, base.offset(h[0], h[1], 2), Direction.NORTH,
+                        new com.cem.create_circuit.world.Print(id, h[2], h[3]));
+                if (e != null) {
+                    level.addFreshEntity(e);
+                }
+            }
+            look(player, level, new Vec3(base.getX() + 0.5, base.getY() + 2.2, -6), Vec3.atCenterOf(base).add(0, 0.8, 2));
         }, mc -> {
         }, 100));
         // gauges on a tank, on the floor and beside voltmeters; speakers; the remote

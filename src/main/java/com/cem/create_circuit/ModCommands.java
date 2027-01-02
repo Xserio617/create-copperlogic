@@ -11,7 +11,6 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** /createcircuit for operators: example boards, charging and server load. */
 final class ModCommands {
 
     private ModCommands() {

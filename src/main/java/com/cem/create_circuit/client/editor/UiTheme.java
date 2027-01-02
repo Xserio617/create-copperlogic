@@ -13,12 +13,9 @@ import net.minecraft.sounds.SoundEvents;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Colours of the screens and the pieces they are put together from. Light always comes from the top left.
- */
 public final class UiTheme {
 
-    // Core brass-workshop palette
+    // ##core-brass-workshop-palette
     public static final int FRAME = 0xFF5B5E5A;
     public static final int FRAME_LIGHT = 0xFF7B807A;
     public static final int FRAME_DARK = 0xFF353835;
@@ -54,7 +51,7 @@ public final class UiTheme {
     public static final int TEXT_OFF = 0xFF6E726C;
     public static final int TEXT_LIT = 0xFF2B1C06;
     public static final int TITLE_TEXT = 0xFF3A1808;
-    /** On the stone of a footer. */
+
     public static final int NOTE = 0xFF262926;
     public static final int NOTE_BAD = 0xFF7A140C;
 
@@ -65,7 +62,6 @@ public final class UiTheme {
     private UiTheme() {
     }
 
-    /** The strip above and below the circuit editor. */
     public static void drawFrame(GuiGraphics g, int x, int y, int w, int h) {
         sprite(g, "bar", x, y, w, h);
     }
@@ -74,29 +70,24 @@ public final class UiTheme {
         sprite(g, "panel", x, y, w, h);
     }
 
-    /** Deep recessed box for inputs, readings and lists. */
     public static void drawWell(GuiGraphics g, int x, int y, int w, int h) {
         sprite(g, "well", x, y, w, h);
     }
 
-    /** Menus and hints that float above the rest. */
     public static void drawModal(GuiGraphics g, int x, int y, int w, int h) {
         sprite(g, "popup", x - 1, y - 1, w + 2, h + 2);
     }
 
-    /** A window with its name on a copper bar of {@link #TITLE} pixels. */
     public static void drawWindow(GuiGraphics g, Font font, Component title, int x, int y, int w, int h) {
         g.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x55000000);
         sprite(g, "window", x, y, w, h);
         g.drawString(font, title, x + (w - font.width(title)) / 2, y + 4, TITLE_TEXT, false);
     }
 
-    /** The stone strip of {@link #FOOTER} pixels at the bottom of a window. */
     public static void drawFooter(GuiGraphics g, int x, int y, int w, int h) {
         sprite(g, "footer", x + 2, y + h - FOOTER, w - 4, FOOTER - 2);
     }
 
-    /** One of the pictures of textures/gui/sprites, drawn in design/aseprite/gui. */
     public static void sprite(GuiGraphics g, String name, int x, int y, int w, int h) {
         if (w > 0 && h > 0) {
             RenderSystem.enableBlend();
@@ -104,7 +95,6 @@ public final class UiTheme {
         }
     }
 
-    /** A tool picture of 12 x 12 in the given colour. */
     public static void icon(GuiGraphics g, String name, int x, int y, int color) {
         g.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 1);
         sprite(g, "icon/" + name, x, y, 12, 12);
@@ -137,7 +127,6 @@ public final class UiTheme {
         return !enabled ? TEXT_OFF : active ? TEXT_LIT : TEXT;
     }
 
-    /** Error or warning badge with icon (never colour alone). */
     public static void drawBadge(GuiGraphics g, Font font, int x, int y, boolean error, String text) {
         int bg = error ? ERROR : WARN;
         int w = Math.max(12, font.width(text) + 12);
@@ -147,7 +136,6 @@ public final class UiTheme {
         g.drawString(font, text, x + 10, y + 2, TEXT_DARK, false);
     }
 
-    /** Draws a thick pixel line using Bresenham's algorithm. */
     public static void drawLine(GuiGraphics g, int x0, int y0, int x1, int y1, int color) {
         int dx = Math.abs(x1 - x0);
         int dy = Math.abs(y1 - y0);

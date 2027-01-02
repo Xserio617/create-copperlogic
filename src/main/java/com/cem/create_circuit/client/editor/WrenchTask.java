@@ -6,25 +6,13 @@ import com.cem.create_circuit.logic.wrench.Wrench;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/**
- * A small program to write in the lessons. Any program that does the right thing is right, so it is run and
- * watched instead of being compared with a model answer.
- *
- * @param start  what stands in the window at first
- * @param answer one way to do it
- * @param word   the command this step is about, "" for none
- * @param cases  what happens when it runs: {@code in0=5} sets a pin, {@code key=A} holds a key, {@code ~10} waits ten
- *               ticks, {@code out0?5} and {@code out0?1..6} look at a pin, {@code text?HI} at the screen, {@code |} starts anew
- */
 public record WrenchTask(Kind kind, String start, String answer, String word, String cases) {
 
     public enum Kind { OPEN, WRITE, TRY, APPLY }
 
-    /** What is still wrong; {@code key} is the end of a translation key. */
     public record Miss(String key, List<Object> args) {
     }
 
-    /** Null when the program does what it should. */
     public Miss check(String source) {
         Wrench.Result program = Wrench.compile(source);
         if (!program.ok()) {

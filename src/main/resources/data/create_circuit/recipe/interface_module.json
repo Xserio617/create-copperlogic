@@ -1,32 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
       "item": "create:andesite_alloy"
     },
-    {
-      "item": "create:andesite_alloy"
+    "T": {
+      "item": "minecraft:redstone_torch"
     },
-    {
-      "item": "create:andesite_alloy"
-    },
-    {
-      "item": "create:andesite_alloy"
-    },
-    {
-      "item": "create_circuit:ribbon_cable"
-    },
-    {
+    "K": {
       "item": "create_circuit:parts_basic"
     },
-    {
-      "item": "minecraft:redstone_torch"
+    "R": {
+      "item": "create_circuit:ribbon_cable"
     }
+  },
+  "pattern": [
+    "ATA",
+    " K ",
+    "ARA"
   ],
-  "results": [
-    {
-      "id": "create_circuit:interface_module",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:interface_module",
+    "count": 1
+  },
+  "show_notification": false
 }

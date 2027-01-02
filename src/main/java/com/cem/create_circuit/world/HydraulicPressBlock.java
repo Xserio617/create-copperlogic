@@ -25,19 +25,16 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Create's Press on wires: ten items with one stroke, for ten times the stress. */
 public final class HydraulicPressBlock extends MechanicalPressBlock {
 
-    /** Items, or recipes in a basin, with one stroke. */
     public static final int BATCH = 10;
-    /** Create's Press needs 8 for each RPM. */
+
     public static final double STRESS = 8 * 10;
 
     public HydraulicPressBlock(Properties properties) {
         super(properties);
     }
 
-    /** The terminals point away from the player and the speed towards them. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(HORIZONTAL_FACING, Aim.around(context, context.getHorizontalDirection().getOpposite()).getOpposite());
@@ -60,7 +57,7 @@ public final class HydraulicPressBlock extends MechanicalPressBlock {
     }
 
     public static final class Entity extends MechanicalPressBlockEntity implements ElectricMachine {
-        /** Made in {@link #addBehaviours}, which the constructor above this one calls. */
+
         private ElectricDrive drive;
 
         public Entity(BlockPos pos, BlockState state) {
@@ -120,7 +117,6 @@ public final class HydraulicPressBlock extends MechanicalPressBlock {
             return pressed;
         }
 
-        /** On a belt or depot. Create takes the last item off the stack itself, or the whole stack if only one is left. */
         @Override
         public boolean tryProcessOnBelt(TransportedItemStack input, List<ItemStack> out, boolean simulate) {
             if (simulate || canProcessInBulk()) {
@@ -140,7 +136,6 @@ public final class HydraulicPressBlock extends MechanicalPressBlock {
             return true;
         }
 
-        /** Crumbs of one item are enough. */
         private void show(ItemStack stack) {
             pressingBehaviour.particleItems.clear();
             pressingBehaviour.particleItems.add(stack);

@@ -5,10 +5,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** Colours of the handbook. */
 final class GuidePalette {
 
-    // Workshop frame & brass accents
     static final int ANDESITE_DARK = 0xFF3A3D39;
     static final int ANDESITE = 0xFF5B5E5A;
     static final int ANDESITE_LIGHT = 0xFF747873;
@@ -16,7 +14,6 @@ final class GuidePalette {
     static final int BRASS = 0xFFC79A4B;
     static final int BRASS_LIGHT = 0xFFE3BE76;
 
-    // Sidebar & parchment pages
     static final int SIDEBAR_TEXT = 0xFFE6DEC8;
     static final int SIDEBAR_MUTED = 0xFFA7A295;
 
@@ -56,7 +53,6 @@ final class GuidePalette {
         UiTheme.drawButton(g, x, y, w, h, false, hovered, enabled);
     }
 
-    /** One line of small text that gets smaller still before anything of it is cut off. */
     static void small(GuiGraphics g, Font font, String key, int x, int y, int room, int color) {
         String text = Component.translatable(key).getString();
         float s = Math.clamp((float) room / Math.max(1, font.width(text)), 0.6f, 0.8f);

@@ -14,13 +14,12 @@ import net.minecraft.world.level.ItemLike;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** The instrument of a speaker, the bus channel with the notes, and how far it can be heard. */
 final class SpeakerScreen extends ValueScreen {
 
     private static final int ROW = 19, COLUMNS = 3, ROWS = (SpeakerBlock.BY_CHANNEL + COLUMNS) / COLUMNS;
 
     private final BlockPos pos;
-    /** The block that gives a note block the same instrument. */
+
     private final List<ItemStack> icons = Stream.<ItemLike>of(Items.GRASS_BLOCK, Items.STONE, Items.SAND, Items.GLASS, Items.OAK_PLANKS, Items.CLAY,
             Items.GOLD_BLOCK, Items.WHITE_WOOL, Items.PACKED_ICE, Items.BONE_BLOCK, Items.IRON_BLOCK, Items.SOUL_SAND, Items.PUMPKIN,
             Items.EMERALD_BLOCK, Items.HAY_BLOCK, Items.GLOWSTONE, Reg.CABLE).map(ItemStack::new).toList();

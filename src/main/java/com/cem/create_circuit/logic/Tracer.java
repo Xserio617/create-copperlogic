@@ -5,14 +5,12 @@ import com.cem.create_circuit.logic.wrench.Wrench;
 import java.util.Arrays;
 import java.util.List;
 
-/** Runs a Wrench program away from any circuit, one source line at a time, so its values can be watched. */
 public final class Tracer {
 
-    /** A line that keeps the processor busy for longer than this is left where it is. */
     private static final int LONGEST_LINE = 20_000;
 
     private final Wrench.Result program;
-    private final Mcu mcu = new Mcu(new Mail(), new Course());
+    private final Mcu mcu;
     private final byte[] screen = new byte[Sim.COLS * Sim.ROWS];
     private final int[] inputs = new int[2];
     private final int[] outputs = new int[3];
@@ -22,10 +20,10 @@ public final class Tracer {
 
     public Tracer(Wrench.Result program) {
         this.program = program;
+        mcu = program.wide() ? new Mcu16(new Mail(), new Course()) : new Mcu(new Mail(), new Course());
         toLine();
     }
 
-    /** Runs the first values of the libraries, so that the first line of the program is next. */
     private void toLine() {
         while (line() == 0 && !halted() && mcu.s[Mcu.PC] < program.lines().length) {
             step();
@@ -43,19 +41,17 @@ public final class Tracer {
     }
 
     public void input(int port, int value) {
-        inputs[port] = value & 255;
+        inputs[port] = value & mcu.most();
     }
 
     public int input(int port) {
         return inputs[port];
     }
 
-    /** Holds a key down until the program has read it. */
     public void press(char c) {
         key = c & 255;
     }
 
-    /** The source line that runs next, or 0 when the program is over. */
     public int line() {
         int pc = mcu.s[Mcu.PC];
         return halted() || pc >= program.lines().length ? 0 : program.lines()[pc];
@@ -65,7 +61,6 @@ public final class Tracer {
         return (mcu.s[Mcu.FLAGS] & 4) != 0;
     }
 
-    /** Finishes the current line, with any waiting it does. */
     public void next() {
         int from = line();
         for (int i = 0; i < LONGEST_LINE && !halted(); i++) {
@@ -80,7 +75,6 @@ public final class Tracer {
         }
     }
 
-    /** One game tick at the given speed. */
     public void tick(int instructions) {
         ticks++;
         mcu.tick();
@@ -94,8 +88,7 @@ public final class Tracer {
     }
 
     private void step() {
-        int pc = mcu.s[Mcu.PC];
-        boolean readsKey = pc * 2 < program.code().length && (program.code()[pc * 2] & 255) >> 3 == Mcu.GETC;
+        boolean readsKey = mcu.readsKey(program.code());
         mcu.run(program.code(), 1, key != 0 ? key : inputs[0], key != 0 ? 1 : inputs[1]);
         if (readsKey) {
             key = 0;
@@ -116,10 +109,9 @@ public final class Tracer {
         return outputs[port];
     }
 
-    /** Value of a name, or of one place in a list. */
     public int value(Wrench.Slot slot, int place) {
-        int low = mcu.ram[slot.address() + place] & 255;
-        return slot.big() ? (mcu.ram[slot.address() + 1] & 255) << 8 | low : low;
+        int low = mcu.value(slot.address() + place);
+        return slot.big() ? mcu.value(slot.address() + 1) << 8 | low : low;
     }
 
     public List<String> text() {

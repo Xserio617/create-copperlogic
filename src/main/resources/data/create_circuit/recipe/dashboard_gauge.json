@@ -1,26 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "create:andesite_alloy"
-    },
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
       "item": "create:copper_sheet"
     },
-    {
-      "item": "create:copper_sheet"
-    },
-    {
+    "C": {
       "item": "minecraft:compass"
     },
-    {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "R": {
       "item": "create_circuit:ribbon_cable"
     }
+  },
+  "pattern": [
+    "SCS",
+    " A ",
+    " R "
   ],
-  "results": [
-    {
-      "id": "create_circuit:dashboard_gauge",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:dashboard_gauge",
+    "count": 1
+  },
+  "show_notification": false
 }

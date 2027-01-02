@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Lets Mechanical Arms serve the electric machines; Create's own targets only know its own blocks. */
 final class ArmTargets {
 
     private ArmTargets() {
@@ -25,6 +24,7 @@ final class ArmTargets {
         DeferredRegister<ArmInteractionPointType> types = DeferredRegister.create(CreateRegistries.ARM_INTERACTION_POINT_TYPE, CreateCircuit.MOD_ID);
         types.register("electric_deployer", Deployer::new);
         types.register("electric_saw", Saw::new);
+        types.register("printer", Printer::new);
         types.register(bus);
     }
 
@@ -40,7 +40,6 @@ final class ArmTargets {
         }
     }
 
-    /** Only a running saw that points up takes items. */
     private static final class Saw extends ArmInteractionPointType {
         @Override
         public boolean canCreatePoint(Level level, BlockPos pos, BlockState state) {
@@ -51,6 +50,18 @@ final class ArmTargets {
         @Override
         public ArmInteractionPoint createPoint(Level level, BlockPos pos, BlockState state) {
             return new AllArmInteractionPointTypes.DepotPoint(this, level, pos, state);
+        }
+    }
+
+    private static final class Printer extends ArmInteractionPointType {
+        @Override
+        public boolean canCreatePoint(Level level, BlockPos pos, BlockState state) {
+            return state.is(Reg.PRINTER);
+        }
+
+        @Override
+        public ArmInteractionPoint createPoint(Level level, BlockPos pos, BlockState state) {
+            return new AllArmInteractionPointTypes.DepositOnlyArmInteractionPoint(this, level, pos, state);
         }
     }
 }

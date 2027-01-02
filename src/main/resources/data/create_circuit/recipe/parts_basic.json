@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "P": {
+      "tag": "c:plates/copper"
+    },
+    "N": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "pattern": [
+    "RPR",
+    " N "
+  ],
+  "result": {
+    "id": "create_circuit:parts_basic",
+    "count": 4
+  },
+  "show_notification": false
+}

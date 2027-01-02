@@ -37,13 +37,12 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A circuit board lying flat on any of the six faces of a block. */
 public final class BoardBlock extends HostBlock implements Turnable {
 
     public static final MapCodec<BoardBlock> CODEC = simpleCodec(BoardBlock::new);
-    /** Where the component side looks. */
+
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
-    /** Upper board edge when lying on floor or ceiling; unused on walls. */
+
     public static final DirectionProperty TURN = DirectionProperty.create("turn", Direction.Plane.HORIZONTAL);
 
     private static final VoxelShape[] SHAPES = {
@@ -76,7 +75,6 @@ public final class BoardBlock extends HostBlock implements Turnable {
         return state.getValue(FACING);
     }
 
-    /** Its upper edge, which on a wall is always above. */
     @Override
     public Direction front(BlockState state) {
         return state.getValue(FACING).getAxis().isHorizontal() ? Direction.UP : state.getValue(TURN);
@@ -125,7 +123,6 @@ public final class BoardBlock extends HostBlock implements Turnable {
         }
     }
 
-    /** The board drops as an item with its design; not in creative mode, like other blocks. */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && player.isCreative() && level.getBlockEntity(pos) instanceof BoardEntity board) {
@@ -140,7 +137,7 @@ public final class BoardBlock extends HostBlock implements Turnable {
                 ? b.card(0).copy() : new ItemStack(Reg.DRILLED_PCB.get());
     }
 
-    // interaction
+    // ##interaction
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
@@ -148,7 +145,7 @@ public final class BoardBlock extends HostBlock implements Turnable {
         if (!(level.getBlockEntity(pos) instanceof BoardEntity board)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        // a board may also be finished after it was put up
+
         Fabrication.Step step = Fabrication.find(board.card(0), stack);
         if (step == null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

@@ -8,10 +8,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/**
- * Item component: which design a board carries. The design itself lives in the {@link DesignLibrary};
- * name, size and cost are copied so tooltips and recipes work without it.
- */
 public record CircuitRef(String id, String name, int parts, int cost) {
 
     public static final Codec<CircuitRef> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -31,7 +27,6 @@ public record CircuitRef(String id, String name, int parts, int cost) {
         return new CircuitRef(id, design.name, design.parts.size(), design.cost(source));
     }
 
-    /** Component kit a board needs: 0 basic, 1 logic, 2 advanced. */
     public int tier() {
         return cost <= 64 ? 0 : cost <= 500 ? 1 : 2;
     }

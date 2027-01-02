@@ -21,10 +21,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.List;
 
-/**
- * Joins wires to any block that knows FE. A consumer such as a rack is fed from the wires; a producer
- * such as the Dynamo or the cable of another mod feeds the wires. It finds out by itself which it is.
- */
 public final class PowerSocketBlock extends ElectricBlock.Standing {
 
     public PowerSocketBlock(Properties properties) {
@@ -36,7 +32,6 @@ public final class PowerSocketBlock extends ElectricBlock.Standing {
         return foot(state.getValue(FACING), 3, 5);
     }
 
-    /** The side that gives FE is another one now. */
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
@@ -53,10 +48,10 @@ public final class PowerSocketBlock extends ElectricBlock.Standing {
     public static final class Entity extends Base {
         private static final int CAPACITY = 1_000;
         private static final double MAX_WATTS = 500;
-        /** Above 50 V it takes more: the higher the voltage, the more power a cord carries. */
+
         private static final double AMPS = 10;
         private static final double OHMS = 0.5;
-        /** For how long a direction stays decided, so that a storage next to it cannot send power in circles. */
+
         private static final int HOLD = 40;
 
         private double stored;
@@ -65,7 +60,6 @@ public final class PowerSocketBlock extends ElectricBlock.Standing {
         private int fed;
         private int element = -1;
 
-        /** The side towards the block it is attached to. */
         private final IEnergyStorage input = new IEnergyStorage() {
             @Override
             public int receiveEnergy(int amount, boolean simulate) {
@@ -132,7 +126,7 @@ public final class PowerSocketBlock extends ElectricBlock.Standing {
         public void stamp(Grid grid, int[] node) {
             element = -1;
             if (fed > 0) {
-                // the voltage gives way when more is taken than comes in, so both settle at the same power
+
                 if (stored > 1) {
                     element = grid.source(node[0], node[1], 60 * Math.min(1, stored / (CAPACITY / 2.0)), OHMS, Grid.Flow.OUT);
                 }
@@ -152,7 +146,7 @@ public final class PowerSocketBlock extends ElectricBlock.Standing {
                 ports().measure(volts, amps, volts * amps);
             } else {
                 double watts = volts * volts / ohms;
-                stored += watts; // may pass the capacity by what one tick brings
+                stored += watts;
                 ports().measure(volts, Math.abs(volts) / ohms, -watts);
                 if (feeding > 0) {
                     feeding--;
@@ -169,7 +163,7 @@ public final class PowerSocketBlock extends ElectricBlock.Standing {
                 ohms = Math.abs(volts) < 8 || wanted < 0.1 ? 1000 : Math.clamp(volts * volts / wanted, 1, 1000);
             }
             if (feeding == 0 && stored < CAPACITY && block != null && block.canExtract() && !block.canReceive()) {
-                // a generator that waits to be asked
+
                 int got = block.extractEnergy(CAPACITY - (int) Math.ceil(stored), false);
                 if (got > 0) {
                     stored += got;

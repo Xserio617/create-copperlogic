@@ -16,10 +16,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Bakes each circuit design once into a cached {@link DynamicTexture} for world rendering,
- * evicting least-recently-used textures and releasing GPU resources cleanly on logout.
- */
 final class BoardTextures {
 
     private static final int MAX_CACHED = 128;
@@ -49,7 +45,7 @@ final class BoardTextures {
     static ResourceLocation get(String designId, Design design) {
         int ver = ClientDesigns.INSTANCE.version();
         Entry existing = CACHE.get(designId);
-        // chips on it may have arrived since
+
         if (existing != null && (existing.complete || existing.designVersion == ver)) {
             return existing.location;
         }
@@ -93,7 +89,6 @@ final class BoardTextures {
         int imgH = d.height * cellPx;
         NativeImage img = new NativeImage(imgW, imgH, false);
 
-        // solder mask base with subtle weave & border
         for (int y = 0; y < imgH; y++) {
             for (int x = 0; x < imgW; x++) {
                 boolean edge = x == 0 || y == 0 || x == imgW - 1 || y == imgH - 1;
@@ -102,10 +97,8 @@ final class BoardTextures {
             }
         }
 
-        // bottom copper layer (steel blue)
         drawCopperLayer(img, d, Design.BOTTOM, cellPx, BOT_COPPER);
 
-        // top copper layer (copper)
         drawCopperLayer(img, d, Design.TOP, cellPx, TOP_COPPER);
 
         for (int cy = 0; cy < d.height; cy++) {
@@ -122,7 +115,7 @@ final class BoardTextures {
         }
 
         boolean complete = true;
-        // part silhouettes, silkscreen outlines & solder pads
+
         for (Part p : d.parts) {
             PartSpec spec = Parts.resolve(p, ClientDesigns.INSTANCE);
             if (spec == null) {
@@ -143,7 +136,7 @@ final class BoardTextures {
             if (x1 - x0 > 2 && y1 - y0 > 2) {
                 fill(img, x0 + 1, y0 + 1, x1 - 1, y1 - 1, body);
             }
-            // Pin-1 indicator
+            // ##pin-1-indicator
             if (x0 + 1 < imgW && y0 + 1 < imgH) {
                 img.setPixelRGBA(x0 + 1, y0 + 1, PAD_BRASS);
             }

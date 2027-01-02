@@ -1,11 +1,9 @@
 package com.cem.create_circuit.logic;
 
-/** Programs for the vehicles of Create: Aeronautics. The handbook shows them, and the airship tests drive with them. */
 public final class Autopilots {
 
     private static final String GOAL = "go 120, 80, -300";
 
-    /** 0 and 1 stop the engine on the left and on the right, 2 is the strength of the burner. The burner is slow to act, so aim is the height in six seconds. */
     public static final String AIRSHIP = GOAL + """
 
             old = 100
@@ -36,7 +34,6 @@ public final class Autopilots {
             end
             """;
 
-    /** 0 and 1 stop the wheels on the left and on the right. */
     public static final String CAR = GOAL + """
 
             forever
@@ -51,7 +48,6 @@ public final class Autopilots {
             end
             """;
 
-    /** 0 and 1 stop the propeller on the left and on the right. */
     public static final String PLANE = GOAL + """
 
             forever

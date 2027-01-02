@@ -15,7 +15,6 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
-/** What the Engineer's Table shows first: build a rule, draw a circuit, or start from a finished one. */
 final class TableScreen extends ValueScreen {
 
     private static final int CARD = 78, ROW = 20;

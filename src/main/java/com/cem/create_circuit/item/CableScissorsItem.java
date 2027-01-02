@@ -25,39 +25,31 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.List;
 
-/**
- * Takes hanging wires off a terminal, all wires of a block when sneaking, and cuts ribbon cable.
- * Ordinary shears can do the first of these.
- */
 public final class CableScissorsItem extends Item {
 
-    /** Milliseconds a picture stays while the scissors snip twice: 0 open, 1 half shut, 2 shut. */
     private static final int FRAME = 50;
     private static final int[] SNIP = {1, 2, 1, 0, 1, 2, 1};
-    /** When the own player last used them; only counts on the client. */
+
     private static long snipped = -10_000;
 
     public CableScissorsItem(Properties properties) {
         super(properties);
     }
 
-    /** Whether this tool takes wires off terminals. */
     public static boolean cutsWires(ItemStack stack) {
         return stack.is(Reg.CABLE_SCISSORS.get()) || stack.is(Tags.Items.TOOLS_SHEAR);
     }
 
-    /** Whether a click takes all wires of the block instead of one terminal. */
     public static boolean cutsAll(ItemStack stack, Player player) {
         return stack.is(Reg.CABLE_SCISSORS.get()) && player.isSecondaryUseActive();
     }
 
-    /** How far they are shut in the hands of someone: 0, 0.5 or 1. */
     public static float shut(LivingEntity holder) {
         if (holder instanceof Player player && player.isLocalPlayer()) {
             long at = (Util.getMillis() - snipped) / FRAME;
             return at < SNIP.length ? SNIP[(int) at] / 2f : 0;
         }
-        // of the others only the moving arm is known
+
         return holder == null || !holder.swinging ? 0 : holder.swingTime == 2 || holder.swingTime == 3 ? 1 : 0.5f;
     }
 
@@ -70,7 +62,6 @@ public final class CableScissorsItem extends Item {
         return true;
     }
 
-    /** They snip at the air too. The other hand may still do its work. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide && snip()) {
@@ -79,7 +70,6 @@ public final class CableScissorsItem extends Item {
         return InteractionResultHolder.pass(player.getItemInHand(hand));
     }
 
-    /** Comes before the block, which may open a screen or switch itself. */
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
         if (!cutsWires(stack)) {

@@ -1,35 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "create:andesite_alloy"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "create_circuit:enameled_wire"
     },
-    {
-      "item": "create:andesite_alloy"
-    },
-    {
-      "item": "minecraft:redstone"
-    },
-    {
+    "B": {
       "item": "create_circuit:bakelite"
     },
-    {
-      "item": "create_circuit:enameled_wire"
+    "A": {
+      "item": "create:andesite_alloy"
     },
-    {
-      "item": "create_circuit:enameled_wire"
-    },
-    {
-      "item": "create_circuit:enameled_wire"
-    },
-    {
-      "item": "create_circuit:enameled_wire"
+    "R": {
+      "item": "minecraft:redstone"
     }
+  },
+  "pattern": [
+    "EBE",
+    "ARA",
+    "E E"
   ],
-  "results": [
-    {
-      "id": "create_circuit:contactor",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:contactor",
+    "count": 1
+  },
+  "show_notification": false
 }

@@ -14,10 +14,6 @@ import net.minecraft.world.item.TooltipFlag;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * A tool that runs empty instead of breaking. Right-click it with its supply in the inventory, or use
- * an anvil, to fill it up.
- */
 public final class RefillableItem extends Item {
 
     private final Supplier<? extends Item> supply;
@@ -29,7 +25,6 @@ public final class RefillableItem extends Item {
         this.perItem = perItem;
     }
 
-    /** False when the tool has to be refilled first. */
     public static boolean usable(ItemStack stack) {
         return !stack.isDamageableItem() || stack.getDamageValue() < stack.getMaxDamage() - 1;
     }

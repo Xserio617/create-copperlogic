@@ -21,12 +21,6 @@ import java.util.function.Predicate;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
-/**
- * A circuit drawing: parts plus two copper layers.
- *
- * <p>Every copper cell stores which of its four edges carry copper, so parallel traces may sit next
- * to each other without touching. A through hole ({@link #VIA}) joins the two layers.
- */
 public final class Design {
 
     public static final int N = 1, E = 2, S = 4, W = 8, VIA = 16;
@@ -34,13 +28,12 @@ public final class Design {
     public static final int[] DX = {0, 1, 0, -1};
     public static final int[] DY = {-1, 0, 1, 0};
 
-    /** Board sizes, smallest first. */
     public static final int[][] SIZES = {{32, 20}, {56, 36}, {96, 64}};
 
     public static final int MAX_PARTS = 600;
-    public static final int MAX_DATA = 8192;
-    public static final int MAX_TEXT = 24_000;
-    /** Letters in the name. */
+    public static final int MAX_DATA = 65_000;
+    public static final int MAX_TEXT = 60_000;
+
     public static final int MAX_NAME = 64;
     public static final int MAX_BYTES = 512 * 1024;
     private static final int MAGIC = 0xCC;
@@ -51,14 +44,13 @@ public final class Design {
     public int height;
     public byte[][] copper;
     public final List<Part> parts = new ArrayList<>();
-    /** The sentences this circuit was made from, see {@link Rules}; empty for a circuit drawn by hand. */
+
     public byte[] rules = new byte[0];
 
     public Design(int size) {
         resize(size);
     }
 
-    /** Clears the copper and switches to another board size. */
     private void resize(int size) {
         width = SIZES[size][0];
         height = SIZES[size][1];
@@ -98,7 +90,6 @@ public final class Design {
         return d;
     }
 
-    /** Joins two orthogonal neighbours on one layer. */
     public void connect(int layer, int x, int y, int dir) {
         int nx = x + DX[dir];
         int ny = y + DY[dir];
@@ -108,7 +99,6 @@ public final class Design {
         }
     }
 
-    /** Cuts the copper between two neighbours on one layer. */
     public void disconnect(int layer, int x, int y, int dir) {
         copper[layer][index(x, y)] &= (byte) ~(1 << dir);
         copper[layer][index(x + DX[dir], y + DY[dir])] &= (byte) ~(1 << (dir + 2 & 3));
@@ -119,7 +109,6 @@ public final class Design {
         copper[BOTTOM][index(x, y)] |= VIA;
     }
 
-    /** Removes the copper of a cell and the stubs that pointed at it. */
     public void clearCell(int layer, int x, int y) {
         int i = index(x, y);
         if ((copper[layer][i] & VIA) != 0) {
@@ -135,7 +124,7 @@ public final class Design {
         }
     }
 
-    // parts
+    // ##parts
 
     public Part partAt(int x, int y, DesignSource source) {
         for (int i = parts.size() - 1; i >= 0; i--) {
@@ -150,7 +139,6 @@ public final class Design {
         return null;
     }
 
-    /** True when {@code part} lies on the board and covers neither another part nor a top trace. */
     public boolean fits(Part part, DesignSource source, Part ignore) {
         PartSpec spec = Parts.resolve(part, source);
         if (spec == null) {
@@ -188,7 +176,6 @@ public final class Design {
         return true;
     }
 
-    /** References of the chips used directly on this design. */
     public Set<String> chipRefs() {
         Set<String> refs = new LinkedHashSet<>();
         for (Part p : parts) {
@@ -199,7 +186,6 @@ public final class Design {
         return refs;
     }
 
-    /** Material cost including the contents of packaged chips. */
     public int cost(DesignSource source) {
         return cost(source, 0, new HashMap<>());
     }
@@ -223,9 +209,8 @@ public final class Design {
         return (int) Math.min(total, 1_000_000);
     }
 
-    // storage
+    // ##storage
 
-    /** Whether a program is short enough to be stored; letters outside ASCII take more than one byte. */
     public static boolean storable(String text) {
         return text.getBytes(StandardCharsets.UTF_8).length <= MAX_TEXT;
     }
@@ -258,7 +243,7 @@ public final class Design {
                 out.writeInt(p.data.length);
                 out.write(p.data);
             }
-            // left out when empty, so older designs keep their hash
+
             if (rules.length > 0) {
                 out.writeShort(rules.length);
                 out.write(rules);
@@ -268,7 +253,6 @@ public final class Design {
         }
     }
 
-    /** Reads a design and rejects anything malformed or oversized; safe for untrusted input. */
     public static Design fromBytes(byte[] bytes) throws IOException {
         if (bytes.length > MAX_BYTES) {
             throw new IOException("design too large");
@@ -303,7 +287,7 @@ public final class Design {
                 p.label = clip(in.readUTF(), 32);
                 p.text = new String(block(in, MAX_TEXT), StandardCharsets.UTF_8);
                 if (!storable(p.text)) {
-                    throw new IOException("damaged text"); // bytes that are no letters take more room when written again
+                    throw new IOException("damaged text");
                 }
                 p.data = block(in, MAX_DATA);
                 budget -= p.text.length() + p.data.length;
@@ -337,7 +321,6 @@ public final class Design {
         return data;
     }
 
-    /** Drops half connections so hostile or damaged data cannot create one-way copper. */
     private void cleanCopper() {
         for (int layer = 0; layer < 2; layer++) {
             for (int y = 0; y < height; y++) {
@@ -364,11 +347,6 @@ public final class Design {
         }
     }
 
-    /**
-     * Content hash; identical drawings share one library entry. It is taken before compressing, because two
-     * computers may pack the same drawing differently. Up to 1.0.2 it was taken after that; the library keeps
-     * such designs under their old id.
-     */
     public String hash() {
         ByteArrayOutputStream content = new ByteArrayOutputStream();
         write(content);
@@ -396,7 +374,6 @@ public final class Design {
         }
     }
 
-    /** The wish itself if nothing has that name yet, else with the first number that is free. */
     public static String freeName(String wish, Predicate<String> taken) {
         String base = wish.isBlank() ? "Design" : clip(wish, MAX_NAME);
         String name = base;
@@ -407,7 +384,6 @@ public final class Design {
         return name;
     }
 
-    /** What a design is saved as: only {@code own}, the drawing it came from, may be replaced by it. */
     public static String saveName(String wish, String own, Predicate<String> taken) {
         return wish.equals(own) ? wish : freeName(wish, taken);
     }

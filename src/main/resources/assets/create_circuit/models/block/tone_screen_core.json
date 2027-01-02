@@ -1,0 +1,8 @@
+{
+  "parent": "create_circuit:block/circuit_screen_core",
+  "textures": {
+    "front": "create_circuit:block/tone_screen_front",
+    "particle": "create_circuit:block/tone_screen_side",
+    "back": "create_circuit:block/tone_screen_back"
+  }
+}

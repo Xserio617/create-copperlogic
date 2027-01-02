@@ -1,6 +1,5 @@
 package com.cem.create_circuit.logic;
 
-/** A part placed on a design. Mutable only through the editor; {@link #copy()} before sharing. */
 public final class Part {
 
     public static final byte[] NO_DATA = new byte[0];
@@ -9,13 +8,13 @@ public final class Part {
     public int x;
     public int y;
     public int rot;
-    /** Meaning depends on the type: clock rate, threshold, world side, bus channel... */
+
     public int param;
-    /** User visible name; names chip pins, probes and net tags. */
+
     public String label = "";
-    /** Extra configuration: link frequencies, program source. */
+
     public String text = "";
-    /** Memory image of ROMs and processors. */
+
     public byte[] data = NO_DATA;
 
     public Part(String type, int x, int y) {
@@ -67,7 +66,6 @@ public final class Part {
         return type.startsWith(Parts.CHIP_PREFIX);
     }
 
-    /** Reference of the packaged design this chip stands for. */
     public String chipRef() {
         return type.substring(Parts.CHIP_PREFIX.length());
     }

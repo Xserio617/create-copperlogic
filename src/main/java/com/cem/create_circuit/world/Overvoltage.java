@@ -15,10 +15,8 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** What too much voltage does to a block: sparks and smoke as a warning, then fire or an explosion. */
 public final class Overvoltage {
 
-    /** What the server allows. */
     public enum Damage { NONE, FIRE, EXPLOSION }
 
     private static final float BLAST = 2.5f;
@@ -26,7 +24,6 @@ public final class Overvoltage {
     private Overvoltage() {
     }
 
-    /** One tick on the wires; how many times the allowed voltage has destroyed the block, or 0. */
     static double strain(ServerLevel level, Electric device, Grid grid, int[] node) {
         double before = device.ports().strain(), now = 0, rated = device.ports().rated(), times = 0;
         for (int i = 0; i + 1 < node.length && Config.OVERVOLTAGE.get() != Damage.NONE; i += 2) {
@@ -57,10 +54,9 @@ public final class Overvoltage {
         }
     }
 
-    /** Takes the block away. Nothing is left of it. */
     static void destroy(ServerLevel level, BlockEntity be, double times) {
         if (be.isRemoved()) {
-            return; // the explosion of a neighbour was faster
+            return;
         }
         BlockPos pos = be.getBlockPos();
         Vec3 p = pos.getCenter();

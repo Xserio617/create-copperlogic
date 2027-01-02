@@ -1,38 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "create_circuit:diode"
+    },
+    "W": {
+      "item": "create_circuit:copper_wire"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "A": {
       "item": "create:andesite_alloy"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "item": "create_circuit:diode"
-    },
-    {
-      "item": "create_circuit:diode"
-    },
-    {
-      "item": "create_circuit:diode"
-    },
-    {
-      "item": "create_circuit:diode"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
     }
+  },
+  "pattern": [
+    "DWD",
+    "IAI",
+    "DWD"
   ],
-  "results": [
-    {
-      "id": "create_circuit:voltage_converter",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:voltage_converter",
+    "count": 1
+  },
+  "show_notification": false
 }

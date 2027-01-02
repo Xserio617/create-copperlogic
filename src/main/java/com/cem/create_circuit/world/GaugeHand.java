@@ -12,14 +12,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 
-/** One needle of a gauge: what it shows, where its scale ends, and where it stands. */
 public final class GaugeHand {
 
-    /** A block with needles. */
     public interface Holder {
         List<GaugeHand> hands();
 
-        /** Away from the block it is fixed to. */
         Direction front();
 
         default void configure(int hand, int source, int channel, int max) {
@@ -29,13 +26,11 @@ public final class GaugeHand {
             }
         }
 
-        /** Listens to a frequency from now on, written as "item|item". */
         default void listen(int hand, String frequency) {
             hands().get(hand).listen(frequency);
             changed();
         }
 
-        /** Reads all values again and tells the players when one is new. */
         default void measure() {
             boolean moved = false;
             for (GaugeHand h : hands()) {
@@ -61,7 +56,7 @@ public final class GaugeHand {
     private Source source;
     private int channel, max;
     private String frequency = "";
-    /** What it shows, or -1 when there is nothing to read. */
+
     private int value = -1;
     private CreateBridge.Receiver receiver;
     private float needle, before;
@@ -88,7 +83,6 @@ public final class GaugeHand {
         return frequency;
     }
 
-    /** The end of the scale, at least 1. */
     public int max() {
         return max;
     }
@@ -133,7 +127,6 @@ public final class GaugeHand {
         };
     }
 
-    /** What the block it is fixed to says about this, or -1. */
     int touch(Source what) {
         Direction front = ((Holder) owner).front();
         return Sensors.read(owner.getLevel(), owner.getBlockPos().relative(front.getOpposite()), front, what.sensor.ordinal());
@@ -146,7 +139,6 @@ public final class GaugeHand {
         }
     }
 
-    /** Where the needle stands, 0 to 1. */
     public float share() {
         return Mth.clamp(value / (float) max, 0, 1);
     }
@@ -164,7 +156,6 @@ public final class GaugeHand {
         return Mth.lerp(partialTick, before, needle);
     }
 
-    /** "45 %" or "128 RPM" */
     public String text() {
         return value < 0 ? "-" : value + source.unit;
     }

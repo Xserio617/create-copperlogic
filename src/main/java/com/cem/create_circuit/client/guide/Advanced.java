@@ -15,13 +15,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** The last topic of the handbook: everything of the editor, one by one. */
 final class Advanced {
 
     private Advanced() {
     }
 
-    /** What each chapter explains, in the order of the book. */
     static Map<String, List<Topic>> topics() {
         Map<String, List<Topic>> all = new LinkedHashMap<>();
         all.put("board", AdvancedBoard.topics());
@@ -29,6 +27,7 @@ final class Advanced {
         all.put("logic", AdvancedLogic.topics());
         all.put("memory", AdvancedMemory.topics());
         all.put("math", AdvancedMath.topics());
+        all.put("sixteen", AdvancedSixteen.topics());
         all.put("panel", AdvancedPanel.topics());
         all.put("analog", AdvancedAnalog.topics());
         all.put("world", AdvancedWorld.topics());
@@ -38,7 +37,7 @@ final class Advanced {
 
     static List<Chapter> chapters() {
         Map<String, Supplier<? extends Item>> icons = Map.of("board", Reg.COPPER_CLAD_PLATE, "wiring", Reg.CABLE_ITEM, "logic", Reg.PARTS_LOGIC,
-                "memory", () -> Items.CLOCK, "math", () -> Items.COMPARATOR, "panel", () -> Items.LEVER, "analog", Reg.RESISTOR_ITEM,
+                "memory", () -> Items.CLOCK, "math", () -> Items.COMPARATOR, "sixteen", Reg.PARTS_LOGIC, "panel", () -> Items.LEVER, "analog", Reg.RESISTOR_ITEM,
                 "world", () -> Items.REDSTONE, "computer", Reg.SCREEN_ITEM);
         List<Chapter> out = new ArrayList<>();
         topics().forEach((id, topics) -> {

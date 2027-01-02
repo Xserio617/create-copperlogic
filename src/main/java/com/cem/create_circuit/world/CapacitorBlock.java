@@ -17,10 +17,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 
-/** Takes current until it has the voltage it hangs on, and gives it back when that goes away. */
 public final class CapacitorBlock extends ElectricBlock.Lying {
 
-    /** What it stands, as printed on the large ones. */
     public static final double MAX_VOLTS = 450;
 
     public CapacitorBlock(Properties properties) {
@@ -42,11 +40,11 @@ public final class CapacitorBlock extends ElectricBlock.Lying {
 
     public static final class Entity extends Part implements Dial {
         private static final double OHMS = 0.1, TICK = 0.05;
-        /** In microfarads. */
+
         private static final int[] SIZES = {1000, 2200, 4700, 10_000, 22_000, 47_000, 100_000};
 
         private int size = 10_000;
-        /** Volts it is charged to; negative if the second terminal is plus. */
+
         private double charge;
         private int element;
 
@@ -81,7 +79,6 @@ public final class CapacitorBlock extends ElectricBlock.Lying {
             return number(SIZES[position] / 1000.0, SIZES[position] % 1000 == 0 ? 0 : 1) + " mF";
         }
 
-        /** A larger one has to be filled first: the energy stays the same, not the voltage. */
         @Override
         public void setDial(int position, int range) {
             int now = SIZES[Math.clamp(position, 0, SIZES.length - 1)];
@@ -105,10 +102,6 @@ public final class CapacitorBlock extends ElectricBlock.Lying {
             return MAX_VOLTS;
         }
 
-        /**
-         * A battery whose voltage follows the current. The part of its resistance that comes from its size makes it
-         * end up where the current of the whole tick takes it, so even a short circuit cannot make it swing over.
-         */
         @Override
         public void stamp(Grid grid, int[] node) {
             element = grid.capacitor(node[0], node[1], charge, OHMS + TICK / farads());

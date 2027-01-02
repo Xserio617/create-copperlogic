@@ -19,7 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.List;
 import java.util.Locale;
 
-/** Lets current through from its first terminal to the one with the ring. A Zener diode gives way backwards at a chosen voltage. */
 public final class DiodeBlock extends ElectricBlock.Lying {
 
     private final boolean zener;
@@ -45,13 +44,12 @@ public final class DiodeBlock extends ElectricBlock.Lying {
         return new Entity(pos, state);
     }
 
-    /** What it does right now, for the goggles. */
     public enum Work { IDLE, OPEN, BLOCKS, HALF, HOLDS }
 
     public static final class Entity extends Part implements Dial {
         public static final double DROP = 0.7;
         private static final double OHMS = 0.02;
-        /** So much heat it gives off for ever: about 25 A through a diode. */
+
         private static final double DIODE_WATTS = 30, ZENER_WATTS = 500;
         private static final int[] VOLTS = {3, 5, 6, 9, 12, 15, 18, 24, 30, 36, 48, 60, 72, 96, 120, 150, 180, 240};
 
@@ -67,7 +65,6 @@ public final class DiodeBlock extends ElectricBlock.Lying {
             return ((DiodeBlock) getBlockState().getBlock()).zener;
         }
 
-        /** Volts at which a Zener diode gives way. */
         public int zenerVolts() {
             return volts;
         }
@@ -114,7 +111,7 @@ public final class DiodeBlock extends ElectricBlock.Lying {
 
         @Override
         public double maxVolts(int terminal) {
-            // more heat than it stands counts like as much more voltage
+
             return hot() ? Math.abs(ports().volts()) * maxWatts() / ports().watts() : PowerMath.RECTIFIER_VOLTAGE;
         }
 

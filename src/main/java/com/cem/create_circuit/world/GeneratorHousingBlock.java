@@ -25,10 +25,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * One piece of the ring around a {@link RingGeneratorBlock large generator}: iron, windings and a steel
- * shell. It turns the right way by itself once a rotor finds it, and carries the terminals of that generator.
- */
 public final class GeneratorHousingBlock extends ElectricBlock implements IWrenchable {
 
     public enum Shape implements StringRepresentable {
@@ -42,7 +38,7 @@ public final class GeneratorHousingBlock extends ElectricBlock implements IWrenc
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
-    /** Quarter turns clockwise, seen from the front: an edge starts at the top, a corner at the top right. */
+
     public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 3);
 
     public GeneratorHousingBlock(Properties properties) {
@@ -66,7 +62,6 @@ public final class GeneratorHousingBlock extends ElectricBlock implements IWrenc
         return quarter ? state.cycle(AXIS) : state;
     }
 
-    /** The rotor decides once it belongs to one. */
     @Override
     public BlockState getRotatedBlockState(BlockState state, Direction side) {
         return state.getValue(SHAPE) == Shape.LOOSE && side.getAxis().isVertical() ? state.cycle(AXIS) : state;
@@ -78,21 +73,19 @@ public final class GeneratorHousingBlock extends ElectricBlock implements IWrenc
     }
 
     public static final class Entity extends Base {
-        /** Where the rotor is, relative to this block. */
+
         private BlockPos rotor;
 
         public Entity(BlockPos pos, BlockState state) {
             super(Reg.HOUSING_ENTITY.get(), pos, state);
         }
 
-        /** The rotor this block belongs to, or null. */
         public RingGeneratorBlock.Entity generator() {
             return rotor != null && level != null && level.isLoaded(worldPosition.offset(rotor))
                     && level.getBlockEntity(worldPosition.offset(rotor)) instanceof RingGeneratorBlock.Entity g
                     && !g.isRemoved() && g.surrounds(worldPosition) ? g : null;
         }
 
-        /** A rotor asks for this block; one that already belongs to another says no. */
         boolean join(RingGeneratorBlock.Entity by, Direction.Axis axis, int right, int up, int radius) {
             RingGeneratorBlock.Entity now = generator();
             if (now != null && now != by) {
@@ -126,7 +119,6 @@ public final class GeneratorHousingBlock extends ElectricBlock implements IWrenc
             return g != null && g.complete() ? g : null;
         }
 
-        /** Corners have no room for terminals. */
         @Override
         public boolean takesWires() {
             return getBlockState().getValue(SHAPE) != Shape.CORNER;

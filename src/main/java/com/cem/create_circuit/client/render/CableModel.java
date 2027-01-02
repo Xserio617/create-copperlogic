@@ -29,7 +29,6 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Draws a ribbon cable along its {@link CablePath}. */
 public final class CableModel extends BakedModelWrapper<BakedModel> {
 
     private static final ModelProperty<List<CablePath.Box>> PATH = new ModelProperty<>();
@@ -91,7 +90,7 @@ public final class CableModel extends BakedModelWrapper<BakedModel> {
         } else {
             uv = new float[]{0, 0, Math.min(w, 16), Math.min(h, 16)};
         }
-        // the red edge stays on one side when the ribbon goes around a corner
+
         if (!box.plug() && (box.strands() == across ? face != Direction.UP : face == Direction.NORTH || face == Direction.EAST)) {
             float u = uv[0];
             uv[0] = uv[2];

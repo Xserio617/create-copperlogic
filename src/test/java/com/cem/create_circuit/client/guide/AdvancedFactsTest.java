@@ -243,6 +243,15 @@ final class AdvancedFactsTest {
         rule("threshold", r -> of(bit(r[0] < 25)));
         rows("hysteresis", "0", "0", "1", "1", "1", "0", "0");
         rows("hysteresis", "0 0", "1 0", "0 0", "1 1", "0 1", "0 0");
+        // 16 bits; the dials of the practice boards count in 256s
+        rule("sixteen", r -> of(r[0] + r[1]));
+        rule("merge16", r -> of(r[0] + 256 * r[1]));
+        rows("reg16", "1000", "2000", "3000");
+        rule("add16", r -> of(256 * (r[0] + r[1]) + r[2] & 65535, 256 * (r[0] + r[1]) + r[2] >> 16));
+        rows("alu16", "6144 0 0", "2048 0 0", "63488 1 0", "0 0 1", "2 0 0");
+        rule("cmp16", r -> of(bit(r[0] < r[1]), bit(r[0] == r[1]), bit(r[0] > r[1])));
+        rule("mux16", r -> of(r[0] == 0 ? 4096 : 8192));
+        rule("rom16", r -> of(r[0] / 16 * 1000));
         // panel
         rows("clock", "0", "1", "1", "0", "1");
         rows("clock", "1 1", "1 0", "0 0");
@@ -848,8 +857,8 @@ final class AdvancedFactsTest {
      * These never change, and their texts say so: constants, closed rings, an LED the wrong way round, traces that end
      * nowhere, and OUT2, which the practice program does not write. FULL needs 16 numbers and has its own test.
      */
-    private static final Set<String> STILL = Set.of("const1/0 Y", "const8/0 Y", "battery/0 Y", "battery/1 #3", "ground/1 #3", "diode_led/1 Z",
-            "board_layers/0 #2", "board_open/0 Y", "mcu/0 OUT2", "mcu/0 STB", "stack8/0 FULL");
+    private static final Set<String> STILL = Set.of("const1/0 Y", "const8/0 Y", "const16/0 Y", "counter16/0 CO", "split16/0 LO", "battery/0 Y", "battery/1 #3", "ground/1 #3", "diode_led/1 Z",
+            "board_layers/0 #2", "board_open/0 Y", "mcu/0 OUT2", "mcu/0 STB", "mcu16/0 OUT2", "mcu16/0 STB", "stack8/0 FULL");
 
     @Test
     void layersViasChipsAndTheEdge() {
@@ -927,13 +936,13 @@ final class AdvancedFactsTest {
 
     private static boolean shows(Sim.Cell c) {
         return c.type().equals("diode_led") || Parts.get(c.type()) != null && !Parts.get(c.type()).ports().isEmpty()
-                && Set.of("led", "probe", "hex", "buzzer", "terminal", "pixels", "rs_out", "rs_aout", "link_out", "link_aout", "speed_out", "bus_out").contains(c.type());
+                && Set.of("led", "probe", "probe16", "hex", "buzzer", "terminal", "pixels", "picture16", "rs_out", "rs_aout", "link_out", "link_aout", "speed_out", "bus_out").contains(c.type());
     }
 
     private static String view(Sim s, Sim.Cell c) {
         return switch (c.type()) {
             case "diode_led" -> "" + (s.look(c) > 0);
-            case "terminal", "pixels" -> Arrays.toString(c.memory());
+            case "terminal", "pixels", "picture16" -> Arrays.toString(c.memory());
             default -> "" + c.in(0);
         };
     }

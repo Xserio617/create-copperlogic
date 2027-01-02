@@ -7,13 +7,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** How the block states of the electric machines turn their models, for the ends of the wires. */
 final class MachineTurn {
 
     private MachineTurn() {
     }
 
-    /** Quarter turns around x first, then around y, as in a block state file. */
     static Vec3 turn(Vec3 p, int x, int y) {
         for (int i = 0; i < (x / 90 & 3); i++) {
             p = new Vec3(p.x, p.z, 1 - p.y);
@@ -33,7 +31,6 @@ final class MachineTurn {
         return turn(p, facing == Direction.DOWN ? 180 : 0, y);
     }
 
-    /** Whether the terminals of a Deployer are at the top or bottom of it. */
     static boolean upright(BlockState state) {
         Direction facing = state.getValue(DirectionalKineticBlock.FACING);
         return facing.getAxis().isHorizontal() && state.getValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE) == (facing.getAxis() == Direction.Axis.X);

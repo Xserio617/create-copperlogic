@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 
-/** Renders up to 8 vertical circuit cards inserted in a rack, with front-edge status LEDs. */
 public final class RackRenderer implements BlockEntityRenderer<RackBlock.Entity> {
 
     public RackRenderer(BlockEntityRendererProvider.Context context) {
@@ -50,7 +49,6 @@ public final class RackRenderer implements BlockEntityRenderer<RackBlock.Entity>
             float cx = -halfArea + (s + 0.5f) * slotW;
             PartModels.block("rack_card", vc, pose, cx, packedLight, 0);
 
-            // Status LED near top of front edge
             boolean ready = be.ready(s);
             BoardRunner.Status st = be.status(s);
             int ledColor;

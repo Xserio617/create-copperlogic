@@ -3,22 +3,19 @@ package com.cem.create_circuit.logic;
 import java.util.Arrays;
 import java.util.Set;
 
-/** What can be changed on a finished board: programs and settings, but no copper and nothing that is soldered in. */
 public final class Tuning {
 
     private static final Set<String> TYPES = Set.of("clock", "delay", "pulse", "button", "rs_in", "rs_out", "rs_ain", "rs_aout",
             "speed_out", "sensor", "bus_in", "bus_out", "data_in", "msg_in", "msg_out", "code_in", "code_out", "threshold", "hysteresis",
-            "const1", "const8", "dial", "buzzer", "link_in", "link_out", "link_aout", "mcu", "rom");
+            "const1", "const8", "const16", "dial", "buzzer", "link_in", "link_out", "link_aout", "mcu", "mcu16", "rom", "rom16");
 
     private Tuning() {
     }
 
-    /** Lamps, batteries, resistors and the like are real parts; another value is another part. */
     public static boolean can(String type) {
         return TYPES.contains(type);
     }
 
-    /** The board with the settings of {@code wanted}, or null if that is not a drawing of the same board. */
     public static Design apply(Design board, Design wanted) {
         if (board.parts.size() != wanted.parts.size()) {
             return null;
@@ -38,16 +35,15 @@ public final class Tuning {
             }
         }
         if (!same) {
-            out.rules = new byte[0]; // the sentences no longer tell what it does
+            out.rules = new byte[0];
         }
         return out;
     }
 
-    /** The processor that draws on this screen part, or the first one on the board; -1 without one. */
     public static int program(Design board, Netlist netlist, int screen) {
         int first = -1;
         for (int i = 0; i < board.parts.size(); i++) {
-            if (!board.parts.get(i).type.equals("mcu")) {
+            if (!Parts.isMcu(board.parts.get(i).type)) {
                 continue;
             }
             if (first < 0) {

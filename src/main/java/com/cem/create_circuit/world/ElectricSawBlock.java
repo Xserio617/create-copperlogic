@@ -19,11 +19,10 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Create's Saw on wires: three items at once and trees three times as fast, for the cube of the stress. */
 public final class ElectricSawBlock extends SawBlock {
 
     public static final int BATCH = 3;
-    /** Create's Saw needs 4 for each RPM. */
+
     public static final double STRESS = 4 * 4 * 4;
 
     public ElectricSawBlock(Properties properties) {
@@ -53,9 +52,9 @@ public final class ElectricSawBlock extends SawBlock {
     }
 
     public static final class Entity extends SawBlockEntity implements ElectricMachine {
-        /** Made in {@link #addBehaviours}, which the constructor above this one calls. */
+
         private ElectricDrive drive;
-        /** Items under the blade; with fewer than three it works faster instead. */
+
         private int batch = BATCH;
 
         public Entity(BlockPos pos, BlockState state) {
@@ -76,7 +75,7 @@ public final class ElectricSawBlock extends SawBlock {
             drive = new ElectricDrive(this, STRESS);
             drive.addTo(behaviours, new DriveSlot(8, (state, side) -> {
                 Vec3 out = Vec3.atLowerCornerOf(side.getNormal()).scale(0.5).add(0.5, 0.5, 0.5);
-                // beside the blade if it looks sideways, else across from the terminals
+
                 return isHorizontal(state) ? side.getAxis().isHorizontal() && side.getAxis() != state.getValue(FACING).getAxis()
                         : MachineTurn.saw(new Vec3(0.5, 0.5, 1), state).distanceToSqr(out) < 0.01;
             }));

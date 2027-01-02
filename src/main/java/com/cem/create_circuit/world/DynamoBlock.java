@@ -21,16 +21,8 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.List;
 
-/**
- * Turns rotation into FE, so circuits can be powered with Create alone. Any other FE source works
- * just as well: TFMG cables, Power Grid device connectors, New Age, Crafts & Additions, Mekanism.
- */
 public final class DynamoBlock extends HorizontalKineticBlock implements IBE<DynamoBlock.Entity> {
 
-    /**
-     * Stress per RPM: as much for one FE as the generator, which makes RPM / 4. The electric motors of New Age and Crafts & Additions make
-     * 34 SU from one FE, so anything below that would be a source of free energy.
-     */
     public static final double IMPACT = PowerMath.GENERATOR_SU / 4;
 
     public DynamoBlock(Properties properties) {
@@ -90,7 +82,6 @@ public final class DynamoBlock extends HorizontalKineticBlock implements IBE<Dyn
             return buffer;
         }
 
-        /** FE per tick at the current speed: 16 at 64 RPM, 64 at 256 RPM. */
         public int output() {
             return isOverStressed() ? 0 : (int) (Math.abs(getSpeed()) / 4);
         }

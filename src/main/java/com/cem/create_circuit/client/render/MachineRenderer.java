@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-/** The turning shaft of a generator, motor or dynamo, and the wires on it. */
 public final class MachineRenderer<T extends KineticBlockEntity> extends KineticBlockEntityRenderer<T> {
 
     public MachineRenderer(BlockEntityRendererProvider.Context context) {
@@ -22,7 +21,7 @@ public final class MachineRenderer<T extends KineticBlockEntity> extends Kinetic
 
     @Override
     protected void renderSafe(T be, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        // Create's own version draws nothing while Flywheel is on and expects a visual instead
+
         BlockState shaft = getRenderedBlockState(be);
         renderRotatingBuffer(be, getRotatedModel(be, shaft), pose, buffers.getBuffer(getRenderType(be, shaft)), light);
         if (be instanceof Electric) {

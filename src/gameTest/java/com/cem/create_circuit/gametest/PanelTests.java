@@ -10,7 +10,11 @@ import com.cem.create_circuit.world.DashboardGaugeBlock;
 import com.cem.create_circuit.world.GaugePanelBlock;
 import com.cem.create_circuit.world.ModuleBlock;
 import com.cem.create_circuit.world.ScreenBlock;
+import com.cem.create_circuit.world.Pictures;
 import com.cem.create_circuit.world.PowerGrids;
+import com.cem.create_circuit.world.Print;
+import com.cem.create_circuit.world.PrintEntity;
+import com.cem.create_circuit.world.PrinterBlock;
 import com.cem.create_circuit.world.WireKind;
 import com.cem.create_circuit.world.DashboardGaugeBlock.Source;
 import com.cem.create_circuit.world.SpeakerBlock;
@@ -374,6 +378,95 @@ public final class PanelTests {
             speaker.configure(6, 5, 1);
             eq(t, 3, speaker.played(), "a new instrument is heard at once");
             t.succeed();
+        });
+    }
+
+    /** Stripes of our own, as the client would send them. */
+    public static byte[] stripes(int w, int h) {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        int[] colors = {0xB8643A, 0xE8C46A, 0x2F7F79, 0xF2EBD8};
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                boolean corner = x < w / 6 && y < h / 6;
+                image.setRGB(x, y, corner ? 0xD02020 : colors[(x + y) / 40 % colors.length]);
+            }
+        }
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try {
+            javax.imageio.ImageIO.write(image, "jpeg", out);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return out.toByteArray();
+    }
+
+    private static String print(PrinterBlock.Entity printer, byte[] picture, int scale) {
+        try {
+            return printer.print(picture, scale);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** It needs power and one sheet for every size, and the picture comes out in front. */
+    @GameTest(template = ROOM, timeoutTicks = 260)
+    public static void printerPrints(GameTestHelper t) {
+        BlockPos at = new BlockPos(3, 2, 4);
+        for (int z = 1; z <= 4; z++) {
+            t.setBlock(new BlockPos(3, 1, z), Blocks.STONE);
+        }
+        t.setBlock(at, Reg.PRINTER.get());
+        PrinterBlock.Entity printer = t.getBlockEntity(at);
+        byte[] picture = stripes(600, 300);
+        eq(t, "no_power", print(printer, picture, 1), "without wires");
+        BatteryBankBlock.Entity battery = battery(t, new BlockPos(6, 2, 6));
+        PowerGrids.connect(battery, 0, printer, 0, WireKind.CORD);
+        t.runAtTickTime(10, () -> {
+            check(t, printer.powered(), "it has power");
+            eq(t, "no_paper", print(printer, picture, 1), "without paper");
+            eq(t, 64, printer.feed(70), "a full tray");
+            eq(t, "bad_picture", print(printer, new byte[]{1, 2, 3}, 1), "no picture at all");
+            eq(t, "bad_picture", print(printer, stripes(1000, 10), 1), "a picture that is too large");
+            eq(t, "started", print(printer, picture, 2), "4x2");
+            eq(t, 62, printer.paper(), "two sheets are gone");
+            eq(t, "busy", print(printer, picture, 1), "one after the other");
+        });
+        t.runAtTickTime(100, () -> check(t, printer.busy(), "two sheets take longer than one"));
+        t.runAtTickTime(150, () -> {
+            check(t, !printer.busy(), "done");
+            var out = t.getEntities(net.minecraft.world.entity.EntityType.ITEM).stream().map(e -> e.getItem().get(Reg.PRINTED.get())).filter(java.util.Objects::nonNull).toList();
+            eq(t, 1, out.size(), "pictures that came out");
+            eq(t, "4x2", out.getFirst().width() + "x" + out.getFirst().height(), "size");
+            check(t, java.util.Arrays.equals(picture, Pictures.bytes(t.getLevel().getServer(), out.getFirst().id())), "the world keeps the picture");
+            t.succeed();
+        });
+    }
+
+    /** It hangs on a wall that is large enough, survives saving, and falls with the wall. */
+    @GameTest(template = ROOM, timeoutTicks = 260)
+    public static void printHangsOnTheWall(GameTestHelper t) {
+        for (int x = 1; x <= 4; x++) {
+            for (int y = 2; y <= 3; y++) {
+                t.setBlock(new BlockPos(x, y, 6), Blocks.STONE);
+            }
+        }
+        Print print = new Print("0".repeat(64), 4, 2);
+        for (int x = 1; x <= 4; x++) {
+            check(t, PrintEntity.hang(t.getLevel(), t.absolutePos(new BlockPos(x, 2, 5)), Direction.NORTH, print) != null, "room when column " + x + " is clicked");
+        }
+        check(t, PrintEntity.hang(t.getLevel(), t.absolutePos(new BlockPos(2, 2, 5)), Direction.NORTH, new Print("", 6, 3)) == null, "no room for 6x3");
+        PrintEntity e = PrintEntity.hang(t.getLevel(), t.absolutePos(new BlockPos(2, 2, 5)), Direction.NORTH, print);
+        t.getLevel().addFreshEntity(e);
+        check(t, PrintEntity.hang(t.getLevel(), t.absolutePos(new BlockPos(2, 2, 5)), Direction.NORTH, print) == null, "two do not hang in one place");
+        net.minecraft.nbt.CompoundTag tag = e.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        PrintEntity again = new PrintEntity(Reg.PRINT_ENTITY.get(), t.getLevel());
+        again.load(tag);
+        eq(t, e.print(), again.print(), "picture after loading");
+        eq(t, e.getBoundingBox(), again.getBoundingBox(), "place after loading");
+        t.setBlock(new BlockPos(1, 3, 6), Blocks.AIR);
+        t.succeedWhen(() -> {
+            check(t, e.isRemoved(), "it falls with one block of the wall");
+            check(t, t.getEntities(net.minecraft.world.entity.EntityType.ITEM).stream().anyMatch(i -> print.equals(i.getItem().get(Reg.PRINTED.get()))), "as the same item");
         });
     }
 }

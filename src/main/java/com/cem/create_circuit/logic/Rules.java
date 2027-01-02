@@ -11,20 +11,12 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * "If the store falls below 20 %, give redstone until 90 %": sentences that become a real circuit.
- *
- * <p>Rules that drive the same redstone side or lamp are joined with "or". For a speed controller the
- * upper rule wins.
- */
 public final class Rules {
 
-    /** Order is stored in designs; only append. */
     public enum When {
         FILL(0, 100), COUNT(7, 255), FLUID(1, 100), ENERGY(2, 100), SPEED(3, 255), LIGHT(8, 15),
         REDSTONE(-1, 0), BUTTON(-1, 0), TIME(-1, 3600), WIRELESS(-1, 0);
 
-        /** Mode of the sensor part, or -1 when no sensor is needed. */
         public final int mode;
         public final int max;
 
@@ -41,22 +33,13 @@ public final class Rules {
             return this == FILL || this == FLUID || this == ENERGY;
         }
 
-        /** True for things that happen in a moment and need a result with a duration. */
         public boolean moment() {
             return this == BUTTON || this == TIME;
         }
     }
 
-    /** Order is stored in designs; only append. */
     public enum Then { REDSTONE, WIRELESS, SPEED, LAMP }
 
-    /**
-     * @param side    side of the board, as in the parts that touch the world
-     * @param above   measured: at least {@code value}, otherwise below it; signals: on, otherwise off
-     * @param value   limit, or seconds for {@link When#TIME}
-     * @param release measured: the value that ends the condition; the same as {@code value} for "right away"
-     * @param link    the two items of a wireless signal
-     */
     public record Condition(When when, int side, boolean above, int value, int release, String link) {
 
         public Condition {
@@ -67,7 +50,6 @@ public final class Rules {
         }
     }
 
-    /** @param value speed in RPM, or the colour of the lamp */
     public record Result(Then then, int side, int value, String link) {
 
         public Result {
@@ -77,7 +59,6 @@ public final class Rules {
         }
     }
 
-    /** @param hold seconds the result lasts after the conditions come true; 0 for as long as they are true */
     public record Rule(boolean any, List<Condition> conditions, Result result, int hold) {
 
         public Rule {
@@ -86,13 +67,6 @@ public final class Rules {
         }
     }
 
-    /**
-     * A finished circuit and where its rules can be read back.
-     *
-     * @param values part whose output is the measured value or signal, for every condition of every rule
-     * @param truths part whose output says whether the condition holds
-     * @param active part whose output says whether the rule is working
-     */
     public record Plan(Design design, int[][] values, int[][] truths, int[] active) {
     }
 
@@ -105,7 +79,7 @@ public final class Rules {
     private Rules() {
     }
 
-    // storage
+    // ##storage
 
     public static byte[] toBytes(List<Rule> rules) {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -135,7 +109,6 @@ public final class Rules {
         return buffer.toByteArray();
     }
 
-    /** The rules of a design; empty when it has none or they cannot be read. */
     public static List<Rule> of(Design design) {
         if (design == null || design.rules.length == 0) {
             return List.of();
@@ -168,9 +141,8 @@ public final class Rules {
         }
     }
 
-    // circuit
+    // ##circuit
 
-    /** A part before it has a place. */
     private static final class Node {
         final String type;
         final int param;
@@ -199,7 +171,6 @@ public final class Rules {
     private static final class Graph {
         final List<Node> nodes = new ArrayList<>();
 
-        /** Inputs are pairs of a port name and the part that feeds it. Equal parts are only built once. */
         Node add(String type, int param, String text, Object... inputs) {
             Node n = new Node(type, param, text);
             for (int i = 0; i < inputs.length; i += 2) {
@@ -231,7 +202,7 @@ public final class Rules {
             case REDSTONE -> g.add("rs_in", c.side, "");
             case WIRELESS -> g.add("link_in", 0, c.link);
             case BUTTON -> g.add("button", 10, "");
-            // a clock counts half periods
+
             case TIME -> g.add("clock", c.value * 10, "", "EN", g.add("const1", 1, ""));
             default -> g.add("sensor", c.side | c.when.mode << 3, "");
         };
@@ -250,7 +221,6 @@ public final class Rules {
         };
     }
 
-    /** Draws the circuit; the rules are stored in the design. */
     public static Plan plan(String name, List<Rule> rules) {
         if (rules.isEmpty() || rules.size() > MAX_RULES) {
             throw new IllegalArgumentException("rules: " + rules.size());
@@ -318,7 +288,7 @@ public final class Rules {
         return Arrays.stream(nodes).map(row -> Arrays.stream(row).mapToInt(index::get).toArray()).toArray(int[][]::new);
     }
 
-    // drawing
+    // ##drawing
 
     private static Design draw(String name, List<Node> nodes, Map<Node, Integer> index) {
         int last = 0;
@@ -335,12 +305,12 @@ public final class Rules {
             }
         }
         for (Node n : nodes) {
-            // constants stand right in front of what they feed
+
             if (n.type.startsWith("const")) {
                 n.column = nodes.stream().filter(o -> o.from.contains(n)).mapToInt(o -> o.column - 1).min().orElse(0);
             }
         }
-        // the clock's constant needs a column of its own
+
         if (nodes.stream().anyMatch(n -> n.column < 0)) {
             nodes.forEach(n -> n.column++);
             last++;
@@ -366,14 +336,13 @@ public final class Rules {
                     }
                     return d.design;
                 } catch (IllegalStateException e) {
-                    problem = e; // no way through: more room on the next try
+                    problem = e;
                 }
             }
         }
         throw problem != null ? problem : new IllegalStateException("rules do not fit on a board");
     }
 
-    /** Columns from left to right, every part as close as possible to the height of what feeds it. */
     private static boolean place(List<Node> nodes, int columns, int gap, int width, int height) {
         int[] widths = new int[columns];
         for (Node n : nodes) {
@@ -424,14 +393,8 @@ public final class Rules {
         return true;
     }
 
-    // ready-made rules
+    // ##ready-made-rules
 
-    /**
-     * A finished answer to a common wish.
-     *
-     * @param rules   empty when the wish needs a circuit that rules cannot describe
-     * @param example the circuit in {@link Examples} for that case
-     */
     public record Template(String id, List<Rule> rules, String example) {
     }
 
@@ -455,12 +418,10 @@ public final class Rules {
         return new Template(id, List.of(new Rule(false, List.of(condition), result, hold)), "");
     }
 
-    /** What a player starts with after "add a rule". */
     public static Rule fresh() {
         return TEMPLATES.getFirst().rules.getFirst();
     }
 
-    /** What a condition starts with when its kind is chosen. */
     public static Condition fresh(When when) {
         return switch (when) {
             case FILL, FLUID, ENERGY -> new Condition(when, ANY, false, 20, 90, "");
@@ -474,10 +435,6 @@ public final class Rules {
         };
     }
 
-    /**
-     * True when a rule listens on a side where the card itself gives redstone; the signal could then
-     * hold itself on.
-     */
     public static boolean feedsItself(List<Rule> rules) {
         for (Rule r : rules) {
             for (Condition c : r.conditions) {

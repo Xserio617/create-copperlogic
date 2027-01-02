@@ -1,0 +1,78 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:glass_blocks/colorless"
+  },
+  "loops": 1,
+  "transitional_item": {
+    "id": "create_circuit:incomplete_picture_tube"
+  },
+  "results": [
+    {
+      "id": "create_circuit:picture_tube"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_picture_tube"
+        },
+        {
+          "item": "create_circuit:phosphor_powder"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_picture_tube"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_picture_tube"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_picture_tube"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_picture_tube"
+        },
+        {
+          "item": "create_circuit:enameled_wire"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_picture_tube"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_circuit:incomplete_picture_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_circuit:incomplete_picture_tube"
+        }
+      ]
+    }
+  ]
+}

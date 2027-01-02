@@ -1,29 +1,24 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
       "item": "minecraft:clay_ball"
     },
-    {
-      "item": "minecraft:clay_ball"
+    "W": {
+      "item": "create_circuit:copper_wire"
     },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
+    "K": {
       "item": "minecraft:charcoal"
-    },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
-      "item": "create_circuit:copper_wire"
     }
+  },
+  "pattern": [
+    "CCC",
+    "WKW"
   ],
-  "results": [
-    {
-      "id": "create_circuit:resistor",
-      "count": 2
-    }
-  ]
+  "result": {
+    "id": "create_circuit:resistor",
+    "count": 2
+  },
+  "show_notification": false
 }

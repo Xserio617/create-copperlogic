@@ -3,7 +3,6 @@ package com.cem.create_circuit.logic.wrench;
 import java.util.List;
 import java.util.Set;
 
-/** The tree the parser builds and the code generator walks. */
 final class Node {
 
     private Node() {
@@ -18,7 +17,6 @@ final class Node {
     record Var(String name, int line) implements Expr {
     }
 
-    /** A value from outside: input0, input1, key, random, volts, battery or watts. */
     record Source(String name) implements Expr {
     }
 
@@ -28,19 +26,15 @@ final class Node {
     record Not(Expr a) implements Expr {
     }
 
-    /** One place of a list or a table. */
     record Index(String name, Expr at, int line) implements Expr {
     }
 
-    /** The oldest number that came along the cable, or how many wait. */
     record Line(int channel, boolean count) implements Expr {
     }
 
-    /** What a defined command returns. */
     record Result(Call call) implements Expr {
     }
 
-    /** One piece of a print: text, a number, a letter code or the end of the line. */
     record Item(String text, Expr value, boolean letter) {
     }
 
@@ -54,7 +48,6 @@ final class Node {
     record Assign(String name, Expr value) implements Body {
     }
 
-    /** Stores a value in one place of a list. */
     record Put(String name, Expr at, Expr value) implements Body {
     }
 
@@ -67,14 +60,12 @@ final class Node {
     record If(Expr condition, List<Stmt> yes, List<Stmt> no) implements Body {
     }
 
-    /** {@code forever} is a while whose condition is 1. */
     record While(Expr condition, List<Stmt> body) implements Body {
     }
 
     record Repeat(Expr count, List<Stmt> body) implements Body {
     }
 
-    /** Counts from one value to another, both included; {@code step} is null for 1. */
     record For(String name, Expr from, Expr to, Expr step, boolean down, List<Stmt> body) implements Body {
     }
 
@@ -84,7 +75,6 @@ final class Node {
     record Wait(Expr count, boolean seconds) implements Body {
     }
 
-    /** Switches the electric machines next to the board. */
     record Power(boolean on) implements Body {
     }
 
@@ -94,31 +84,24 @@ final class Node {
     record Call(String name, List<Expr> args, int line) implements Body {
     }
 
-    /** Sends a number to the other boards on the cable. */
     record Send(int channel, Expr value) implements Body {
     }
 
-    /** Sets the place that distance, left, right, above and below are about. */
     record Go(int x, int y, int z) implements Body {
     }
 
-    /** {@code value} is null when the command only ends early. */
     record Return(Expr value) implements Body {
     }
 
-    /** {@code big} names those of {@code takes} that are big numbers. */
     record Define(String name, List<String> takes, Set<String> big, int line, List<Stmt> body) {
     }
 
-    /** Room for {@code size} values that can change. */
     record Room(String name, int size, int line) {
     }
 
-    /** A name for numbers up to 65535. */
     record Big(String name, int line) {
     }
 
-    /** Fixed values, kept beside the program instead of in RAM. */
     record Table(String name, List<Integer> values, int line) {
     }
 
@@ -126,7 +109,6 @@ final class Node {
                    List<Library.Import> imports) {
     }
 
-    /** {@code message} is {@code key:detail}; the key is a translation suffix. */
     static final class Problem extends RuntimeException {
         final int line;
 

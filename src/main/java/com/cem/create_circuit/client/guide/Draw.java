@@ -2,7 +2,6 @@ package com.cem.create_circuit.client.guide;
 
 import java.util.function.DoubleUnaryOperator;
 
-/** Pictures the chapters about single parts have in common, so that all of them look alike. */
 final class Draw {
 
     private static final int EDGE = 0xFF121412, FACE = 0xFF3C423E, LIGHT = 0xFF56605A;
@@ -10,14 +9,6 @@ final class Draw {
     private Draw() {
     }
 
-    /**
-     * A part with a wire at every pin, its name beside the pin inside and the value at the outer end. A wire glows if
-     * its value is not 0.
-     *
-     * @param pic    picture in the middle, or null; {@code name} stands below it, or in the middle
-     * @param in     names of the pins on the left, separated by spaces, from top to bottom; {@code out} on the right
-     * @param values what the pins carry, first the left ones; a missing or negative one is not written
-     */
     static void block(Stage s, String name, String pic, double x, double y, double w, double h, String in, String out, int... values) {
         String[] left = in.isEmpty() ? new String[0] : in.split(" "), right = out.isEmpty() ? new String[0] : out.split(" ");
         for (int i = 0; i < left.length + right.length; i++) {
@@ -35,7 +26,7 @@ final class Draw {
         s.box(x - w / 2, y - h / 2, w, h, EDGE);
         s.box(x - w / 2 + 1, y - h / 2 + 1, w - 2, h - 2, FACE);
         s.box(x - w / 2 + 1, y - h / 2 + 1, w - 2, 1, LIGHT);
-        double from = x - w / 2 + 2, to = x + w / 2 - 2; // what the pins beside the name leave free
+        double from = x - w / 2 + 2, to = x + w / 2 - 2;
         for (int i = 0; i < left.length + right.length; i++) {
             boolean first = i < left.length;
             int n = first ? left.length : right.length, k = first ? i : i - left.length;
@@ -53,12 +44,11 @@ final class Draw {
         }
         if (name != null) {
             double half = s.font.width(name) * 0.75 / 2;
-            boolean fits = pic != null || to - from >= 2 * half; // else it goes above the pins
+            boolean fits = pic != null || to - from >= 2 * half;
             s.text(name, pic == null && fits ? Math.clamp(x, from + half, to - half) : x, pic != null ? y + 10 : fits ? y : y - h / 2 + 7, Stage.TEXT, 0.7);
         }
     }
 
-    /** Eight lights for the bits of a number, 128 on the left and 1 on the right, with their worth below. */
     static void bits(Stage s, int value, double x, double y) {
         for (int i = 0; i < 8; i++) {
             int bit = 7 - i;
@@ -71,13 +61,8 @@ final class Draw {
         }
     }
 
-    /**
-     * One line of a timing diagram that runs to the left; now is at its right end.
-     *
-     * @param level from 0 to 1 at a time in seconds, which may be negative
-     */
     static void wave(Stage s, String name, double y, DoubleUnaryOperator level) {
-        double x0 = 34, x1 = 146, h = 12, per = 28; // pixels in a second
+        double x0 = 34, x1 = 146, h = 12, per = 28;
         s.line(name, 4, y, Stage.TEXT, 0.7);
         s.box(x0, y + h / 2, x1 - x0, 0.5, Stage.DIM);
         double before = level.applyAsDouble(s.t - (x1 - x0) / per);

@@ -25,11 +25,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Sends typed characters to every keyboard part on its network. */
 public final class KeyboardBlock extends HorizontalDirectionalBlock implements BusNetwork.Conductor, Turnable.Lying {
 
     public static final MapCodec<KeyboardBlock> CODEC = simpleCodec(KeyboardBlock::new);
-    /** Screens farther away are not looked at. */
+
     private static final double SIGHT = 24;
     private static final VoxelShape[][] SHAPES = Pose.shapes(0, 0, 1, 16, 9, 15);
 
@@ -98,7 +97,6 @@ public final class KeyboardBlock extends HorizontalDirectionalBlock implements B
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** The nearest Screen on the network whose picture the player can see from here, or null. */
     public static BlockPos screenFor(Player player, BlockPos pos) {
         Level level = player.level();
         Vec3 eye = player.getEyePosition();
@@ -108,7 +106,7 @@ public final class KeyboardBlock extends HorizontalDirectionalBlock implements B
             Vec3 middle = e.middle();
             Vec3 front = Vec3.atLowerCornerOf(e.getBlockState().getValue(ScreenBlock.FACING).getNormal());
             double far = eye.distanceToSqr(middle);
-            // seen from the side there is no picture to read
+
             if (far < nearest && eye.subtract(middle).normalize().dot(front) > 0.2
                     && level.clip(new ClipContext(eye, middle.add(front.scale(0.05)), ClipContext.Block.VISUAL,
                             ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {

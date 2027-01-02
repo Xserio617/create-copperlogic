@@ -1,32 +1,28 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create_circuit:wire_connector"
+    },
+    "W": {
       "item": "create_circuit:winding"
     },
-    {
-      "item": "create_circuit:winding"
-    },
-    {
+    "L": {
       "item": "create_circuit:laminated_core"
     },
-    {
+    "I": {
       "tag": "c:plates/iron"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "item": "create_circuit:wire_connector"
-    },
-    {
-      "item": "create_circuit:wire_connector"
     }
+  },
+  "pattern": [
+    "C C",
+    "WLW",
+    "I I"
   ],
-  "results": [
-    {
-      "id": "create_circuit:transformer",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:transformer",
+    "count": 1
+  },
+  "show_notification": false
 }

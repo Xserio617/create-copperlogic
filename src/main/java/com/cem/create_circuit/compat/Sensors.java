@@ -14,16 +14,10 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
-/**
- * Turns the state of a neighbouring block into a byte. Uses NeoForge capabilities, so every mod with
- * ordinary inventories, tanks or FE storage works without special support.
- */
 public final class Sensors {
 
-    /** Order is stored in designs; only append. */
     public enum Mode { ITEMS, FLUID, ENERGY, SPEED, STRESS, COMPARATOR, REVERSED, ITEM_COUNT, LIGHT, VOLTAGE, VEHICLE;
 
-        /** The name of a mode. The Interface Module had more modes of its own before the last one came, so that one is behind them. */
         public static String key(int mode) {
             return "module.create_circuit.mode." + (mode == VEHICLE.ordinal() ? ModuleBlock.VEHICLE : mode);
         }
@@ -34,7 +28,6 @@ public final class Sensors {
     private Sensors() {
     }
 
-    /** 0-255, or -1 when the block has nothing of that kind. {@code face} is the touched face. */
     public static int read(Level level, BlockPos pos, Direction face, int mode) {
         if (mode < 0 || mode >= MODES.length || !level.isLoaded(pos)) {
             return -1;
@@ -69,7 +62,7 @@ public final class Sensors {
     }
 
     private static int percent(double value, double max) {
-        // anything above zero shows as at least 1, so "empty" can be told from "nearly empty"
+
         return max <= 0 || value <= 0 ? 0 : (int) Math.clamp(Math.floor(value * 100 / max), 1, 100);
     }
 

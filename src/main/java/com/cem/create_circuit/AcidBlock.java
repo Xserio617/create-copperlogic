@@ -25,31 +25,21 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Acid poured into the world burns whoever stands in it and wears down the blocks it touches.
- * Dropped items are left alone.
- */
 public class AcidBlock extends LiquidBlock {
 
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "acid"));
 
-    /** What acid turns a block into; data packs can add their own in {@code data_maps/block/corrosion.json}. */
     public static final DataMapType<Block, Block> CORROSION = DataMapType.builder(
             ResourceLocation.fromNamespaceAndPath(CreateCircuit.MOD_ID, "corrosion"),
             Registries.BLOCK, BuiltInRegistries.BLOCK.byNameCodec()).build();
 
-    /** Acid flows sideways and down, so the block above stays dry. */
     private static final Direction[] TOUCHED = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
     private final float damage;
     private final int interval;
     private final int corrosionTime;
 
-    /**
-     * @param interval      ticks between two burns
-     * @param corrosionTime average ticks until the next touching block is worn down
-     */
     public AcidBlock(FlowingFluid fluid, Properties properties, float damage, int interval, int corrosionTime) {
         super(fluid, properties);
         this.damage = damage;
@@ -85,7 +75,6 @@ public class AcidBlock extends LiquidBlock {
         corrodeLater(level, pos);
     }
 
-    /** Sleeps when nothing around can be worn down; a changed neighbour wakes it again. */
     private void corrodeLater(LevelAccessor level, BlockPos pos) {
         if (!level.isClientSide() && !level.getBlockTicks().hasScheduledTick(pos, this) && !corrodible(level, pos).isEmpty()) {
             level.scheduleTick(pos, this, corrosionTime / 2 + level.getRandom().nextInt(corrosionTime));

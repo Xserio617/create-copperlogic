@@ -1,0 +1,8 @@
+{
+  "parent": "create_circuit:block/circuit_screen_left",
+  "textures": {
+    "particle": "create_circuit:block/tone_screen_side",
+    "side": "create_circuit:block/tone_screen_side",
+    "frame": "create_circuit:block/tone_screen_frame"
+  }
+}

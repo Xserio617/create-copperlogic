@@ -38,6 +38,73 @@ class LogicTest {
         }
     }
 
+    // 16 bits
+
+    /** A running total: const16 and reg16 into add16, the register back again. */
+    private static Draft total(int step) {
+        Draft d = new Draft("total", 0, DesignSource.NONE);
+        Part c = d.add("const16", 1, 8).param(step), add = d.add("add16", 7, 5), reg = d.add("reg16", 17, 5);
+        Part press = d.add("button", 1, 16).label("CLK"), q = d.add("probe16", 27, 8).label("Q");
+        d.wire(c, "Y", add, "B").wire(add, "S", reg, "D").wire(press, "Y", reg, "CLK").wire(reg, "Q", q, "A").wire(reg, "Q", add, "A");
+        return d;
+    }
+
+    private static void press(Sim s) {
+        s.use(byLabel(s, "CLK"), 1);
+        ticks(s, 30);
+    }
+
+    @Test
+    void sixteenBitsPassTwoHundredFiftyFiveAndWrapAtTheirOwnEnd() {
+        Sim s = sim(total(40000), DesignSource.NONE);
+        ticks(s, 2);
+        press(s);
+        assertEquals(40000, byLabel(s, "Q").in(0));
+        press(s);
+        assertEquals(80000 - 65536, byLabel(s, "Q").in(0));
+    }
+
+    @Test
+    void sixteenBitsSurviveASave() {
+        Draft d = total(40000);
+        Sim a = sim(d, DesignSource.NONE);
+        ticks(a, 2);
+        press(a);
+        Sim b = sim(d, DesignSource.NONE);
+        assertTrue(b.load(a.save()));
+        assertEquals(40000, byLabel(b, "Q").in(0));
+        press(b);
+        assertEquals(80000 - 65536, byLabel(b, "Q").in(0));
+    }
+
+    @Test
+    void mergingAndSplittingGivesTheSameBytes() {
+        Draft d = new Draft("bytes", 0, DesignSource.NONE);
+        Part lo = d.add("dial", 1, 3).label("lo"), hi = d.add("dial", 1, 12).label("hi"), m = d.add("merge16", 8, 6), x = d.add("split16", 16, 6);
+        Part l = d.add("probe", 26, 3).label("l"), h = d.add("probe", 26, 12).label("h");
+        d.wire(lo, "Y", m, "LO").wire(hi, "Y", m, "HI").wire(m, "D", x, "D").wire(x, "LO", l, "A").wire(x, "HI", h, "A");
+        Sim s = sim(d, DesignSource.NONE);
+        for (int[] v : new int[][]{{0, 0}, {255, 0}, {0, 255}, {44, 1}, {255, 255}, {232, 3}}) {
+            s.set(byLabel(s, "lo"), v[0]);
+            s.set(byLabel(s, "hi"), v[1]);
+            ticks(s, 2);
+            assertEquals(v[0], byLabel(s, "l").in(0));
+            assertEquals(v[1], byLabel(s, "h").in(0));
+        }
+    }
+
+    @Test
+    void aWideNumberOnANarrowTraceIsAnErrorAndStaysAByte() {
+        Draft d = new Draft("narrow", 0, DesignSource.NONE);
+        Part p = d.add("probe", 20, 4);
+        d.wire(d.add("const16", 1, 4).param(0x1234), "Y", p, "A");
+        Netlist n = Compiler.compile(d.design, DesignSource.NONE);
+        assertEquals("width", n.issues.get(0).key());
+        Sim s = new Sim(n);
+        ticks(s, 2);
+        assertEquals(0x34, cell(s, d.design, p).in(0));
+    }
+
     // drawing and rules
 
     @Test

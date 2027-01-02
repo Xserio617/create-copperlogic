@@ -9,7 +9,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A single circuit board on a wall, floor or ceiling. */
 public final class BoardEntity extends CircuitHostEntity {
 
     private CompoundTag legacy;
@@ -41,7 +40,7 @@ public final class BoardEntity extends CircuitHostEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        // boards placed before version 3 kept their drawing in the block
+
         if (tag.contains("Design") && cards.get(0).isEmpty()) {
             legacy = tag.getCompound("Design");
         }

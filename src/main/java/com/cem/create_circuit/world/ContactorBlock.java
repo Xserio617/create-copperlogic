@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** A switch that redstone can work too, so a circuit board can control machines. It protects nothing; the {@link FuseBoxBlock} does. */
 public final class ContactorBlock extends SwitchBlock {
 
     public ContactorBlock(Properties properties) {
@@ -52,7 +51,6 @@ public final class ContactorBlock extends SwitchBlock {
             super(Reg.CONTACTOR_ENTITY.get(), pos, state);
         }
 
-        /** A changing signal decides; it also takes back an earlier click. */
         void redstone(boolean now) {
             if (now != powered) {
                 powered = now;

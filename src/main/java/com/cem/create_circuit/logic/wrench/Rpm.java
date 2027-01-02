@@ -13,20 +13,12 @@ import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
-/**
- * Copperlogic RPM: the commands about libraries. Those from the internet are called bolts. The place they
- * come from has {@code index.txt}, with one line {@code author/name version sha256 what it does} for every
- * version, and the texts as {@code author/name/version.wrench}. Everything this class says is
- * {@code key:detail|detail}; the key is a translation suffix.
- */
 public final class Rpm {
 
-    /** Gets a file from the place with the bolts; a path has only letters, numbers and - _ . / in it. */
     public interface Web {
         byte[] get(String path) throws IOException;
     }
 
-    /** One version of a bolt in the index. */
     public record Bolt(String name, String version, String sha256, String about) {
     }
 
@@ -39,7 +31,6 @@ public final class Rpm {
     private final Executor here;
     private boolean busy;
 
-    /** {@code web} is null when downloads are switched off. It is used on {@code background}, all else happens on {@code here}. */
     public Rpm(Shelf shelf, Consumer<String> say, Web web, Executor background, Executor here) {
         this.shelf = shelf;
         this.say = say;
@@ -48,10 +39,6 @@ public final class Rpm {
         this.here = here;
     }
 
-    /**
-     * {@code program} is what {@code save} keeps, {@code refresh} gives it the newest versions on the shelf
-     * and {@code changed} runs whenever the shelf may have changed.
-     */
     public void run(String line, String program, Runnable refresh, Runnable changed) {
         List<String> words = new ArrayList<>(List.of(line.strip().toLowerCase(Locale.ROOT).split("\\s+")));
         if (words.getFirst().equals("rpm")) {
@@ -85,7 +72,7 @@ public final class Rpm {
                 }
                 case "update" -> {
                     if (web == null || shelf.all().stream().allMatch(l -> l.version().isEmpty())) {
-                        refresh.run(); // nothing to ask the internet for
+                        refresh.run();
                     } else {
                         online(() -> update(refresh), changed);
                     }
@@ -134,14 +121,12 @@ public final class Rpm {
         say.accept("saved:" + name);
     }
 
-    // from the internet
+    // ##from-the-internet
 
-    /** Work away from the game; what it returns is done back in it. */
     private interface Work {
         Runnable run() throws IOException;
     }
 
-    /** What went wrong, in the words of this class. */
     private static final class Refused extends IOException {
         Refused(String message) {
             super(message);
@@ -180,7 +165,6 @@ public final class Rpm {
         return index(new String(web.get("index.txt"), StandardCharsets.UTF_8));
     }
 
-    /** Lines that are not understood are left out, they may be for a later version of the mod. */
     public static List<Bolt> index(String text) {
         List<Bolt> out = new ArrayList<>();
         for (String line : text.split("\\R")) {
@@ -225,7 +209,7 @@ public final class Rpm {
         List<Bolt> fresh = new ArrayList<>();
         for (String name : all.stream().filter(l -> !l.version().isEmpty()).map(Library::name).distinct().toList()) {
             Bolt newest = newest(index, name);
-            // the newest one comes first on the shelf
+
             String mine = all.stream().filter(l -> l.name().equals(name)).findFirst().orElseThrow().version();
             if (newest != null && Library.compare(mine, newest.version()) < 0) {
                 fetch(newest);
@@ -238,7 +222,6 @@ public final class Rpm {
         };
     }
 
-    /** Only a text that is exactly the one in the index, and a library without mistakes, gets on the shelf. */
     private void fetch(Bolt bolt) throws IOException {
         byte[] bytes = web.get(bolt.name() + "/" + bolt.version() + ".wrench");
         String source = new String(bytes, StandardCharsets.UTF_8);

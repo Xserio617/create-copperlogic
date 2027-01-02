@@ -16,18 +16,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Dried Kelp wraps a hanging wire, so that it is safe to touch; dye colors the wrapping. */
 public final class WireCover {
 
     private WireCover() {
     }
 
-    /** Whether this item does something to a hanging wire. */
     public static boolean fits(ItemStack stack) {
         return stack.is(Items.DRIED_KELP) || DyeColor.getColor(stack) != null;
     }
 
-    /** Why this item does nothing to a wire, as the end of a translation key, or null. */
     public static String refuse(ItemStack stack, Ports.Link link) {
         if (link.kind == WireKind.CORD) {
             return "cord";
@@ -52,7 +49,6 @@ public final class WireCover {
         }
     }
 
-    /** Whether the click went to a wire, even if nothing came of it. */
     private static boolean use(Player player, ItemStack stack) {
         HangingWires.Hit hit = fits(stack) && player.mayBuild() ? HangingWires.aimed(player) : null;
         if (hit == null || !player.level().mayInteract(player, hit.be().getBlockPos())) {

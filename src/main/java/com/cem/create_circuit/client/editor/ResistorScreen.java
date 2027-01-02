@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.IntFunction;
 
-/** Chooses the rings of a resistor one by one, which also teaches how to read them. */
 final class ResistorScreen extends ValueScreen {
 
     private static final int CELL = 22;
@@ -34,11 +33,10 @@ final class ResistorScreen extends ValueScreen {
         note(g, Component.translatable("screen.create_circuit.resistor.note"), UiTheme.NOTE);
     }
 
-    /** The resistor as it will look. */
     private void picture(GuiGraphics g, int x, int y) {
         UiTheme.sprite(g, "resistor", x, y, 140, 27);
         for (int i = 0; i < 4; i++) {
-            // the first ring sits on the thick end, the others on the waist
+
             int at = x + (i == 0 ? 25 : 42 + i * 13 + (i == 3 ? 19 : 0)), in = i == 0 || i == 3 ? 1 : 4;
             g.fill(at, y + in, at + 8, y + 27 - in, 0xFF000000 | ColorCode.COLORS[code.ring(i)]);
         }

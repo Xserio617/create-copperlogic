@@ -876,6 +876,43 @@ final class EditorShots {
             }
         }, 15));
 
+        // the window of the printer with a picture of ours
+        all.add(new Shots.Shot("editor_printer", player -> {
+        }, mc -> {
+            Screens.openPrinter(POS, 5);
+            try {
+                java.nio.file.Path file = java.nio.file.Files.createTempFile("stripes", ".jpg");
+                java.nio.file.Files.write(file, com.cem.create_circuit.gametest.PanelTests.stripes(600, 300));
+                var field = mc.screen.getClass().getDeclaredField("picture");
+                field.setAccessible(true);
+                field.set(mc.screen, com.cem.create_circuit.client.PictureFiles.read(file));
+                java.nio.file.Files.delete(file);
+            } catch (ReflectiveOperationException | java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }, 10));
+
+        // both bytes of a 16-bit number have to arrive in the window
+        all.add(new Shots.Shot("editor_live_wide", player -> {
+            var level = player.serverLevel();
+            level.setBlockAndUpdate(POS, Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
+            ((CircuitHostEntity) level.getBlockEntity(POS)).setCard(0, Reg.example(com.cem.create_circuit.logic.Lessons.PREFIX + "add16"));
+        }, mc -> Screens.openBoard(POS, 0, Reg.example(com.cem.create_circuit.logic.Lessons.PREFIX + "add16").get(Reg.CIRCUIT.get())), 40));
+
+        all.add(new Shots.Shot("editor_wide_code", player -> {
+            var level = player.serverLevel();
+            level.setBlockAndUpdate(POS, Reg.BOARD.get().defaultBlockState().setValue(BoardBlock.FACING, Direction.NORTH));
+            ((CircuitHostEntity) level.getBlockEntity(POS)).setCard(0, Reg.example(com.cem.create_circuit.logic.Lessons.PREFIX + "mcu16"));
+        }, mc -> {
+            Screens.openBoard(POS, 0, Reg.example(com.cem.create_circuit.logic.Lessons.PREFIX + "mcu16").get(Reg.CIRCUIT.get()));
+            read(mc, com.cem.create_circuit.logic.Lessons.PREFIX + "mcu16", "mcu16", true);
+        }, 60));
+        all.add(new Shots.Shot("editor_wide_part", player -> {
+        }, mc -> {
+            Screens.openBoard(POS, 0, Reg.example(com.cem.create_circuit.logic.Lessons.PREFIX + "mcu16").get(Reg.CIRCUIT.get()));
+            read(mc, com.cem.create_circuit.logic.Lessons.PREFIX + "mcu16", "mcu16", false);
+        }, 60));
+
         // reading a running board: a part, its program, and a wire
         all.add(new Shots.Shot("editor_read_part", player -> {
             var level = player.serverLevel();

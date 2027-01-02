@@ -29,10 +29,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * What every scene needs. The English text stands in the scenes; tools/lang/ponder.py reads it from
- * there, so {@code begin} and {@code say} must be called with plain string literals.
- */
 final class Stage {
 
     final CreateSceneBuilder scene;
@@ -61,7 +57,6 @@ final class Stage {
         return util.select().position(pos);
     }
 
-    /** Lets blocks come in from above, one after the other. */
     Stage show(BlockPos... blocks) {
         for (BlockPos p : blocks) {
             scene.world().showSection(sel(p), Direction.DOWN);
@@ -71,7 +66,6 @@ final class Stage {
         return this;
     }
 
-    /** One short sentence pointing at something; the scene goes on once it can be read. */
     Stage say(String text, Vec3 target) {
         int ticks = 50 + text.length();
         scene.overlay().showText(ticks).text(text).pointAt(target).placeNearTarget().attachKeyFrame();
@@ -83,12 +77,10 @@ final class Stage {
         return say(text, util.vector().blockSurface(target, Direction.WEST));
     }
 
-    /** Surface of a board or wire that lies on the floor. */
     Vec3 flat(BlockPos pos) {
         return Vec3.atBottomCenterOf(pos).add(0, 0.2, 0);
     }
 
-    /** Frames some cells of a small design on a board that faces north. */
     void mark(BlockPos board, int x, int y, int w, int h, int ticks) {
         double cell = Face.scale(Design.SIZES[0][0], Design.SIZES[0][1]);
         double east = board.getX() + 0.5 + (Design.SIZES[0][0] / 2.0 - x) * cell;
@@ -113,7 +105,6 @@ final class Stage {
         return this;
     }
 
-    /** Puts a finished board with this design into a board block or rack. */
     Stage card(BlockPos host, int slot, Supplier<Design> design, int... panel) {
         scene.world().modifyBlockEntity(host, CircuitHostEntity.class, be -> {
             Design d = design.get();
@@ -124,7 +115,6 @@ final class Stage {
         return this;
     }
 
-    /** Hangs a wire, or a cord with both. */
     Stage wire(BlockPos a, int from, BlockPos b, int to, boolean cord) {
         return wire(a, from, b, to, cord ? WireKind.CORD : WireKind.COPPER);
     }
@@ -138,14 +128,12 @@ final class Stage {
         return this;
     }
 
-    /** Wraps all wires between two blocks; {@code color} may be null. */
     Stage cover(BlockPos a, BlockPos b, DyeColor color) {
         scene.world().modifyBlockEntity(a, BlockEntity.class, be -> List.copyOf(((Electric) be).ports().links()).stream()
                 .filter(l -> l.offset.equals(b.subtract(a))).forEach(l -> Ports.cover(be, l, color)));
         return this;
     }
 
-    /** Takes all wires off two blocks. */
     Stage unwire(BlockPos... blocks) {
         for (BlockPos p : blocks) {
             scene.world().modifyBlockEntity(p, BlockEntity.class, be -> ((Electric) be).ports().links().clear());
@@ -153,7 +141,6 @@ final class Stage {
         return this;
     }
 
-    /** Hangs up a board with these rules. */
     Stage rules(BlockPos host, List<Rules.Rule> rules) {
         scene.world().modifyBlockEntity(host, CircuitHostEntity.class, be -> {
             Design d = Rules.plan("Rules", rules).design();
@@ -163,7 +150,6 @@ final class Stage {
         return this;
     }
 
-    /** Shows what the parts of a board display, in the order in which they were placed. */
     Stage panel(BlockPos host, int slot, int... values) {
         scene.world().modifyBlockEntity(host, CircuitHostEntity.class,
                 be -> be.acceptPanel(slot, BoardRunner.Status.OK, bytes(values)));

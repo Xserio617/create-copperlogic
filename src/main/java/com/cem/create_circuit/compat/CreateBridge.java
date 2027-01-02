@@ -23,13 +23,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 
-/** Direct connections to Create machines. */
 public final class CreateBridge {
 
     private CreateBridge() {
     }
 
-    /** Sets a rotation speed controller; does nothing for other blocks and returns false. */
     public static boolean setSpeed(Level level, BlockPos pos, int rpm) {
         if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof SpeedControllerBlockEntity c)) {
             return false;
@@ -40,7 +38,6 @@ public final class CreateBridge {
         return true;
     }
 
-    /** Reads "namespace:item|namespace:item"; unknown or missing items count as an empty slot. */
     public static Couple<Frequency> frequency(String text) {
         String[] ids = text.split("\\|", -1);
         return Couple.create(frequencySlot(ids, 0), frequencySlot(ids, 1));
@@ -52,13 +49,11 @@ public final class CreateBridge {
                 : Frequency.of(new ItemStack(BuiltInRegistries.ITEM.get(id)));
     }
 
-    /** The frequency of a Redstone Link as {@link #frequency} reads it, or null for other blocks. "|" when nothing is set. */
     public static String frequencyOf(Level level, BlockPos pos) {
         LinkBehaviour link = BlockEntityBehaviour.get(level, pos, LinkBehaviour.TYPE);
         return link == null ? null : id(link.getNetworkKey().getFirst()) + "|" + id(link.getNetworkKey().getSecond());
     }
 
-    /** The same frequency with only items that exist. */
     public static String clean(String frequency) {
         Couple<Frequency> key = frequency(frequency);
         return id(key.getFirst()) + "|" + id(key.getSecond());
@@ -68,7 +63,6 @@ public final class CreateBridge {
         return slot.getStack().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(slot.getStack().getItem()).toString();
     }
 
-    /** "Iron Ingot + Red Wool" */
     public static Component name(String frequency) {
         Couple<Frequency> key = frequency(frequency);
         ItemStack first = key.getFirst().getStack(), second = key.getSecond().getStack();
@@ -76,12 +70,10 @@ public final class CreateBridge {
                 : Component.empty().append(first.getHoverName()).append(" + ").append(second.getHoverName());
     }
 
-    /** Sends like Create's Linked Controller; to be repeated while the button is down. */
     public static void press(Level level, Entity player, String frequency, boolean pressed) {
         LinkedControllerServerHandler.receivePressed(level, player.blockPosition(), player.getUUID(), List.of(frequency(frequency)), pressed);
     }
 
-    /** Hears one frequency for a block of its own. */
     public static final class Receiver implements IRedstoneLinkable {
         private final BlockEntity owner;
         private final Couple<Frequency> key;
@@ -141,7 +133,6 @@ public final class CreateBridge {
         }
     }
 
-    /** What is being sent already; Create only tells that to its own link blocks. */
     private static int heard(LevelAccessor level, IRedstoneLinkable receiver) {
         int strongest = 0;
         for (IRedstoneLinkable other : Create.REDSTONE_LINK_NETWORK_HANDLER.getNetworkOf(level, receiver)) {
@@ -152,10 +143,6 @@ public final class CreateBridge {
         return strongest;
     }
 
-    /**
-     * A redstone link end inside a circuit. It joins the same network as Create's own links, which
-     * also covers mods that use it, such as Better Computer's wireless modules.
-     */
     public static final class Link implements IRedstoneLinkable {
         private final BoardRunner.Host host;
         private final Sim.Cell cell;
@@ -206,7 +193,6 @@ public final class CreateBridge {
             }
         }
 
-        /** Create compares ranges only when a signal changes, but a vehicle drives into them. */
         public void moved() {
             Create.REDSTONE_LINK_NETWORK_HANDLER.updateNetworkOf(host.level(), this);
         }

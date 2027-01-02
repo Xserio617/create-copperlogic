@@ -1,23 +1,21 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
-      "tag": "c:plates/iron"
-    },
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
       "item": "minecraft:stick"
+    },
+    "I": {
+      "tag": "c:plates/iron"
     }
+  },
+  "pattern": [
+    "  S",
+    "III"
   ],
-  "results": [
-    {
-      "id": "create_circuit:iron_tool",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:iron_tool",
+    "count": 1
+  },
+  "show_notification": false
 }

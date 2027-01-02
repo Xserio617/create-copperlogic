@@ -11,10 +11,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
- * The libraries on this computer: {@code name.wrench} for those the player wrote and
- * {@code author/name/1.2.wrench} for bolts from the internet.
- */
 public final class Shelf {
 
     private static final String END = ".wrench";
@@ -27,7 +23,6 @@ public final class Shelf {
         this.folder = folder;
     }
 
-    /** Own ones first, then by name, the newest version first. */
     public List<Library> all() {
         if (!Files.isDirectory(folder)) {
             return List.of();
@@ -62,11 +57,10 @@ public final class Shelf {
         try {
             return new Library(name, version, Files.readString(file).replace("\r", ""));
         } catch (IOException e) {
-            return null; // not a text
+            return null;
         }
     }
 
-    /** The newest one that fits, or null. */
     public Library find(Library.Import wanted) {
         return all().stream().filter(l -> l.fits(wanted)).findFirst().orElse(null);
     }
@@ -86,7 +80,6 @@ public final class Shelf {
         Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    /** Takes every version away. What the player wrote only gets another ending, nobody else has it. */
     public boolean remove(String name) throws IOException {
         boolean found = false;
         for (Library l : all()) {

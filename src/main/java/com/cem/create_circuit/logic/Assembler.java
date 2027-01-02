@@ -8,15 +8,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Assembler for {@link Mcu}, and a hex reader for plain ROMs.
- *
- * <p>One instruction per line, {@code ;} starts a comment, {@code name:} is a label,
- * {@code .const N 5} names a number and {@code msg: .data "TEXT", 13, 0} fills the data page.
- */
 public final class Assembler {
 
-    /** {@code error} is {@code key:detail}, where the key is a translation suffix. */
     public record Result(byte[] code, int errorLine, String error) {
         public boolean ok() {
             return error == null;
@@ -35,6 +28,8 @@ public final class Assembler {
     private static final Map<String, Integer> JUMPS = Map.of("jmp", Mcu.JMP, "jz", Mcu.JZ, "jnz", Mcu.JNZ,
             "je", Mcu.JZ, "jne", Mcu.JNZ, "jc", Mcu.JC, "jnc", Mcu.JNC, "jb", Mcu.JC, "jae", Mcu.JNC, "call", Mcu.CALL);
     private static final List<String> ALU = List.of("mov", "add", "adc", "sub", "and", "or", "xor", "cmp", "mul", "div", "mod");
+
+    public static final List<String> FIXED = List.of("fmul", "fdiv", "sless", "sshr");
     private static final Map<String, Integer> IMMEDIATE = Map.of("mov", Mcu.LDI, "add", Mcu.ADDI, "sub", Mcu.SUBI,
             "and", Mcu.ANDI, "or", Mcu.ORI, "xor", Mcu.XORI, "cmp", Mcu.CMPI);
     private static final Map<String, Integer> SYSTEM = Map.of("nop", Mcu.S_NOP, "hlt", Mcu.S_HLT, "ret", Mcu.S_RET,
@@ -44,11 +39,18 @@ public final class Assembler {
     private final ByteArrayOutputStream data = new ByteArrayOutputStream();
     private int line;
 
-    private Assembler() {
+    private final boolean wide;
+
+    private Assembler(boolean wide) {
+        this.wide = wide;
     }
 
     public static Result assemble(String source) {
-        Assembler asm = new Assembler();
+        return assemble(source, false);
+    }
+
+    public static Result assemble(String source, boolean wide) {
+        Assembler asm = new Assembler(wide);
         try {
             return new Result(asm.run(source), 0, null);
         } catch (Problem e) {
@@ -56,7 +58,37 @@ public final class Assembler {
         }
     }
 
-    /** Reads hex bytes separated by blanks or commas; {@code "text"} and {@code ;comments} are allowed. */
+    public static Result words(String source) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        String[] lines = source.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            for (String t : tokens(stripComment(lines[i]))) {
+                try {
+                    if (t.startsWith("\"")) {
+                        for (byte b : text(t)) {
+                            out.write(0);
+                            out.write(b);
+                        }
+                    } else if (t.startsWith("+") || t.length() > 4 && t.length() % 4 != 0) {
+                        throw new NumberFormatException(t);
+                    } else {
+                        for (int k = 0; k < t.length(); k += 4) {
+                            int v = Integer.parseUnsignedInt(t.substring(k, Math.min(t.length(), k + 4)), 16);
+                            out.write(v >> 8);
+                            out.write(v);
+                        }
+                    }
+                } catch (NumberFormatException | Problem e) {
+                    return new Result(Part.NO_DATA, i + 1, "number:" + t);
+                }
+                if (out.size() > Design.MAX_DATA) {
+                    return new Result(Part.NO_DATA, i + 1, "full:");
+                }
+            }
+        }
+        return new Result(out.toByteArray(), 0, null);
+    }
+
     public static Result hex(String source) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         String[] lines = source.split("\n", -1);
@@ -96,7 +128,7 @@ public final class Assembler {
                 String label = s.substring(0, colon).toLowerCase(Locale.ROOT);
                 s = s.substring(colon + 1).strip();
                 boolean isData = s.toLowerCase(Locale.ROOT).startsWith(".data");
-                if (names.put(label, isData ? data.size() : lines.size()) != null) {
+                if (names.put(label, isData ? data.size() / (wide ? 2 : 1) : lines.size()) != null) {
                     throw new Problem("twice:" + label);
                 }
             }
@@ -120,17 +152,22 @@ public final class Assembler {
                 case ".data" -> {
                     for (String a : args) {
                         if (a.startsWith("\"")) {
-                            data.writeBytes(text(a));
+                            for (byte b : text(a)) {
+                                value(b & 255);
+                            }
                         } else {
-                            data.write(number(a));
+                            value(number(a));
                         }
                     }
-                    if (data.size() > 256) {
+                    if (data.size() > (wide ? Mcu16.MAX_TABLES * 2 : 256)) {
                         throw new Problem("full:");
                     }
                 }
                 default -> lines.add(new Line(i + 1, op, args));
             }
+        }
+        if (wide) {
+            return program(lines);
         }
         if (lines.size() * 2 > (data.size() > 0 ? Mcu.DATA : 4096)) {
             throw new Problem("full:");
@@ -147,12 +184,40 @@ public final class Assembler {
         return rom;
     }
 
+    private void value(int v) {
+        if (wide) {
+            data.write(v >> 8);
+        }
+        data.write(v);
+    }
+
+    private byte[] program(List<Line> lines) {
+        if (lines.size() > Mcu16.MAX_STEPS) {
+            throw new Problem("full:");
+        }
+        ByteArrayOutputStream rom = new ByteArrayOutputStream();
+        rom.write(Mcu16.MARK >> 8);
+        rom.write(Mcu16.MARK);
+        rom.write(lines.size() >> 8);
+        rom.write(lines.size());
+        for (Line l : lines) {
+            line = l.number;
+            int word = encode(l.op, l.args);
+            for (int shift = 24; shift >= 0; shift -= 8) {
+                rom.write(word >> shift);
+            }
+        }
+        rom.writeBytes(data.toByteArray());
+        return rom.toByteArray();
+    }
+
     private int encode(String op, String[] a) {
         Integer jump = JUMPS.get(op);
         if (jump != null) {
             need(a, 1);
             Integer label = names.get(a[0].toLowerCase(Locale.ROOT));
-            return jump << 11 | (label != null ? label : number(a[0])) & 2047;
+            int to = label != null ? label : number(a[0]);
+            return wide ? word(jump, 0, to) : jump << 11 | to & 2047;
         }
         Integer sys = SYSTEM.get(op);
         if (sys != null) {
@@ -172,6 +237,10 @@ public final class Assembler {
                 throw new Problem("register:" + a[1]);
             }
             return word(imm, r, number(a[1]));
+        }
+        if (wide && FIXED.contains(op)) {
+            need(a, 2);
+            return word(Mcu16.FIX, reg(a[0]), FIXED.indexOf(op) << 4 | reg(a[1]));
         }
         switch (op) {
             case "inc", "dec" -> {
@@ -250,8 +319,8 @@ public final class Assembler {
         return s.replace("[", "").replace("]", "");
     }
 
-    private static int word(int op, int r, int b) {
-        return op << 11 | r << 8 | b & 255;
+    private int word(int op, int r, int b) {
+        return wide ? op << 24 | r << 16 | b & 0xFFFF : op << 11 | r << 8 | b & 255;
     }
 
     private int port(String s, int ports) {
@@ -277,8 +346,8 @@ public final class Assembler {
         String t = s.toLowerCase(Locale.ROOT);
         Integer named = names.get(t);
         if (named != null) {
-            if (named > 255) {
-                throw new Problem("range:" + s); // the address of a line far down; only jumps reach it
+            if (named > (wide ? 65535 : 255)) {
+                throw new Problem(range(s));
             }
             return named;
         }
@@ -292,10 +361,14 @@ public final class Assembler {
         } catch (NumberFormatException e) {
             throw new Problem("name:" + s);
         }
-        if (v < -128 || v > 255) {
-            throw new Problem("range:" + s);
+        if (wide ? v < -32768 || v > 65535 : v < -128 || v > 255) {
+            throw new Problem(range(s));
         }
         return v;
+    }
+
+    private String range(String s) {
+        return (wide ? "range_wide:" : "range:") + s;
     }
 
     private static void need(String[] args, int n) {
@@ -324,7 +397,6 @@ public final class Assembler {
         return line;
     }
 
-    /** Splits at commas and blanks, keeping quoted text and character constants whole. */
     private static String[] tokens(String s) {
         List<String> out = new ArrayList<>();
         StringBuilder b = new StringBuilder();

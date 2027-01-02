@@ -14,10 +14,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Four diodes and a capacitor (id {@code voltage_converter}, which it was before 2.13): alternating current goes
- * in at the tall terminals, direct current comes out at the low ones. It gives the peak of the wave less two diodes.
- */
 public final class RectifierBlock extends ElectricBlock.Standing {
 
     public RectifierBlock(Properties properties) {
@@ -31,7 +27,7 @@ public final class RectifierBlock extends ElectricBlock.Standing {
 
     public static final class Entity extends Base {
         private static final double OHMS = 0.1;
-        /** Taken from the alternating side: no more than a cord carries for ever. */
+
         private static final double AMPS = 19;
 
         private double ohms = OHMS;
@@ -55,7 +51,6 @@ public final class RectifierBlock extends ElectricBlock.Standing {
             return 4;
         }
 
-        /** 0 and 1 take alternating current, 2 is plus and 3 minus. */
         @Override
         public Vec3 terminal(BlockState state, int index) {
             return ((Turnable) state.getBlock()).point(state, new Vec3(index % 2 == 0 ? 4.5 / 16 : 11.5 / 16, index < 2 ? 15.5 / 16 : 11.5 / 16, index < 2 ? 11.5 / 16 : 2.5 / 16));
@@ -76,7 +71,7 @@ public final class RectifierBlock extends ElectricBlock.Standing {
             outAmps = grid.throughBridge(bridge);
             outVolts = grid.volts(node[2], node[3]);
             double in = Math.abs(grid.seen(node[0], node[1])), amps = outAmps * (grid.alternates(node[0], node[1]) ? PowerMath.PEAK : 1);
-            // gives way like a generator does instead of burning the cords on it
+
             ohms = Math.clamp(ohms * amps / AMPS, OHMS, 1e5);
             ports().measure(in, amps, in * amps);
             ports().share(Math.round(outVolts * 10), Math.round(outAmps * 10));

@@ -17,11 +17,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/**
- * Pure-Java editor state and operations (no Minecraft imports, unit-tested directly).
- * Manages the active {@link Design}, undo/redo history, selection, clipboard, hit testing,
- * auto-routing, manual copper drawing, vias, and erasing.
- */
 public final class EditorModel {
 
     public enum Tool { SELECT, WIRE, TRACE, VIA, ERASE }
@@ -108,7 +103,6 @@ public final class EditorModel {
         return dirty;
     }
 
-    /** The last save did not arrive. */
     public void markUnsaved() {
         dirty = true;
     }
@@ -133,7 +127,7 @@ public final class EditorModel {
         this.version++;
     }
 
-    // history
+    // ##history
 
     public boolean canUndo() {
         return !undoStack.isEmpty();
@@ -174,7 +168,7 @@ public final class EditorModel {
         } else {
             pushSnapshot(design.copy());
         }
-        // a circuit changed by hand no longer says what its rules say; undo brings them back
+
         design.rules = new byte[0];
     }
 
@@ -217,7 +211,7 @@ public final class EditorModel {
         return true;
     }
 
-    // selection
+    // ##selection
 
     public Set<Integer> selected() {
         return Collections.unmodifiableSet(selected);
@@ -279,7 +273,7 @@ public final class EditorModel {
         }
     }
 
-    // hit testing
+    // ##hit-testing
 
     public int hitPart(int gx, int gy) {
         for (int i = design.parts.size() - 1; i >= 0; i--) {
@@ -314,7 +308,6 @@ public final class EditorModel {
         return null;
     }
 
-    /** A cell on a part stands for the part's nearest pin, so a wire dropped on the body still connects. */
     public int[] snapToPin(int gx, int gy) {
         int part = hitPart(gx, gy);
         if (part < 0 || hitPort(gx, gy) != null) {
@@ -344,7 +337,6 @@ public final class EditorModel {
         return design.inside(gx, gy) && (design.copper[Design.TOP][design.index(gx, gy)] & Design.VIA) != 0;
     }
 
-    /** Returns activeLayer if it has copper at (gx, gy), else the other layer if it does, else -1. */
     public int hitTrace(int gx, int gy) {
         if (hasCopper(activeLayer, gx, gy)) {
             return activeLayer;
@@ -353,7 +345,7 @@ public final class EditorModel {
         return hasCopper(other, gx, gy) ? other : -1;
     }
 
-    // parts
+    // ##parts
 
     public boolean canPlace(String type, int x, int y, int rot) {
         if (design.parts.size() >= Design.MAX_PARTS) {
@@ -471,7 +463,7 @@ public final class EditorModel {
         for (Part p : rotating) {
             Part test = p.copy();
             test.rot = (test.rot + 1) & 3;
-            // each turns around its own corner, so they can also get into each other's way
+
             if (!fitsIgnoring(test, rotating) || turned.stream().anyMatch(o -> overlap(test, o))) {
                 return false;
             }
@@ -513,7 +505,7 @@ public final class EditorModel {
         return true;
     }
 
-    // clipboard
+    // ##clipboard
 
     public boolean copy() {
         if (selected.isEmpty()) {
@@ -547,7 +539,6 @@ public final class EditorModel {
         return !clipboard.isEmpty();
     }
 
-    /** Pastes clipboard parts near (targetX, targetY); returns number of parts pasted. */
     public int paste(int targetX, int targetY) {
         if (clipboard.isEmpty() || design.parts.size() + clipboard.size() > Design.MAX_PARTS) {
             return 0;
@@ -556,7 +547,7 @@ public final class EditorModel {
         int baseY = Math.clamp(targetY, 0, design.height - 1);
         int ox = Integer.MIN_VALUE;
         int oy = Integer.MIN_VALUE;
-        // search nearby offsets for a valid placement
+
         outer:
         for (int radius = 0; radius <= 6; radius++) {
             for (int dy = -radius; dy <= radius; dy++) {
@@ -600,8 +591,6 @@ public final class EditorModel {
         return true;
     }
 
-    // wiring, traces, vias, erase
-
     public List<Router.Step> previewRoute(int x0, int y0, int x1, int y1) {
         return Router.find(design, source, x0, y0, x1, y1);
     }
@@ -617,7 +606,6 @@ public final class EditorModel {
         return true;
     }
 
-    /** Connects two orthogonally adjacent cells on {@code layer}. */
     public boolean drawTraceStep(int layer, int x0, int y0, int x1, int y1) {
         if (!design.inside(x0, y0) || !design.inside(x1, y1)) {
             return false;
@@ -669,7 +657,6 @@ public final class EditorModel {
     private int rubberX = -1, rubberY = -1;
     private boolean rubberOnCopper;
 
-    /** The rubber goes down: a click takes one thing. */
     public boolean startErase(int gx, int gy) {
         rubberX = gx;
         rubberY = gy;
@@ -677,7 +664,6 @@ public final class EditorModel {
         return eraseAt(gx, gy);
     }
 
-    /** The rubber is dragged: once for every cell, and along a wire it does not take the parts below. */
     public boolean dragErase(int gx, int gy) {
         if (gx == rubberX && gy == rubberY) {
             return false;
@@ -703,7 +689,7 @@ public final class EditorModel {
             recordBeforeChange();
             design.parts.remove(partIdx);
             selected.remove(partIdx);
-            // shift higher selected indices down
+
             Set<Integer> shifted = new LinkedHashSet<>();
             for (int idx : selected) {
                 shifted.add(idx > partIdx ? idx - 1 : idx);
@@ -716,11 +702,9 @@ public final class EditorModel {
         return false;
     }
 
-    /** Copper between two neighbouring cells; {@code dir} is 1 (right) or 2 (down). */
     public record Link(int layer, int x, int y, int dir) {
     }
 
-    /** The stretch of wire under a cell, up to the next pin or junction; empty when there is none. */
     public Set<Link> wireAt(int gx, int gy) {
         Set<Link> wire = new LinkedHashSet<>();
         int layer = hitTrace(gx, gy);
@@ -752,7 +736,6 @@ public final class EditorModel {
         return wire;
     }
 
-    /** Takes a stretch of wire away, and the vias that lead nowhere without it. */
     public void removeWire(Set<Link> wire) {
         if (wire.isEmpty()) {
             return;

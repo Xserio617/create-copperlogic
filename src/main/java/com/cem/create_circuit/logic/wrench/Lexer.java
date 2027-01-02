@@ -5,12 +5,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Splits one line of Wrench into words. Never fails, so the editor can color a line while it is typed. */
 public final class Lexer {
 
     public enum Kind { KEYWORD, NAME, NUMBER, TEXT, SYMBOL, COMMENT, BAD }
 
-    /** {@code text} is lower case except in quotes; {@code start} and {@code end} are columns. */
     public record Token(Kind kind, String text, int start, int end) {
         boolean is(String word) {
             return (kind == Kind.KEYWORD || kind == Kind.SYMBOL) && text.equals(word);
@@ -21,10 +19,6 @@ public final class Lexer {
             "time", "times", "wait", "tick", "ticks", "second", "seconds", "print", "letter", "line", "stop", "define",
             "output", "power", "on", "off", "input", "key", "random", "volts", "battery", "watts", "and", "or", "not", "mod");
 
-    /**
-     * Words that came later than the others. They only count where they make sense, so programs that
-     * already use them as names go on working.
-     */
     static final Set<String> STARTERS = Set.of("list", "table", "for", "break", "return", "big", "import");
     private static final Set<String> VALUES = Set.of("key", "random", "volts", "battery", "watts");
 
@@ -57,7 +51,7 @@ public final class Lexer {
                     i++;
                 }
                 if (letter(c) && i + 1 < line.length() && line.charAt(i) == '.' && letter(line.charAt(i + 1))) {
-                    // a command of a library: screen.clear
+
                     for (i++; i < line.length() && (letter(line.charAt(i)) || digit(line.charAt(i))); ) {
                         i++;
                     }
@@ -90,7 +84,7 @@ public final class Lexer {
             return;
         }
         if (line.get(0).text().equals("import")) {
-            // only with a text behind it, so the word stays free
+
             if (line.size() > 1 && (line.get(1).kind() == Kind.TEXT || line.get(1).kind() == Kind.BAD)) {
                 keyword(line, 0);
                 imported(line);
@@ -113,7 +107,6 @@ public final class Lexer {
         }
     }
 
-    /** Puts a version such as 1.2 together again. */
     private static void imported(List<Token> line) {
         for (int i = 2; i < line.size(); i++) {
             Token t = line.get(i);

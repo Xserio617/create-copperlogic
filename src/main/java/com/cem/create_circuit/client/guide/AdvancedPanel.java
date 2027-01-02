@@ -11,7 +11,6 @@ import java.util.function.Consumer;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** Parts that work with time, and those one can touch or read on the board. */
 final class AdvancedPanel {
 
     private static final int EDGE = 0xFF121412, GLASS = 0xFF101311, KEY = 0xFF3C423E;
@@ -23,7 +22,7 @@ final class AdvancedPanel {
         return List.of(clock(), delay(), pulse(), const1(), const8(), toggle(), button(), dial(), led(), hex(), probe(), buzzer());
     }
 
-    // time
+    // ##time
 
     private static Topic clock() {
         return Topic.part("clock", "clock")
@@ -82,7 +81,6 @@ final class AdvancedPanel {
                 .see(delay()).see(pulse());
     }
 
-    /** A clock whose output is held at 0 as soon as it is switched off. */
     private static Design endsDark() {
         Draft d = draft("Blinker that ends dark");
         Part en = d.add("switch", 2, 9).label("EN"), clk = d.add("clock", 9, 8).param(10), and = d.add("and", 19, 10);
@@ -204,7 +202,6 @@ final class AdvancedPanel {
         return d.wire(t, "Y", hold, "A").wire(hold, "Y", y, "A").design;
     }
 
-    /** The input goes on and off at the given times; the last start plus one second is the end of the pulse. */
     private static Consumer<Stage> pulsed(boolean press, double last, double... at) {
         return s -> {
             Stage l = s.at(s.loop(4.5));
@@ -226,7 +223,7 @@ final class AdvancedPanel {
         };
     }
 
-    // values that never change
+    // ##values-that-never-change
 
     private static Topic const1() {
         return Topic.part("const1", "chip")
@@ -307,7 +304,7 @@ final class AdvancedPanel {
         return d.wire(slow, "Y", mux, "A").wire(fast, "Y", mux, "B").wire(s, "Y", mux, "S").wire(mux, "Y", y, "A").design;
     }
 
-    // things to touch
+    // ##things-to-touch
 
     private static Topic toggle() {
         return Topic.part("switch", "switch")
@@ -446,7 +443,6 @@ final class AdvancedPanel {
                 .note("wrong");
     }
 
-    /** The hand turns three times; the value stays between 0 and 255. */
     private static Consumer<Stage> turned(int start, int... adds) {
         return s -> {
             Stage l = s.at(s.loop(5));
@@ -485,7 +481,7 @@ final class AdvancedPanel {
         return d.wire(dial, "Y", at, "A").wire(at, ">=", y, "A").wire(dial, "Y", n, "A").design;
     }
 
-    // things to read
+    // ##things-to-read
 
     private static Topic led() {
         return Topic.part("led", "led")
@@ -593,7 +589,6 @@ final class AdvancedPanel {
                 .see(probe());
     }
 
-    /** The same number the way people write it and the way the display does. */
     private static void same(Stage s, int value) {
         s.text(Integer.toString(value), 36, 42, TEXT, 2);
         s.pic("arrow", 74, 42);
@@ -727,7 +722,6 @@ final class AdvancedPanel {
                 .see(clock()).see(led());
     }
 
-    /** Two tones by turns, and silence as soon as the switch is off. */
     private static Design siren() {
         Draft d = draft("Siren");
         Part s = d.add("switch", 1, 9).label("S"), clk = d.add("clock", 7, 8).param(10), not = d.add("not", 14, 13);
@@ -739,7 +733,7 @@ final class AdvancedPanel {
                 .wire(low, "Y", l, "A").wire(low, "Y", down, "A").design;
     }
 
-    // drawing
+    // ##drawing
 
     private static Draft draft(String name) {
         return new Draft(name, 0, Examples.SOURCE);
@@ -749,7 +743,6 @@ final class AdvancedPanel {
         return t >= from && t < to;
     }
 
-    /** Whether the time lies in one of the spans from, to, from, to, … */
     private static boolean inside(double t, double... spans) {
         for (int i = 0; i + 1 < spans.length; i += 2) {
             if (in(t, spans[i], spans[i + 1])) {
@@ -759,12 +752,10 @@ final class AdvancedPanel {
         return false;
     }
 
-    /** A clock that was switched on at 0 and starts dark. */
     private static boolean ticking(double t, double half) {
         return t >= 0 && (long) (t / half) % 2 == 1;
     }
 
-    /** One hand for several clicks, which lie more than 0.6 seconds apart. */
     private static void clicks(Stage s, double x, double y, double... when) {
         double last = when[0];
         for (double w : when) {
@@ -775,7 +766,6 @@ final class AdvancedPanel {
         s.hand(x, y, last);
     }
 
-    /** Something to click, a part and a lamp in one line at the top. */
     private static void line(Stage s, boolean in, boolean press, String part, boolean out) {
         s.wire(in ? LIVE : COPPER, 32, 20, 52, 20);
         s.wire(out ? LIVE : COPPER, 72, 20, 109, 20);
@@ -791,12 +781,10 @@ final class AdvancedPanel {
         s.pic(out ? "lamp_on" : "lamp", 124, 20);
     }
 
-    /** How many ticks the part in the middle of {@link #line} has counted. */
     private static void count(Stage s, double seconds, int of) {
         s.text((int) (seconds * 20) + " / " + of, 62, 38, seconds > 0 ? LIVE : MUTED, 0.7);
     }
 
-    /** A switch or a button with a lamp. */
     private static void control(Stage s, boolean on, boolean press, double y) {
         s.wire(on ? LIVE : COPPER, 36, y, 109, y);
         if (on) {
@@ -810,7 +798,6 @@ final class AdvancedPanel {
         s.pic(on ? "lamp_on" : "lamp", 124, y);
     }
 
-    /** Full turns of a fast clock inside one tick; those that are over glow. */
     private static void turns(Stage s, double y, int turns, double now) {
         s.line("-" + turns, 8, y, TEXT, 0.9);
         double half = 110.0 / (turns * 2);
@@ -845,7 +832,6 @@ final class AdvancedPanel {
         s.text(text, x + 1, y, LIVE, 2);
     }
 
-    /** Rings of sound that go out; {@code phase} from 0 to 1, below 0 is silence. */
     private static void sound(Stage s, double x, double y, double phase) {
         for (int i = 1; i <= 3; i++) {
             if (phase >= (i - 1) / 4.0) {

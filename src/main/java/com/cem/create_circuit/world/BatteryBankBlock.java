@@ -35,21 +35,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Stores FE at a steady voltage. Blocks set side by side grow together like Create's tanks. Wires hang on
- * the two posts of the whole battery; blocks right next to it, like a rack or the cable of another mod,
- * are served with FE as well, so it is also the bridge between the two.
- */
 public final class BatteryBankBlock extends ElectricBlock implements IWrenchable {
 
-    /**
-     * @param capacity FE in one block
-     * @param nominal  volts when half full
-     * @param limit    volts it stands
-     * @param width    largest width
-     * @param height   largest height, only for batteries wider than one block
-     * @param endless  always full: gives and takes whatever is asked for, at the nominal voltage
-     */
     public record Kind(int capacity, double nominal, double limit, int width, int height, boolean endless, Supplier<BlockEntityType<Entity>> type) {
     }
 
@@ -57,7 +44,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
     public static final Kind INDUSTRIAL = new Kind(1_000_000, 240, PowerMath.RECTIFIER_VOLTAGE, 3, 8, false, () -> Reg.INDUSTRIAL_BATTERY_ENTITY.get());
     public static final Kind CREATIVE = new Kind(WORKSHOP.capacity, PowerMath.NOMINAL, PowerMath.LOW_VOLTAGE, 2, 2, true, () -> Reg.CREATIVE_BATTERY_ENTITY.get());
 
-    /** Whether the battery goes on in a direction. */
     private static final Map<Direction, BooleanProperty> JOINED = PipeBlock.PROPERTY_BY_DIRECTION;
     public static final BooleanProperty TERMINALS = BooleanProperty.create("terminals");
 
@@ -79,14 +65,12 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         builder.add(TERMINALS, Pose.TURN);
     }
 
-    /** The terminals look at the player. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction look = Aim.around(context, context.getHorizontalDirection().getOpposite());
         return defaultBlockState().setValue(Pose.TURN, Pose.turn(Direction.UP, look));
     }
 
-    /** Turns the terminals, wherever on the battery the Wrench clicks. */
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         Level level = context.getLevel();
@@ -149,7 +133,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         return offset.getX() == 0 && offset.getZ() == 0 && offset.getY() == height - 1;
     }
 
-    /** How one block of a battery looks. */
     public static BlockState part(BlockState state, BlockPos offset, int width, int height) {
         for (Direction d : Direction.values()) {
             state = state.setValue(JOINED.get(d), inside(offset.relative(d), width, height));
@@ -157,20 +140,17 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         return state.setValue(TERMINALS, posts(offset, height));
     }
 
-    /** Whether two neighbours belong to one battery, so that a contraption takes all of it. */
     public static boolean oneBattery(Level level, BlockPos pos, Direction side) {
         return level.getBlockEntity(pos) instanceof Entity a && level.getBlockEntity(pos.relative(side)) instanceof Entity b
                 && a.kind == b.kind && a.getController().equals(b.getController());
     }
 
-    /** The block in the corner with the smallest coordinates keeps the FE; the one on top of its column has the posts. */
     public static final class Entity extends Base implements IMultiBlockEntityContainer {
         private static final int MAX_IO = 2_000;
         private static final double OHMS = 0.2, ENDLESS_OHMS = 0.001;
-        /** Ticks between two looks whether all parts are still there. */
+
         private static final int CHECK = 100;
 
-        /** FE of the whole battery, seen from any of its blocks. */
         private final class Store implements IEnergyStorage {
             private int move(int fe, boolean simulate) {
                 Entity c = main();
@@ -220,19 +200,18 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
 
         private final Kind kind;
         private final Store store = new Store();
-        /** From the main block to this one. */
+
         private BlockPos offset = BlockPos.ZERO;
         private int width = 1, height = 1;
 
-        // only used in the main block
         private int energy;
         private boolean outputEnabled = true;
-        private double rest; // part of an FE that is left over
+        private double rest;
         private int lastEnergy;
         private int netFlow;
-        private long handed; // FE an endless battery got without wires in this tick, less than 0 if it gave
+        private long handed;
         private int shownPercent = -1;
-        /** Gets alternating current, which moves back and forth and stores nothing. */
+
         private boolean wrong;
 
         private int element = -1;
@@ -257,9 +236,8 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             c.setChanged();
         }
 
-        // growing together
+        // ##growing-together
 
-        /** The block that keeps the FE; this one while the other is not loaded. */
         private Entity main() {
             Entity c = controller();
             return c == null ? this : c;
@@ -270,7 +248,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
                     : level.isLoaded(getController()) && level.getBlockEntity(getController()) instanceof Entity e && e.kind == kind && e.isController() ? e : null;
         }
 
-        /** The block with the posts. */
         @Override
         public BlockEntity wiring() {
             BlockPos at = getController().above(height - 1);
@@ -293,7 +270,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             return MAX_IO * blocks();
         }
 
-        /** Loaded blocks of this battery; asked of the main block. */
         private List<Entity> parts() {
             List<Entity> out = new ArrayList<>();
             for (BlockPos p : BlockPos.betweenClosed(worldPosition, worldPosition.offset(width - 1, height - 1, width - 1))) {
@@ -311,7 +287,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             ConnectivityHandler.formMulti(this);
         }
 
-        /** Before this block goes: the others share the FE and look for a new shape. */
         void leave() {
             Entity c = controller();
             if (c != null && c.blocks() > 1) {
@@ -335,7 +310,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             notifyMultiUpdated();
         }
 
-        /** Blocks can vanish without a word, for instance by a command. */
         private void check() {
             for (BlockPos p : BlockPos.betweenClosed(worldPosition, worldPosition.offset(width - 1, height - 1, width - 1))) {
                 if (level.isLoaded(p) && !(level.getBlockEntity(p) instanceof Entity e && e.kind == kind && e.getController().equals(worldPosition))) {
@@ -364,7 +338,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         @Override
         public void setController(BlockPos pos) {
             if (level.getBlockEntity(pos) instanceof Entity to && to != this) {
-                // its size is only set after all blocks have come, so this may be more than it holds right now
+
                 if (!kind.endless) {
                     to.energy += energy;
                     energy = 0;
@@ -373,7 +347,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             offset = worldPosition.subtract(pos);
         }
 
-        /** Create takes a battery apart block by block, the main one first. */
         @Override
         public void removeController(boolean keepContents) {
             if (isController() && blocks() > 1 && !kind.endless) {
@@ -394,7 +367,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
         public void preventConnectivityUpdate() {
         }
 
-        /** Shows the parts of the model that are on the outside. */
         @Override
         public void notifyMultiUpdated() {
             if (level.isClientSide) {
@@ -449,7 +421,7 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             this.width = width;
         }
 
-        // electricity
+        // ##electricity
 
         @Override
         public int terminals() {
@@ -467,7 +439,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
                     Pose.front(Direction.UP, state.getValue(Pose.TURN)));
         }
 
-        /** 44 V when nearly empty and 52 V when full, or as much more as the nominal voltage is higher. */
         private double emf() {
             return kind.endless ? kind.nominal : kind.nominal * (11 + 2.0 * energy / capacity()) / 12;
         }
@@ -519,7 +490,6 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             ports().share();
         }
 
-        /** One tick of the whole battery. */
         private void store(double amps) {
             rest -= amps * emf();
             int whole = (int) rest;
@@ -545,9 +515,8 @@ public final class BatteryBankBlock extends ElectricBlock implements IWrenchable
             }
         }
 
-        /** Hands FE to what stands next to it and has no wires. */
         private void serveNeighbours() {
-            // reading blocks keeps their chunk loaded, so this ends with the ticking
+
             if (!outputEnabled || energy == 0 || !(level instanceof ServerLevel server) || !server.shouldTickBlocksAt(worldPosition)) {
                 return;
             }

@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Says once that the handbook has a page about the vehicles of Create: Aeronautics. */
 final class AeronauticsNote implements Toast {
 
     private static final long SHOWN = 7000;

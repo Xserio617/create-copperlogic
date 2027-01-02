@@ -2,7 +2,6 @@ package com.cem.create_circuit.logic;
 
 import java.util.List;
 
-/** Immutable description of a part type: its footprint, its ports and what it costs to build. */
 public record PartSpec(String id, Category category, int w, int h, List<Port> ports, int cost, int defaultParam) {
 
     public enum Category { LOGIC, WIRING, MEMORY, MATH, TIME, PANEL, ANALOG, WORLD, LINK, COMPUTER, CHIP }
@@ -11,7 +10,6 @@ public record PartSpec(String id, Category category, int w, int h, List<Port> po
         ports = List.copyOf(ports);
     }
 
-    /** Footprint width after rotating by {@code rot} quarter turns. */
     public int width(int rot) {
         return (rot & 1) == 0 ? w : h;
     }
@@ -20,7 +18,6 @@ public record PartSpec(String id, Category category, int w, int h, List<Port> po
         return (rot & 1) == 0 ? h : w;
     }
 
-    /** Port cell after rotation, still relative to the part origin. */
     public int portX(Port p, int rot) {
         return switch (rot & 3) {
             case 1 -> h - 1 - p.y();

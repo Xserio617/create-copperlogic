@@ -20,15 +20,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Two windings on one core: divides the voltage on its tall terminals, or multiplies the one on its low
- * terminals. Only a changing current gets from one winding to the other, so direct current does not pass.
- */
 public final class TransformerBlock extends ElectricBlock.Standing {
 
-    /** Most turns of one winding. */
     public static final int TURNS = 20;
-    /** The choices of worlds before 2.14, to one turn on the low side. */
+
     private static final int[] OLD_RATIOS = {2, 3, 4, 5, 6, 8, 10, 12, 16, 20};
 
     public TransformerBlock(Properties properties) {
@@ -43,7 +38,6 @@ public final class TransformerBlock extends ElectricBlock.Standing {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** "4 : 1" for 16 and 4 turns, "6.67 : 1" for 20 and 3. */
     public static String ratio(int high, int low) {
         return (high % low == 0 ? String.valueOf(high / low) : String.format(Locale.ROOT, "%.2f", (double) high / low)) + " : 1";
     }
@@ -54,13 +48,13 @@ public final class TransformerBlock extends ElectricBlock.Standing {
     }
 
     public static final class Entity extends Base {
-        /** Loss of the windings, seen from the low side. */
+
         private static final double OHMS = 0.05;
 
         private int high = 16, low = 4;
         private int coupling;
         private double lowVolts, lowAmps;
-        /** Gets direct current. */
+
         private boolean wrong;
 
         public Entity(BlockPos pos, BlockState state) {
@@ -79,7 +73,6 @@ public final class TransformerBlock extends ElectricBlock.Standing {
             return (double) high / low;
         }
 
-        /** The tall terminals keep at least as many turns as the low ones, so they stay the side of the high voltage. */
         public void setTurns(int high, int low) {
             this.low = Math.clamp(low, 1, TURNS);
             this.high = Math.clamp(high, this.low, TURNS);
@@ -94,7 +87,6 @@ public final class TransformerBlock extends ElectricBlock.Standing {
             return wrong;
         }
 
-        /** Above 0 when power goes from the high to the low side. */
         public double lowAmps() {
             return lowAmps;
         }
@@ -104,7 +96,6 @@ public final class TransformerBlock extends ElectricBlock.Standing {
             return 4;
         }
 
-        /** 0 and 1 are the tall ones for the high voltage, 2 and 3 the low ones. */
         @Override
         public Vec3 terminal(BlockState state, int index) {
             return ((Turnable) state.getBlock()).point(state, new Vec3(index % 2 == 0 ? 4.5 / 16 : 11.5 / 16, index < 2 ? 15.5 / 16 : 6.5 / 16, index < 2 ? 11.5 / 16 : 1.5 / 16));
@@ -164,7 +155,7 @@ public final class TransformerBlock extends ElectricBlock.Standing {
             if (wrong) {
                 needs(tooltip, "ac");
             }
-            // with no power it does not matter which way it would go
+
             if (Math.abs(lowAmps) > 0.01) {
                 line(tooltip, Component.translatable("goggles.create_circuit.transformer." + (lowAmps * lowVolts > 0 ? "down" : "up")).withStyle(ChatFormatting.GRAY));
             }

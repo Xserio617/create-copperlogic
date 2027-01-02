@@ -14,12 +14,10 @@ import java.util.function.IntBinaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/** Explains something in a few moving pictures with one sentence each. The reader goes on when ready. */
 final class Scene implements GuidePage.Element {
 
     private static final int BUTTON = 14;
 
-    /** The sentences are named after it; one that starts with a slash is the whole name. */
     private final String id;
     private final List<Consumer<Stage>> steps;
     private int step;
@@ -44,7 +42,6 @@ final class Scene implements GuidePage.Element {
         return (id.startsWith("/") ? id.substring(1) : "guide.create_circuit.scene." + id) + "." + (step + 1);
     }
 
-    /** From the first picture on, as when the page is opened. */
     void restart() {
         show(0);
     }
@@ -54,7 +51,6 @@ final class Scene implements GuidePage.Element {
         began = -1;
     }
 
-    /** Whole pixels of the screen keep the pictures crisp. */
     private static float scale(int width) {
         float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
         return Math.max(1, (float) Math.floor(Math.min(2f, width / (float) Stage.W) * gui)) / gui;
@@ -157,7 +153,6 @@ final class Scene implements GuidePage.Element {
         return IntStream.range(0, steps.size()).mapToObj(i -> Component.translatable(key(i)).getString()).collect(Collectors.joining(" "));
     }
 
-    /** Two switches that try everything, a gate and its lamp. */
     record Gate(String part, boolean two, IntBinaryOperator rule) implements Consumer<Stage> {
         @Override
         public void accept(Stage s) {

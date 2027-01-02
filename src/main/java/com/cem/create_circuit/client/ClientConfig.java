@@ -2,7 +2,6 @@ package com.cem.create_circuit.client;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Settings of one player. */
 public final class ClientConfig {
 
     public static final ModConfigSpec SPEC;

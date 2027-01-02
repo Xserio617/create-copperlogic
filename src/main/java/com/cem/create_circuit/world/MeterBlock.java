@@ -29,16 +29,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/**
- * A voltmeter or an ammeter with a needle, made like Create's gauges. As in class, the first goes across a load
- * and lets almost nothing through, and the second goes into the wire and is almost a wire itself.
- */
 public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchable {
 
-    /** The other terminals: a quarter turn on the floor, one above the other on a wall. */
     public static final BooleanProperty TURNED = BooleanProperty.create("turned");
     private static final double VOLTMETER_OHMS = 100_000, AMMETER_OHMS = 0.01;
-    /** Where the scales end. */
+
     public static final double MAX_VOLTS = PowerMath.HIGH_VOLTAGE, MAX_AMPS = 40;
 
     public final boolean amps;
@@ -55,7 +50,6 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
         builder.add(TURNED);
     }
 
-    /** On the floor and at the ceiling a dial looks at the player. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return towards(defaultBlockState(), context);
@@ -73,7 +67,6 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
         return state.getValue(FACING).getAxis().isVertical() ? quarter ? state.cycle(TURNED) : state : super.rotate(state, rotation);
     }
 
-    /** Around its own axis the terminals change places, otherwise it goes to another side. */
     @Override
     public BlockState getRotatedBlockState(BlockState state, Direction side) {
         return wrenched(state, side);
@@ -94,7 +87,6 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
         return GaugeBlock.GAUGE.get(facing, facing.getAxis() == Direction.Axis.Z ? !state.getValue(TURNED) : state.getValue(TURNED));
     }
 
-    /** Whether there is a dial on a side. */
     public static boolean dial(BlockState state, Direction side) {
         Direction facing = state.getValue(FACING);
         return facing.getAxis().isVertical() ? side.getAxis() == (state.getValue(TURNED) ? Direction.Axis.Z : Direction.Axis.X) : side == facing;
@@ -120,7 +112,6 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
         return level.isClientSide ? (l, pos, s, be) -> ((Entity) be).moveNeedle() : null;
     }
 
-    /** Position of the needle, 0 to 1. The scale is logarithmic, so that 5 V and 2000 V can both be read. */
     public static double needle(boolean amps, double value) {
         double v = Math.abs(value);
         return Math.min(1, amps ? Math.log(1 + v) / Math.log(1 + MAX_AMPS) : Math.log(1 + v / 10) / Math.log(1 + MAX_VOLTS / 10));
@@ -137,12 +128,10 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
             amps = ((MeterBlock) state.getBlock()).amps;
         }
 
-        /** Volts or amperes, whichever it measures. */
         public double value() {
             return amps ? ports().amps() : ports().volts();
         }
 
-        /** For the W scenes, where no current flows. */
         public void show(double volts, double amps) {
             ports().measure(volts, amps, volts * amps);
         }
@@ -160,7 +149,6 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
             return Mth.lerp(partialTick, before, needle);
         }
 
-        /** An ammeter does not care; with a voltmeter the wrong way round the value is below zero. */
         @Override
         public boolean polar() {
             return !amps;
@@ -193,7 +181,6 @@ public final class MeterBlock extends ElectricBlock.Mounted implements IWrenchab
             }
         }
 
-        /** "48.0 V DC" or "1.25 A" */
         public String text() {
             return amps ? number(value(), 2) + " A" : volts(value(), ports().hertz(), 1);
         }

@@ -18,7 +18,6 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 
-/** A resistor with a slider. A click sets it, and so do an Interface Module and a processor beside it. */
 public final class RheostatBlock extends ElectricBlock.Lying {
 
     public RheostatBlock(Properties properties) {
@@ -39,12 +38,11 @@ public final class RheostatBlock extends ElectricBlock.Lying {
     }
 
     public static final class Entity extends Part implements Dial {
-        /** The slider has one position for each value of a byte. */
+
         public static final int TOP = 255;
         private static final double LEAST = 0.1;
         private static final int[] RANGES = {100, 1000, 10_000};
 
-        /** At 0 all of the wire is in the way, at {@link #TOP} nearly nothing: a cut cable turns things down, not up. */
         private int slider = 128;
         private int range = 1;
         private int element;
@@ -112,7 +110,6 @@ public final class RheostatBlock extends ElectricBlock.Lying {
             return false;
         }
 
-        /** The voltage at which it gets as hot as it may. */
         @Override
         public double maxVolts(int terminal) {
             return Math.min(PowerMath.HIGH_VOLTAGE, Math.sqrt(ResistorBlock.MAX_WATTS * ohms()));

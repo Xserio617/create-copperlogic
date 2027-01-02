@@ -32,20 +32,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/** All topics and chapters of the Engineer's Handbook, with the catalogs of parts and ready boards. */
 final class GuideChapters {
 
-    /**
-     * @param elements what the chapter shows first
-     * @param details  every number and table, behind a link; empty if there is nothing more
-     */
     record Chapter(String id, String titleKey, Supplier<ItemStack> icon, List<Element> elements, List<Element> details) {
         Chapter(String id, String titleKey, List<Element> elements) {
             this(id, titleKey, () -> ItemStack.EMPTY, elements, List.of());
         }
     }
 
-    /** One of the main topics. Its picture is book/subject_id, the small one on its bookmark book/mini_id. */
     record Subject(String id, int color, List<Chapter> chapters) {
         String key() {
             return "guide.create_circuit.subject." + id;
@@ -104,7 +98,6 @@ final class GuideChapters {
         return all;
     }
 
-    /** The moving pictures come first, then a circuit to play with; the long texts wait behind a link. */
     private static Chapter shown(Chapter text, Supplier<ItemStack> icon, Scene... scenes) {
         List<Element> first = new ArrayList<>(), rest = new ArrayList<>(text.elements);
         first.add(new Title(text.titleKey, icon));
@@ -165,6 +158,7 @@ final class GuideChapters {
                 new Table(
                         List.of("guide.create_circuit.tbl.machine", "guide.create_circuit.tbl.makes"),
                         List.of(
+                                List.of("guide.create_circuit.fab.m0", "guide.create_circuit.fab.m0.d"),
                                 List.of("guide.create_circuit.fab.m1", "guide.create_circuit.fab.m1.d"),
                                 List.of("guide.create_circuit.fab.m2", "guide.create_circuit.fab.m2.d"),
                                 List.of("guide.create_circuit.fab.m3", "guide.create_circuit.fab.m3.d"),
@@ -198,7 +192,6 @@ final class GuideChapters {
         ));
     }
 
-    // Wires, generator, motor
     private static Chapter chWiring() {
         String g = "guide.create_circuit.wiring.", m = "guide.create_circuit.machines.";
         return new Chapter("wiring", "guide.create_circuit.ch.wiring", List.of(
@@ -302,7 +295,10 @@ final class GuideChapters {
                                 List.of("item.create_circuit.enameled_wire", m + "raw.wire"),
                                 List.of("item.create_circuit.laminated_core", m + "raw.core"),
                                 List.of("item.create_circuit.winding", m + "raw.winding"),
-                                List.of("item.create_circuit.carbon_brush", m + "raw.brush")
+                                List.of("item.create_circuit.carbon_brush", m + "raw.brush"),
+                                List.of("item.create_circuit.phosphor_powder", m + "raw.phosphor"),
+                                List.of("item.create_circuit.picture_tube", m + "raw.tube"),
+                                List.of("block.create_circuit.tone_screen", m + "raw.tone")
                         ),
                         true, true
                 ),
@@ -326,7 +322,6 @@ final class GuideChapters {
         ));
     }
 
-    // Multimeter, resistor, high voltage, transformer, protection
     private static Chapter chMeasure() {
         String g = "guide.create_circuit.measure.";
         return new Chapter("measure", "guide.create_circuit.ch.measure", List.of(
@@ -603,7 +598,6 @@ final class GuideChapters {
         ));
     }
 
-    // Programs in the mod's own language
     private static Chapter chWrench() {
         return new Chapter("wrench", "guide.create_circuit.ch.wrench", List.of(
                 new Heading("guide.create_circuit.wrench.h1"),
@@ -743,7 +737,6 @@ final class GuideChapters {
         ));
     }
 
-    /** Only there while Create: Aeronautics is in the game. */
     private static Chapter chVehicles() {
         String k = "guide.create_circuit.veh.";
         return new Chapter("vehicles", "guide.create_circuit.ch.vehicles", List.of(

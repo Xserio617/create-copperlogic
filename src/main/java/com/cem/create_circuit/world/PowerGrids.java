@@ -33,16 +33,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** All circuits of one dimension: finds what is wired together and solves each circuit once a tick. */
 public final class PowerGrids {
 
-    /** One piece of wire is enough for so many blocks. */
     private static final double BLOCKS_PER_ITEM = 4;
 
-    /** Only touched by the server thread. */
     private static final Map<Level, PowerGrids> ALL = new HashMap<>();
 
-    /** {@code a} and {@code b} are the nodes of the ends, {@code pa} and {@code pb} those of their partners in the pair. */
     private record Wire(Ports.Link link, BlockEntity from, BlockEntity to, int a, int b, int pa, int pb, double ohms) {
 
         double volts(Grid grid) {
@@ -65,7 +61,6 @@ public final class PowerGrids {
     private PowerGrids() {
     }
 
-    /** Called by every electric block when it is loaded or placed. */
     static void join(BlockEntity be) {
         if (be.getLevel() instanceof ServerLevel level) {
             PowerGrids g = ALL.computeIfAbsent(level, l -> new PowerGrids());
@@ -74,7 +69,6 @@ public final class PowerGrids {
         }
     }
 
-    /** Wires or connections have changed. */
     static void changed(Level level) {
         PowerGrids g = ALL.get(level);
         if (g != null) {
@@ -104,7 +98,7 @@ public final class PowerGrids {
         Map<BlockEntity, Double> broken = new IdentityHashMap<>();
         for (Net net : nets) {
             Grid grid = new Grid(net.size);
-            // wires come first, so element i is wire i
+
             for (Wire w : net.wires) {
                 grid.resistor(w.a, w.b, w.ohms);
             }
@@ -117,7 +111,7 @@ public final class PowerGrids {
             net.last = grid;
             for (int i = 0; i < net.wires.size() && Config.BARE_WIRES_HURT.get(); i++) {
                 Wire w = net.wires.get(i);
-                // not all wires in the same tick
+
                 if (w.link.bare() && (level.getGameTime() + i) % HangingWires.SHOCK_INTERVAL == 0) {
                     HangingWires.shock(level, w.from, w.link, w.volts(grid));
                 }
@@ -137,11 +131,10 @@ public final class PowerGrids {
                 }
             }
         }
-        // only now, because this takes blocks and wires out of the circuits above
+
         broken.forEach((be, times) -> Overvoltage.destroy(level, be, times));
     }
 
-    /** Too much current heats a wire slowly; too much voltage jumps through its cover. */
     private static void burn(ServerLevel level, Wire w, double amps, double volts) {
         WireKind kind = w.link.kind;
         double heat = PowerMath.heat(w.link.heat, amps, kind.amps);
@@ -169,7 +162,7 @@ public final class PowerGrids {
         }
     }
 
-    // finding circuits
+    // ##finding-circuits
 
     private void build(ServerLevel level) {
         Map<BlockEntity, Integer> first = new IdentityHashMap<>();
@@ -196,14 +189,14 @@ public final class PowerGrids {
             for (Ports.Link l : List.copyOf(e.ports().links())) {
                 BlockPos pos = be.getBlockPos().offset(l.offset);
                 boolean loaded = level.isLoaded(pos);
-                // a vessel loads as a whole, so what is not there does not belong to it
+
                 if (!loaded && !Vessels.aboard(level, be.getBlockPos().getCenter())) {
-                    continue; // joins again when its chunk loads
+                    continue;
                 }
                 BlockEntity other = loaded ? level.getBlockEntity(pos) : null;
                 if (!(other instanceof Electric o) || l.from >= e.terminals() || l.to >= o.terminals()
                         || o.ports().links().stream().noneMatch(l::mirrors)) {
-                    // a contraption took the other end away, or a terminal is gone
+
                     cut(be, l);
                     if (l.met) {
                         giveBack(be, List.of(l));
@@ -238,7 +231,6 @@ public final class PowerGrids {
         nets = List.copyOf(byGroup.values());
     }
 
-    /** The other terminal of a pair. */
     private static int partner(int terminal, int terminals) {
         return (terminal ^ 1) < terminals ? terminal ^ 1 : terminal;
     }
@@ -263,23 +255,13 @@ public final class PowerGrids {
         set[find(set, a)] = find(set, b);
     }
 
-    // measuring
+    // ##measuring
 
-    /**
-     * What a multimeter shows between two terminals.
-     *
-     * @param volts of the first terminal above the second; the effective value if it alternates
-     * @param hertz 0 for direct current
-     * @param joined whether a circuit leads from one to the other at all
-     * @param ohms   of what lies between them without batteries and generators, infinite if nothing does
-     * @param amps   through the wire that joins the two directly, or NaN
-     */
     public record Reading(double volts, double hertz, boolean joined, double ohms, double amps) {
     }
 
     private static final Reading NOTHING = new Reading(0, 0, false, Double.POSITIVE_INFINITY, Double.NaN);
 
-    /** Uses the circuit as it was solved in the last tick. */
     public static Reading measure(Level level, BlockEntity a, int from, BlockEntity b, int to) {
         PowerGrids g = ALL.get(level);
         for (Net net : g == null ? List.<Net>of() : g.nets) {
@@ -300,13 +282,12 @@ public final class PowerGrids {
         return NOTHING;
     }
 
-    // hanging and cutting
+    // ##hanging-and-cutting
 
     public static int cost(double length) {
         return Math.max(1, (int) Math.ceil(length / BLOCKS_PER_ITEM));
     }
 
-    /** Why no wire fits between two terminals, as the end of a translation key, or null. */
     public static String refuse(Level level, BlockEntity a, int from, BlockEntity b, int to, WireKind kind) {
         if (a == b) {
             return "same";
@@ -328,7 +309,7 @@ public final class PowerGrids {
             }
         }
         if (length > 2) {
-            // machines stand close to their own terminals, so only the part between them has to be free
+
             Vec3 step = q.subtract(p).normalize();
             BlockHitResult hit = level.clip(new ClipContext(p.add(step), q.subtract(step), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, CollisionContext.empty()));
@@ -339,7 +320,6 @@ public final class PowerGrids {
         return null;
     }
 
-    /** Hangs all cores of a wire. The caller has checked {@link #refuse}. */
     public static void connect(BlockEntity a, int from, BlockEntity b, int to, WireKind kind) {
         Ports.join(a, from, b, to, kind);
         Ports.changed(a);
@@ -347,7 +327,6 @@ public final class PowerGrids {
         changed(a.getLevel());
     }
 
-    /** Takes a wire off at both ends. */
     private static void cut(BlockEntity be, Ports.Link link) {
         Level level = be.getLevel();
         ((Electric) be).ports().links().remove(link);
@@ -360,11 +339,10 @@ public final class PowerGrids {
         changed(level);
     }
 
-    /** Cuts all wires of a terminal, or of the whole block with -1, and gives them and their covers back. */
     public static int strip(BlockEntity be, int terminal) {
         List<Ports.Link> off = new ArrayList<>();
         for (Ports.Link l : List.copyOf(((Electric) be).ports().links())) {
-            // both cores go together
+            // ##both-cores-go-together
             if (terminal < 0 || (l.kind.cores == 2 ? l.from / 2 == terminal / 2 : l.from == terminal)) {
                 off.add(l);
                 cut(be, l);
@@ -373,7 +351,6 @@ public final class PowerGrids {
         return giveBack(be, off);
     }
 
-    /** Drops what the wires and their covers were made of and returns the number of pieces of wire. */
     private static int giveBack(BlockEntity be, List<Ports.Link> links) {
         Map<WireKind, Integer> back = new EnumMap<>(WireKind.class);
         int covers = 0;
@@ -390,10 +367,6 @@ public final class PowerGrids {
         return back.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    /**
-     * For {@code onRemove} of every electric block, before the block entity goes. A block that is {@code moved}, as Sable does it for
-     * a vessel, takes its wires along; what stays behind notices by itself that the other end is gone.
-     */
     static void removed(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         if (!level.isClientSide && !state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof Electric e) {
             if (moved) {
@@ -402,11 +375,10 @@ public final class PowerGrids {
                 strip((BlockEntity) e, -1);
             }
         } else if (!level.isClientSide && turned(state, now)) {
-            changed(level); // its terminals and what it touches are somewhere else
+            changed(level);
         }
     }
 
-    /** Whether the same block looks another way; lights and switches do not count. */
     private static boolean turned(BlockState a, BlockState b) {
         for (Property<?> p : a.getProperties()) {
             Object was = a.getValue(p);

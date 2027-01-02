@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Behaviour shared by blocks that carry circuits: ticking, redstone and the ribbon cable network. */
 public abstract class HostBlock extends BaseEntityBlock implements BusNetwork.Conductor {
 
     protected HostBlock(Properties properties) {
@@ -51,7 +50,7 @@ public abstract class HostBlock extends BaseEntityBlock implements BusNetwork.Co
         }
         super.onRemove(state, level, pos, now, moved);
         BusNetwork.changed(level, pos);
-        if (level.getBlockState(pos) != state) { // gone, or turned with a wrench
+        if (level.getBlockState(pos) != state) {
             for (Direction d : Direction.values()) {
                 level.updateNeighborsAt(pos.relative(d), this);
             }
@@ -63,7 +62,6 @@ public abstract class HostBlock extends BaseEntityBlock implements BusNetwork.Co
         return true;
     }
 
-    /** The querying block sits on the side opposite to {@code direction}. */
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return level.getBlockEntity(pos) instanceof CircuitHostEntity host ? host.signal(direction.getOpposite()) : 0;

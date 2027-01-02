@@ -4,46 +4,38 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * The volts and amps of a board. Nets that touch an analog part carry a voltage; logic outputs on such a net
- * push it to 0 or 5 V, logic inputs read it as 1 from 3 V up and as 0 from 2 V down.
- *
- * <p>Nodal analysis: the currents into every net add up to zero. Diodes and transistors are bent curves,
- * so their straight tangent is used and moved until it no longer changes (Newton's method).
- */
 public final class Analog {
 
-    /** Most nets that may hang together, ground not counted; the work grows with the third power. */
     public static final int MAX_NETS = 48;
-    /** What a logic output gives, and what 255 means to the converters. */
+
     public static final double SUPPLY = 5;
     public static final int MAX_BATTERY = 24;
-    /** The values resistors are sold in. */
+
     public static final int[] OHMS = {10, 15, 22, 33, 47, 68, 100, 150, 220, 330, 470, 680, 1_000, 1_500, 2_200, 3_300, 4_700, 6_800,
             10_000, 15_000, 22_000, 33_000, 47_000, 68_000, 100_000, 150_000, 220_000, 330_000, 470_000, 680_000, 1_000_000};
     public static final int[] MICROFARADS = {1, 2, 5, 10, 22, 47, 100, 220, 470, 1_000, 2_200, 4_700, 10_000};
-    /** More than this burns an LED within {@link #BURN_TICKS}. */
+
     public static final double LED_LIMIT = 0.05;
     private static final int BURN_TICKS = 5, BURNT = -1;
 
     private static final double HIGH = 3, LOW = 2;
     private static final double OUTPUT_OHMS = 25, BATTERY_OHMS = 0.5;
-    /** Every net leaks a little, so one that hangs in the air rests at 0 V. */
+
     private static final double LEAK = 1e-8;
     private static final int STEPS = 4, ROUNDS = 120;
     private static final double STEP = 0.05 / STEPS, INSTANT = 1e-7;
     private static final double THERMAL = 0.02585, DIODE_LEAK = 1e-13, LED_SLOPE = 2 * THERMAL, TRANSISTOR_LEAK = 1e-14;
     private static final double GAIN = 100, REVERSE_GAIN = 2;
-    /** Volts at 10 mA by lamp colour: red, amber, green, blue, white, violet. */
+
     private static final double[] LED_VOLTS = {1.9, 2.0, 2.1, 3.0, 3.0, 3.1};
 
     private static final class Device {
         final Sim.Cell cell;
-        /** Node of each terminal in its group, -1 for ground. */
+
         final int[] at;
         Group group;
         double gain = GAIN;
-        /** Junction voltages of the last round. */
+
         double first, second;
         double amps;
 
@@ -53,7 +45,6 @@ public final class Analog {
         }
     }
 
-    /** Nets that influence each other. */
     private static final class Group {
         final List<Device> devices = new ArrayList<>();
         int[] nets = new int[0];
@@ -63,7 +54,6 @@ public final class Analog {
         boolean bent, charges, dirty = true, awake = true;
     }
 
-    /** Which nets belong together, and which one is ground. */
     static final class Layout {
         final boolean[] analog;
         final int[] group;
@@ -94,7 +84,7 @@ public final class Analog {
                 grounded[root(all, i)] |= ground[i];
             }
             for (Netlist.Node n : nodes) {
-                // without a ground part the minus of the first battery is ground
+
                 if (n.part().type.equals("battery") && !grounded[root(all, n.in()[1])]) {
                     ground[n.in()[1]] = true;
                     grounded[root(all, n.in()[1])] = true;
@@ -181,7 +171,7 @@ public final class Analog {
                     d.group = groups[layout.group[t[k]]];
                 }
             }
-            // no two transistors are alike; perfectly equal ones would never let a flasher start
+
             d.gain = GAIN + list.size() % 7;
             list.add(d);
             if (d.group != null) {
@@ -197,7 +187,6 @@ public final class Analog {
         devices = list.toArray(Device[]::new);
     }
 
-    /** Null for a board without analog parts. */
     static Analog of(Sim sim, List<Sim.Cell> cells, Netlist netlist) {
         for (boolean analog : netlist.analog) {
             if (analog) {
@@ -208,7 +197,6 @@ public final class Analog {
         return null;
     }
 
-    /** Nets of the pins that carry a voltage. */
     static int[] terminals(Netlist.Node n) {
         if (n.spec().category() != PartSpec.Category.ANALOG) {
             return new int[0];
@@ -220,7 +208,6 @@ public final class Analog {
         };
     }
 
-    /** Whether a pin carries a voltage instead of a number. */
     public static boolean terminal(PartSpec spec, Port port) {
         return spec.category() == PartSpec.Category.ANALOG && port.width() == 1;
     }
@@ -235,7 +222,7 @@ public final class Analog {
         return best;
     }
 
-    // state
+    // ##state
 
     void reset() {
         for (Group g : groups) {
@@ -252,7 +239,6 @@ public final class Analog {
         return c.op == Sim.Op.POT ? 128 : 0;
     }
 
-    /** Keeps damaged save data from spreading through the equations. */
     void sanitize() {
         for (Device d : devices) {
             Sim.Cell c = d.cell;
@@ -278,7 +264,6 @@ public final class Analog {
         return layout.analog[net];
     }
 
-    /** A logic output on this net changed. */
     void touch(int net) {
         if (layout.group[net] >= 0) {
             Group g = groups[layout.group[net]];
@@ -303,14 +288,12 @@ public final class Analog {
         return c.op == Sim.Op.DIODE_LED && c.s == BURNT;
     }
 
-    // time
+    // ##time
 
-    /** Whether the last call stopped before all groups had their turn. */
     boolean behind() {
         return behind;
     }
 
-    /** True when there is no room left; the group that has to wait is the first one next time. */
     private boolean full(int work, int room, int group) {
         if (work < room) {
             return false;
@@ -320,7 +303,6 @@ public final class Analog {
         return true;
     }
 
-    /** Follows the last changes at once; capacitors keep their charge. Stops at {@code room} and returns the work done. */
     int follow(int room) {
         int work = 0, from = turn;
         behind = false;
@@ -338,7 +320,6 @@ public final class Analog {
         return work;
     }
 
-    /** Lets one of {@link #STEPS} parts of a tick pass for the capacitors. */
     int pass(int room) {
         int work = 0, from = turn;
         behind = false;
@@ -369,7 +350,6 @@ public final class Analog {
         return STEPS;
     }
 
-    /** Once per tick: LEDs with too much current get hot and burn out. */
     void heat() {
         for (Device d : devices) {
             if (d.cell.op == Sim.Op.DIODE_LED && d.cell.s != BURNT) {
@@ -383,7 +363,6 @@ public final class Analog {
         }
     }
 
-    /** Hands the voltages to the logic; {@code change} takes net and level, {@code number} converter and value. */
     void report(Listener listener) {
         for (Group g : groups) {
             for (int i = 0; i < g.nets.length; i++) {
@@ -408,7 +387,7 @@ public final class Analog {
         void number(Sim.Cell converter, int value);
     }
 
-    // equations
+    // ##equations
 
     private static double volt(Device d, int terminal) {
         return d.at[terminal] < 0 ? 0 : d.group.volts[d.at[terminal]];
@@ -434,7 +413,6 @@ public final class Analog {
         return Math.clamp(d.cell.part.param, 1, MAX_BATTERY);
     }
 
-    /** Resistance on the A side of the slider; it never reaches zero. */
     private static double upper(Device d) {
         return Math.max(1, ohms(d) * (255 - d.cell.s) / 255);
     }
@@ -471,10 +449,9 @@ public final class Analog {
         for (Device d : g.devices) {
             d.amps = current(d, dt);
         }
-        return round * (n + n * n * n / 64); // about 64 steps of the elimination take as long as one gate
+        return round * (n + n * n * n / 64);
     }
 
-    /** Adds the equations of one part; false while its tangent is still moving. */
     private static boolean stamp(Group g, Device d, double dt) {
         switch (d.cell.op) {
             case RESISTOR -> conduct(g, d.at[0], d.at[1], 1 / ohms(d));
@@ -526,7 +503,6 @@ public final class Analog {
         }
     }
 
-    /** A fixed current that leaves one net and enters another. */
     private static void push(Group g, int from, int to, double amps) {
         if (from >= 0) {
             g.rhs[from] -= amps;
@@ -546,7 +522,6 @@ public final class Analog {
         return Math.abs(wanted - v) < 1e-6;
     }
 
-    /** Ebers-Moll: two diodes at the base, and most of their current goes on to the other side. */
     private static boolean transistor(Group g, Device d, int sign) {
         int b = d.at[0], c = d.at[1], e = d.at[2];
         double be = sign * across(d, 0, 2), bc = sign * across(d, 0, 1);
@@ -556,7 +531,7 @@ public final class Analog {
         double gf = f / THERMAL, gr = r / THERMAL;
         double restF = f - TRANSISTOR_LEAK - gf * vf, restR = r - TRANSISTOR_LEAK - gr * vr;
         double back = 1 + 1 / REVERSE_GAIN;
-        // current into the collector, then into the base; the emitter gives back both
+
         into(g, c, e, b, e, gf, sign * restF);
         into(g, c, e, b, c, -gr * back, -sign * restR * back);
         into(g, b, e, b, e, gf / d.gain, sign * restF / d.gain);
@@ -564,7 +539,6 @@ public final class Analog {
         return Math.abs(be - vf) < 1e-6 && Math.abs(bc - vr) < 1e-6;
     }
 
-    /** A current that enters the part at {@code in} and leaves at {@code out}, steered by the voltage from {@code p} to {@code q}. */
     private static void into(Group g, int in, int out, int p, int q, double siemens, double rest) {
         slope(g, in, p, siemens);
         slope(g, in, q, -siemens);
@@ -573,7 +547,6 @@ public final class Analog {
         push(g, in, out, rest);
     }
 
-    /** The curve is so steep that a full step would overshoot by powers of ten. */
     private static double limit(double wanted, double old, double slope, double leak) {
         double knee = slope * Math.log(slope / (Math.sqrt(2) * leak));
         if (wanted <= knee || Math.abs(wanted - old) <= 2 * slope) {
@@ -586,7 +559,6 @@ public final class Analog {
         return step > 0 ? old + slope * Math.log(step) : knee;
     }
 
-    /** Gauss with the largest pivot; returns how far the voltages moved. */
     private static double eliminate(Group group) {
         double[][] g = group.g;
         double[] x = group.rhs;
@@ -630,7 +602,6 @@ public final class Analog {
         return moved;
     }
 
-    /** Amps from the first terminal to the second; for a battery what it delivers, for a transistor what it switches. */
     private static double current(Device d, double dt) {
         return switch (d.cell.op) {
             case RESISTOR -> across(d, 0, 1) / ohms(d);

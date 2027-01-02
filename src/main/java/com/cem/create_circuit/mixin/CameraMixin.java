@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets the view stand in front of a Screen while someone types. */
 @Mixin(Camera.class)
 abstract class CameraMixin {
 

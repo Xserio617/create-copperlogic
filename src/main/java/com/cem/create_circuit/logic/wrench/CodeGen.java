@@ -1,5 +1,6 @@
 package com.cem.create_circuit.logic.wrench;
 
+import com.cem.create_circuit.logic.Assembler;
 import com.cem.create_circuit.logic.Course;
 import com.cem.create_circuit.logic.Mcu;
 import com.cem.create_circuit.logic.wrench.Node.*;
@@ -16,48 +17,45 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-/**
- * Turns the tree into assembly a player can read. Variables live in RAM, values are worked out in
- * r1 to r7 from the bottom up, and r0 only carries arguments to the print helpers and what a command
- * returns. No register keeps anything from one command to the next.
- *
- * <p>A big number takes two registers or two places in RAM, the low half first. A value is worked
- * out big when anything in it is big or when it goes to a big place.
- */
 final class CodeGen {
 
-    /** Instructions that fit in front of the text page. */
     static final int MAX_STEPS = Mcu.DATA / 2;
-    private static final int MEMORY = 256;
-    /** Words about the way to the place set with go and about the vehicle, as {@link Course} reads them; a variable of that name wins. */
+    private static final int MEMORY = 256, MEMORY_16 = 65536;
+    static final int MAX_STEPS_16 = 8192;
+
     static final Map<String, Integer> COURSE = Map.ofEntries(Map.entry("distance", Course.DISTANCE), Map.entry("left", Course.LEFT),
             Map.entry("right", Course.RIGHT), Map.entry("above", Course.ABOVE), Map.entry("below", Course.BELOW),
             Map.entry("heading", Course.HEADING), Map.entry("speed", Course.SPEED), Map.entry("nose_up", Course.NOSE_UP),
             Map.entry("nose_down", Course.NOSE_DOWN), Map.entry("lean_left", Course.LEAN_LEFT), Map.entry("lean_right", Course.LEAN_RIGHT));
-    private static final int MAX_TEXT = 256;
-    /** In front of names of its own in RAM; those of the player begin with _ or the number of a command. */
+    private static final int MAX_TEXT = 256, MAX_TEXT_16 = 16000;
+
     private static final String HIDDEN = "t_";
-    /** Return addresses the processor remembers. */
-    private static final int MAX_CALLS = 16;
+
+    private static final int MAX_CALLS = 16, MAX_CALLS_16 = 64;
 
     private final String[] source;
+
+    private final boolean wide;
+    private final int most;
     private final StringBuilder out = new StringBuilder();
-    /** Assembly name to RAM address. */
+
     private final Map<String, Integer> variables = new LinkedHashMap<>();
     private final Map<String, String> texts = new LinkedHashMap<>();
+
+    static final String BUILT_IN = ".";
     private final Map<String, Define> defines = new LinkedHashMap<>();
     private final Map<String, Room> lists = new LinkedHashMap<>();
     private final Map<String, Table> tables = new LinkedHashMap<>();
-    /** Assembly names whose value is big. */
+
     private final Set<String> bigs = new HashSet<>();
-    /** Defined commands and whether they return a big number. */
+
     private final Map<String, Boolean> givesBig = new HashMap<>();
-    /** Defined commands that return a value somewhere. */
+
     private final Set<String> giving = new HashSet<>();
     private final Map<String, Integer> numbers = new HashMap<>();
-    /** Ends of the loops around the current command, innermost first. */
+
     private final Deque<String> loops = new ArrayDeque<>();
-    /** The command being generated, null in the program itself. */
+
     private Define inside;
     private final List<Integer> sourceLines = new ArrayList<>();
     private int ram;
@@ -70,19 +68,20 @@ final class CodeGen {
     private boolean printsBig;
     private boolean multipliesBig;
     private boolean dividesBig;
-    /** Halves set aside in RAM right now. */
+
     private int held;
 
-    private CodeGen(String source) {
+    private CodeGen(String source, boolean wide) {
+        this.wide = wide;
+        most = wide ? 65535 : 255;
         this.source = source.split("\n", -1);
     }
 
-    /** {@code lines} has the source line of every instruction, 0 for helpers and libraries. */
     record Output(String asm, int steps, int[] lines, List<Wrench.Slot> memory) {
     }
 
-    static Output generate(Program program, String source) {
-        return new CodeGen(source).run(program);
+    static Output generate(Program program, String source, boolean wide) {
+        return new CodeGen(source, wide).run(program);
     }
 
     private Output run(Program program) {
@@ -98,7 +97,7 @@ final class CodeGen {
         program.tables().forEach(t -> claim(t.name(), t.line(), tables.put(t.name(), t) != null));
         program.lists().forEach(l -> claim(l.name(), l.line(), tables.containsKey(l.name()) || lists.put(l.name(), l) != null));
         for (Big b : program.bigs()) {
-            claim(b.name(), b.line(), lists.containsKey(b.name()) || tables.containsKey(b.name()) || bigs.contains(variable(b.name())));
+            claim(b.name(), b.line(), lists.containsKey(b.name()) || tables.containsKey(b.name()) || variables.containsKey(variable(b.name())));
             reserveBig(variable(b.name()), b.line());
         }
         declare(program.main());
@@ -118,8 +117,8 @@ final class CodeGen {
         for (Room l : program.lists()) {
             variables.put(variable(l.name()), ram);
             ram += l.size();
-            if (ram > MEMORY) {
-                throw new Problem(l.line(), "memory:" + ram + "|" + MEMORY);
+            if (ram > memoryRoom()) {
+                throw new Problem(l.line(), "memory:" + ram + "|" + memoryRoom());
             }
         }
         checkCalls(program);
@@ -137,16 +136,17 @@ final class CodeGen {
         }
         line = 0;
         helpers();
-        if (steps > MAX_STEPS) {
-            throw new Problem(1, "big:" + steps + "|" + MAX_STEPS);
+        int room = wide ? MAX_STEPS_16 : MAX_STEPS;
+        if (steps > room) {
+            throw new Problem(1, "big:" + steps + "|" + room);
         }
 
         StringBuilder head = new StringBuilder();
         variables.forEach((name, address) -> head.append(".const ").append(name).append(' ').append(address).append('\n'));
         int total = textSize();
-        if (total > MAX_TEXT) {
-            // only tables can get here, a text is counted where it stands
-            throw new Problem(program.tables().getLast().line(), "text:" + total + "|" + MAX_TEXT);
+        if (total > textRoom()) {
+
+            throw new Problem(program.tables().getLast().line(), "text:" + total + "|" + textRoom());
         }
         if (!texts.isEmpty() || !tables.isEmpty()) {
             out.append('\n');
@@ -156,7 +156,6 @@ final class CodeGen {
         return new Output(head.append(out).toString(), steps, sourceLines.stream().mapToInt(i -> i).toArray(), memory());
     }
 
-    /** Everything in RAM the player gave a name to. */
     private List<Wrench.Slot> memory() {
         List<Wrench.Slot> slots = new ArrayList<>();
         variables.forEach((name, address) -> {
@@ -189,14 +188,12 @@ final class CodeGen {
         }
     }
 
-    // names
+    // ##names
 
-    /** What a command takes is its own; every other name is shared by the whole program. */
     private String variable(String name) {
         return inside != null && inside.takes().contains(name) ? "p" + numbers.get(inside.name()) + "_" + name : "_" + word(name);
     }
 
-    /** The assembler knows no dots. A name never starts with a number, so this one is not taken. */
     private static String word(String name) {
         int dot = name.indexOf('.');
         return dot < 0 ? name : dot + name.substring(0, dot) + "_" + name.substring(dot + 1);
@@ -272,9 +269,17 @@ final class CodeGen {
     }
 
     private void reserve(String name, int at) {
-        if (variables.putIfAbsent(name, ram) == null && ++ram > MEMORY) {
-            throw new Problem(at, lists.isEmpty() ? "variables:" + MEMORY : "memory:" + ram + "|" + MEMORY);
+        if (variables.putIfAbsent(name, ram) == null && ++ram > memoryRoom()) {
+            throw new Problem(at, lists.isEmpty() ? "variables:" + memoryRoom() : "memory:" + ram + "|" + memoryRoom());
         }
+    }
+
+    private int memoryRoom() {
+        return wide ? MEMORY_16 : MEMORY;
+    }
+
+    private int textRoom() {
+        return wide ? MAX_TEXT_16 : MAX_TEXT;
     }
 
     private static String high(String name) {
@@ -282,6 +287,10 @@ final class CodeGen {
     }
 
     private void reserveBig(String name, int at) {
+        if (wide) {
+            reserve(name, at);
+            return;
+        }
         bigs.add(name);
         reserve(name, at);
         reserve(high(name), at);
@@ -291,9 +300,8 @@ final class CodeGen {
         return bigs.contains(variable(name));
     }
 
-    /** Whether a value can be larger than 255. */
     private boolean big(Expr e) {
-        return switch (e) {
+        return !wide && switch (e) {
             case Num n -> n.value() > 255;
             case Var v -> isBig(v.name());
             case Op o -> !logical(o) && (big(o.a()) || big(o.b()));
@@ -308,7 +316,7 @@ final class CodeGen {
         if (d == null || known != null) {
             return d != null && known;
         }
-        givesBig.put(command, false); // a command that runs itself is refused elsewhere
+        givesBig.put(command, false);
         Define around = inside;
         inside = d;
         boolean big = returnsBig(d.body());
@@ -328,7 +336,6 @@ final class CodeGen {
         });
     }
 
-    /** Every call must lead somewhere, never back to itself, and fit the return stack. */
     private void checkCalls(Program program) {
         Map<String, Integer> depth = new HashMap<>();
         program.defines().forEach(d -> depth(d, depth));
@@ -374,8 +381,9 @@ final class CodeGen {
                 case Node.Send t -> calls(t.value(), known);
                 default -> 0;
             };
-            if (n > MAX_CALLS) {
-                throw new Problem(s.line(), "calls:" + MAX_CALLS);
+            int room = wide ? MAX_CALLS_16 : MAX_CALLS;
+            if (n > room) {
+                throw new Problem(s.line(), "calls:" + room);
             }
             deepest = Math.max(deepest, n);
         }
@@ -384,10 +392,17 @@ final class CodeGen {
 
     private int calls(Expr e, Map<String, Integer> known) {
         return switch (e) {
-            // multiplying and dividing big numbers takes a call of its own
+
             case Op o -> Math.max(!bigs.isEmpty() && "* / mod".contains(o.op()) ? 1 : 0, Math.max(calls(o.a(), known), calls(o.b(), known)));
             case Not n -> calls(n.a(), known);
             case Index i -> calls(i.at(), known);
+            case Node.Result r when fixed(r.call()) != null -> {
+                Call c = r.call();
+                if (c.args().size() != 2) {
+                    throw new Problem(c.line(), "args:" + fixed(c) + "|2|" + c.args().size());
+                }
+                yield Math.max(calls(c.args().get(0), known), calls(c.args().get(1), known));
+            }
             case Node.Result r -> {
                 int n = calls(r.call(), known);
                 if (!giving.contains(r.call().name())) {
@@ -397,6 +412,14 @@ final class CodeGen {
             }
             case null, default -> 0;
         };
+    }
+
+    private String fixed(Call c) {
+        if (!wide || defines.containsKey(c.name())) {
+            return null;
+        }
+        String name = c.name().startsWith(BUILT_IN) ? c.name().substring(BUILT_IN.length()) : c.name();
+        return Assembler.FIXED.contains(name) ? name : null;
     }
 
     private int calls(Call c, Map<String, Integer> known) {
@@ -430,7 +453,6 @@ final class CodeGen {
         return new Problem(at, hint(command ? "word" : "name", name, known));
     }
 
-    /** The error for a word nobody knows, with the closest known one if it looks like a slip. */
     static String hint(String key, String name, Set<String> known) {
         String best = null;
         int least = Math.min(3, name.length());
@@ -461,7 +483,7 @@ final class CodeGen {
         return row[b.length()];
     }
 
-    // text out
+    // ##text-out
 
     private void op(String text) {
         out.append("        ").append(text).append('\n');
@@ -482,12 +504,12 @@ final class CodeGen {
     }
 
     private void comment(int at) {
-        if (at > 0) { // a library has no lines here
+        if (at > 0) {
             out.append("; ").append(source[at - 1].strip()).append('\n');
         }
     }
 
-    // commands
+    // ##commands
 
     private void block(List<Stmt> body) {
         int around = line;
@@ -544,7 +566,7 @@ final class CodeGen {
                 label(end);
             }
             case Repeat r -> {
-                // the counter sits in RAM, the commands inside may use every register
+
                 String counter = HIDDEN + "repeat" + ++counters;
                 reserve(counter, line);
                 String top = newLabel();
@@ -624,7 +646,7 @@ final class CodeGen {
             op("ld", "r2, [" + limit + "]");
             op("cmp", f.down() ? "r1, r2" : "r2, r1");
             op("jb", end);
-        } else if (f.down() ? last > 0 : last < 255) {
+        } else if (f.down() ? last > 0 : last < most) {
             op("cmp", "r1, " + (f.down() ? last : last + 1));
             op(f.down() ? "jb" : "jae", end);
         }
@@ -635,7 +657,7 @@ final class CodeGen {
             eval(f.step(), 2);
         }
         op(f.down() ? "sub" : "add", "r1, " + (step == null ? "r2" : step.toString()));
-        // past 0 or 255 the count is over, or it would start again on the other side
+
         op("jc", end);
         op("st", counter + ", r1");
         op("jmp", top);
@@ -680,7 +702,7 @@ final class CodeGen {
             op("mov", "r2, 0");
         }
         evalBig(f.step() == null ? new Num(1) : f.step(), 3);
-        // past 0 or the largest number the count is over, or it would start again on the other side
+
         if (f.down()) {
             compare(1, 3);
             op("jb", end);
@@ -714,7 +736,7 @@ final class CodeGen {
             op("st", "[" + (variables.get("_" + word(p.name())) + at) + "], r1");
             return;
         }
-        // a place outside the list must not hit another name
+
         String skip = newLabel();
         place(p.at(), 2, skip);
         op("cmp", "r2, " + list.size());
@@ -724,7 +746,6 @@ final class CodeGen {
         label(skip);
     }
 
-    /** Works out a place in a list; one beyond 255 is outside of any. */
     private void place(Expr at, int r, String outside) {
         if (big(at)) {
             evalBig(at, r);
@@ -752,13 +773,13 @@ final class CodeGen {
         String outside = newLabel();
         String end = newLabel();
         place(i.at(), r, outside);
-        if (size < 256) {
+        if (size <= most) {
             op("cmp", "r" + r + ", " + size);
             op("jae", outside);
         }
         op("add", "r" + r + ", _" + i.name());
         op(list != null ? "ld" : "lpm", "r" + r + ", [r" + r + "]");
-        if (size < 256 || big(i.at())) {
+        if (size <= most || big(i.at())) {
             op("jmp", end);
             label(outside);
             op("mov", "r" + r + ", 0");
@@ -778,15 +799,10 @@ final class CodeGen {
         return new Problem(at, hint("list", name, known));
     }
 
-    /**
-     * Runs a defined command. Its values are all worked out before the first one is stored, because
-     * working them out may run the same command. What it returns ends up in register r, and the
-     * registers below r keep what they hold.
-     */
     private void call(Call c, int r) {
         Define d = defines.get(c.name());
         List<String> places = d.takes().stream().map(t -> "p" + numbers.get(d.name()) + "_" + t).toList();
-        if (d.big().isEmpty()) {
+        if (wide || d.big().isEmpty()) {
             for (int i = 0; i < places.size(); i++) {
                 eval(c.args().get(i), r + i);
             }
@@ -794,7 +810,7 @@ final class CodeGen {
                 op("st", "[" + places.get(i) + "], r" + (r + i));
             }
         } else {
-            // big ones would not fit into the registers next to each other
+
             List<String> waiting = new ArrayList<>();
             for (int i = 0; i < places.size(); i++) {
                 boolean wide = bigs.contains(places.get(i));
@@ -827,7 +843,6 @@ final class CodeGen {
         return HIDDEN + kind + (inside == null ? 0 : numbers.get(inside.name())) + "_";
     }
 
-    /** Stores the registers below r before a call, or gets them back after it. */
     private void aside(int r, boolean out) {
         for (int k = 1; k < r; k++) {
             String name = own("keep") + k;
@@ -840,7 +855,6 @@ final class CodeGen {
         }
     }
 
-    /** Puts a register aside in RAM; whoever takes it back lowers {@link #held}. */
     private String hold(int r) {
         String name = own("hold") + ++held;
         reserve(name, line);
@@ -848,7 +862,6 @@ final class CodeGen {
         return name;
     }
 
-    /** The way out of a defined command; a value travels in r0, the high half of a big one in r7. */
     private void leave(Define d, Expr value) {
         boolean wide = givesBig(d.name());
         if (value != null) {
@@ -869,7 +882,7 @@ final class CodeGen {
     private void waiting(Wait w) {
         int unit = w.seconds() ? 20 : 1;
         Integer n = constant(w.count(), true);
-        if (n != null && n * unit <= 255) {
+        if (n != null && n * unit <= most) {
             if (n > 0) {
                 op("wait", Integer.toString(n * unit));
             }
@@ -928,8 +941,8 @@ final class CodeGen {
     private String text(String s) {
         String name = texts.computeIfAbsent(s, k -> "text" + (texts.size() + 1));
         int total = textSize();
-        if (total > MAX_TEXT) {
-            throw new Problem(line, "text:" + total + "|" + MAX_TEXT);
+        if (total > textRoom()) {
+            throw new Problem(line, "text:" + total + "|" + textRoom());
         }
         return name;
     }
@@ -954,9 +967,11 @@ final class CodeGen {
         if (printsNumbers) {
             out.append("\n; prints r0 as a number without zeros in front\n");
             label("print_number");
-            op("mov", "r3, 100");
-            op("cmp", "r0, r3");
-            op("jae", "digits");
+            for (int from = wide ? 10000 : 100; from > 10; from /= 10) {
+                op("mov", "r3, " + from);
+                op("cmp", "r0, r3");
+                op("jae", "digits");
+            }
             op("mov", "r3, 10");
             op("cmp", "r0, r3");
             op("jae", "digits");
@@ -1032,7 +1047,6 @@ final class CodeGen {
         }
     }
 
-    /** Counts how often 10000, 1000, 100, 10 and 1 fit; r6 is 0 until the first digit that is not a zero in front. */
     private void printBig() {
         out.append("\n; prints r1, r2 as a number without zeros in front\n");
         label("print_big");
@@ -1068,15 +1082,13 @@ final class CodeGen {
             op("jne", no);
             half(3, to[i]);
             if (i == 3) {
-                op("inc", "r6"); // the last digit always shows
+                op("inc", "r6");
             }
             op("jmp", "big_digit");
             label(no);
         }
         op("ret");
     }
-
-    // big numbers, in register r and the one above
 
     private void half(int r, int value) {
         op("mov", "r" + r + ", " + (value & 255));
@@ -1105,7 +1117,6 @@ final class CodeGen {
         label(done);
     }
 
-    /** Sets the flags as if both numbers were compared whole. */
     private void compare(int a, int b) {
         String settled = newLabel();
         op("cmp", "r" + (a + 1) + ", r" + (b + 1));
@@ -1114,7 +1125,6 @@ final class CodeGen {
         label(settled);
     }
 
-    /** Takes the number in r + 2 from the one in r. */
     private void subtract(int r) {
         String done = newLabel();
         op("sub", "r" + r + ", r" + (r + 2));
@@ -1132,14 +1142,13 @@ final class CodeGen {
         }
     }
 
-    /** Works out both numbers, the first in r and the second in r + 2. */
     private void evalBoth(Expr a, Expr b, int r) {
         evalBig(a, r);
         if (constant(b, true) != null || b instanceof Var) {
             evalBig(b, r + 2);
             return;
         }
-        // the second may need every register, so the first waits in RAM
+
         String low = hold(r);
         String high = hold(r + 1);
         evalBig(b, r);
@@ -1150,7 +1159,6 @@ final class CodeGen {
         held -= 2;
     }
 
-    /** Leaves the whole value in registers r and r + 1; registers above may change. */
     private void evalBig(Expr e, int r) {
         if (r > 6) {
             throw new Problem(line, "depth:");
@@ -1197,7 +1205,7 @@ final class CodeGen {
             }
             case "-" -> subtract(r);
             default -> {
-                // the helpers use every register
+
                 aside(r, true);
                 for (int k = 0; k < 4 && r > 1; k++) {
                     op("mov", "r" + (1 + k) + ", r" + (r + k));
@@ -1207,7 +1215,7 @@ final class CodeGen {
                 multipliesBig |= times;
                 dividesBig |= !times;
                 int from = o.op().equals("/") ? 1 : 5;
-                // the way up starts at the top, so that no half is written over before it is read
+
                 boolean up = from < r;
                 for (int k : up ? new int[]{1, 0} : new int[]{0, 1}) {
                     if (from != r) {
@@ -1219,32 +1227,34 @@ final class CodeGen {
         }
     }
 
-    // values
+    // ##values
 
-    /** The value when it is known already, worked out exactly as the processor would. */
-    static Integer constant(Expr e) {
-        return constant(e, false);
+    private Integer constant(Expr e) {
+        return constant(e, false, wide);
     }
 
-    /** {@code big} when the value goes to a big place, so that it is worked out big. */
-    private static Integer constant(Expr e, boolean big) {
+    private Integer constant(Expr e, boolean big) {
+        return constant(e, big, wide);
+    }
+
+    static Integer constant(Expr e, boolean big, boolean wide) {
         if (e instanceof Num n) {
             return n.value();
         }
         if (e instanceof Not n) {
-            Integer a = constant(n.a());
+            Integer a = constant(n.a(), false, wide);
             return a == null ? null : a == 0 ? 1 : 0;
         }
         if (e instanceof Op o) {
-            boolean wide = !logical(o) && big || large(o.a()) || large(o.b());
-            Integer x = constant(o.a(), wide);
-            Integer y = constant(o.b(), wide);
+            boolean large = wide || !logical(o) && big || large(o.a()) || large(o.b());
+            Integer x = constant(o.a(), large, wide);
+            Integer y = constant(o.b(), large, wide);
             if (x == null || y == null) {
                 return null;
             }
             int a = x;
             int b = y;
-            int most = wide ? 65535 : 255;
+            int most = large ? 65535 : 255;
             return switch (o.op()) {
                 case "+" -> a + b & most;
                 case "-" -> a - b & most;
@@ -1264,7 +1274,6 @@ final class CodeGen {
         return null;
     }
 
-    /** Whether a written number in it is larger than 255. */
     private static boolean large(Expr e) {
         return e instanceof Num n ? n.value() > 255 : e instanceof Op o && !logical(o) && (large(o.a()) || large(o.b()));
     }
@@ -1273,21 +1282,20 @@ final class CodeGen {
         return e instanceof Not || e instanceof Op o && "< > <= >= == != and or".contains(o.op());
     }
 
-    /** Leaves the value in register r; registers above r may change. */
     private void eval(Expr e, int r) {
         if (r > 7) {
             throw new Problem(line, "depth:");
         }
         Integer known = constant(e);
         if (known != null) {
-            if (known > 255) {
-                throw new Problem(line, "range:" + known);
+            if (known > most) {
+                throw new Problem(line, (wide ? "range_wide:" : "range:") + known);
             }
             op("mov", "r" + r + ", " + known);
             return;
         }
         if (big(e)) {
-            evalBig(e, r); // the low half is what fits
+            evalBig(e, r);
             return;
         }
         if (logical(e)) {
@@ -1310,7 +1318,7 @@ final class CodeGen {
                     throw new Problem(v.line(), "parens:" + v.name());
                 }
                 if (!variables.containsKey(variable(v.name()))) {
-                    String bare = v.name().substring(v.name().indexOf('.') + 1); // a library puts its name in front
+                    String bare = v.name().substring(v.name().indexOf('.') + 1);
                     if (COURSE.containsKey(bare)) {
                         op("nav", "r" + r + ", " + COURSE.get(bare));
                         return;
@@ -1322,6 +1330,11 @@ final class CodeGen {
             case Source s -> source(s.name(), r);
             case Node.Line l -> op(l.count() ? "mail" : "recv", "r" + r + ", " + l.channel());
             case Index i -> index(i, r);
+            case Node.Result c when fixed(c.call()) != null -> {
+                eval(c.call().args().get(0), r);
+                eval(c.call().args().get(1), r + 1);
+                op(fixed(c.call()), "r" + r + ", r" + (r + 1));
+            }
             case Node.Result c -> {
                 call(c.call(), r);
                 op("mov", "r" + r + ", r0");
@@ -1356,7 +1369,7 @@ final class CodeGen {
             case "battery" -> op("pwrl", "r" + r);
             case "watts" -> op("pwro", "r" + r);
             default -> {
-                // a key counts only while the keyboard says so on input 1
+
                 String none = newLabel();
                 op("in", "r" + r + ", 1");
                 op("cmp", "r" + r + ", 0");
@@ -1367,7 +1380,6 @@ final class CodeGen {
         }
     }
 
-    /** Jumps to the label if the condition turns out as {@code when}; otherwise goes on with the next line. */
     private void jump(Expr e, String to, boolean when, int r) {
         Integer known = constant(e);
         if (known != null) {
@@ -1393,7 +1405,7 @@ final class CodeGen {
             return;
         }
         if (o.op().equals("and") || o.op().equals("or")) {
-            // "and" is settled by the first false, "or" by the first true
+
             boolean settles = o.op().equals("or");
             if (settles == when) {
                 jump(o.a(), to, when, r);
@@ -1406,7 +1418,7 @@ final class CodeGen {
             }
             return;
         }
-        // the processor knows "below" and "equal"; a > b is b < a
+
         boolean swap = o.op().equals(">") || o.op().equals("<=");
         Integer b = constant(o.b());
         if (big(o.a()) || big(o.b())) {

@@ -2,17 +2,10 @@ package com.cem.create_circuit.logic;
 
 import java.util.Locale;
 
-/**
- * The rings of a resistor: two digits, how many zeros follow, and the tolerance, which is always gold here.
- *
- * @param tens  1 to 9
- * @param ones  0 to 9
- * @param zeros 0 to 5, or -1 for a tenth, which is a gold ring
- */
 public record ColorCode(int tens, int ones, int zeros) {
 
     public static final int GOLD = 10;
-    /** Black, brown, red, orange, yellow, green, blue, violet, grey, white, gold. */
+
     public static final int[] COLORS = {0x1E1E20, 0x7A4A28, 0xC8332B, 0xE8802A, 0xF0CC36, 0x3C9A48, 0x3A62C0, 0x8A4CB0, 0x8C9094, 0xF0F0EC, 0xD4A440};
     public static final String[] NAMES = {"black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white", "gold"};
     public static final ColorCode DEFAULT = new ColorCode(4, 7, 1);
@@ -27,7 +20,6 @@ public record ColorCode(int tens, int ones, int zeros) {
         return (tens * 10 + ones) * Math.pow(10, zeros);
     }
 
-    /** Number of the color of a ring, 0 to 3 from the left. */
     public int ring(int index) {
         return switch (index) {
             case 0 -> tens;
@@ -37,7 +29,6 @@ public record ColorCode(int tens, int ones, int zeros) {
         };
     }
 
-    /** The code whose value is nearest. */
     public static ColorCode of(int ohms) {
         int zeros = 0;
         double digits = Math.max(1, ohms);
@@ -70,7 +61,6 @@ public record ColorCode(int tens, int ones, int zeros) {
         return text(ohms());
     }
 
-    /** "470 Ω", "4.7 kΩ", "1 MΩ" */
     public static String text(double ohms) {
         String unit = ohms >= 999_500 ? " MΩ" : ohms >= 999.5 ? " kΩ" : " Ω";
         double value = ohms >= 999_500 ? ohms / 1e6 : ohms >= 999.5 ? ohms / 1e3 : ohms;

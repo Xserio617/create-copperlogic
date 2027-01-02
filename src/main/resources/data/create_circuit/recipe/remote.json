@@ -1,20 +1,25 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
-      "item": "create:andesite_alloy"
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:stone_button"
     },
-    {
+    "T": {
       "item": "create:transmitter"
     },
-    {
-      "item": "minecraft:stone_button"
+    "A": {
+      "item": "create:andesite_alloy"
     }
+  },
+  "pattern": [
+    "B",
+    "T",
+    "A"
   ],
-  "results": [
-    {
-      "id": "create_circuit:remote",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:remote",
+    "count": 1
+  },
+  "show_notification": false
 }

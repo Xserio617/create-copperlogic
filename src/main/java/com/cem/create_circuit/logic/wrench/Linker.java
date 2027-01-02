@@ -1,5 +1,6 @@
 package com.cem.create_circuit.logic.wrench;
 
+import com.cem.create_circuit.logic.Assembler;
 import com.cem.create_circuit.logic.wrench.Node.*;
 
 import java.util.ArrayList;
@@ -11,11 +12,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/**
- * Adds to a program the commands it uses from its libraries, and what those need. Every name of a library
- * gets the name of the library and a dot in front, so it never meets one of the program. What comes from a
- * library has line 0.
- */
 final class Linker {
 
     private final Map<String, Module> modules = new HashMap<>();
@@ -23,7 +19,7 @@ final class Linker {
     private Linker() {
     }
 
-    static Program link(Program program, List<Library> libraries) {
+    static Program link(Program program, List<Library> libraries, boolean wide) {
         Linker linker = new Linker();
         List<Module> order = new ArrayList<>();
         for (Library.Import wanted : program.imports()) {
@@ -31,7 +27,7 @@ final class Linker {
                     new Problem(wanted.line(), "library:" + wanted.name() + (wanted.version().isEmpty() ? "" : " " + wanted.version())));
             Module module;
             try {
-                module = new Module(wanted.as(), Library.read(library.source()));
+                module = new Module(wanted.as(), Library.read(library.source(), wide), wide);
             } catch (Problem e) {
                 throw new Problem(wanted.line(), "library_bad:" + wanted.name() + "|" + e.line);
             }
@@ -60,7 +56,6 @@ final class Linker {
         return new Program(first, defines, lists, tables, bigs, program.imports());
     }
 
-    /** The program itself: it may only use commands of a library, never its names. */
     private final class Outside extends Walker {
 
         @Override
@@ -100,15 +95,17 @@ final class Linker {
     private static final class Module extends Walker {
         final String prefix;
         final Program program;
-        /** Commands and other names that are used, and what became of the commands and first values so far. */
+        final boolean wide;
+
         final Set<String> calls = new HashSet<>();
         final Set<String> names = new HashSet<>();
         final Map<String, Define> done = new HashMap<>();
         final Map<Stmt, Stmt> starts = new IdentityHashMap<>();
 
-        Module(String prefix, Program program) {
+        Module(String prefix, Program program, boolean wide) {
             this.prefix = prefix;
             this.program = program;
+            this.wide = wide;
         }
 
         String full(String name) {
@@ -123,6 +120,9 @@ final class Linker {
 
         @Override
         String call(String name, int line) {
+            if (wide && Assembler.FIXED.contains(name) && program.defines().stream().noneMatch(d -> d.name().equals(name))) {
+                return CodeGen.BUILT_IN + name;
+            }
             calls.add(name);
             return full(name);
         }
@@ -132,7 +132,6 @@ final class Linker {
             return 0;
         }
 
-        /** Follows every command that is used to what it uses. */
         void collect() {
             int before;
             do {
@@ -152,7 +151,6 @@ final class Linker {
         }
     }
 
-    /** Copies a tree with other names. */
     private abstract static class Walker {
         private Set<String> takes = Set.of();
 

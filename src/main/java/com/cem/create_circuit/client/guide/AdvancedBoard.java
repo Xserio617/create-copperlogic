@@ -10,7 +10,6 @@ import java.util.List;
 
 import static com.cem.create_circuit.client.guide.Stage.*;
 
-/** The drawing board itself: copper, layers, values on a trace, trying, checking, chips and sharing. */
 final class AdvancedBoard {
 
     private static final int GREEN_BOARD = 0xFF16352B, GRID = 0xFF265748, EDGE = 0xFF0E231C, BODY = 0xFF3C423E, RIM = 0xFF7A857E,
@@ -36,8 +35,6 @@ final class AdvancedBoard {
         return List.of(grid, parts, trace, route, junction, bits, width, layers, via, shorted, shared, open, volts, speed, loop, test,
                 checker, chip, text, cost, saving, keys);
     }
-
-    // drawing on the stage: 17 columns and 9 rows of cells
 
     private static double x(double column) {
         return 12 + 8 * column;
@@ -75,7 +72,6 @@ final class AdvancedBoard {
         s.flow(26, at(cells));
     }
 
-    /** A trace that is only drawn up to a share of its length; returns where it ends. */
     private static double[] grow(Stage s, int color, double share, double... cells) {
         double[] p = at(cells);
         double left = 0;
@@ -98,7 +94,6 @@ final class AdvancedBoard {
         return new double[]{p[p.length - 2], p[p.length - 1]};
     }
 
-    /** A trace for 4 or 8 bits. */
     private static void thick(Stage s, int color, double column0, double row, double column1) {
         s.box(x(column0), y(row) - 2.5, x(column1) - x(column0), 5, color);
     }
@@ -116,7 +111,6 @@ final class AdvancedBoard {
         s.pic(on ? "lamp_on" : "lamp", x(column), y(row), 0.65, 0);
     }
 
-    /** The body of a part, from one cell to another, with a word on it. */
     private static void body(Stage s, String name, double column0, double row0, double column1, double row1, int rim) {
         double left = x(column0) - 4, top = y(row0) - 4, w = x(column1) - x(column0) + 8, h = y(row1) - y(row0) + 8;
         s.box(left, top, w, h, rim);
@@ -124,7 +118,6 @@ final class AdvancedBoard {
         s.text(name, left + w / 2, top + h / 2, TEXT, 0.7);
     }
 
-    /** The sign of the checker above a cell. */
     private static void sign(Stage s, boolean error, double column, double row) {
         s.box(x(column) - 5, y(row) - 5, 10, 10, DARK);
         s.box(x(column) - 4, y(row) - 4, 8, 8, error ? RED : WARN);
@@ -138,7 +131,6 @@ final class AdvancedBoard {
         s.box(left + w - 1, top, 1, h, color);
     }
 
-    /** A key of the keyboard, or a button with a word. */
     private static void cap(Stage s, String word, double px, double py, boolean down) {
         double w = s.font.width(word) * 0.7 + 8, d = down ? 1 : 0;
         s.box(px - w / 2, py - 6, w, 13, DARK);
@@ -146,7 +138,6 @@ final class AdvancedBoard {
         s.text(word, px + 0.5, py + d, down ? DARK : WHITE, 0.7);
     }
 
-    /** A small sign with a value beside the mouse. */
     private static void tip(Stage s, String word, double px, double py) {
         double w = s.font.width(word) * 0.7 + 6;
         s.box(px, py - 5, w, 11, 0xFF6B4FA0);
@@ -158,9 +149,8 @@ final class AdvancedBoard {
         s.pic("hand", tip[0] + 4, tip[1] + 7);
     }
 
-    // boards
+    // ##boards
 
-    /** Copper through corners, drawn cell by cell as with the trace tool. */
     private static void copper(Design d, int layer, int... corners) {
         for (int i = 0; i + 3 < corners.length; i += 2) {
             int cx = corners[i], cy = corners[i + 1];
@@ -284,7 +274,7 @@ final class AdvancedBoard {
         return d.design;
     }
 
-    // topics
+    // ##topics
 
     private static Topic grid() {
         return Topic.of("board_grid", "examples")
@@ -715,7 +705,6 @@ final class AdvancedBoard {
                 .note("wrong");
     }
 
-    /** Two sources with a trace to the same lamp; the middle turns red when they disagree. */
     private static void pair(Stage s, boolean a, boolean b) {
         boolean clash = a != b;
         int middle = clash ? RED : a ? LIVE : COPPER;
@@ -767,7 +756,6 @@ final class AdvancedBoard {
                 .note("wrong");
     }
 
-    /** Two gates that can let go of the line they share. */
     private static void line3(Stage s, boolean a, boolean first, boolean b, boolean second) {
         board(s);
         boolean clash = first && second && a != b, on = first && a || second && b;

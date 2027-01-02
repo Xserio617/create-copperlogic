@@ -28,13 +28,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/** Create's Millstone on wires: three times as fast, for the cube of the stress. */
 public final class ElectricGrinderBlock extends MillstoneBlock {
 
-    /** The side of the terminals. */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final int FASTER = 3;
-    /** Create's Millstone needs 4 for each RPM. */
+
     public static final double STRESS = 4 * 4 * 4;
 
     public ElectricGrinderBlock(Properties properties) {
@@ -68,7 +66,6 @@ public final class ElectricGrinderBlock extends MillstoneBlock {
         return Shapes.block();
     }
 
-    /** No cogwheel drives it. */
     @Override
     public boolean isSmallCog() {
         return false;
@@ -91,7 +88,7 @@ public final class ElectricGrinderBlock extends MillstoneBlock {
     }
 
     public static final class Entity extends MillstoneBlockEntity implements ElectricMachine {
-        /** Made in {@link #addBehaviours}, which the constructor above this one calls. */
+
         private ElectricDrive drive;
 
         public Entity(BlockPos pos, BlockState state) {

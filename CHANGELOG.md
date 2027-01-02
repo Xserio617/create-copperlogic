@@ -2,6 +2,28 @@
 
 All notable changes to **Create: Copperlogic** are documented in this file.
 
+## [1.0.4] - 2027-01-02
+
+### Added
+- 16-bit parts: constant, value probe, register, counter, adder, ALU, comparator, mux, net tag, chip input and chip output. They carry 0 to 65535 on a thicker trace. The 16-bit Merger and Splitter join them to the 8-bit parts, which stay as they are.
+- 16-bit Microcontroller: runs Wrench with numbers up to 65535 everywhere, without `big`. 65,536 places of memory, 8192 program steps, up to 20,000 steps per tick. The 8-bit one and its programs stay as they are.
+- Wrench and assembly on the 16-bit processor: `fmul`, `fdiv`, `sless` and `sshr` for numbers with a sign and eight bits behind the point.
+- Picture Chip: paints walls, floors, figures and boxes of a 160 x 100 picture in 16 tones. Its textures come from your own folder in `config/create_circuit/cartridges`.
+- Tone Screen: shows the picture of a Picture Chip. Screens side by side join as the other ones do. It takes a Picture Tube, which is made of glass and Phosphor Powder.
+- 16-bit RAM with 65,536 places and 16-bit ROM.
+- An 8-bit output may go straight into a 16-bit input.
+- Printer: prints PNG and JPEG files from your computer on paper, to hang on a wall. Needs 20 V. The shape follows the picture, and each step larger (up to 3) costs one more sheet: 2x1, 4x2, 6x3. Paper can be fed with Funnels, Chutes, Hoppers and Mechanical Arms; Engineer's Goggles and Display Links show paper count and print progress.
+- Handbook: a chapter about 16-bit parts. Live lessons: 17 new ones, 147 in all.
+
+### Changed
+- Recipes: most small parts, meters, switches and the Engineer's Table are made in a crafting table now. The Printer, the Multimeter, the three generators and the Logic and Advanced Component Kits are made in Mechanical Crafters.
+- Picture Tube and Printed Picture: new item drawings.
+
+### Fixed
+- Hanging a Printed Picture in creative mode no longer consumes the item.
+- Clicking Choose a picture twice no longer opens two file windows at once.
+- Joined screens clear stale picture data on non-controller blocks.
+
 ## [1.0.4-A] - 2027-01-01 (alpha)
 
 ### Added

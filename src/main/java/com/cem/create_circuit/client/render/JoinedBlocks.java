@@ -10,7 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Set;
 
-/** Building blocks with a frame. Side by side they share one frame, like Create's casings. */
 public final class JoinedBlocks {
 
     private static final Set<String> PLATES = Set.of("steel_plating", "dark_plating", "brass_plating", "concrete_panel", "vent_panel");

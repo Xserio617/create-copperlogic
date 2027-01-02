@@ -8,13 +8,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.BiPredicate;
 
-/** Where the speed of an electric machine is set. */
 final class DriveSlot extends ValueBoxTransform.Sided {
 
     private final double height;
     private final BiPredicate<BlockState, Direction> sides;
 
-    /** @param height in pixels */
     DriveSlot(double height, BiPredicate<BlockState, Direction> sides) {
         this.height = height;
         this.sides = sides;

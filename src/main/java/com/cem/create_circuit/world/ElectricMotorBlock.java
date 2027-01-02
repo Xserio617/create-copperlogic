@@ -33,11 +33,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * Turns power back into rotation. Speed and direction are set on its control panel; too little voltage slows it
- * down and swapped wires turn it round. Magnets around it set the strength, and it takes as much power as the
- * shaft needs.
- */
 public final class ElectricMotorBlock extends DirectionalKineticBlock implements IBE<ElectricMotorBlock.Entity>, Turnable.Standing {
 
     public ElectricMotorBlock(Properties properties) {
@@ -61,7 +56,6 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
         return mirrored(state, mirror);
     }
 
-    /** Turns the shaft to the one it is placed beside; without this Create turns it the other way. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction shaft = getPreferredFacing(context);
@@ -98,7 +92,7 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
     }
 
     public static final class Entity extends GeneratingKineticBlockEntity implements ElectromagnetBlock.Machine {
-        /** Speed changes make the whole shaft start again, so small wobbles of the voltage are left out. */
+
         private static final int STEP = 8;
         private static final int DEFAULT_RPM = 96;
         private static final double IDLE_WATTS = 2;
@@ -108,7 +102,7 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
         private double field;
         private int rpm;
         private ScrollValueBehaviour speed;
-        /** Gets alternating current: it would push back and forth and never turn. */
+
         private boolean wrong;
         private float torque = (float) PowerMath.motorTorque(0);
         private double siemens = 1 / 1000.0;
@@ -125,7 +119,6 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
             behaviours.add(speed);
         }
 
-        /** @param rpm below zero for the other direction */
         public void setTarget(int rpm) {
             speed.setValue(rpm);
         }
@@ -209,7 +202,7 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
 
             double watts = IDLE_WATTS;
             if (rpm != 0 && hasNetwork() && capacity > 0) {
-                // several motors on one shaft share the work by their strength
+
                 watts += torque * Math.abs(rpm) / PowerMath.MOTOR_SU * Math.min(1, stress / capacity);
             }
             double wanted = Math.abs(volts) < 4 ? 1 / 1000.0 : Math.clamp(watts / (volts * volts), 1 / 1000.0, 2);
@@ -290,7 +283,6 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
         }
     }
 
-    /** The board of Create's own motor, but only up to what this one can do. */
     private static final class Speed extends KineticScrollValueBehaviour {
         Speed(Entity be) {
             super(Component.translatable("machine.create_circuit.speed"), be, new Slot());
@@ -303,7 +295,6 @@ public final class ElectricMotorBlock extends DirectionalKineticBlock implements
         }
     }
 
-    /** On the control panels at both sides. */
     private static final class Slot extends ValueBoxTransform.Sided {
         private static final double Y = 7 / 16.0, OUT = 0.9 / 16;
 

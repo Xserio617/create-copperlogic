@@ -24,3 +24,6 @@ logs/
 
 # Other mods copied for comparison
 libs/
+
+# The Doom game itself: level, drawings and program stay out of the jar and off GitHub
+/doom/

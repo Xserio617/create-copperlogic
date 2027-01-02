@@ -1,29 +1,25 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": {
       "item": "create_circuit:copper_wire"
     },
-    {
-      "item": "create_circuit:copper_wire"
-    },
-    {
+    "C": {
       "item": "minecraft:clay_ball"
     },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:iron_nugget"
-    },
-    {
+    "N": {
       "item": "minecraft:iron_nugget"
     }
+  },
+  "pattern": [
+    "WW",
+    "CC",
+    "NN"
   ],
-  "results": [
-    {
-      "id": "create_circuit:wire_connector",
-      "count": 4
-    }
-  ]
+  "result": {
+    "id": "create_circuit:wire_connector",
+    "count": 4
+  },
+  "show_notification": false
 }

@@ -24,7 +24,6 @@ import java.util.function.Consumer;
 
 import static com.cem.create_circuit.client.ponder.Stage.at;
 
-/** Making a board with Create's machines, and what acid does. */
 final class WorkshopScenes {
 
     private static final BlockPos LOW = at(2, 1, 2);
@@ -33,7 +32,6 @@ final class WorkshopScenes {
     private WorkshopScenes() {
     }
 
-    /** A workpiece that carries a design. */
     private static ItemStack piece(ItemLike item) {
         ItemStack stack = new ItemStack(item);
         stack.set(Reg.CIRCUIT.get(), CircuitRef.of(Examples.PREFIX + "blinker", Examples.get("blinker"), Examples.SOURCE));

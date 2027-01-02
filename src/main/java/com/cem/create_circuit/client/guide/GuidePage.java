@@ -20,7 +20,6 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-/** Page elements and automatic height-based pagination for the handbook. */
 final class GuidePage {
 
     record TooltipHit(int x, int y, int w, int h, ItemStack stack, Component text) {
@@ -46,7 +45,6 @@ final class GuidePage {
         }
     }
 
-    /** A row that leads somewhere else: to the details of a chapter, to a kind of part or to a ready board. */
     static final class Link implements Element {
 
         enum To { DETAILS, KIND, EXAMPLE, TOPIC }
@@ -56,7 +54,6 @@ final class GuidePage {
         private final String icon, key, more;
         private int x, y, width, height;
 
-        /** @param icon a picture of textures/gui/sprites of 16 x 16; may be null, as may {@code more} */
         Link(To to, String target, String icon, String key, String more) {
             this.to = to;
             this.target = target;
@@ -96,7 +93,6 @@ final class GuidePage {
         }
     }
 
-    /** The left page a chapter begins with. It leaves room for the link to the details. */
     record Title(String key, Supplier<ItemStack> icon) implements Element {
         private static final int LINK = 30;
 
@@ -218,7 +214,6 @@ final class GuidePage {
         }
     }
 
-    /** The voltage over time: from the generator, behind the diodes of a rectifier and behind its capacitor. */
     record Waves(String key) implements Element {
         private static final String[] PARTS = {"wave", "diodes", "flat"};
         private static final int GAP = 4, PANE = 40;
@@ -282,7 +277,7 @@ final class GuidePage {
                 g.renderItem(stack, ix, y + 2);
                 String name = stack.getHoverName().getString();
                 if (slotW >= 32) {
-                    // long words get smaller instead of being broken
+
                     int widest = Arrays.stream(name.split(" ")).mapToInt(font::width).max().orElse(1);
                     float s = Math.min(0.72f, (slotW - 2f) / (widest + 1));
                     List<FormattedCharSequence> lines = font.split(Component.literal(name), (int) ((slotW - 2) / s));
@@ -427,7 +422,6 @@ final class GuidePage {
             return new Table(headers, rows.subList(from, to), translateHeaders, translateLastCol);
         }
 
-        /** The last column wraps, so a row is as tall as its text. */
         private int rowHeight(Font font, List<String> row, int[] colW) {
             int c = headers.size() - 1;
             if (c < 0 || c >= row.size()) {
@@ -503,7 +497,6 @@ final class GuidePage {
     record CodeBlock(List<String> lines) implements Element {
         static final int EDGE = 10;
 
-        /** The last empty line among the first ones that fit, where a long program may go on elsewhere. */
         private int cut(int fit) {
             for (int i = Math.min(fit, lines.size() - 1); i > 0; i--) {
                 if (lines.get(i).isBlank()) {
@@ -583,7 +576,6 @@ final class GuidePage {
         }
     }
 
-    /** Auto-generated catalog entry for a single built-in part. */
     record PartCard(PartSpec spec, LiveCircuitWidget demo) implements Element {
         private Component text(String what) {
             return Component.translatable("catalog.create_circuit.part." + spec.id() + "." + what);
@@ -596,7 +588,7 @@ final class GuidePage {
         @Override
         public int measure(Font font, int width, int maxPageH) {
             int innerW = Math.max(60, width - 10);
-            int h = 16; // header strip
+            int h = 16;
             h += font.split(Component.translatable("part.create_circuit." + spec.id() + ".desc"), innerW).size() * 9 + 3;
             h += font.split(Component.literal(portsSummary()), innerW).size() * 9 + 2;
             h += font.split(text("use"), innerW).size() * 9 + 4;
@@ -653,7 +645,7 @@ final class GuidePage {
 
         private String portsSummary() {
             if (spec.category() == PartSpec.Category.ANALOG) {
-                // current flows either way, so there is no in and out
+
                 return Component.translatable("guide.create_circuit.cat.pins",
                         spec.ports().stream().map(PartCard::fmtPort).collect(Collectors.joining(", "))).getString();
             }
@@ -685,7 +677,6 @@ final class GuidePage {
         }
     }
 
-    /** Auto-generated catalog entry for a built-in example board, with live preview and Open on Table button. */
     static final class ExampleCard implements Element {
         private final String exampleId;
         private final LiveCircuitWidget demo;
@@ -716,7 +707,7 @@ final class GuidePage {
             h += font.split(Component.translatable("example.create_circuit." + exampleId + ".desc"), innerW).size() * 9 + 2;
             h += font.split(Component.translatable("catalog.create_circuit.ex." + exampleId + ".setup"), innerW).size() * 9 + 4;
             int demoH = Math.min(86, Math.max(58, maxPageH - h - 22));
-            h += demoH + 18; // demo + open button row
+            h += demoH + 18;
             return Math.min(maxPageH, h + 4);
         }
 
@@ -799,7 +790,7 @@ final class GuidePage {
                 e = t.table();
             }
             if (e instanceof Topic.Name && (!current.items.isEmpty() || pages.size() % 2 == 1)) {
-                queue.addFirst(e); // a new thing begins on a left page
+                queue.addFirst(e);
                 pages.add(current);
                 current = new GuidePage();
                 y = 0;
@@ -807,7 +798,7 @@ final class GuidePage {
             }
             int h = e.measure(font, pageW, pageH);
             if (y + h > pageH && e instanceof Table t) {
-                // a long table goes on under a repeated header
+
                 int fit = t.rowsWithin(font, pageW, pageH - y);
                 if (fit == 0 && current.items.isEmpty()) {
                     fit = 1;
@@ -827,10 +818,10 @@ final class GuidePage {
                 }
             }
             if (!current.items.isEmpty() && y + h > pageH) {
-                queue.addFirst(e); // the empty page may still be too short for all of it
+                queue.addFirst(e);
                 Placed last = current.items.getLast();
                 if (last.element() instanceof Heading && current.items.size() > 1) {
-                    current.items.removeLast(); // a heading stays with what follows it
+                    current.items.removeLast();
                     queue.addFirst(last.element());
                 }
                 pages.add(current);

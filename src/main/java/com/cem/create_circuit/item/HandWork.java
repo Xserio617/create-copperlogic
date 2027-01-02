@@ -10,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Work by hand: workpiece in one hand, tool or material in the other, right-click. */
 public final class HandWork {
 
     private HandWork() {
@@ -24,7 +23,7 @@ public final class HandWork {
     }
 
     public static void onBlock(PlayerInteractEvent.RightClickBlock event) {
-        // a board or rack that was clicked handles the held item itself
+
         if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof HostBlock)
                 && work(event.getEntity(), event.getHand())) {
             event.setCanceled(true);
@@ -34,7 +33,7 @@ public final class HandWork {
 
     private static boolean work(Player player, InteractionHand used) {
         if (used != InteractionHand.MAIN_HAND) {
-            return false; // the main hand click has already done the work
+            return false;
         }
         InteractionHand pieceHand = InteractionHand.OFF_HAND;
         Fabrication.Step step = Fabrication.find(player.getOffhandItem(), player.getMainHandItem());

@@ -14,10 +14,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-/** The needles of a voltmeter or ammeter, and the wires on it. */
 public final class MeterRenderer implements BlockEntityRenderer<MeterBlock.Entity> {
 
-    /** Height and depth of the point the needle turns around. */
     private static final float PIVOT = 5.75f / 16;
 
     public MeterRenderer(BlockEntityRendererProvider.Context context) {
@@ -29,7 +27,6 @@ public final class MeterRenderer implements BlockEntityRenderer<MeterBlock.Entit
         WireRenderer.draw(be, pose, buffers);
     }
 
-    /** The same for a gauge without wires. */
     static void gauge(DashboardGaugeBlock.Entity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         dials(be.getBlockState(), be.needle(partialTick), pose, buffers, light);
     }

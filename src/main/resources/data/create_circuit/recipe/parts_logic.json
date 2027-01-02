@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "create:electron_tube"
+    },
+    "G": {
+      "tag": "c:nuggets/gold"
+    },
+    "W": {
+      "item": "create_circuit:silicon_wafer"
+    },
+    "K": {
+      "item": "create_circuit:parts_basic"
+    }
+  },
+  "pattern": [
+    " T ",
+    "GWG",
+    " K "
+  ],
+  "result": {
+    "id": "create_circuit:parts_logic",
+    "count": 2
+  },
+  "show_notification": false
+}

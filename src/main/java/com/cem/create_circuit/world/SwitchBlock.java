@@ -24,10 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/** Joins and parts two pairs of wires by hand. It protects nothing; the {@link FuseBoxBlock} does. */
 public class SwitchBlock extends ElectricBlock.Standing {
 
-    /** The contacts touch and current can flow. */
     public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
 
     public SwitchBlock(Properties properties) {
@@ -78,7 +76,6 @@ public class SwitchBlock extends ElectricBlock.Standing {
             return 4;
         }
 
-        /** 0 and 1 on one side, 2 and 3 on the other. */
         @Override
         public Vec3 terminal(BlockState state, int index) {
             return ((Turnable) state.getBlock()).point(state, new Vec3(index % 2 == 0 ? 5 / 16.0 : 11 / 16.0, 3.5 / 16, index < 2 ? 2 / 16.0 : 14 / 16.0));
@@ -101,7 +98,6 @@ public class SwitchBlock extends ElectricBlock.Standing {
             ports().share();
         }
 
-        /** Measures the contact that carries more, and the side that is fed. */
         final void read(Grid grid, int[] node) {
             double amps = Math.max(plus < 0 ? 0 : grid.heatingAmps(plus), minus < 0 ? 0 : grid.heatingAmps(minus));
             double volts = grid.seen(node[0], node[1]), other = grid.seen(node[2], node[3]);

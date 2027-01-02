@@ -19,11 +19,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Ribbon cable: joins boards, racks, screens, keyboards and interface modules into one network. */
 public final class CableBlock extends PipeBlock implements BusNetwork.Conductor, IWrenchable {
 
     public static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
-    /** What it lies on. */
+
     public static final DirectionProperty SIDE = DirectionProperty.create("side");
 
     public CableBlock(Properties properties) {
@@ -45,7 +44,6 @@ public final class CableBlock extends PipeBlock implements BusNetwork.Conductor,
         builder.add(SIDE, NORTH, EAST, SOUTH, WEST, UP, DOWN);
     }
 
-    /** Goes on like the cable or device that was clicked, otherwise it lies on the clicked block. */
     private static Direction side(BlockPlaceContext context) {
         Direction on = context.getClickedFace().getOpposite();
         BlockPos pos = context.getClickedPos();

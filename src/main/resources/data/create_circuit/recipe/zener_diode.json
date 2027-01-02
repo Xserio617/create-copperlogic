@@ -1,20 +1,25 @@
 {
-  "type": "create:compacting",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "D": {
       "item": "create_circuit:diode"
     },
-    {
+    "S": {
       "item": "create_circuit:silicon_wafer"
-    },
-    {
-      "item": "minecraft:redstone"
     }
+  },
+  "pattern": [
+    "R",
+    "D",
+    "S"
   ],
-  "results": [
-    {
-      "id": "create_circuit:zener_diode",
-      "count": 1
-    }
-  ]
+  "result": {
+    "id": "create_circuit:zener_diode",
+    "count": 1
+  },
+  "show_notification": false
 }

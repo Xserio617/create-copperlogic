@@ -10,14 +10,12 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 
-/** The board as an item: placeable, and carries its design. */
 public class CircuitBlockItem extends BlockItem {
 
     public CircuitBlockItem(Block block, Properties properties) {
         super(block, properties);
     }
 
-    /** The item has its own name; the block is called differently. */
     @Override
     public String getDescriptionId() {
         return getOrCreateDescriptionId();

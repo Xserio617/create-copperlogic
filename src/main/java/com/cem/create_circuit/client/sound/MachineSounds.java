@@ -26,20 +26,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Gives every running machine near the player its own loop. Only the nearest ones sound, so a big hall stays bearable. */
 public final class MachineSounds {
 
     private static final int EVERY = 5, CHUNKS = 3, MOST = 12;
     private static final Map<BlockPos, MachineLoop> LOOPS = new HashMap<>();
 
-    /**
-     * What a machine sounds like right now.
-     *
-     * @param speed 0 at rest, 1 at 256 RPM
-     * @param load  how hard it works, 0..1
-     * @param tune  changes the pitch for the size of the machine
-     * @param gain  quieter loops leave room for the strokes of the machine
-     */
     record Voice(SoundEvent sound, float speed, float load, float tune, float gain) {
         Voice(SoundEvent sound, float speed, float load, float tune) {
             this(sound, speed, load, tune, 1);

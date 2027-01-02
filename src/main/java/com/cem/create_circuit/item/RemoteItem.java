@@ -25,13 +25,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/**
- * One button on one redstone link frequency: it sends while the button is held, or until the next click. A click on a
- * Redstone Link takes over its frequency, a click on a gauge hands it on, and sneaking opens its settings.
- */
 public final class RemoteItem extends Item {
 
-    /** Create drops a signal that has not been renewed for 30 ticks. */
     private static final int RENEW = 10;
 
     public RemoteItem(Properties properties) {
@@ -50,7 +45,6 @@ public final class RemoteItem extends Item {
         return stack.getOrDefault(Reg.SENDING.get(), false);
     }
 
-    /** From the settings window. */
     public static void configure(Player player, ItemStack stack, String frequency, boolean latch) {
         release(player, stack);
         String clean = CreateBridge.clean(frequency);
@@ -145,7 +139,6 @@ public final class RemoteItem extends Item {
         }
     }
 
-    /** Switched on, it sends for as long as it is in a hand. */
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || !sending(stack)) {
@@ -166,7 +159,6 @@ public final class RemoteItem extends Item {
         return true;
     }
 
-    /** Also when the player drops it or takes another item. */
     @Override
     public void onStopUsing(ItemStack stack, LivingEntity user, int left) {
         send(user.level(), user, stack, false);

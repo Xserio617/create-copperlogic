@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "T": {
+      "item": "create_circuit:picture_tube"
+    },
+    "L": {
+      "item": "create_circuit:parts_logic"
+    },
+    "M": {
+      "item": "create_circuit:microchip"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "ITI",
+    "LML"
+  ],
+  "result": {
+    "id": "create_circuit:tone_screen",
+    "count": 2
+  },
+  "show_notification": false
+}

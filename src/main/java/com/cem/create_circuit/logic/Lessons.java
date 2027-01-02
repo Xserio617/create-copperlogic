@@ -5,21 +5,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * One small practice circuit for every part: something to click at each input, something to read at each output.
- * The handbook shows them in its catalogue and the sample world hangs them on a wall.
- */
 public final class Lessons {
 
-    /** {@link Examples#get} answers names that start with this, so a lesson is a built-in board like any other. */
     public static final String PREFIX = "part/";
 
-    /** Inputs that want a short press instead of a lasting level. */
     private static final Set<String> PRESSED = Set.of("CLK", "WR", "RST", "CLR", "T", "R");
-    /** What the dials show at the start, in port order. */
+
     private static final Map<String, int[]> START = Map.of("add8", new int[]{48, 32}, "alu8", new int[]{48, 32, 0},
             "alu8_pro", new int[]{48, 32, 0}, "terminal", new int[]{'A'}, "pixels", new int[]{32, 32}, "mux8", new int[]{32, 128},
             "tri8", new int[]{32, 128}, "mcu", new int[]{16, 32});
+
+    private static final Map<String, int[]> START_HIGH = Map.of("add16", new int[]{16, 8}, "alu16", new int[]{16, 8, 0}, "mux16", new int[]{16, 32}, "mcu16", new int[]{16, 32});
     private static final int CONTROL = 2, HELPER = 8, PART = 14, READER = 22, LAMP = 28;
 
     private final Draft d;
@@ -37,13 +33,16 @@ public final class Lessons {
             case "chip1" -> chip("", 1);
             case "chip4" -> chip("4", 4);
             case "chip8" -> chip("8", 8);
+            case "chip16" -> chip("16", 16);
             case "pin_in", "pin_out" -> insideChip(type, "");
             case "pin_in4", "pin_out4" -> insideChip(type, "4");
             case "pin_in8", "pin_out8" -> insideChip(type, "8");
-            case "tag", "tag4", "tag8" -> tagged(type);
+            case "pin_in16", "pin_out16" -> insideChip(type, "16");
+            case "tag", "tag4", "tag8", "tag16" -> tagged(type);
             case "tri", "tri8" -> shared(type);
             case "msg_out", "msg_in" -> messages(type);
             case "code_out", "code_in" -> programs(type);
+            case "picture16" -> picture();
             case "led" -> colours();
             case "wrench" -> workshop();
             case "battery", "ground", "resistor", "pot", "capacitor", "diode", "diode_led", "npn", "pnp", "adc8", "dac8" -> volts(type);
@@ -51,7 +50,6 @@ public final class Lessons {
         };
     }
 
-    /** Sender and receiver on one board. */
     private static Design messages(String type) {
         Draft d = new Draft("Lesson: " + type, 0, Examples.SOURCE);
         Part a = d.add("dial", 2, 3).label("A x16").param(5), send = d.add("button", 2, 9).label("SEND").param(5);
@@ -62,7 +60,6 @@ public final class Lessons {
         return d.design;
     }
 
-    /** One processor whose own program comes back to it and starts anew. */
     private static Design programs(String type) {
         Draft d = new Draft("Lesson: " + type, 0, Examples.SOURCE);
         Part send = d.add("button", 2, 3).label("SEND").param(5), out = d.add("code_out", 9, 2).param(4);
@@ -73,7 +70,33 @@ public final class Lessons {
         return d.design;
     }
 
-    /** An empty processor with something at every pin, for the lessons about programs. */
+    private static Design picture() {
+        Draft d = new Draft("Lesson: picture16", 1, Examples.SOURCE);
+        Part n = d.add("dial", 4, 8).label("N"), mcu = d.add("mcu16", 14, 6), chip = d.add("picture16", 36, 6);
+        Examples.wrench(mcu, """
+                define set r, v
+                  output 0 = v
+                  output 2 = r
+                end
+                set(2, 100)
+                set(9, 10)
+                forever
+                  for i = 0 to 15
+                    set(0, i * 10)
+                    tone = 0
+                    if i * 16 <= input 0
+                      tone = i
+                    end
+                    set(8, tone)
+                    set(15, 3)
+                  end
+                  set(15, 4)
+                end
+                """);
+        d.wire(n, "Y", mcu, "IN0").wire(mcu, "OUT0", chip, "D").wire(mcu, "OUT2", chip, "REG").wire(mcu, "STB", chip, "WR");
+        return d.design;
+    }
+
     private static Design workshop() {
         Draft d = new Draft("Lesson: wrench", 0, Examples.SOURCE);
         Part a = d.add("dial", 1, 4).label("IN0"), b = d.add("dial", 1, 9).label("IN1"), mcu = d.add("mcu", 8, 4);
@@ -87,7 +110,7 @@ public final class Lessons {
         PartSpec spec = Parts.get(type);
         List<Port> in = spec.ports().stream().filter(p -> !p.output()).toList();
         List<Port> out = spec.ports().stream().filter(Port::output).toList();
-        // the processor runs by itself while nothing is connected to RUN
+
         in = in.stream().filter(p -> !p.name().equals("RUN") && !p.name().equals("PG")).toList();
         int most = Math.max(in.size(), out.size());
         Lessons l = new Lessons(type, most > 5 ? 1 : 0);
@@ -96,7 +119,7 @@ public final class Lessons {
         int dial = 0;
         for (int i = 0; i < in.size(); i++) {
             Port port = in.get(i);
-            int start = port.width() == 1 ? 0 : START.getOrDefault(type, new int[8])[dial++];
+            int start = port.width() == 1 ? 0 : (START.containsKey(type) ? START : START_HIGH).getOrDefault(type, new int[8])[dial++];
             l.control(port, l.row(i, in.size()), start, type.equals("latch"), part);
         }
         for (int i = 0; i < out.size(); i++) {
@@ -111,7 +134,7 @@ public final class Lessons {
             case "link_aout" -> part.text("minecraft:redstone|minecraft:paper");
             case "bus_in", "bus_out" -> part.param(3);
             case "rom" -> {
-                // squares: 0, 1, 4, 9 ... one for every click of the dial
+
                 StringBuilder hex = new StringBuilder();
                 for (int a = 0; a < 256; a++) {
                     hex.append(String.format("%02X ", (a >> 4) * (a >> 4)));
@@ -119,7 +142,16 @@ public final class Lessons {
                 part.text = hex.toString().strip();
                 part.data = Assembler.hex(part.text).code();
             }
-            case "mcu" -> Examples.wrench(part, """
+            case "rom16" -> {
+
+                StringBuilder hex = new StringBuilder();
+                for (int a = 0; a < 256; a++) {
+                    hex.append(String.format("%04X ", (a >> 4) * 1000));
+                }
+                part.text = hex.toString().strip();
+                part.data = Assembler.words(part.text).code();
+            }
+            case "mcu", "mcu16" -> Examples.wrench(part, """
                     forever
                       output 0 = input 0 + input 1
                       if input 0 > input 1
@@ -134,7 +166,6 @@ public final class Lessons {
         }
     }
 
-    /** Copper is laid when all parts are in place, because parts cannot be put on top of it. */
     private Lessons wire(Part a, String from, Part b, String to) {
         traces.add(() -> d.wire(a, from, b, to));
         return this;
@@ -159,18 +190,26 @@ public final class Lessons {
             wire(c, "Y", to, port.name());
             return;
         }
-        // a click on the board turns a dial by 16, which is one step of its upper half
-        Part c = add("dial", CONTROL, y).param(start).label(port.width() == 4 ? port.name() + " x16" : port.name());
+        if (port.width() == 16 && port.name().equals("A") && to.type.endsWith("m16")) {
+
+            wire(add("dial", CONTROL, y).param(start).label("A"), "Y", to, "A");
+            return;
+        }
+
+        Part c = add("dial", CONTROL, y).param(start).label(port.name() + (port.width() == 4 ? " x16" : port.width() == 16 ? " x256" : ""));
         if (port.width() == 4) {
             Part half = add("nibbles", HELPER, y - 1);
             wire(c, "Y", half, "D").wire(half, "HI", to, port.name());
+        } else if (port.width() == 16) {
+            Part whole = add("merge16", HELPER, y - 1);
+            wire(c, "Y", whole, "HI").wire(whole, "D", to, port.name());
         } else {
             wire(c, "Y", to, port.name());
         }
     }
 
     private void reader(Port port, int y, int colour, Part from) {
-        Part r = add(port.width() == 1 ? "led" : "probe", LAMP, y).label(port.name());
+        Part r = add(port.width() == 1 ? "led" : port.width() == 16 ? "probe16" : "probe", LAMP, y).label(port.name());
         if (port.width() == 1) {
             r.param(colour % 6);
         }
@@ -182,7 +221,6 @@ public final class Lessons {
         }
     }
 
-    /** Two sources take turns on one line. */
     private static Design shared(String type) {
         Lessons l = new Lessons(type, 0);
         String wide = type.equals("tri") ? "switch" : "dial";
@@ -200,15 +238,18 @@ public final class Lessons {
         return l.finish();
     }
 
-    /** A value that crosses the board without a trace. */
     private static Design tagged(String type) {
         Lessons l = new Lessons(type, 0);
-        Part from = l.add(type.equals("tag") ? "switch" : "dial", CONTROL, 5).label("A");
-        Part to = l.add(type.equals("tag") ? "led" : "probe", LAMP, 14).label("Y");
+        Part from = l.add(type.equals("tag") ? "switch" : "dial", CONTROL, 5).label(type.equals("tag16") ? "A x256" : "A");
+        Part to = l.add(type.equals("tag") ? "led" : type.equals("tag16") ? "probe16" : "probe", LAMP, 14).label("Y");
         if (type.equals("tag4")) {
             Part half = l.add("nibbles", HELPER, 4), whole = l.add("byte", READER, 13);
             l.d.tag(half, "HI", "line").tag(whole, "LO", "line");
             l.wire(from, "Y", half, "D").wire(whole, "D", to, "A");
+        } else if (type.equals("tag16")) {
+            Part whole = l.add("merge16", HELPER, 4);
+            l.d.tag(whole, "D", "line").tag(to, "A", "line");
+            l.wire(from, "Y", whole, "HI");
         } else {
             l.d.tag(from, "Y", "line").tag(to, "A", "line");
         }
@@ -299,7 +340,6 @@ public final class Lessons {
         return l.finish();
     }
 
-    /** The drawing inside the chip of {@link #insideChip}: whatever goes in comes out upside down. */
     private static Design chip(String suffix, int width) {
         Lessons l = new Lessons("chip" + width, 0);
         Part in = l.add("pin_in" + suffix, CONTROL, 9).label("IN"), out = l.add("pin_out" + suffix, LAMP, 9).label("OUT");
@@ -309,6 +349,13 @@ public final class Lessons {
             for (int bit = 0; bit < 4; bit++) {
                 Part not = l.add("not", 14, 2 + bit * 4);
                 l.wire(split, "" + bit, not, "A").wire(not, "Y", merge, "" + bit);
+            }
+        } else if (width == 16) {
+            Part split = l.add("split16", 8, 8), merge = l.add("merge16", 21, 8);
+            l.wire(in, "P", split, "D").wire(merge, "D", out, "P");
+            for (String half : new String[]{"LO", "HI"}) {
+                Part not = l.add("not8", PART, half.equals("LO") ? 5 : 12);
+                l.wire(split, half, not, "A").wire(not, "Y", merge, half);
             }
         } else {
             Part not = l.add("not" + suffix, PART, 8);

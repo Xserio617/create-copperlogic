@@ -14,7 +14,6 @@ import net.minecraft.world.level.ItemLike;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** What an Interface Module reads or drives, and on which bus channel. */
 final class ModuleScreen extends ValueScreen {
 
     private static final int ROW = 19, CHANNELS = 16, ASK_EVERY = 5;

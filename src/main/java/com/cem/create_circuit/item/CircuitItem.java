@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** An item that carries a design through production. */
 public final class CircuitItem extends Item {
 
     public CircuitItem(Properties properties) {
@@ -32,7 +31,6 @@ public final class CircuitItem extends Item {
         describe(stack, tooltip);
     }
 
-    /** Turns a drawing from an older version of the mod into a library entry. */
     static void upgrade(ItemStack stack, Level level) {
         if (level.isClientSide || !stack.has(Reg.LEGACY_DESIGN.get())) {
             return;
@@ -40,7 +38,7 @@ public final class CircuitItem extends Item {
         Design d = LegacyDesign.convert(stack.get(Reg.LEGACY_DESIGN.get()));
         stack.remove(Reg.LEGACY_DESIGN.get());
         stack.remove(Reg.LEGACY_ENERGY.get());
-        stack.remove(Reg.SOLDERED.get()); // the old parts have no counterpart, the board has to be fitted again
+        stack.remove(Reg.SOLDERED.get());
         if (d != null) {
             DesignLibrary lib = DesignLibrary.get(level.getServer());
             stack.set(Reg.CIRCUIT.get(), CircuitRef.of(lib.add(d), d, lib));

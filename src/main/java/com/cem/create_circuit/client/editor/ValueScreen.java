@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-/** A small window over the world for the values of one block. Subclasses draw rows and add buttons to them. */
 abstract class ValueScreen extends Screen {
 
     private record Button(int x, int y, int w, int h, Runnable action) {
@@ -34,7 +33,6 @@ abstract class ValueScreen extends Screen {
     private final ItemStack block;
     private Component tip;
 
-    /** The block stands beside the window when there is room. */
     ValueScreen(Component title, ItemLike block, int width, int height) {
         super(title);
         this.block = new ItemStack(block);
@@ -42,7 +40,6 @@ abstract class ValueScreen extends Screen {
         panelHeight = height;
     }
 
-    /** Draws everything inside the window; {@link #px} and {@link #py} are its corner. */
     abstract void rows(GuiGraphics g);
 
     @Override
@@ -50,7 +47,6 @@ abstract class ValueScreen extends Screen {
         return false;
     }
 
-    /** The window draws its own background; the game would blur the world again on top of it. */
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
@@ -90,12 +86,10 @@ abstract class ValueScreen extends Screen {
         area(x, y, w, h, action);
     }
 
-    /** A place to click on that has been drawn already. */
     void area(int x, int y, int w, int h, Runnable action) {
         buttons.add(new Button(x, y, w, h, action));
     }
 
-    /** The mouse wheel changes a value here by single steps, or by ten with Shift. */
     void wheel(int x, int y, int w, int h, IntConsumer add) {
         wheels.add(new Wheel(x, y, w, h, add));
     }
@@ -115,7 +109,6 @@ abstract class ValueScreen extends Screen {
         return mouseX >= x && mouseY >= y && mouseX < x + w && mouseY < y + h;
     }
 
-    /** Up to two lines on the footer. */
     void note(GuiGraphics g, Component text, int color) {
         var lines = font.split(text, pw - 38);
         int n = Math.min(2, lines.size());
@@ -127,7 +120,6 @@ abstract class ValueScreen extends Screen {
         }
     }
 
-    /** A value in its own little display. */
     void reading(GuiGraphics g, String text, int x, int y, int w, int color) {
         UiTheme.drawWell(g, x, y, w, 16);
         g.drawString(font, text, x + (w - font.width(text) + 1) / 2, y + 4, color, false);
@@ -147,7 +139,6 @@ abstract class ValueScreen extends Screen {
         return super.mouseClicked(mx, my, button);
     }
 
-    /** The inventory key closes it, as in other blocks. */
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         if (minecraft != null && minecraft.options.keyInventory.matches(key, scan)) {
